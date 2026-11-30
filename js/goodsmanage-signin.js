@@ -54,15 +54,15 @@
   };
 
   const getSignInOutWarehouseOptions = () => {
-    if (gm.currentRole === 'hq') return [...warehouses, ...regionalWarehouses];
-    if (gm.currentRole === 'region') return [...warehouses, ...regionalWarehouses];
-    return [...regionalWarehouses];
+    if (gm.currentRole === 'hq') return [...gm.warehouses, ...gm.regionalWarehouses];
+    if (gm.currentRole === 'region') return [...gm.warehouses, ...gm.regionalWarehouses];
+    return [...gm.regionalWarehouses];
   };
 
   const getSignInInWarehouseOptions = () => {
-    if (gm.currentRole === 'hq') return [...warehouses, ...regionalWarehouses];
-    if (gm.currentRole === 'region') return [...regionalWarehouses, ...areaWarehouses];
-    return [...areaWarehouses];
+    if (gm.currentRole === 'hq') return [...gm.warehouses, ...gm.regionalWarehouses];
+    if (gm.currentRole === 'region') return [...gm.regionalWarehouses, ...gm.areaWarehouses];
+    return [...gm.areaWarehouses];
   };
 
   const signinFilter = (() => {

@@ -1528,251 +1528,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 
-  // ==================== localStorage 持久化與 API 設定（V351） ====================
-  const GOODS_API_CONFIG = window.GOODS_API_CONFIG || {
-    enableApi: false,
-    baseUrl: '/api/goods-manage',
-    fallbackJsonUrl: 'json/goods_manage_data.json?v=428',
-    endpoints: {
-      state: '/state',
-      vendorIn: '/vendor-in',
-      transferOut: '/transfer-out',
-      signInConfirm: '/sign-in/confirm',
-      signInReturn: '/sign-in/return',
-      diff: '/diff',
-      clearAll: '/clear-all'
-    }
-  };
-
-  const buildGoodsStateSnapshot = () => ({
-    warehouses: [...warehouses],
-    regionalWarehouses: [...regionalWarehouses],
-    areaWarehouses: [...areaWarehouses],
-    areaWarehouseRegions: { ...areaWarehouseRegions },
-    goodsItems: [...goodsItems],
-    diffReasons: [...diffReasons],
-    inventoryDatasets: JSON.parse(JSON.stringify(inventoryDatasets || {})),
-    regionalInventoryDatasets: JSON.parse(JSON.stringify(regionalInventoryDatasets || {})),
-    areaInventoryDatasets: JSON.parse(JSON.stringify(areaInventoryDatasets || {})),
-    vendorInRecords: vendorInRecords.map(r => ({ ...r })),
-    signInRecords: signInRecords.map(r => ({ ...r })),
-    transferOutRecords: transferOutRecords.map(r => ({ ...r })),
-    diffRecords: diffRecords.map(r => ({ ...r })),
-    counters: {
-      nextVendorRecordId,
-      nextSignInRecordId,
-      nextTransferRecordId,
-      nextDiffRecordId,
-      nextMovementId
-    }
-  });
-
-  const applyGoodsStateFromPayload = (json) => {
-    if (!json || typeof json !== 'object') return false;
-    if (Array.isArray(json.warehouses)) warehouses = json.warehouses;
-    if (Array.isArray(json.regionalWarehouses)) regionalWarehouses = json.regionalWarehouses;
-    if (Array.isArray(json.areaWarehouses)) areaWarehouses = json.areaWarehouses;
-    if (json.areaWarehouseRegions && typeof json.areaWarehouseRegions === 'object') {
-      areaWarehouseRegions = json.areaWarehouseRegions;
-    }
-    if (Array.isArray(json.goodsItems)) goodsItems = json.goodsItems;
-    if (Array.isArray(json.diffReasons)) diffReasons = json.diffReasons;
-    if (json.inventoryDatasets && typeof json.inventoryDatasets === 'object') {
-      inventoryDatasets = json.inventoryDatasets;
-      Object.values(inventoryDatasets).forEach(whBook => {
-        Object.values(whBook || {}).forEach(itemRec => {
-          if (itemRec && Array.isArray(itemRec.regionalStocks)) {
-            itemRec.regionalStocks = sortRegionalStocksFixedOrder(itemRec.regionalStocks);
-          }
-        });
-      });
-    }
-    if (json.regionalInventoryDatasets && typeof json.regionalInventoryDatasets === 'object') {
-      regionalInventoryDatasets = json.regionalInventoryDatasets;
-    }
-    if (json.areaInventoryDatasets && typeof json.areaInventoryDatasets === 'object') {
-      areaInventoryDatasets = json.areaInventoryDatasets;
-    }
-    if (Array.isArray(json.vendorInRecords)) {
-      vendorInRecords = json.vendorInRecords.map(r => ({ ...r }));
-      nextVendorRecordId = vendorInRecords.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
-    }
-    if (Array.isArray(json.signInRecords)) {
-      signInRecords = json.signInRecords.map(r => ({ ...r }));
-      nextSignInRecordId = signInRecords.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
-    }
-    if (Array.isArray(json.transferOutRecords)) {
-      transferOutRecords = json.transferOutRecords.map(r => ({ ...r }));
-      nextTransferRecordId = transferOutRecords.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
-    }
-    if (Array.isArray(json.diffRecords)) {
-      diffRecords = json.diffRecords.map(r => ({ ...r }));
-      nextDiffRecordId = diffRecords.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
-    }
-    if (json.counters && typeof json.counters === 'object') {
-      if (Number.isFinite(Number(json.counters.nextMovementId))) {
-        nextMovementId = Math.max(nextMovementId, Number(json.counters.nextMovementId));
-      }
-    }
-    return true;
-  };
-
-  const saveGoodsStateToLocalStorage = (snapshot) => {
-    try {
-      const dataToSave = snapshot || buildGoodsStateSnapshot();
-      localStorage.setItem(GOODS_MANAGE_STORAGE_KEY, JSON.stringify(dataToSave));
-      return true;
-    } catch (err) {
-      console.error('寫入 localStorage 失敗：', err);
-      return false;
-    }
-  };
-
-  const loadGoodsStateFromLocalStorage = () => {
-    try {
-      const raw = localStorage.getItem(GOODS_MANAGE_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return (parsed && typeof parsed === 'object') ? parsed : null;
-    } catch (err) {
-      console.error('讀取 localStorage 失敗：', err);
-      return null;
-    }
-  };
-
-  const clearGoodsStateLocalStorage = () => {
-    try {
-      localStorage.removeItem(GOODS_MANAGE_STORAGE_KEY);
-      localStorage.removeItem('cta_goodsreceive_state_v1');
-      Object.keys(localStorage).forEach(k => {
-        if (k.startsWith('cta_goods')) {
-          localStorage.removeItem(k);
-        }
-      });
-    } catch (_) {}
-  };
-
-  const syncGoodsApi = async (endpointPath, method = 'POST', payload = {}) => {
-    const snapshot = buildGoodsStateSnapshot();
-    if (endpointPath === GOODS_API_CONFIG.endpoints.clearAll) {
-      clearGoodsStateLocalStorage();
-    } else {
-      saveGoodsStateToLocalStorage(snapshot);
-    }
-
-    if (!GOODS_API_CONFIG.enableApi) {
-      return { ok: true, mode: 'local-storage', data: snapshot };
-    }
-
-    const url = `${GOODS_API_CONFIG.baseUrl}${endpointPath}`;
-    const bodyObj = {
-      ...payload,
-      _snapshot: snapshot
-    };
-    try {
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyObj)
-      });
-      if (res && res.ok) {
-        const data = await res.json().catch(() => null);
-        if (data && typeof data === 'object') {
-          const nextState = data.state || data.data || (data.warehouses ? data : null);
-          if (nextState && applyGoodsStateFromPayload(nextState)) {
-            saveGoodsStateToLocalStorage();
-            populateSelectOptions();
-            renderVendorInTable();
-            renderSignInTable();
-            renderTransferOutTable();
-            renderDiffTable();
-            updateTransferCurrentStockDisplay();
-          }
-        }
-        return { ok: true, mode: 'api', data };
-      }
-      return { ok: true, mode: 'local-storage', status: res ? res.status : 0 };
-    } catch (err) {
-      return { ok: true, mode: 'local-storage', error: err };
-    }
-  };
-
-  // ==================== 資料載入（優先讀取 localStorage，無資料時載入初始 JSON） ====================
-  const loadInitialGoodsState = async () => {
-    let loadedJson = loadGoodsStateFromLocalStorage();
-
-    if (!loadedJson && GOODS_API_CONFIG.enableApi) {
-      try {
-        const apiRes = await fetch(`${GOODS_API_CONFIG.baseUrl}${GOODS_API_CONFIG.endpoints.state}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        if (apiRes && apiRes.ok) {
-          const apiData = await apiRes.json().catch(() => null);
-          loadedJson = (apiData && (apiData.state || apiData.data || (apiData.warehouses ? apiData : null))) || null;
-        }
-      } catch (_) {}
-    }
-
-    if (!loadedJson) {
-      try {
-        const fallbackRes = await fetch(GOODS_API_CONFIG.fallbackJsonUrl, { cache: 'no-store' });
-        if (fallbackRes && fallbackRes.ok) {
-          loadedJson = await fallbackRes.json();
-        }
-      } catch (err) {
-        console.error('讀取初始資料失敗：', err);
-      }
-    }
-
-    if (loadedJson && typeof loadedJson === 'object') {
-      applyGoodsStateFromPayload(loadedJson);
-    }
-
-    if (typeof window.CTA.syncRecordedFloorMs === 'function') {
-      window.CTA.syncRecordedFloorMs([
-        ...vendorInRecords,
-        ...signInRecords,
-        ...transferOutRecords,
-        ...diffRecords
-      ]);
-    }
-    populateSelectOptions();
-    renderVendorInTable();
-    renderSignInTable();
-    renderTransferOutTable();
-    renderDiffTable();
-  };
-
-  const reloadGoodsStateFromLocalStorage = () => {
-    const latest = loadGoodsStateFromLocalStorage();
-    if (latest && typeof latest === 'object') {
-      applyGoodsStateFromPayload(latest);
-      if (typeof window.CTA.syncRecordedFloorMs === 'function') {
-        window.CTA.syncRecordedFloorMs([
-          ...vendorInRecords,
-          ...signInRecords,
-          ...transferOutRecords,
-          ...diffRecords
-        ]);
-      }
-      return true;
-    }
-    return false;
-  };
-
-  window.addEventListener('storage', (e) => {
-    if (e.key === GOODS_MANAGE_STORAGE_KEY && reloadGoodsStateFromLocalStorage()) {
-      populateSelectOptions();
-      renderVendorInTable();
-      renderSignInTable();
-      renderTransferOutTable();
-      renderDiffTable();
-      updateTransferCurrentStockDisplay();
-    }
-  });
-
-  const dataReady = loadInitialGoodsState();
 
 
   // ==================== 次分頁頁籤切換 ====================
@@ -3516,6 +3271,43 @@ document.addEventListener("DOMContentLoaded", () => {
     $('regional-detail-tbody').innerHTML = `<tr><td colspan="8" class="empty">請選擇條件搜尋</td></tr>`;
   });
 
+  const ROLE_OPTIONS = [
+    { key: 'hq', label: '本會倉庫' },
+    { key: 'region', label: '中繼倉庫 (北、中、南、東)' },
+    { key: 'area', label: '作業區倉庫' }
+  ];
+
+  const getRoleKeyFromInput = () => {
+    const raw = cleanTrim($('simulated-role') ? $('simulated-role').value : '');
+    const found = ROLE_OPTIONS.find(r => r.label === raw || r.key === raw);
+    return found ? found.key : '';
+  };
+
+  const getRoleLabelFromKey = (key) => {
+    const found = ROLE_OPTIONS.find(r => r.key === key);
+    return found ? found.label : '';
+  };
+
+  const measureRoleTextWidth = (text, inputEl) => {
+    if (!text) return 185;
+    const canvas = measureRoleTextWidth._canvas || (measureRoleTextWidth._canvas = document.createElement('canvas'));
+    const ctx = canvas.getContext('2d');
+    const style = window.getComputedStyle(inputEl);
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const textWidth = Math.ceil(ctx.measureText(text).width);
+    return Math.max(185, textWidth + 56);
+  };
+
+  const syncSimulatedRoleWidth = () => {
+    const inputEl = $('simulated-role');
+    const wrapEl = $('role-combo-wrap');
+    if (!inputEl || !wrapEl) return;
+    const cleaned = cleanTrim(inputEl.value);
+    inputEl.title = cleaned;
+    wrapEl.style.width = `${measureRoleTextWidth(cleaned, inputEl)}px`;
+    if ($('btn-clear-role')) $('btn-clear-role').classList.add('hidden');
+  };
+
   const applyRoleUI = () => {
     const roleInput = $('simulated-role');
     if (roleInput && currentRole) {
@@ -4226,42 +4018,6 @@ document.addEventListener("DOMContentLoaded", () => {
     toast('已清除舊快取並套用預設範例庫存資料，可直接進行查詢與單據操作。');
   });
 
-  const ROLE_OPTIONS = [
-    { key: 'hq', label: '本會倉庫' },
-    { key: 'region', label: '中繼倉庫 (北、中、南、東)' },
-    { key: 'area', label: '作業區倉庫' }
-  ];
-
-  const getRoleKeyFromInput = () => {
-    const raw = cleanTrim($('simulated-role') ? $('simulated-role').value : '');
-    const found = ROLE_OPTIONS.find(r => r.label === raw || r.key === raw);
-    return found ? found.key : '';
-  };
-
-  const getRoleLabelFromKey = (key) => {
-    const found = ROLE_OPTIONS.find(r => r.key === key);
-    return found ? found.label : '';
-  };
-
-  const measureRoleTextWidth = (text, inputEl) => {
-    if (!text) return 185;
-    const canvas = measureRoleTextWidth._canvas || (measureRoleTextWidth._canvas = document.createElement('canvas'));
-    const ctx = canvas.getContext('2d');
-    const style = window.getComputedStyle(inputEl);
-    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const textWidth = Math.ceil(ctx.measureText(text).width);
-    return Math.max(185, textWidth + 56);
-  };
-
-  const syncSimulatedRoleWidth = () => {
-    const inputEl = $('simulated-role');
-    const wrapEl = $('role-combo-wrap');
-    if (!inputEl || !wrapEl) return;
-    const cleaned = cleanTrim(inputEl.value);
-    inputEl.title = cleaned;
-    wrapEl.style.width = `${measureRoleTextWidth(cleaned, inputEl)}px`;
-    if ($('btn-clear-role')) $('btn-clear-role').classList.add('hidden');
-  };
 
   const roleCombo = window.CTA.createComboSelect({
     inputId: 'simulated-role',
@@ -4304,6 +4060,252 @@ document.addEventListener("DOMContentLoaded", () => {
       saveGoodsManageSessionUI();
     });
   }
+
+  // ==================== localStorage 持久化與 API 設定（V351） ====================
+  const GOODS_API_CONFIG = window.GOODS_API_CONFIG || {
+    enableApi: false,
+    baseUrl: '/api/goods-manage',
+    fallbackJsonUrl: 'json/goods_manage_data.json?v=428',
+    endpoints: {
+      state: '/state',
+      vendorIn: '/vendor-in',
+      transferOut: '/transfer-out',
+      signInConfirm: '/sign-in/confirm',
+      signInReturn: '/sign-in/return',
+      diff: '/diff',
+      clearAll: '/clear-all'
+    }
+  };
+
+  const buildGoodsStateSnapshot = () => ({
+    warehouses: [...warehouses],
+    regionalWarehouses: [...regionalWarehouses],
+    areaWarehouses: [...areaWarehouses],
+    areaWarehouseRegions: { ...areaWarehouseRegions },
+    goodsItems: [...goodsItems],
+    diffReasons: [...diffReasons],
+    inventoryDatasets: JSON.parse(JSON.stringify(inventoryDatasets || {})),
+    regionalInventoryDatasets: JSON.parse(JSON.stringify(regionalInventoryDatasets || {})),
+    areaInventoryDatasets: JSON.parse(JSON.stringify(areaInventoryDatasets || {})),
+    vendorInRecords: vendorInRecords.map(r => ({ ...r })),
+    signInRecords: signInRecords.map(r => ({ ...r })),
+    transferOutRecords: transferOutRecords.map(r => ({ ...r })),
+    diffRecords: diffRecords.map(r => ({ ...r })),
+    counters: {
+      nextVendorRecordId,
+      nextSignInRecordId,
+      nextTransferRecordId,
+      nextDiffRecordId,
+      nextMovementId
+    }
+  });
+
+  const applyGoodsStateFromPayload = (json) => {
+    if (!json || typeof json !== 'object') return false;
+    if (Array.isArray(json.warehouses)) warehouses = json.warehouses;
+    if (Array.isArray(json.regionalWarehouses)) regionalWarehouses = json.regionalWarehouses;
+    if (Array.isArray(json.areaWarehouses)) areaWarehouses = json.areaWarehouses;
+    if (json.areaWarehouseRegions && typeof json.areaWarehouseRegions === 'object') {
+      areaWarehouseRegions = json.areaWarehouseRegions;
+    }
+    if (Array.isArray(json.goodsItems)) goodsItems = json.goodsItems;
+    if (Array.isArray(json.diffReasons)) diffReasons = json.diffReasons;
+    if (json.inventoryDatasets && typeof json.inventoryDatasets === 'object') {
+      inventoryDatasets = json.inventoryDatasets;
+      Object.values(inventoryDatasets).forEach(whBook => {
+        Object.values(whBook || {}).forEach(itemRec => {
+          if (itemRec && Array.isArray(itemRec.regionalStocks)) {
+            itemRec.regionalStocks = sortRegionalStocksFixedOrder(itemRec.regionalStocks);
+          }
+        });
+      });
+    }
+    if (json.regionalInventoryDatasets && typeof json.regionalInventoryDatasets === 'object') {
+      regionalInventoryDatasets = json.regionalInventoryDatasets;
+    }
+    if (json.areaInventoryDatasets && typeof json.areaInventoryDatasets === 'object') {
+      areaInventoryDatasets = json.areaInventoryDatasets;
+    }
+    if (Array.isArray(json.vendorInRecords)) {
+      vendorInRecords = json.vendorInRecords.map(r => ({ ...r }));
+      nextVendorRecordId = vendorInRecords.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
+    }
+    if (Array.isArray(json.signInRecords)) {
+      signInRecords = json.signInRecords.map(r => ({ ...r }));
+      nextSignInRecordId = signInRecords.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
+    }
+    if (Array.isArray(json.transferOutRecords)) {
+      transferOutRecords = json.transferOutRecords.map(r => ({ ...r }));
+      nextTransferRecordId = transferOutRecords.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
+    }
+    if (Array.isArray(json.diffRecords)) {
+      diffRecords = json.diffRecords.map(r => ({ ...r }));
+      nextDiffRecordId = diffRecords.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
+    }
+    if (json.counters && typeof json.counters === 'object') {
+      if (Number.isFinite(Number(json.counters.nextMovementId))) {
+        nextMovementId = Math.max(nextMovementId, Number(json.counters.nextMovementId));
+      }
+    }
+    return true;
+  };
+
+  const saveGoodsStateToLocalStorage = (snapshot) => {
+    try {
+      const dataToSave = snapshot || buildGoodsStateSnapshot();
+      localStorage.setItem(GOODS_MANAGE_STORAGE_KEY, JSON.stringify(dataToSave));
+      return true;
+    } catch (err) {
+      console.error('寫入 localStorage 失敗：', err);
+      return false;
+    }
+  };
+
+  const loadGoodsStateFromLocalStorage = () => {
+    try {
+      const raw = localStorage.getItem(GOODS_MANAGE_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch (err) {
+      console.error('讀取 localStorage 失敗：', err);
+      return null;
+    }
+  };
+
+  const clearGoodsStateLocalStorage = () => {
+    try {
+      localStorage.removeItem(GOODS_MANAGE_STORAGE_KEY);
+      localStorage.removeItem('cta_goodsreceive_state_v1');
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('cta_goods')) {
+          localStorage.removeItem(k);
+        }
+      });
+    } catch (_) {}
+  };
+
+  const syncGoodsApi = async (endpointPath, method = 'POST', payload = {}) => {
+    const snapshot = buildGoodsStateSnapshot();
+    if (endpointPath === GOODS_API_CONFIG.endpoints.clearAll) {
+      clearGoodsStateLocalStorage();
+    } else {
+      saveGoodsStateToLocalStorage(snapshot);
+    }
+
+    if (!GOODS_API_CONFIG.enableApi) {
+      return { ok: true, mode: 'local-storage', data: snapshot };
+    }
+
+    const url = `${GOODS_API_CONFIG.baseUrl}${endpointPath}`;
+    const bodyObj = {
+      ...payload,
+      _snapshot: snapshot
+    };
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyObj)
+      });
+      if (res && res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data && typeof data === 'object') {
+          const nextState = data.state || data.data || (data.warehouses ? data : null);
+          if (nextState && applyGoodsStateFromPayload(nextState)) {
+            saveGoodsStateToLocalStorage();
+            populateSelectOptions();
+            renderVendorInTable();
+            renderSignInTable();
+            renderTransferOutTable();
+            renderDiffTable();
+            updateTransferCurrentStockDisplay();
+          }
+        }
+        return { ok: true, mode: 'api', data };
+      }
+      return { ok: true, mode: 'local-storage', status: res ? res.status : 0 };
+    } catch (err) {
+      return { ok: true, mode: 'local-storage', error: err };
+    }
+  };
+
+  // ==================== 資料載入（優先讀取 localStorage，無資料時載入初始 JSON） ====================
+  const loadInitialGoodsState = async () => {
+    let loadedJson = loadGoodsStateFromLocalStorage();
+
+    if (!loadedJson && GOODS_API_CONFIG.enableApi) {
+      try {
+        const apiRes = await fetch(`${GOODS_API_CONFIG.baseUrl}${GOODS_API_CONFIG.endpoints.state}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (apiRes && apiRes.ok) {
+          const apiData = await apiRes.json().catch(() => null);
+          loadedJson = (apiData && (apiData.state || apiData.data || (apiData.warehouses ? apiData : null))) || null;
+        }
+      } catch (_) {}
+    }
+
+    if (!loadedJson) {
+      try {
+        const fallbackRes = await fetch(GOODS_API_CONFIG.fallbackJsonUrl, { cache: 'no-store' });
+        if (fallbackRes && fallbackRes.ok) {
+          loadedJson = await fallbackRes.json();
+        }
+      } catch (err) {
+        console.error('讀取初始資料失敗：', err);
+      }
+    }
+
+    if (loadedJson && typeof loadedJson === 'object') {
+      applyGoodsStateFromPayload(loadedJson);
+    }
+
+    if (typeof window.CTA.syncRecordedFloorMs === 'function') {
+      window.CTA.syncRecordedFloorMs([
+        ...vendorInRecords,
+        ...signInRecords,
+        ...transferOutRecords,
+        ...diffRecords
+      ]);
+    }
+    populateSelectOptions();
+    renderVendorInTable();
+    renderSignInTable();
+    renderTransferOutTable();
+    renderDiffTable();
+  };
+
+  function reloadGoodsStateFromLocalStorage() {
+    const latest = loadGoodsStateFromLocalStorage();
+    if (latest && typeof latest === 'object') {
+      applyGoodsStateFromPayload(latest);
+      if (typeof window.CTA.syncRecordedFloorMs === 'function') {
+        window.CTA.syncRecordedFloorMs([
+          ...vendorInRecords,
+          ...signInRecords,
+          ...transferOutRecords,
+          ...diffRecords
+        ]);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === GOODS_MANAGE_STORAGE_KEY && reloadGoodsStateFromLocalStorage()) {
+      populateSelectOptions();
+      renderVendorInTable();
+      renderSignInTable();
+      renderTransferOutTable();
+      renderDiffTable();
+      updateTransferCurrentStockDisplay();
+    }
+  });
+
+  const dataReady = loadInitialGoodsState();
 
   dataReady.then(() => {
     resetUnsavedFieldsOnLoad();

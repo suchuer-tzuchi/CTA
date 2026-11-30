@@ -307,7 +307,7 @@
 
       const targetWarehouses = matchedWarehouse
         ? [matchedWarehouse]
-        : [...myPermittedWarehouses];
+        : [...gm.myPermittedWarehouses];
 
       let safetyStock = 0;
       let openingStock = 0;
@@ -440,7 +440,7 @@
         rawQueriedRegional = sortRegionalStocksFixedOrder(mergedRegions);
         subTableTotal = applyRegionalSortAndRender();
       } else if (gm.currentRole === 'region') {
-        const targetRegions = matchedWarehouse ? [matchedWarehouse] : [...regionalWarehouses];
+        const targetRegions = matchedWarehouse ? [matchedWarehouse] : [...gm.regionalWarehouses];
         const mergedAreas = [];
         targetRegions.forEach(rg => {
           const childAreas = gm.areaWarehouses.filter(a => gm.areaWarehouseRegions[a] === rg);
