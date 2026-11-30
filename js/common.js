@@ -1156,15 +1156,7 @@
   const isDemoMode = () => {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('demo') === '1') {
-        sessionStorage.setItem('cta_demo_mode', '1');
-        return true;
-      }
-      if (params.get('demo') === '0') {
-        sessionStorage.removeItem('cta_demo_mode');
-        return false;
-      }
-      return sessionStorage.getItem('cta_demo_mode') === '1';
+      return params.get('demo') === '1';
     } catch (_) {
       return false;
     }
@@ -1173,7 +1165,6 @@
   const applyProductionDemoControls = () => {
     const demo = isDemoMode();
     const devBtnIds = [
-      'btn-clean-obsolete-cache',
       'btn-clear-all-inventory',
       'btn-clear-all-sample',
       'btn-view-sample'
@@ -1234,7 +1225,7 @@
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '433';
+  const ASSET_VERSION = '435';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,

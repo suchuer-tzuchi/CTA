@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dataReady = Promise.all([
     window.CTA.loadExpensesWorkflowState(),
-    fetch('json/member_master.json?v=433', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    fetch('json/member_master.json?v=435', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
   ]).then(([expData, masterData]) => {
     if (expData && typeof expData === 'object') {
       expenseDatasets = expData.expenseDatasets && typeof expData.expenseDatasets === 'object' ? expData.expenseDatasets : {};

@@ -60,8 +60,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let baseData = null;
     try {
       const [sharedRes, res] = await Promise.all([
-        fetch('json/shared_master.json?v=433', { cache: 'no-store' }),
-        fetch('json/remit_bank_data.json?v=433', { cache: 'no-store' })
+        fetch('json/shared_master.json?v=435', { cache: 'no-store' }),
+        fetch('json/remit_bank_data.json?v=435', { cache: 'no-store' })
       ]);
       const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
       const pageJson = (res && res.ok) ? await res.json() : {};
