@@ -19,8 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let heqiOptions = [];
 
   const dataReady = Promise.all([
-    fetch('json/expenses_data.json?v=432', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
-    fetch('json/member_master.json?v=432', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    window.CTA.loadExpensesWorkflowState(),
+    fetch('json/member_master.json?v=433', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
   ]).then(([expData, masterData]) => {
     if (expData && typeof expData === 'object') {
       expenseDatasets = expData.expenseDatasets && typeof expData.expenseDatasets === 'object' ? expData.expenseDatasets : {};
@@ -262,6 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
         item.updatedAtStr = nowRec.fullMs;
         item.updatedAtMs = nowRec.ms;
         selectedSubmitIds.delete(item.id);
+        window.CTA.syncExpenseRecordAcrossWorkflow(activeHeqiKey, item, 'upsert');
       });
       renderTable(getFilteredExpenseList(activeHeqiKey));
       toast(`已成功送審 ${checkedItems.length} 筆請領單。`);
@@ -630,7 +631,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const list = expenseDatasets[activeHeqiKey] || [];
       const idx = list.findIndex(r => r.id === currentEditingId);
       if (idx !== -1) {
+        const removed = list[idx];
         list.splice(idx, 1);
+        window.CTA.syncExpenseRecordAcrossWorkflow(activeHeqiKey, removed, 'delete');
       }
       toast('已成功刪除請領單。');
       returnToListView();
@@ -749,18 +752,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const nowRec = window.CTA.getNowMsRecord();
+    let savedExp = null;
     if (existingIdx === -1) {
-      list.push({
+      savedExp = {
         id: nextClaimId++,
         ...payload,
         createdAtStr: nowRec.fullMs,
         createdAtMs: nowRec.ms,
         updatedAtStr: nowRec.fullMs,
         updatedAtMs: nowRec.ms
-      });
+      };
+      list.push(savedExp);
     } else {
       const prevRec = list[existingIdx];
-      list[existingIdx] = {
+      savedExp = {
         ...prevRec,
         ...payload,
         createdAtStr: prevRec.createdAtStr || nowRec.fullMs,
@@ -768,8 +773,10 @@ document.addEventListener("DOMContentLoaded", () => {
         updatedAtStr: nowRec.fullMs,
         updatedAtMs: nowRec.ms
       };
+      list[existingIdx] = savedExp;
     }
 
+    window.CTA.syncExpenseRecordAcrossWorkflow(activeHeqiKey, savedExp, 'upsert');
     toast(existingIdx === -1 ? '已成功送出請領單。' : '已成功儲存請領單。');
     returnToListView();
   });

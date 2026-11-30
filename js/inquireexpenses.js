@@ -21,8 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
       list.map(name => `<option value="${name}">${name}</option>`).join('');
   };
 
-  const dataReady = fetch('json/inquire_expenses_data.json?v=432', { cache: 'no-store' })
-    .then(res => res.ok ? res.json() : null)
+  const dataReady = window.CTA.loadExpensesWorkflowState()
     .then(json => {
       if (json && typeof json === 'object') {
         if (json.inquireDatasets && typeof json.inquireDatasets === 'object') {

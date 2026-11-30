@@ -13,8 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
       goodsItemOptions.map(name => `<option value="${name}">${name}</option>`).join('');
   };
 
-  const dataReady = fetch('json/inquire_goods_data.json?v=432', { cache: 'no-store' })
-    .then(res => res.ok ? res.json() : null)
+  const dataReady = window.CTA.loadGoodsWorkflowState()
     .then(json => {
       if (json && typeof json === 'object') {
         if (json.inquireDatasets && typeof json.inquireDatasets === 'object') {
@@ -28,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       populateItemOptions();
     })
     .catch(err => {
-      console.error('讀取 json/inquire_goods_data.json 失敗：', err);
+      console.error('讀取聯誼物資查詢資料失敗：', err);
       inquireDatasets = {};
       heqiOptions = [];
     });
@@ -272,10 +271,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (record) {
           try {
             const heqiTitle = (record.groupName || '').trim();
+            const teamPart = cleanTrim(record.teamName || '') || '仁愛互愛 仁中協力';
             sessionStorage.setItem('cta_goodsreceive_sync', JSON.stringify({
               area,
               record: {
-                unitLabel: heqiTitle ? `${heqiTitle} / 仁愛互愛 仁中協力` : '仁德和氣 / 仁愛互愛 仁中協力',
+                unitLabel: heqiTitle ? `${heqiTitle} / ${teamPart}` : teamPart,
                 name: record.name || '',
                 goodsItem: record.goodsItem || '',
                 applyDate: record.applyDate || '',

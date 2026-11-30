@@ -10,8 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedRemitIds = new Set();
   let currentDetailId = null;
 
-  const dataReady = fetch('json/remit_expenses_data.json?v=432', { cache: 'no-store' })
-    .then(res => res.ok ? res.json() : null)
+  const dataReady = window.CTA.loadExpensesWorkflowState()
     .then(json => {
       if (json && json.remitDatasets && typeof json.remitDatasets === 'object') {
         remitDatasets = json.remitDatasets;
@@ -416,6 +415,7 @@ document.addEventListener("DOMContentLoaded", () => {
         item.updatedAtStr = nowRec.fullMs;
         item.updatedAtMs = nowRec.ms;
         selectedRemitIds.delete(item.id);
+        window.CTA.syncExpenseRecordAcrossWorkflow(activeHeqiKey, item, 'upsert');
       });
       closeDetailModal();
       renderTable(getApprovedRemitList(activeHeqiKey, activeCategoryFilter));

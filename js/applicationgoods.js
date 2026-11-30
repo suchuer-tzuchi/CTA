@@ -23,8 +23,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let heqiOptions = [];
 
   const dataReady = Promise.all([
-    fetch('json/goods_data.json?v=432', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
-    fetch('json/member_master.json?v=432', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    window.CTA.loadGoodsWorkflowState(),
+    fetch('json/member_master.json?v=433', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
   ]).then(([gData, masterData]) => {
     if (gData && typeof gData === 'object') {
       goodsDatasets = gData.goodsDatasets && typeof gData.goodsDatasets === 'object' ? gData.goodsDatasets : {};
@@ -121,10 +121,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (record) {
           try {
             const heqiTitle = (activeHeqiKey.split(' ')[0] || '').trim();
+            const teamPart = cleanTrim(record.teamName || '') || '仁愛互愛 仁中協力';
             sessionStorage.setItem('cta_goodsreceive_sync', JSON.stringify({
               area,
               record: {
-                unitLabel: heqiTitle ? `${heqiTitle} / 仁愛互愛 仁中協力` : '仁德和氣 / 仁愛互愛 仁中協力',
+                unitLabel: heqiTitle ? `${heqiTitle} / ${teamPart}` : teamPart,
                 name: record.name || '',
                 goodsItem: record.goodsItem || '',
                 applyDate: record.applyDate || '',
@@ -207,6 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==================== 新增 / 編輯請領單視圖（聯誼金物資） ====================
   let selectedGoodsMember = '';
   let selectedGoodsCharity = '';
+  let selectedGoodsTeamName = '';
 
   const applySelectedGoodsMember = (person, searchedVal = '') => {
     if (!person) return;
@@ -215,6 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $('goods-name').value = person.name || '';
     $('goods-dharma').value = person.dharmaName || '—';
+    selectedGoodsTeamName = person.teamName || '';
     if (person.unitType === '組') {
       selectedGoodsMember = person.member || '';
       selectedGoodsCharity = '';
@@ -241,6 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
         $('goods-dharma').value = '';
         selectedGoodsMember = '';
         selectedGoodsCharity = '';
+        selectedGoodsTeamName = '';
       }
     });
   };
@@ -426,6 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       selectedGoodsMember = record.member || '';
       selectedGoodsCharity = record.charity || '';
+      selectedGoodsTeamName = record.teamName || '';
       $('goods-lookup-id').value = selectedGoodsMember || selectedGoodsCharity || '';
       $('goods-name').value = record.name || '';
       $('goods-dharma').value = record.dharmaName || '—';
@@ -478,7 +483,14 @@ document.addEventListener("DOMContentLoaded", () => {
     openConfirmModal('確定刪除請領單嗎？', '確認', () => {
       const list = goodsDatasets[activeHeqiKey] || [];
       const idx = list.findIndex(r => r.id === currentEditingId);
-      if (idx !== -1) list.splice(idx, 1);
+      let removedRec = null;
+      if (idx !== -1) {
+        removedRec = list[idx];
+        list.splice(idx, 1);
+      }
+      if (removedRec) {
+        window.CTA.syncGoodsRecordAcrossWorkflow(activeHeqiKey, removedRec, 'delete');
+      }
       toast('已成功刪除請領單。');
       returnToListView();
     });
@@ -564,6 +576,7 @@ document.addEventListener("DOMContentLoaded", () => {
       remark: $('form-remark').value.trim(),
       member: selectedGoodsMember,
       charity: selectedGoodsCharity,
+      teamName: selectedGoodsTeamName || '仁愛互愛 仁中協力',
       dharmaName: gDharma || '—',
       goodsItem: gItem,
       status: '待領取',
@@ -571,18 +584,20 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const nowRec = window.CTA.getNowMsRecord();
+    let savedRecord = null;
     if (existingIdx === -1) {
-      list.push({
+      savedRecord = {
         id: nextClaimId++,
         ...payload,
         createdAtStr: nowRec.fullMs,
         createdAtMs: nowRec.ms,
         updatedAtStr: nowRec.fullMs,
         updatedAtMs: nowRec.ms
-      });
+      };
+      list.push(savedRecord);
     } else {
       const prevRec = list[existingIdx];
-      list[existingIdx] = {
+      savedRecord = {
         ...prevRec,
         ...payload,
         createdAtStr: prevRec.createdAtStr || nowRec.fullMs,
@@ -590,8 +605,10 @@ document.addEventListener("DOMContentLoaded", () => {
         updatedAtStr: nowRec.fullMs,
         updatedAtMs: nowRec.ms
       };
+      list[existingIdx] = savedRecord;
     }
 
+    window.CTA.syncGoodsRecordAcrossWorkflow(activeHeqiKey, savedRecord, 'upsert');
     toast(existingIdx === -1 ? '已成功送出請領單。' : '已成功儲存請領單。');
     returnToListView();
   });

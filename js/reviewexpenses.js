@@ -10,8 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedReviewIds = new Set();
   let currentDetailId = null;
 
-  const dataReady = fetch('json/review_expenses_data.json?v=432', { cache: 'no-store' })
-    .then(res => res.ok ? res.json() : null)
+  const dataReady = window.CTA.loadExpensesWorkflowState()
     .then(json => {
       if (json && json.reviewDatasets && typeof json.reviewDatasets === 'object') {
         reviewDatasets = json.reviewDatasets;
@@ -375,6 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
         item.updatedAtStr = nowRec.fullMs;
         item.updatedAtMs = nowRec.ms;
         selectedReviewIds.delete(item.id);
+        window.CTA.syncExpenseRecordAcrossWorkflow(activeHeqiKey, item, 'upsert');
       });
       closeDetailModal();
       renderTable(getPendingReviewList(activeHeqiKey, activeCategoryFilter));

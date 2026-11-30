@@ -1182,6 +1182,44 @@
       const btn = $(id);
       if (btn) btn.classList.toggle('hidden', !demo);
     });
+
+    const navRight = document.querySelector('.top-navbar .nav-right');
+    if (navRight) {
+      let resetAllBtn = $('btn-global-demo-reset');
+      if (demo) {
+        if (!resetAllBtn) {
+          resetAllBtn = document.createElement('button');
+          resetAllBtn.type = 'button';
+          resetAllBtn.id = 'btn-global-demo-reset';
+          resetAllBtn.className = 'btn danger small';
+          resetAllBtn.style.marginRight = '12px';
+          resetAllBtn.textContent = '重置全站展示資料';
+          resetAllBtn.title = '清除所有模組快取並還原為初始展示資料';
+          resetAllBtn.addEventListener('click', () => {
+            confirmModal(
+              '確定要清除全站所有模組的展示快取資料，並還原為初始狀態嗎？',
+              { title: '重置全站展示資料', okClass: 'btn btn-danger-solid', okText: '確定重置' },
+              () => {
+                clearAllCtaStorage();
+                try {
+                  Object.keys(sessionStorage).forEach(k => {
+                    if (k.toLowerCase().startsWith('cta_') && k !== 'cta_demo_mode') {
+                      sessionStorage.removeItem(k);
+                    }
+                  });
+                } catch (_) {}
+                toast('已清除全站展示快取，即將重新載入...');
+                setTimeout(() => window.location.reload(), 350);
+              }
+            );
+          });
+          navRight.insertBefore(resetAllBtn, navRight.firstChild);
+        }
+        resetAllBtn.classList.remove('hidden');
+      } else if (resetAllBtn) {
+        resetAllBtn.classList.add('hidden');
+      }
+    }
   };
 
   if (document.readyState === 'loading') {
@@ -1196,7 +1234,7 @@
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '432';
+  const ASSET_VERSION = '433';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1320,8 +1358,248 @@
     return '台南';
   };
 
+  // ==================== 十三、跨頁面共用資料層（聯誼物資 & 活動／聯誼金） ====================
+  const GOODS_WORKFLOW_STORAGE_KEY = 'cta_goods_workflow_v1';
+  const EXPENSES_WORKFLOW_STORAGE_KEY = 'cta_expenses_workflow_v1';
+
+  const loadGoodsWorkflowState = async () => {
+    try {
+      const raw = localStorage.getItem(GOODS_WORKFLOW_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.goodsDatasets && parsed.inquireDatasets) return parsed;
+      }
+    } catch (_) {}
+
+    const [gData, iqData] = await Promise.all([
+      fetch(jsonUrl('json/goods_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(jsonUrl('json/inquire_goods_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+
+    const state = {
+      goodsDatasets: (gData && gData.goodsDatasets && typeof gData.goodsDatasets === 'object') ? gData.goodsDatasets : {},
+      inquireDatasets: (iqData && iqData.inquireDatasets && typeof iqData.inquireDatasets === 'object') ? iqData.inquireDatasets : {},
+      goodsItemOptions: (iqData && Array.isArray(iqData.goodsItemOptions) && iqData.goodsItemOptions.length > 0)
+        ? iqData.goodsItemOptions
+        : ['生育禮盒', '飛天', '賀匾', '法船']
+    };
+    safeSetStorage(GOODS_WORKFLOW_STORAGE_KEY, state);
+    return state;
+  };
+
+  const saveGoodsWorkflowState = (state) => {
+    if (!state || typeof state !== 'object') return;
+    safeSetStorage(GOODS_WORKFLOW_STORAGE_KEY, state);
+  };
+
+  const syncGoodsRecordAcrossWorkflow = async (heqiKey, record, action = 'upsert') => {
+    if (!heqiKey || !record) return;
+    const state = await loadGoodsWorkflowState();
+    const groupName = (heqiKey.split(' ')[0] || '').trim();
+
+    if (!Array.isArray(state.goodsDatasets[heqiKey])) state.goodsDatasets[heqiKey] = [];
+    if (!Array.isArray(state.inquireDatasets[heqiKey])) state.inquireDatasets[heqiKey] = [];
+
+    const matchSame = (r) =>
+      (r.id != null && record.id != null && r.id === record.id) ||
+      (r.name === record.name && r.goodsItem === record.goodsItem && r.applyDate === record.applyDate && (r.member || '') === (record.member || ''));
+
+    if (action === 'delete') {
+      state.goodsDatasets[heqiKey] = state.goodsDatasets[heqiKey].filter(r => !matchSame(r));
+      state.inquireDatasets[heqiKey] = state.inquireDatasets[heqiKey].filter(r => !matchSame(r));
+      saveGoodsWorkflowState(state);
+      return state;
+    }
+
+    const gList = state.goodsDatasets[heqiKey];
+    const gIdx = gList.findIndex(matchSame);
+    if (record.status === '已領取') {
+      if (gIdx !== -1) gList.splice(gIdx, 1);
+    } else if (gIdx !== -1) {
+      gList[gIdx] = { ...gList[gIdx], ...record };
+    } else {
+      gList.unshift({ ...record });
+    }
+
+    const iqList = state.inquireDatasets[heqiKey];
+    const iqIdx = iqList.findIndex(matchSame);
+    const iqPayload = {
+      year: record.year || '2026',
+      groupName: record.groupName || groupName,
+      creator: record.creator || getOperatorName(),
+      ...record
+    };
+    if (iqIdx !== -1) {
+      iqList[iqIdx] = { ...iqList[iqIdx], ...iqPayload };
+    } else {
+      iqList.unshift(iqPayload);
+    }
+
+    saveGoodsWorkflowState(state);
+    return state;
+  };
+
+  const markGoodsReceivedAcrossWorkflow = async ({ area, unitLabel, name, goodsItem, applyDate, member, charity, embedDate, frameDate, finishDate }) => {
+    const state = await loadGoodsWorkflowState();
+    const heqiPrefix = cleanTrim(String(unitLabel || '').split('/')[0]);
+    const allKeys = Array.from(new Set([
+      ...Object.keys(state.goodsDatasets || {}),
+      ...Object.keys(state.inquireDatasets || {})
+    ]));
+
+    const targetKeys = allKeys.filter(k => {
+      if (heqiPrefix && k.startsWith(heqiPrefix)) return true;
+      if (area && resolveAreaByHeqi(k) === area) return true;
+      return false;
+    });
+
+    const isMatch = (r) => {
+      if (!r || r.status === '已領取') return false;
+      if (r.name !== name || r.goodsItem !== goodsItem) return false;
+      if (applyDate && r.applyDate && r.applyDate !== applyDate) return false;
+      if (member && r.member && r.member !== member) return false;
+      if (charity && r.charity && r.charity !== charity) return false;
+      return true;
+    };
+
+    const nowRec = getNowMsRecord();
+    let updatedAny = false;
+
+    targetKeys.forEach(k => {
+      if (Array.isArray(state.goodsDatasets[k])) {
+        const beforeLen = state.goodsDatasets[k].length;
+        state.goodsDatasets[k] = state.goodsDatasets[k].filter(r => !isMatch(r));
+        if (state.goodsDatasets[k].length !== beforeLen) updatedAny = true;
+      }
+      if (Array.isArray(state.inquireDatasets[k])) {
+        state.inquireDatasets[k].forEach(r => {
+          if (isMatch(r)) {
+            r.status = '已領取';
+            if (embedDate) r.embedDate = embedDate;
+            if (frameDate) r.frameDate = frameDate;
+            if (finishDate) r.finishDate = finishDate;
+            r.updatedAtStr = nowRec.fullMs;
+            r.updatedAtMs = nowRec.ms;
+            updatedAny = true;
+          }
+        });
+      }
+    });
+
+    if (updatedAny) {
+      saveGoodsWorkflowState(state);
+    }
+    return updatedAny;
+  };
+
+  const loadExpensesWorkflowState = async () => {
+    try {
+      const raw = localStorage.getItem(EXPENSES_WORKFLOW_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.expenseDatasets && parsed.reviewDatasets && parsed.remitDatasets && parsed.inquireDatasets) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+
+    const [expData, revData, remData, iqData] = await Promise.all([
+      fetch(jsonUrl('json/expenses_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(jsonUrl('json/review_expenses_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(jsonUrl('json/remit_expenses_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(jsonUrl('json/inquire_expenses_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+
+    const state = {
+      expenseDatasets: (expData && expData.expenseDatasets && typeof expData.expenseDatasets === 'object') ? expData.expenseDatasets : {},
+      reviewDatasets: (revData && revData.reviewDatasets && typeof revData.reviewDatasets === 'object') ? revData.reviewDatasets : {},
+      remitDatasets: (remData && remData.remitDatasets && typeof remData.remitDatasets === 'object') ? remData.remitDatasets : {},
+      inquireDatasets: (iqData && iqData.inquireDatasets && typeof iqData.inquireDatasets === 'object') ? iqData.inquireDatasets : {},
+      expenseItemsByCategory: (iqData && iqData.expenseItemsByCategory && typeof iqData.expenseItemsByCategory === 'object')
+        ? iqData.expenseItemsByCategory
+        : { '活動金': [], '聯誼金': [] }
+    };
+    safeSetStorage(EXPENSES_WORKFLOW_STORAGE_KEY, state);
+    return state;
+  };
+
+  const saveExpensesWorkflowState = (state) => {
+    if (!state || typeof state !== 'object') return;
+    safeSetStorage(EXPENSES_WORKFLOW_STORAGE_KEY, state);
+  };
+
+  const syncExpenseRecordAcrossWorkflow = async (heqiKey, record, stageAction = 'upsert') => {
+    if (!heqiKey || !record) return;
+    const state = await loadExpensesWorkflowState();
+    const groupName = (heqiKey.split(' ')[0] || '').trim();
+
+    ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(dsKey => {
+      if (!Array.isArray(state[dsKey][heqiKey])) state[dsKey][heqiKey] = [];
+    });
+
+    const matchSame = (r) =>
+      (r.id != null && record.id != null && r.id === record.id) ||
+      (r.name === record.name && r.type === record.type && r.applyDate === record.applyDate && Number(r.amount || 0) === Number(record.amount || 0));
+
+    if (stageAction === 'delete') {
+      ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(dsKey => {
+        state[dsKey][heqiKey] = state[dsKey][heqiKey].filter(r => !matchSame(r));
+      });
+      saveExpensesWorkflowState(state);
+      return state;
+    }
+
+    const normalized = {
+      year: record.year || '2026',
+      groupName: record.groupName || groupName,
+      creator: record.creator || getOperatorName(),
+      activityName: record.type === '活動金' ? (record.activityName || record.name || '') : '',
+      personName: record.type === '聯誼金' ? (record.personName || record.name || '') : '',
+      ...record
+    };
+
+    const upsertTo = (list, itemObj) => {
+      const idx = list.findIndex(matchSame);
+      if (idx !== -1) list[idx] = { ...list[idx], ...itemObj };
+      else list.unshift({ ...itemObj });
+    };
+    const removeFrom = (list) => {
+      const idx = list.findIndex(matchSame);
+      if (idx !== -1) list.splice(idx, 1);
+    };
+
+    const st = normalized.status;
+    if (st === '新申請' || st === '待修正') {
+      upsertTo(state.expenseDatasets[heqiKey], normalized);
+      removeFrom(state.reviewDatasets[heqiKey]);
+      removeFrom(state.remitDatasets[heqiKey]);
+      upsertTo(state.inquireDatasets[heqiKey], normalized);
+    } else if (st === '待審核') {
+      removeFrom(state.expenseDatasets[heqiKey]);
+      upsertTo(state.reviewDatasets[heqiKey], normalized);
+      removeFrom(state.remitDatasets[heqiKey]);
+      upsertTo(state.inquireDatasets[heqiKey], normalized);
+    } else if (st === '已核可') {
+      removeFrom(state.expenseDatasets[heqiKey]);
+      removeFrom(state.reviewDatasets[heqiKey]);
+      upsertTo(state.remitDatasets[heqiKey], normalized);
+      upsertTo(state.inquireDatasets[heqiKey], normalized);
+    } else if (st === '已匯款' || st === '已列帳') {
+      removeFrom(state.expenseDatasets[heqiKey]);
+      removeFrom(state.reviewDatasets[heqiKey]);
+      removeFrom(state.remitDatasets[heqiKey]);
+      upsertTo(state.inquireDatasets[heqiKey], normalized);
+    }
+
+    saveExpensesWorkflowState(state);
+    return state;
+  };
+
   window.CTA = Object.assign(window.CTA || {}, {
     ASSET_VERSION, CONFIG, jsonUrl, resolveAreaByHeqi,
+    GOODS_WORKFLOW_STORAGE_KEY, EXPENSES_WORKFLOW_STORAGE_KEY,
+    loadGoodsWorkflowState, saveGoodsWorkflowState, syncGoodsRecordAcrossWorkflow, markGoodsReceivedAcrossWorkflow,
+    loadExpensesWorkflowState, saveExpensesWorkflowState, syncExpenseRecordAcrossWorkflow,
     getCurrentUser, getOperatorName,
     DEFAULT_LDAP_DIRECTORY, mergeLdapDirectory,
     safeSetStorage, createDebouncedStorageSaver,

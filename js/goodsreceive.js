@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
 
     try {
-      const res = await fetch('json/goods_manage_data.json?v=432', { cache: 'no-store' });
+      const res = await fetch('json/goods_manage_data.json?v=433', { cache: 'no-store' });
       if (res && res.ok) {
         const json = await res.json();
         if (json && typeof json === 'object') {
@@ -252,7 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const rData = await fetch('json/goods_receive_data.json?v=432', { cache: 'no-store' })
+    const rData = await fetch('json/goods_receive_data.json?v=433', { cache: 'no-store' })
       .then(res => res.ok ? res.json() : null)
       .catch(() => null);
 
@@ -378,10 +378,23 @@ document.addEventListener("DOMContentLoaded", () => {
       activeReceiveRecord.updatedAtStr = nowRec.fullMs;
       activeReceiveRecord.updatedAtMs = nowRec.ms;
 
+      await window.CTA.markGoodsReceivedAcrossWorkflow({
+        area: targetArea,
+        unitLabel: activeReceiveRecord.unitLabel,
+        name: personName,
+        goodsItem: itemName,
+        applyDate: activeReceiveRecord.applyDate,
+        member: activeReceiveRecord.member,
+        charity: activeReceiveRecord.charity,
+        embedDate: activeReceiveRecord.embedDate,
+        frameDate: activeReceiveRecord.frameDate,
+        finishDate: activeReceiveRecord.finishDate
+      });
+
       saveReceiveToStorage();
       closeReceiveModal();
       renderTable(getPendingReceiveList(activeAreaKey));
-      toast(`已完成「${personName}」的「${itemName}」領取作業，已同步扣減「${targetArea}」所屬中繼倉庫庫存並更新領用量。`);
+      toast(`已完成「${personName}」的「${itemName}」領取作業，並同步更新申請／查詢狀態與中繼倉庫存。`);
     } finally {
       isConfirmingReceive = false;
     }
