@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { $, toast , escapeHtml } = window.CTA;
+  const { $, toast } = window.CTA;
   const money = n => 'NT$ ' + window.CTA.money(n);
   
   const toTimestampMs = (dateStr) => {
@@ -50,8 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
   const reviewDataReady = Promise.all([
-    fetch('json/review_data.json?v=429', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
-    fetch('json/data.json?v=429', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    fetch('json/review_data.json?v=428', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
+    fetch('json/data.json?v=428', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
   ]).then(([revJson, unitList]) => {
     if (revJson && Array.isArray(revJson.heqiList)) {
       heqiData = revJson.heqiList.map(item => ({
@@ -102,15 +102,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tbody.innerHTML = pageData.map(r => `
       <tr>
-        <td>${escapeHtml(r.name)}</td>
-        <td class="center"><span class="status-badge ${r.status}">${escapeHtml(r.statusText)}</span></td>
+        <td>${r.name}</td>
+        <td class="center"><span class="status-badge ${r.status}">${r.statusText}</span></td>
         <td class="center" style="color: #556477;">${r.date || '<span class="blank">—</span>'}</td>
         <td class="num-col">${r.people > 0 ? r.people : '<span class="blank">0</span>'}</td>
         <td class="num-col">${r.teamAmount > 0 ? money(r.teamAmount) : '<span class="blank">NT$ 0</span>'}</td>
         <td class="num-col">${r.groupAmount > 0 ? money(r.groupAmount) : '<span class="blank">NT$ 0</span>'}</td>
         <td class="num-col">${r.amount > 0 ? money(r.amount) : '<span class="blank">NT$ 0</span>'}</td>
         <td class="center">
-          <button type="button" class="btn primary small review-btn" data-id="${r.id}" data-name="${escapeHtml(r.name)}" data-status="${r.status}" data-statustext="${escapeHtml(r.statusText)}">詳細</button>
+          <button type="button" class="btn primary small review-btn" data-id="${r.id}" data-name="${r.name}" data-status="${r.status}" data-statustext="${r.statusText}">詳細</button>
         </td>
       </tr>
     `).join('');
@@ -365,7 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const openMemberDetailModal = (member, ctx) => {
-    $('member-detail-title').textContent = `${ctx.year} 年度｜${ctx.heqiName} - ${ctx.unitLabel}（${escapeHtml(member.name)}）`;
+    $('member-detail-title').textContent = `${ctx.year} 年度｜${ctx.heqiName} - ${ctx.unitLabel}（${member.name}）`;
     const payments = Array.isArray(member.payments) ? member.payments : [];
     const sortedPaymentsHtml = [...payments]
       .sort((a, b) => Number(a.month) - Number(b.month))
@@ -390,14 +390,14 @@ document.addEventListener("DOMContentLoaded", () => {
         <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">和氣名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${ctx.heqiName}</div></div>
         <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">組別名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${ctx.unitLabel}</div></div>
 
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">委員 (委員號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.member || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.name)}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.dharmaName || '—')}</div></div>
+        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">委員 (委員號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.member || '—'}</div></div>
+        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.name}</div></div>
+        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.dharmaName || '—'}</div></div>
         <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.alive || '存'}</div></div>
 
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶委員 (慈誠號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.charity || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.spouseName || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.spouseDharma || '—')}</div></div>
+        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶委員 (慈誠號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.charity || '—'}</div></div>
+        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.spouseName || '—'}</div></div>
+        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.spouseDharma || '—'}</div></div>
         <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.spouseAlive || '—'}</div></div>
       </div>
 
@@ -456,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${idx + 1}</td>
-          <td>${escapeHtml(m.name)}</td>
+          <td>${m.name}</td>
           <td>${m.member || '<span class="blank">—</span>'}</td>
           <td>${m.charity || '<span class="blank">—</span>'}</td>
           <td class="center">${m.paid}</td>

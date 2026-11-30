@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>系統設定｜倉庫管理者設定</title>
-<link rel="stylesheet" href="css/style.css?v=429">
+<link rel="stylesheet" href="css/style.css?v=428">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -116,6 +116,36 @@
   </section>
 </main>
 
+<!-- 操作確認彈窗 -->
+<div class="overlay hidden u-s-9d308759" id="confirm-modal">
+  <div class="modal dialog-modal">
+    <div class="modal-head dialog-head">
+      <h2 id="confirm-modal-title">操作確認</h2>
+      <button type="button" class="x" id="close-confirm" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body" id="confirm-modal-body"></div>
+    <div class="modal-foot dialog-foot">
+      <button type="button" class="btn primary" id="btn-confirm-ok">確定</button>
+      <button type="button" class="btn" id="btn-confirm-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 單一按鈕提示彈窗 -->
+<div class="overlay hidden u-s-d2ba7333" id="alert-modal">
+  <div class="modal dialog-modal">
+    <div class="modal-head dialog-head">
+      <h2>提示訊息</h2>
+      <button type="button" class="x" id="close-alert" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body" id="alert-modal-body">提示訊息</div>
+    <div class="modal-foot dialog-foot">
+      <button type="button" class="btn primary" id="btn-alert-ok">確定</button>
+    </div>
+  </div>
+</div>
+
+
 <!-- 觀看範例：預設範例總表彈窗 -->
 <div class="overlay hidden u-s-9d308759" id="sample-data-modal">
   <div class="modal u-s-9036a277">
@@ -131,9 +161,11 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=429"></script>
-<script src="js/common.js?v=429"></script>
-<script src="js/stockmanager.js?v=429"></script>
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/navbar.js?v=428"></script>
+<script src="js/common.js?v=428"></script>
+<script src="js/stockmanager.js?v=428"></script>
 
 </body>
 </html>

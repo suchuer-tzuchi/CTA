@@ -2667,17 +2667,3 @@ html, body.page-home-body {
 .u-s-3e280fa7 { width: 110px; }
 .u-s-1e7559d6 { padding: 40px; text-align: center; color: #72809c; }
 .u-s-228f5c21 { color: #14264b; margin-top: 0; }
-
-/* === 寬表格橫向捲動漸層陰影提示 === */
-.table-scroll {
-  position: relative;
-}
-.table-scroll.can-scroll-right {
-  box-shadow: inset -10px 0 12px -10px rgba(20, 38, 75, 0.22);
-}
-.table-scroll.can-scroll-left {
-  box-shadow: inset 10px 0 12px -10px rgba(20, 38, 75, 0.22);
-}
-.table-scroll.can-scroll-left.can-scroll-right {
-  box-shadow: inset 10px 0 12px -10px rgba(20, 38, 75, 0.22), inset -10px 0 12px -10px rgba(20, 38, 75, 0.22);
-}

@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>收入管理｜查詢收入明細</title>
-<link rel="stylesheet" href="css/style.css?v=429">
+<link rel="stylesheet" href="css/style.css?v=428">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -163,8 +163,23 @@
 </div>
 
 
-<script src="js/navbar.js?v=429"></script>
-<script src="js/common.js?v=429"></script>
-<script src="js/inquireincome.js?v=429"></script>
+<!-- 查詢條件提示彈窗 -->
+<div class="overlay hidden u-s-f1715561" id="alert-modal">
+  <div class="modal dialog-modal">
+    <div class="modal-head dialog-head">
+      <h2>提示訊息</h2>
+      <button type="button" class="x" id="close-alert" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body" id="alert-modal-body">請選擇「和氣組別」或輸入「快速搜尋」再按搜尋！</div>
+    <div class="modal-foot dialog-foot">
+      <button type="button" class="btn primary" id="btn-alert-ok">確定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="js/navbar.js?v=428"></script>
+<script src="js/common.js?v=428"></script>
+<script src="js/inquireincome.js?v=428"></script>
 </body>
 </html>

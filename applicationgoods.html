@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <title>支出管理｜申請 / 編輯聯誼物資</title>
 <!-- 載入共用 CSS -->
-<link rel="stylesheet" href="css/style.css?v=429">
+<link rel="stylesheet" href="css/style.css?v=428">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -204,6 +204,35 @@
   </div>
 </main>
 
+<!-- 操作確認彈窗（送審確認 / 離開確認 / 刪除確認） -->
+<div class="overlay hidden u-s-f1715561" id="confirm-modal">
+  <div class="modal dialog-modal">
+    <div class="modal-head dialog-head">
+      <h2 id="confirm-modal-title">操作確認</h2>
+      <button type="button" class="x" id="close-confirm" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body" id="confirm-modal-body"></div>
+    <div class="modal-foot dialog-foot">
+      <button type="button" class="btn primary" id="btn-confirm-ok">確定</button>
+      <button type="button" class="btn" id="btn-confirm-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 單一按鈕提示彈窗 -->
+<div class="overlay hidden u-s-f3fe0f5e" id="alert-modal">
+  <div class="modal dialog-modal">
+    <div class="modal-head dialog-head">
+      <h2>提示訊息</h2>
+      <button type="button" class="x" id="close-alert" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body" id="alert-modal-body">欄位填寫不完整！</div>
+    <div class="modal-foot dialog-foot">
+      <button type="button" class="btn primary" id="btn-alert-ok">確定</button>
+    </div>
+  </div>
+</div>
+
 <!-- 聯誼金：查詢委員號或慈誠號時若有多筆符合人員供選擇彈窗 -->
 <div class="overlay hidden u-s-9d308759" id="person-select-modal">
   <div class="modal dialog-modal-wide">
@@ -234,11 +263,13 @@
   </div>
 </div>
 
-<!-- 載入共用頂部選單 (自動生成) -->
-<script src="js/navbar.js?v=429"></script>
-<script src="js/common.js?v=429"></script>
+<div id="toast" class="toast hidden"></div>
 
-<script src="js/applicationgoods.js?v=429"></script>
+<!-- 載入共用頂部選單 (自動生成) -->
+<script src="js/navbar.js?v=428"></script>
+<script src="js/common.js?v=428"></script>
+
+<script src="js/applicationgoods.js?v=428"></script>
 
 </body>
 </html>

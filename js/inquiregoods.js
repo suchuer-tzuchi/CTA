@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { $, cleanTrim, escapeAttr, alert: openAlertModal , escapeHtml } = window.CTA;
+  const { $, cleanTrim, escapeAttr, alert: openAlertModal } = window.CTA;
 
   let inquireDatasets = {};
   let goodsItemOptions = ['生育禮盒', '飛天', '賀匾', '法船'];
@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
       goodsItemOptions.map(name => `<option value="${name}">${name}</option>`).join('');
   };
 
-  const dataReady = fetch('json/inquire_goods_data.json?v=429', { cache: 'no-store' })
+  const dataReady = fetch('json/inquire_goods_data.json?v=428', { cache: 'no-store' })
     .then(res => res.ok ? res.json() : null)
     .then(json => {
       if (json && typeof json === 'object') {
@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const groupName = record.groupName || parts[0] || '';
     const groupCode = parts[1] || '';
 
-    $('detail-modal-title').textContent = `支出管理 / 聯誼物資支出查詢 / ${escapeHtml(record.goodsItem)}明細（${escapeHtml(record.name)}）`;
+    $('detail-modal-title').textContent = `支出管理 / 聯誼物資支出查詢 / ${record.goodsItem}明細（${record.name}）`;
 
     let itemSpecificHtml = '';
     if (record.goodsItem === '生育禮盒') {
@@ -58,11 +58,11 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="claim-grid-4" style="margin-bottom: 0;">
           <div class="claim-field">
             <label>與申請人關係</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.relation || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.relation || '—'}" readonly>
           </div>
           <div class="claim-field">
             <label>子女排行</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.childRank || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.childRank || '—'}" readonly>
           </div>
         </div>
       `;
@@ -71,19 +71,19 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="claim-grid-4" style="margin-bottom: 0;">
           <div class="claim-field">
             <label>與申請人關係</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.relation || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.relation || '—'}" readonly>
           </div>
           <div class="claim-field">
             <label>結婚日期</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.marriageDate || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.marriageDate || '—'}" readonly>
           </div>
           <div class="claim-field">
             <label>新郎姓名</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.groomName || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.groomName || '—'}" readonly>
           </div>
           <div class="claim-field">
             <label>新娘姓名</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.brideName || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.brideName || '—'}" readonly>
           </div>
         </div>
       `;
@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="claim-grid-4">
           <div class="claim-field">
             <label>新居落成日</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.moveDate || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.moveDate || '—'}" readonly>
           </div>
           <div class="claim-field" style="grid-column: span 3;">
             <label>布幔 / 賀詞</label>
@@ -107,15 +107,15 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="claim-grid-4" style="margin-bottom: 0;">
           <div class="claim-field">
             <label>繡字日</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.embedDate || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.embedDate || '—'}" readonly>
           </div>
           <div class="claim-field">
             <label>裱框日</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.frameDate || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.frameDate || '—'}" readonly>
           </div>
           <div class="claim-field">
             <label>完成日</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.finishDate || '—')}" readonly>
+            <input type="text" class="claim-control" value="${record.finishDate || '—'}" readonly>
           </div>
         </div>
       `;
@@ -134,21 +134,21 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="claim-field">
           <label>填表人</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.creator || '蘇2')}" readonly>
+          <input type="text" class="claim-control" value="${record.creator || '蘇2'}" readonly>
         </div>
         <div class="claim-field">
           <label>目前狀態</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.status || '待領取')}" readonly>
+          <input type="text" class="claim-control" value="${record.status || '待領取'}" readonly>
         </div>
         <div class="claim-field">
           <label>作業日期</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.processDate || '—')}" readonly>
+          <input type="text" class="claim-control" value="${record.processDate || '—'}" readonly>
         </div>
       </div>
       <div class="claim-grid-4">
         <div class="claim-field">
           <label>申請日</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.applyDate || '—')}" readonly>
+          <input type="text" class="claim-control" value="${record.applyDate || '—'}" readonly>
         </div>
         <div class="claim-field">
           <label>單據 / 張</label>
@@ -168,23 +168,23 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="claim-grid-5" style="${itemSpecificHtml ? '' : 'margin-bottom: 0;'}">
         <div class="claim-field">
           <label>委員號</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.member || '—')}" readonly>
+          <input type="text" class="claim-control" value="${record.member || '—'}" readonly>
         </div>
         <div class="claim-field">
           <label>慈誠號</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.charity || '—')}" readonly>
+          <input type="text" class="claim-control" value="${record.charity || '—'}" readonly>
         </div>
         <div class="claim-field">
           <label>姓名</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.name || '—')}" readonly>
+          <input type="text" class="claim-control" value="${record.name || '—'}" readonly>
         </div>
         <div class="claim-field">
           <label>法號</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.dharmaName || '—')}" readonly>
+          <input type="text" class="claim-control" value="${record.dharmaName || '—'}" readonly>
         </div>
         <div class="claim-field">
           <label>項目</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.goodsItem || '—')}" readonly>
+          <input type="text" class="claim-control" value="${record.goodsItem || '—'}" readonly>
         </div>
       </div>
       ${itemSpecificHtml}
@@ -253,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <td>${item.processDate || '<span class="blank">—</span>'}</td>
           <td>${item.member || '<span class="blank">—</span>'}</td>
           <td>${item.charity || '<span class="blank">—</span>'}</td>
-          <td class="center"><span class="status-badge ${badgeClass}">${escapeHtml(item.status || '待領取')}</span></td>
+          <td class="center"><span class="status-badge ${badgeClass}">${item.status || '待領取'}</span></td>
           <td class="center"><button type="button" class="btn primary small btn-detail" data-id="${item.id}">詳細</button></td>
         </tr>
       `;
