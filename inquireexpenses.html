@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>支出管理｜活動、聯誼金支出查詢</title>
-<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="stylesheet" href="css/style.css?v=426">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -46,7 +46,7 @@
       </div>
     </div>
 
-    <div class="choice" id="expense-category-choice" style="margin: 0 6px 0 2px; height: 42px;">
+    <div class="choice u-s-2ec04d6e" id="expense-category-choice">
       <label><input type="radio" name="expense-category" value="全部" checked>全部</label>
       <label><input type="radio" name="expense-category" value="活動金">活動金</label>
       <label><input type="radio" name="expense-category" value="聯誼金">聯誼金</label>
@@ -54,39 +54,39 @@
 
     <div class="field">
       <label for="filter-item">項目</label>
-      <select id="filter-item" style="min-width: 150px;">
+      <select id="filter-item" class="u-s-684a19e0">
         <option value="全部" selected>全部</option>
       </select>
     </div>
 
     <div class="field">
       <label for="filter-keyword">快速搜尋</label>
-      <input type="text" id="filter-keyword" class="filter-input" style="width: 210px;" placeholder="姓名 / 委員號 / 慈誠號">
+      <input type="text" id="filter-keyword" class="filter-input u-s-91cadad1" placeholder="姓名 / 委員號 / 慈誠號">
     </div>
 
     <div class="field">
       <label for="filter-activity-date">活動日期</label>
-      <input type="date" id="filter-activity-date" class="filter-input" style="width: 165px;">
+      <input type="date" id="filter-activity-date" class="filter-input u-s-cf115cf0">
     </div>
 
-    <div class="search-actions" style="margin-left: 6px;">
+    <div class="search-actions u-s-6ec01bee">
       <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
       <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
     </div>
   </section>
 
   <!-- 查詢結果列表 -->
-  <section class="panel table-panel" style="margin-top: 15px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;">
-      <div style="font-size: 15px; color: #556477; font-weight: 600;">查詢結果：<span id="result-count-display" style="color: #14264b; font-weight: 700;">0</span> 筆</div>
-      <div style="font-size: 16px; color: #3d5176; font-weight: 600;">合計：<span id="total-amount-display" style="color: #14264b; margin-left: 4px;">0</span></div>
+  <section class="panel table-panel u-s-8ecca844">
+    <div class="u-s-0406515c">
+      <div class="u-s-6b70e610">查詢結果：<span id="result-count-display" class="u-s-4fe49d50">0</span> 筆</div>
+      <div class="u-s-e9b5d500">合計：<span id="total-amount-display" class="u-s-0bb3898c">0</span></div>
     </div>
 
     <div class="table-scroll">
       <table class="detail-table" id="inquire-expense-table">
         <thead>
           <tr>
-            <th class="center" style="width: 60px;">序號</th>
+            <th class="center u-s-902c6d16">序號</th>
             <th>組別</th>
             <th>姓名 / 活動別</th>
             <th>類別</th>
@@ -99,7 +99,7 @@
             <th>關係</th>
             <th class="num-col">金額</th>
             <th class="center">狀態</th>
-            <th class="center" style="width: 80px;">詳細</th>
+            <th class="center u-s-588c2dd8">詳細</th>
           </tr>
         </thead>
         <tbody id="inquire-expense-tbody">
@@ -117,7 +117,7 @@
         <option value="100">100 筆 / 頁</option>
       </select>
       <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" style="display:flex; gap:6px;"></div>
+      <div id="page-numbers" class="u-s-4a5d9a10"></div>
       <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
       <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
     </div>
@@ -127,8 +127,8 @@
 </main>
 
 <!-- 請領單詳細資料彈窗 -->
-<div class="overlay hidden" id="detail-modal" style="z-index: 1280;">
-  <div class="modal" style="width: min(980px, 100%);">
+<div class="overlay hidden u-s-fcb100da" id="detail-modal">
+  <div class="modal u-s-08bbaa2e">
     <div class="modal-head">
       <h2 id="detail-modal-title">支出管理 / 活動、聯誼金支出查詢 / 詳細</h2>
       <button type="button" class="x" id="close-detail">&times;</button>
@@ -141,7 +141,7 @@
 </div>
 
 <!-- 單一按鈕提示彈窗 -->
-<div class="overlay hidden" id="alert-modal" style="z-index: 1350;">
+<div class="overlay hidden u-s-f3fe0f5e" id="alert-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2>提示訊息</h2>
@@ -156,7 +156,7 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="js/navbar.js?v=424"></script>
+<script src="js/navbar.js?v=426"></script>
 <script src="js/common.js?v=412"></script>
 <script src="js/inquireexpenses.js?v=381"></script>
 

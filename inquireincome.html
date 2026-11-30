@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>收入管理｜查詢收入明細</title>
-<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="stylesheet" href="css/style.css?v=426">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -44,7 +44,7 @@
       </div>
     </div>
 
-    <div class="choice" style="margin: 0 6px 0 2px; height: 42px;">
+    <div class="choice u-s-2ec04d6e">
       <label><input type="radio" name="unit" value="全部" checked>全部</label>
       <label><input type="radio" name="unit" value="隊">隊</label>
       <label><input type="radio" name="unit" value="組">組</label>
@@ -52,10 +52,10 @@
 
     <div class="field">
       <label for="filter-member-keyword">快速搜尋</label>
-      <input type="text" id="filter-member-keyword" class="filter-input" style="width: 210px;" placeholder="姓名 / 委員號 / 慈誠號">
+      <input type="text" id="filter-member-keyword" class="filter-input u-s-91cadad1" placeholder="姓名 / 委員號 / 慈誠號">
     </div>
 
-    <div class="search-actions" style="margin-left: 6px;">
+    <div class="search-actions u-s-6ec01bee">
       <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
       <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
     </div>
@@ -67,9 +67,9 @@
     <section class="panel table-panel" aria-label="組別彙總">
       <div class="panel-subhead">
         <div class="panel-subhead-title">組別彙總</div>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="u-s-9f3f2d3d">
           <span class="pill" id="unit-count-pill">查詢結果，0 筆</span>
-          <span class="pill" id="unit-total-pill" style="background:#e8f1ff; color:#0869ed; display:none;">總金額 NT$ 0</span>
+          <span class="pill u-s-fa78d978" id="unit-total-pill">總金額 NT$ 0</span>
         </div>
       </div>
       <div class="table-scroll">
@@ -80,7 +80,7 @@
               <th>互愛協力</th>
               <th class="center">總人數</th>
               <th class="num-col">總額</th>
-              <th class="center" style="width: 80px;">成員</th>
+              <th class="center u-s-588c2dd8">成員</th>
             </tr>
           </thead>
           <tbody id="unit-summary-tbody">
@@ -97,7 +97,7 @@
         <option value="100">100 筆 / 頁</option>
       </select>
       <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+      <div id="page-numbers" class="u-s-3e22b634"></div>
       <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
       <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
     </div>
@@ -109,32 +109,32 @@
 
 
 <!-- 組別會員名單彈窗 (Level 2 彈窗規格) -->
-<div class="overlay hidden" id="unit-detail-modal" style="z-index: 1100;">
-  <div class="modal" style="width: min(1040px, 100%); display: flex; flex-direction: column; max-height: 90vh; padding: 0;">
-    <div class="modal-head" style="padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e1e7f0; background: #fff;">
-      <h2 style="margin:0; font-size:17px; color:#14264b;" id="selected-unit-title">會員繳款明細</h2>
+<div class="overlay hidden u-s-63d3f2c7" id="unit-detail-modal">
+  <div class="modal u-s-5a76b86d">
+    <div class="modal-head u-s-38cdfb3a">
+      <h2 id="selected-unit-title" class="u-s-c11b4007">會員繳款明細</h2>
       <button type="button" class="x" id="close-unit-detail">&times;</button>
     </div>
-    <div class="kpi-row" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: #f8fafc; border-bottom: 1px solid #e1e7f0;">
-      <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap; font-size:14px; color:#556477;">
-        <div>總人數：<strong id="kpi-people" style="color:#14264b; font-size:15px;">0</strong> 人</div>
-        <span style="color:#d9e3f1;">│</span>
-        <div>總額：<strong style="color:#0869ed; font-size:15px;">NT$ <span id="kpi-amount">0</span></strong></div>
+    <div class="kpi-row u-s-5f2cdd56">
+      <div class="u-s-8b9e175a">
+        <div>總人數：<strong id="kpi-people" class="u-s-fbc99d37">0</strong> 人</div>
+        <span class="u-s-b55f138e">│</span>
+        <div>總額：<strong class="u-s-f74630e6">NT$ <span id="kpi-amount">0</span></strong></div>
       </div>
 
     </div>
-    <div class="modal-body" style="padding: 0; overflow-y: auto; flex: 1; background: #fff;">
-      <div class="table-scroll" style="border:none; border-radius:0;">
-        <table class="detail-table" id="member-list-table" style="min-width:680px; width:100%;">
-          <thead style="position: sticky; top: 0; z-index: 10;">
+    <div class="modal-body u-s-8e0895c2">
+      <div class="table-scroll u-s-4310015a">
+        <table class="detail-table u-s-36cc07ac" id="member-list-table">
+          <thead class="u-s-1e33dbd0">
             <tr>
-              <th class="center" style="width: 64px;">序號</th>
+              <th class="center u-s-97bceab5">序號</th>
               <th>名字</th>
               <th>委員號</th>
               <th>慈誠號</th>
               <th class="center">繳交次數</th>
               <th class="num-col">會費金額</th>
-              <th class="center" style="width: 84px;">詳細</th>
+              <th class="center u-s-bdcf9569">詳細</th>
             </tr>
           </thead>
           <tbody id="member-list-tbody">
@@ -142,21 +142,21 @@
         </table>
       </div>
     </div>
-    <div style="padding: 14px 24px; border-top: 1px solid #e1e7f0; background: #f8fafc; display: flex; justify-content: flex-end;">
+    <div class="u-s-443cb7b2">
       <button type="button" class="btn" id="btn-unit-detail-ok">關閉</button>
     </div>
   </div>
 </div>
 
 <!-- 個人詳細繳款明細彈窗 (統一 Level 3 彈窗規格) -->
-<div class="overlay hidden" id="member-detail-modal" style="z-index: 1200;">
-  <div class="modal" style="width: min(880px, 100%); display: flex; flex-direction: column; max-height: 90vh; padding: 0;">
-    <div class="modal-head" style="padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e1e7f0; background: #fff;">
-      <h2 style="margin:0; font-size:17px; color:#14264b;" id="member-detail-title">2026 年度｜會員繳款明細</h2>
+<div class="overlay hidden u-s-2dcc728d" id="member-detail-modal">
+  <div class="modal u-s-18485fd4">
+    <div class="modal-head u-s-2b838428">
+      <h2 id="member-detail-title" class="u-s-c11b4007">2026 年度｜會員繳款明細</h2>
       <button type="button" class="x" id="close-member-detail">&times;</button>
     </div>
-    <div class="modal-body" style="padding: 20px 24px; overflow-y: auto; flex: 1; background: #fff; font-size: 15px;" id="member-detail-body"></div>
-    <div style="padding: 14px 24px; border-top: 1px solid #e1e7f0; background: #f8fafc; display: flex; justify-content: flex-end;">
+    <div class="modal-body u-s-1d8e0d15" id="member-detail-body"></div>
+    <div class="u-s-443cb7b2">
       <button type="button" class="btn" id="btn-member-detail-ok">關閉</button>
     </div>
   </div>
@@ -164,7 +164,7 @@
 
 
 <!-- 查詢條件提示彈窗 -->
-<div class="overlay hidden" id="alert-modal" style="z-index: 1300;">
+<div class="overlay hidden u-s-f1715561" id="alert-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2>提示訊息</h2>
@@ -178,7 +178,7 @@
 </div>
 
 <div id="toast" class="toast hidden"></div>
-<script src="js/navbar.js?v=424"></script>
+<script src="js/navbar.js?v=426"></script>
 <script src="js/common.js?v=412"></script>
 <script src="js/inquireincome.js?v=381"></script>
 </body>

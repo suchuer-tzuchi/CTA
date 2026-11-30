@@ -929,3 +929,106 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dataReady = loadInitialData();
 });
+
+// === 匯款帳戶查詢列「全部帳號」與快捷操作擴充（自 remitbank.html 抽離） ===
+document.addEventListener('DOMContentLoaded', () => {
+  const filterBankInput = document.getElementById('filter-bank-code');
+  const filterKwInput = document.getElementById('filter-account-keyword');
+  const resultPanel = document.getElementById('bank-result-panel');
+  const btnSearch = document.getElementById('btn-search');
+  const btnReset = document.getElementById('btn-reset');
+  const bankModalTbody = document.getElementById('bank-modal-tbody');
+  const bankModalFilter = document.getElementById('bank-modal-filter');
+  const formBankInput = document.getElementById('form-bank-code');
+  const openFilterBankBtn = document.getElementById('btn-open-filter-bank-modal');
+  const openFormBankBtn = document.getElementById('btn-open-form-bank-modal');
+
+  let activeBankPickerTarget = 'filter';
+  if (filterBankInput) filterBankInput.addEventListener('click', () => { activeBankPickerTarget = 'filter'; }, true);
+  if (openFilterBankBtn) openFilterBankBtn.addEventListener('click', () => { activeBankPickerTarget = 'filter'; }, true);
+  if (formBankInput) formBankInput.addEventListener('click', () => { activeBankPickerTarget = 'form'; }, true);
+  if (openFormBankBtn) openFormBankBtn.addEventListener('click', () => { activeBankPickerTarget = 'form'; }, true);
+
+  // 當上方查詢欄開啟銀行選擇彈窗時，於最上方動態補入「全部帳號」選項，並依目前選取狀態顯示「已選擇」
+  if (bankModalTbody) {
+    let isInjectingAllRow = false;
+    const injectAllAccountsOption = () => {
+      if (isInjectingAllRow) return;
+      const existingAllRow = bankModalTbody.querySelector('tr[data-all-accounts="1"]');
+      if (activeBankPickerTarget !== 'filter') {
+        if (existingAllRow) existingAllRow.remove();
+        return;
+      }
+      if (existingAllRow) return;
+      const kw = (bankModalFilter ? bankModalFilter.value : '').trim();
+      if (kw && !'全部帳號'.includes(kw) && !'全部'.includes(kw)) return;
+      isInjectingAllRow = true;
+      try {
+        const currentVal = (filterBankInput ? filterBankInput.value : '').trim();
+        const isSelected = currentVal === '' || currentVal === '全部帳號';
+        const tr = document.createElement('tr');
+        tr.dataset.allAccounts = '1';
+        if (isSelected) tr.classList.add('is-selected');
+        tr.innerHTML = `
+          <td><strong>全部</strong></td>
+          <td>全部帳號</td>
+          <td class="center">${
+            isSelected
+              ? '<button type="button" class="btn primary small" disabled>已選擇</button>'
+              : '<button type="button" class="btn primary small">選擇</button>'
+          }</td>
+        `;
+        const btn = tr.querySelector('button');
+        if (!isSelected && btn) {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (filterBankInput) filterBankInput.value = '全部帳號';
+            const modal = document.getElementById('bank-select-modal');
+            if (modal) modal.classList.add('hidden');
+          });
+        }
+        bankModalTbody.insertBefore(tr, bankModalTbody.firstChild);
+      } finally {
+        isInjectingAllRow = false;
+      }
+    };
+    const obs = new MutationObserver(injectAllAccountsOption);
+    obs.observe(bankModalTbody, { childList: true });
+  }
+
+  // 攔截「查詢」按鈕：若代碼/銀行名稱為「全部帳號」，暫轉為空值給 remitbank.js 查全部，再還原顯示「全部帳號」並展開下方列表
+  if (btnSearch && filterBankInput) {
+    btnSearch.addEventListener('click', () => {
+      const wasAll = filterBankInput.value.trim() === '全部帳號';
+      if (wasAll) filterBankInput.value = '';
+      if (resultPanel) resultPanel.classList.remove('hidden');
+      setTimeout(() => {
+        if (wasAll && filterBankInput.value.trim() === '') {
+          filterBankInput.value = '全部帳號';
+        }
+      }, 0);
+    }, true);
+  }
+
+  if (filterKwInput && btnSearch) {
+    filterKwInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        btnSearch.click();
+      }
+    }, true);
+  }
+
+  // 攔截「清除」按鈕：重設回「全部帳號」並將下方結果區塊恢復空白（隱藏）
+  if (btnReset && filterBankInput) {
+    btnReset.addEventListener('click', () => {
+      setTimeout(() => {
+        filterBankInput.value = '全部帳號';
+        if (filterKwInput) filterKwInput.value = '';
+        if (resultPanel) resultPanel.classList.add('hidden');
+      }, 0);
+    }, true);
+  }
+});

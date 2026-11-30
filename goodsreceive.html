@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <title>支出管理｜聯誼物資領取作業</title>
 <!-- 載入共用 CSS -->
-<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="stylesheet" href="css/style.css?v=426">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -40,7 +40,7 @@
     </div>
     <div class="field">
       <label for="filter-item">項目</label>
-      <select id="filter-item" style="min-width: 150px;">
+      <select id="filter-item" class="u-s-684a19e0">
         <option value="全部" selected>全部</option>
         <option value="飛天">飛天</option>
         <option value="生育禮盒">生育禮盒</option>
@@ -48,19 +48,19 @@
         <option value="法船">法船</option>
       </select>
     </div>
-    <div class="search-actions" style="margin-left: 10px;">
+    <div class="search-actions u-s-214d836b">
       <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
       <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
     </div>
   </section>
 
   <!-- 待領取物資列表 -->
-  <section class="panel table-panel" style="margin-top: 15px;">
+  <section class="panel table-panel u-s-8ecca844">
     <div class="table-scroll">
       <table class="detail-table" id="receive-goods-table">
         <thead>
           <tr>
-            <th class="center" style="width: 60px;">序號</th>
+            <th class="center u-s-902c6d16">序號</th>
             <th>組別</th>
             <th>姓名</th>
             <th>項目</th>
@@ -68,7 +68,7 @@
             <th>作業日</th>
             <th>委員號</th>
             <th>慈誠號</th>
-            <th class="center" style="width: 96px;">是否領取</th>
+            <th class="center u-s-5dfd085e">是否領取</th>
           </tr>
         </thead>
         <tbody id="receive-goods-tbody">
@@ -86,7 +86,7 @@
         <option value="100">100 筆 / 頁</option>
       </select>
       <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+      <div id="page-numbers" class="u-s-3e22b634"></div>
       <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
       <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
     </div>
@@ -97,14 +97,14 @@
 </main>
 
 <!-- 領取作業彈窗 -->
-<div class="overlay hidden" id="receive-modal" role="dialog" aria-modal="true" aria-labelledby="receive-modal-title" style="z-index: 1300;">
+<div class="overlay hidden u-s-f1715561" id="receive-modal" role="dialog" aria-modal="true" aria-labelledby="receive-modal-title">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2 id="receive-modal-title">領取作業</h2>
       <button type="button" class="x" id="close-receive" aria-label="關閉">&times;</button>
     </div>
     <div class="modal-body dialog-body">
-      <p id="receive-modal-message" style="margin: 0;"></p>
+      <p id="receive-modal-message" class="u-s-e2b74ba6"></p>
       <div id="receive-plaque-fields" class="receive-plaque-fields hidden">
         <div class="claim-field">
           <label for="receive-embed-date">繡字日期 <b>*</b></label>
@@ -128,7 +128,7 @@
 </div>
 
 <!-- 單一按鈕提示彈窗 -->
-<div class="overlay hidden" id="alert-modal" style="z-index: 1350;">
+<div class="overlay hidden u-s-f3fe0f5e" id="alert-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2>提示訊息</h2>
@@ -144,7 +144,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <!-- 載入共用頂部選單 (自動生成) -->
-<script src="js/navbar.js?v=424"></script>
+<script src="js/navbar.js?v=426"></script>
 <script src="js/common.js?v=412"></script>
 
 <script src="js/goodsreceive.js?v=364"></script>

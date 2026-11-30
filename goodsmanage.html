@@ -7,29 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>庫存管理｜物資庫存管理</title>
-<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="stylesheet" href="css/style.css?v=426">
 <link rel="icon" href="images/logo.png" type="image/png">
-<style>
-html, body {
-  min-height: 100%;
-  background: linear-gradient(120deg, #f0f5fb, #f9fbff) fixed;
-}
-.page {
-  min-height: calc(100vh - 58px);
-}
-#role-combo-wrap {
-  min-width: 185px;
-  max-width: 100%;
-  transition: width 0.15s ease;
-}
-#role-combo-wrap .filter-input {
-  padding-right: 34px;
-}
-#role-combo-menu {
-  min-width: 100%;
-  width: max-content;
-}
-</style>
 </head>
 <body>
 
@@ -44,11 +23,11 @@ html, body {
     <strong id="crumb-current">物資庫存管理</strong>
   </nav>
 
-  <section class="panel filters" aria-label="作業倉庫切換區" style="margin-bottom: 15px;">
+  <section class="panel filters u-s-b0473a88" aria-label="作業倉庫切換區">
     <div class="field">
       <label for="simulated-role">作業倉庫 <b>*</b></label>
       <div class="combo-select-wrap group-select-auto" id="role-combo-wrap">
-        <input type="text" id="simulated-role" class="filter-input" readonly autocomplete="off" value="本會倉庫" placeholder="請選擇" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="role-combo-menu" style="cursor: pointer; background-color: #ffffff;">
+        <input type="text" id="simulated-role" class="filter-input u-s-6c83185b" readonly autocomplete="off" value="本會倉庫" placeholder="請選擇" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="role-combo-menu">
         <button type="button" class="combo-clear-btn hidden" id="btn-clear-role" aria-hidden="true" tabindex="-1"></button>
         <button type="button" class="combo-arrow-btn" id="btn-toggle-role" title="展開作業倉庫選單" aria-label="展開作業倉庫選單">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -57,13 +36,13 @@ html, body {
       </div>
     </div>
 
-    <div class="search-actions" style="margin-left: 6px;">
+    <div class="search-actions u-s-6ec01bee">
       <button type="button" class="btn primary" id="btn-confirm-role"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>查詢</button>
     </div>
 
     <span class="role-simulator-hint hidden" id="role-simulator-hint"></span>
 
-    <div class="search-actions" style="margin-left: auto;">
+    <div class="search-actions u-s-dc310e06">
       <button type="button" class="btn" id="btn-clean-obsolete-cache">清除全部快取</button>
       <button type="button" class="btn danger" id="btn-clear-all-inventory">清空庫存</button>
       <button type="button" class="btn primary" id="btn-view-sample">觀看範例</button>
@@ -80,7 +59,7 @@ html, body {
   </div>
 
   <!-- ==================== 空白預設提示 ==================== -->
-  <div id="tab-empty-view" class="hidden" style="padding: 60px 20px; text-align: center; color: #6a7994; background: #ffffff; border: 1px solid #e1e7f0; border-radius: 8px;">請由上方選擇「作業倉庫」以載入對應的庫存管理功能。</div>
+  <div id="tab-empty-view" class="hidden u-s-9419811f">請由上方選擇「作業倉庫」以載入對應的庫存管理功能。</div>
 
   <!-- ==================== 分頁一：庫存查詢 ==================== -->
   <div id="tab-query-view" class="hidden">
@@ -100,7 +79,7 @@ html, body {
 
       <div class="field">
         <label for="filter-item">物品 <b>*</b></label>
-        <select id="filter-item" style="min-width: 150px;">
+        <select id="filter-item" class="u-s-684a19e0">
           <option value="" selected disabled>請選擇</option>
           <option value="飛天">飛天</option>
           <option value="生育禮盒">生育禮盒</option>
@@ -111,15 +90,15 @@ html, body {
 
       <div class="field">
         <label for="filter-start-date">起始日 <b>*</b></label>
-        <input type="date" id="filter-start-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="filter-start-date" class="filter-input u-s-ef4a245f">
       </div>
 
       <div class="field">
         <label for="filter-end-date">結束日 <b>*</b></label>
-        <input type="date" id="filter-end-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="filter-end-date" class="filter-input u-s-ef4a245f">
       </div>
 
-      <div class="search-actions" style="margin-left: 6px;">
+      <div class="search-actions u-s-6ec01bee">
         <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
         <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
       </div>
@@ -145,7 +124,7 @@ html, body {
           <table class="detail-table" id="stock-detail-table">
             <thead id="stock-detail-thead">
               <tr>
-                <th class="center" style="width: 68px;">序號</th>
+                <th class="center u-s-f7882570">序號</th>
                 <th class="sortable is-sorted" data-sort="date" aria-sort="descending" title="點擊排序">日期<span class="sort-icon" aria-hidden="true">▼</span></th>
                 <th class="sortable" data-sort="warehouse" aria-sort="none" title="點擊排序">倉庫<span class="sort-icon" aria-hidden="true">⇅</span></th>
                 <th class="num-col sortable" data-sort="inQty" aria-sort="none" title="點擊排序">入庫數量<span class="sort-icon" aria-hidden="true">⇅</span></th>
@@ -169,7 +148,7 @@ html, body {
             <option value="100">100 筆 / 頁</option>
           </select>
           <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-          <div id="page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+          <div id="page-numbers" class="u-s-3e22b634"></div>
           <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
           <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
         </div>
@@ -195,7 +174,7 @@ html, body {
           <table class="detail-table" id="regional-detail-table">
             <thead id="regional-detail-thead">
               <tr>
-                <th class="center" style="width: 68px;">序號</th>
+                <th class="center u-s-f7882570">序號</th>
                 <th class="sortable" data-sort="warehouse" aria-sort="none" title="點擊排序">倉庫<span class="sort-icon" aria-hidden="true">⇅</span></th>
                 <th class="num-col sortable" data-sort="inQty" aria-sort="none" title="點擊排序">入庫數量<span class="sort-icon" aria-hidden="true">⇅</span></th>
                 <th class="num-col sortable" data-sort="receiveQty" aria-sort="none" title="點擊排序">領用量<span class="sort-icon" aria-hidden="true">⇅</span></th>
@@ -235,47 +214,47 @@ html, body {
 
       <div class="field">
         <label for="vendor-query-item">物品 <b>*</b></label>
-        <select id="vendor-query-item" style="min-width: 150px;">
+        <select id="vendor-query-item" class="u-s-684a19e0">
           <option value="全部" selected>全部</option>
         </select>
       </div>
 
       <div class="field">
         <label for="vendor-query-start-date">起始日 <b>*</b></label>
-        <input type="date" id="vendor-query-start-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="vendor-query-start-date" class="filter-input u-s-ef4a245f">
       </div>
 
       <div class="field">
         <label for="vendor-query-end-date">結束日 <b>*</b></label>
-        <input type="date" id="vendor-query-end-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="vendor-query-end-date" class="filter-input u-s-ef4a245f">
       </div>
 
-      <div class="search-actions" style="margin-left: 6px;">
+      <div class="search-actions u-s-6ec01bee">
         <button type="button" class="btn primary" id="btn-vendor-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
         <button type="button" class="btn" id="btn-vendor-query-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
       </div>
     </section>
 
-    <section class="panel claim-form-panel" style="margin-top: 15px;" aria-label="廠商入庫作業">
+    <section class="panel claim-form-panel u-s-8ecca844" aria-label="廠商入庫作業">
       <div class="claim-items-split standalone-split">
         <!-- 左側：廠商入庫紀錄列表 -->
-        <div style="position: relative;">
+        <div class="u-s-d85c4e64">
           <div id="vendor-loading" class="block-loading hidden"><div class="spinner"></div></div>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
-            <div style="font-size: 15px; color: #556477; font-weight: 600;">入庫紀錄：<span id="vendor-count-display" style="color: #14264b; font-weight: 700;">0</span> 筆</div>
+          <div class="u-s-19d369b5">
+            <div class="u-s-6b70e610">入庫紀錄：<span id="vendor-count-display" class="u-s-4fe49d50">0</span> 筆</div>
           </div>
 
           <div class="table-scroll">
             <table class="detail-table" id="vendor-in-table">
               <thead id="vendor-in-thead">
                 <tr>
-                  <th class="center" style="width: 68px;">序號</th>
+                  <th class="center u-s-f7882570">序號</th>
                   <th class="sortable is-sorted" data-sort="date" aria-sort="descending" title="點擊排序">入庫日期<span class="sort-icon" aria-hidden="true">▼</span></th>
                   <th class="sortable" data-sort="warehouse" aria-sort="none" title="點擊排序">入庫倉庫<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="sortable" data-sort="goodsItem" aria-sort="none" title="點擊排序">物品<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="num-col sortable" data-sort="inQty" aria-sort="none" title="點擊排序">入庫數量<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="sortable" data-sort="operator" aria-sort="none" title="點擊排序">入庫人員<span class="sort-icon" aria-hidden="true">⇅</span></th>
-                  <th class="center" style="width: 80px;">編輯</th>
+                  <th class="center u-s-588c2dd8">編輯</th>
                 </tr>
               </thead>
               <tbody id="vendor-in-tbody">
@@ -293,7 +272,7 @@ html, body {
               <option value="100">100 筆 / 頁</option>
             </select>
             <button type="button" class="page-btn disabled" id="vendor-page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-            <div id="vendor-page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+            <div id="vendor-page-numbers" class="u-s-3e22b634"></div>
             <button type="button" class="page-btn" id="vendor-page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
             <span class="page-info">共 <span id="vendor-total-pages">1</span> 頁 / <span id="vendor-total-items">0</span> 筆</span>
           </div>
@@ -328,8 +307,8 @@ html, body {
             <input type="number" id="vendor-qty" class="claim-control" min="1" step="1" placeholder="請輸入數量">
           </div>
 
-          <button type="button" class="btn primary" id="btn-vendor-add" style="width: 100%; height: 42px; font-size: 15px; font-weight: 600;">新增入庫物品</button>
-          <button type="button" class="btn" id="btn-vendor-reset" style="width: 100%; height: 42px; font-size: 15px; font-weight: 600;">清除</button>
+          <button type="button" class="btn primary u-s-662c2d55" id="btn-vendor-add">新增入庫物品</button>
+          <button type="button" class="btn u-s-662c2d55" id="btn-vendor-reset">清除</button>
           <div class="vendor-edit-actions hidden" id="vendor-edit-actions">
             <button type="button" class="btn primary" id="btn-vendor-save">儲存</button>
             <button type="button" class="btn" id="btn-vendor-leave">離開</button>
@@ -358,49 +337,49 @@ html, body {
 
       <div class="field">
         <label for="transfer-query-item">物品 <b>*</b></label>
-        <select id="transfer-query-item" style="min-width: 150px;">
+        <select id="transfer-query-item" class="u-s-684a19e0">
           <option value="全部" selected>全部</option>
         </select>
       </div>
 
       <div class="field">
         <label for="transfer-query-start-date">起始日 <b>*</b></label>
-        <input type="date" id="transfer-query-start-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="transfer-query-start-date" class="filter-input u-s-ef4a245f">
       </div>
 
       <div class="field">
         <label for="transfer-query-end-date">結束日 <b>*</b></label>
-        <input type="date" id="transfer-query-end-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="transfer-query-end-date" class="filter-input u-s-ef4a245f">
       </div>
 
-      <div class="search-actions" style="margin-left: 6px;">
+      <div class="search-actions u-s-6ec01bee">
         <button type="button" class="btn primary" id="btn-transfer-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
         <button type="button" class="btn" id="btn-transfer-query-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
       </div>
     </section>
 
-    <section class="panel claim-form-panel" style="margin-top: 15px;" aria-label="出庫與調貨作業">
+    <section class="panel claim-form-panel u-s-8ecca844" aria-label="出庫與調貨作業">
       <div class="claim-items-split standalone-split">
         <!-- 左側：出庫 / 調貨紀錄列表 -->
-        <div style="position: relative;">
+        <div class="u-s-d85c4e64">
           <div id="transfer-loading" class="block-loading hidden"><div class="spinner"></div></div>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
-            <div style="font-size: 15px; color: #556477; font-weight: 600;">出庫 / 調貨紀錄：<span id="transfer-count-display" style="color: #14264b; font-weight: 700;">0</span> 筆</div>
+          <div class="u-s-19d369b5">
+            <div class="u-s-6b70e610">出庫 / 調貨紀錄：<span id="transfer-count-display" class="u-s-4fe49d50">0</span> 筆</div>
           </div>
 
           <div class="table-scroll">
             <table class="detail-table" id="transfer-out-table">
               <thead id="transfer-out-thead">
                 <tr>
-                  <th class="center" style="width: 68px;">序號</th>
+                  <th class="center u-s-f7882570">序號</th>
                   <th class="sortable is-sorted" data-sort="date" aria-sort="descending" title="點擊排序">出庫日期<span class="sort-icon" aria-hidden="true">▼</span></th>
                   <th class="sortable" data-sort="outWarehouse" aria-sort="none" title="點擊排序">出庫倉庫<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="sortable" data-sort="inWarehouse" aria-sort="none" title="點擊排序">入庫倉庫<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="sortable" data-sort="goodsItem" aria-sort="none" title="點擊排序">物品<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="num-col sortable" data-sort="outQty" aria-sort="none" title="點擊排序">出庫數量<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="sortable" data-sort="operator" aria-sort="none" title="點擊排序">出庫人員<span class="sort-icon" aria-hidden="true">⇅</span></th>
-                  <th class="center" style="width: 80px;">編輯</th>
-                  <th class="center sortable" data-sort="status" aria-sort="none" style="width: 96px;" title="點擊排序">狀態<span class="sort-icon" aria-hidden="true">⇅</span></th>
+                  <th class="center u-s-588c2dd8">編輯</th>
+                  <th class="center sortable u-s-5dfd085e" data-sort="status" aria-sort="none" title="點擊排序">狀態<span class="sort-icon" aria-hidden="true">⇅</span></th>
                 </tr>
               </thead>
               <tbody id="transfer-out-tbody">
@@ -418,7 +397,7 @@ html, body {
               <option value="100">100 筆 / 頁</option>
             </select>
             <button type="button" class="page-btn disabled" id="transfer-page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-            <div id="transfer-page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+            <div id="transfer-page-numbers" class="u-s-3e22b634"></div>
             <button type="button" class="page-btn" id="transfer-page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
             <span class="page-info">共 <span id="transfer-total-pages">1</span> 頁 / <span id="transfer-total-items">0</span> 筆</span>
           </div>
@@ -426,7 +405,7 @@ html, body {
 
         <!-- 右側：新增出庫 / 調貨表單卡片 -->
         <div class="claim-add-box" aria-label="新增出庫或調貨物品">
-          <div class="choice" style="margin: 0; height: 32px;">
+          <div class="choice u-s-5405c12e">
             <label><input type="radio" name="transfer-mode" value="出庫" checked>出庫</label>
             <label><input type="radio" name="transfer-mode" value="調貨">調貨</label>
           </div>
@@ -458,8 +437,8 @@ html, body {
             <input type="number" id="transfer-qty" class="claim-control" min="1" step="1" placeholder="請輸入數量">
           </div>
 
-          <button type="button" class="btn primary" id="btn-transfer-add" style="width: 100%; height: 42px; font-size: 15px; font-weight: 600;">新增出庫物品</button>
-          <button type="button" class="btn" id="btn-transfer-reset" style="width: 100%; height: 42px; font-size: 15px; font-weight: 600;">清除</button>
+          <button type="button" class="btn primary u-s-662c2d55" id="btn-transfer-add">新增出庫物品</button>
+          <button type="button" class="btn u-s-662c2d55" id="btn-transfer-reset">清除</button>
           <div class="vendor-edit-actions hidden" id="transfer-edit-actions">
             <button type="button" class="btn primary" id="btn-transfer-save">儲存</button>
             <button type="button" class="btn" id="btn-transfer-leave">離開</button>
@@ -500,31 +479,31 @@ html, body {
 
       <div class="field">
         <label for="signin-query-item">物品 <b>*</b></label>
-        <select id="signin-query-item" style="min-width: 150px;">
+        <select id="signin-query-item" class="u-s-684a19e0">
           <option value="全部" selected>全部</option>
         </select>
       </div>
 
       <div class="field">
         <label for="signin-query-start-date">起始日 <b>*</b></label>
-        <input type="date" id="signin-query-start-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="signin-query-start-date" class="filter-input u-s-ef4a245f">
       </div>
 
       <div class="field">
         <label for="signin-query-end-date">結束日 <b>*</b></label>
-        <input type="date" id="signin-query-end-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="signin-query-end-date" class="filter-input u-s-ef4a245f">
       </div>
 
-      <div class="search-actions" style="margin-left: 6px;">
+      <div class="search-actions u-s-6ec01bee">
         <button type="button" class="btn primary" id="btn-signin-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
         <button type="button" class="btn" id="btn-signin-query-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
       </div>
     </section>
 
-    <section class="panel table-panel" style="margin-top: 15px;" aria-label="簽收入庫作業">
+    <section class="panel table-panel u-s-8ecca844" aria-label="簽收入庫作業">
       <div id="signin-loading" class="block-loading hidden"><div class="spinner"></div></div>
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
-        <div style="font-size: 15px; color: #556477; font-weight: 600;">簽收紀錄：<span id="signin-count-display" style="color: #14264b; font-weight: 700;">0</span> 筆</div>
+      <div class="u-s-19d369b5">
+        <div class="u-s-6b70e610">簽收紀錄：<span id="signin-count-display" class="u-s-4fe49d50">0</span> 筆</div>
         <span class="pill warning" id="signin-pending-pill">待簽收：0 筆</span>
       </div>
 
@@ -532,14 +511,14 @@ html, body {
         <table class="detail-table" id="sign-in-table">
           <thead id="sign-in-thead">
             <tr>
-              <th class="center" style="width: 68px;">序號</th>
+              <th class="center u-s-f7882570">序號</th>
               <th class="sortable is-sorted" data-sort="date" aria-sort="descending" title="點擊排序">出庫日期<span class="sort-icon" aria-hidden="true">▼</span></th>
               <th class="sortable" data-sort="outWarehouse" aria-sort="none" title="點擊排序">出庫倉庫<span class="sort-icon" aria-hidden="true">⇅</span></th>
               <th class="sortable" data-sort="goodsItem" aria-sort="none" title="點擊排序">物品<span class="sort-icon" aria-hidden="true">⇅</span></th>
               <th class="num-col sortable" data-sort="outQty" aria-sort="none" title="點擊排序">出庫數量<span class="sort-icon" aria-hidden="true">⇅</span></th>
               <th class="sortable" data-sort="inWarehouse" aria-sort="none" title="點擊排序">入庫倉庫<span class="sort-icon" aria-hidden="true">⇅</span></th>
               <th class="sortable" data-sort="operator" aria-sort="none" title="點擊排序">出庫人員<span class="sort-icon" aria-hidden="true">⇅</span></th>
-              <th class="center" style="width: 152px;">簽收</th>
+              <th class="center u-s-94b848b1">簽收</th>
             </tr>
           </thead>
           <tbody id="sign-in-tbody">
@@ -557,7 +536,7 @@ html, body {
           <option value="100">100 筆 / 頁</option>
         </select>
         <button type="button" class="page-btn disabled" id="signin-page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-        <div id="signin-page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+        <div id="signin-page-numbers" class="u-s-3e22b634"></div>
         <button type="button" class="page-btn" id="signin-page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
         <span class="page-info">共 <span id="signin-total-pages">1</span> 頁 / <span id="signin-total-items">0</span> 筆</span>
       </div>
@@ -582,7 +561,7 @@ html, body {
 
       <div class="field">
         <label for="diff-query-item">物品 <b>*</b></label>
-        <select id="diff-query-item" style="min-width: 150px;">
+        <select id="diff-query-item" class="u-s-684a19e0">
           <option value="全部" selected>全部</option>
           <option value="飛天">飛天</option>
           <option value="生育禮盒">生育禮盒</option>
@@ -593,41 +572,41 @@ html, body {
 
       <div class="field">
         <label for="diff-query-start-date">起始日 <b>*</b></label>
-        <input type="date" id="diff-query-start-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="diff-query-start-date" class="filter-input u-s-ef4a245f">
       </div>
 
       <div class="field">
         <label for="diff-query-end-date">結束日 <b>*</b></label>
-        <input type="date" id="diff-query-end-date" class="filter-input" style="width: 170px;">
+        <input type="date" id="diff-query-end-date" class="filter-input u-s-ef4a245f">
       </div>
 
-      <div class="search-actions" style="margin-left: 6px;">
+      <div class="search-actions u-s-6ec01bee">
         <button type="button" class="btn primary" id="btn-diff-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
         <button type="button" class="btn" id="btn-diff-query-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
       </div>
     </section>
 
     <!-- 下方盤差作業面板：左側盤差列表、右側新增盤差原因（僅本會倉庫權限顯示） -->
-    <section class="panel claim-form-panel" style="margin-top: 15px;" aria-label="盤差作業">
+    <section class="panel claim-form-panel u-s-8ecca844" aria-label="盤差作業">
       <div class="claim-items-split standalone-split" id="diff-split-wrap">
         <!-- 左側：盤差紀錄列表 -->
-        <div style="position: relative;">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
-            <div style="font-size: 15px; color: #556477; font-weight: 600;">盤差紀錄：<span id="diff-count-display" style="color: #14264b; font-weight: 700;">0</span> 筆</div>
+        <div class="u-s-d85c4e64">
+          <div class="u-s-19d369b5">
+            <div class="u-s-6b70e610">盤差紀錄：<span id="diff-count-display" class="u-s-4fe49d50">0</span> 筆</div>
           </div>
 
           <div class="table-scroll">
             <table class="detail-table" id="diff-table">
               <thead id="diff-thead">
                 <tr>
-                  <th class="center" style="width: 68px;">序號</th>
+                  <th class="center u-s-f7882570">序號</th>
                   <th class="sortable is-sorted" data-sort="date" aria-sort="descending" title="點擊排序">盤差日期<span class="sort-icon" aria-hidden="true">▼</span></th>
                   <th class="sortable" data-sort="warehouse" aria-sort="none" title="點擊排序">倉庫<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="sortable" data-sort="goodsItem" aria-sort="none" title="點擊排序">物品<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="num-col sortable" data-sort="diffQty" aria-sort="none" title="點擊排序">盤差數量<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="sortable" data-sort="diffReason" aria-sort="none" title="點擊排序">盤差原因<span class="sort-icon" aria-hidden="true">⇅</span></th>
                   <th class="sortable" data-sort="operator" aria-sort="none" title="點擊排序">作業人員<span class="sort-icon" aria-hidden="true">⇅</span></th>
-                  <th class="center" style="width: 80px;">編輯</th>
+                  <th class="center u-s-588c2dd8">編輯</th>
                 </tr>
               </thead>
               <tbody id="diff-tbody">
@@ -645,7 +624,7 @@ html, body {
               <option value="100">100 筆 / 頁</option>
             </select>
             <button type="button" class="page-btn disabled" id="diff-page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-            <div id="diff-page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+            <div id="diff-page-numbers" class="u-s-3e22b634"></div>
             <button type="button" class="page-btn" id="diff-page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
             <span class="page-info">共 <span id="diff-total-pages">1</span> 頁 / <span id="diff-total-items">0</span> 筆</span>
           </div>
@@ -701,8 +680,8 @@ html, body {
             </select>
           </div>
 
-          <button type="button" class="btn primary" id="btn-diff-add" style="width: 100%; height: 42px; font-size: 15px; font-weight: 600;">新增盤差原因</button>
-          <button type="button" class="btn" id="btn-diff-reset" style="width: 100%; height: 42px; font-size: 15px; font-weight: 600;">清除</button>
+          <button type="button" class="btn primary u-s-662c2d55" id="btn-diff-add">新增盤差原因</button>
+          <button type="button" class="btn u-s-662c2d55" id="btn-diff-reset">清除</button>
           <div class="diff-edit-actions hidden" id="diff-edit-actions">
             <button type="button" class="btn primary" id="btn-diff-save">儲存</button>
             <button type="button" class="btn" id="btn-diff-leave">離開</button>
@@ -715,7 +694,7 @@ html, body {
 </main>
 
 <!-- 操作確認彈窗 -->
-<div class="overlay hidden" id="confirm-modal" style="z-index: 1300;">
+<div class="overlay hidden u-s-f1715561" id="confirm-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2 id="confirm-modal-title">操作確認</h2>
@@ -730,7 +709,7 @@ html, body {
 </div>
 
 <!-- 單一按鈕提示彈窗 -->
-<div class="overlay hidden" id="alert-modal" style="z-index: 1350;">
+<div class="overlay hidden u-s-f3fe0f5e" id="alert-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2>提示訊息</h2>
@@ -744,14 +723,14 @@ html, body {
 </div>
 
 <!-- 觀看範例：倉庫庫存預設表彈窗 -->
-<div class="overlay hidden" id="sample-inventory-modal" style="z-index: 1320;">
-  <div class="modal" style="width: min(1160px, 100%); display: flex; flex-direction: column; max-height: 92vh; padding: 0;">
-    <div class="modal-head" style="padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e1e7f0; background: #fff;">
-      <h2 style="margin: 0; font-size: 17px; color: #14264b;">倉庫庫存管理｜預設範例總表（本會 → 中繼 → 作業區）</h2>
+<div class="overlay hidden u-s-9d308759" id="sample-inventory-modal">
+  <div class="modal u-s-559efe4b">
+    <div class="modal-head u-s-38cdfb3a">
+      <h2 class="u-s-c11b4007">倉庫庫存管理｜預設範例總表（本會 → 中繼 → 作業區）</h2>
       <button type="button" class="x" id="close-sample-modal" aria-label="關閉">&times;</button>
     </div>
-    <div class="modal-body" style="padding: 20px 24px; overflow-y: auto; flex: 1; background: #f8fafc;" id="sample-inventory-modal-body"></div>
-    <div class="modal-foot" style="padding: 14px 24px; border-top: 1px solid #e1e7f0; background: #fff; display: flex; justify-content: flex-end; gap: 10px;">
+    <div class="modal-body u-s-9b0e7faf" id="sample-inventory-modal-body"></div>
+    <div class="modal-foot u-s-50c1ec10">
       <button type="button" class="btn primary" id="btn-load-sample-data">套用此範例資料至系統</button>
       <button type="button" class="btn" id="btn-sample-modal-close">關閉</button>
     </div>
@@ -760,7 +739,7 @@ html, body {
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="js/navbar.js?v=424"></script>
+<script src="js/navbar.js?v=426"></script>
 <script src="js/common.js?v=412"></script>
 <script src="js/goodsmanage.js?v=421"></script>
 

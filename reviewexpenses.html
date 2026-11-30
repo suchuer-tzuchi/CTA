@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>支出管理｜活動、聯誼金審核作業</title>
-<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="stylesheet" href="css/style.css?v=426">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -38,29 +38,29 @@
     </div>
     <div class="field">
       <label for="filter-category">類別</label>
-      <select id="filter-category" style="min-width: 130px;">
+      <select id="filter-category" class="u-s-2e9962cd">
         <option value="全部" selected>全部</option>
         <option value="活動金">活動金</option>
         <option value="聯誼金">聯誼金</option>
       </select>
     </div>
-    <div class="search-actions" style="margin-left: 10px;">
+    <div class="search-actions u-s-214d836b">
       <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
       <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
     </div>
   </section>
 
   <!-- 審核列表 -->
-  <section class="panel table-panel" style="margin-top: 15px;">
-    <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 12px;">
-      <div style="font-size: 16px; color: #3d5176; font-weight: 600;">總金額：<span id="total-amount-display" style="color: #14264b; margin-left: 4px;">0</span></div>
+  <section class="panel table-panel u-s-8ecca844">
+    <div class="u-s-61ca4489">
+      <div class="u-s-e9b5d500">總金額：<span id="total-amount-display" class="u-s-0bb3898c">0</span></div>
     </div>
 
     <div class="table-scroll">
       <table class="detail-table" id="review-expense-table">
         <thead>
           <tr>
-            <th class="center" style="width: 60px;">序號</th>
+            <th class="center u-s-902c6d16">序號</th>
             <th>姓名 / 活動別</th>
             <th>類別</th>
             <th>申請日</th>
@@ -71,8 +71,8 @@
             <th class="center">單據</th>
             <th class="center">備註</th>
             <th class="num-col">金額</th>
-            <th class="center" style="width: 80px;">詳細</th>
-            <th class="center" style="width: 96px;"><label class="submit-check-all-label"><input type="checkbox" id="check-all-review" title="全選 / 取消全選" disabled><span>全選</span></label></th>
+            <th class="center u-s-588c2dd8">詳細</th>
+            <th class="center u-s-5dfd085e"><label class="submit-check-all-label"><input type="checkbox" id="check-all-review" title="全選 / 取消全選" disabled><span>全選</span></label></th>
           </tr>
         </thead>
         <tbody id="review-expense-tbody">
@@ -90,14 +90,14 @@
         <option value="100">100 筆 / 頁</option>
       </select>
       <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+      <div id="page-numbers" class="u-s-3e22b634"></div>
       <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
       <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
     </div>
 
     <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
-    <div class="footer hidden" id="list-footer" style="margin-top: 20px;">
+    <div class="footer hidden u-s-194b571d" id="list-footer">
       <button type="button" class="btn btn-reject" id="btn-reject-forms">✕ 不核可</button>
       <button type="button" class="btn primary" id="btn-approve-forms">✓ 核可</button>
     </div>
@@ -105,7 +105,7 @@
 </main>
 
 <!-- 備註檢視彈窗 -->
-<div class="overlay hidden" id="remark-modal" style="z-index: 1320;">
+<div class="overlay hidden u-s-9d308759" id="remark-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2>檢視備註</h2>
@@ -119,8 +119,8 @@
 </div>
 
 <!-- 請領單詳細資料彈窗 -->
-<div class="overlay hidden" id="detail-modal" style="z-index: 1280;">
-  <div class="modal" style="width: min(980px, 100%);">
+<div class="overlay hidden u-s-fcb100da" id="detail-modal">
+  <div class="modal u-s-08bbaa2e">
     <div class="modal-head">
       <h2 id="detail-modal-title">支出管理 / 活動、聯誼金審核作業 / 詳細</h2>
       <button type="button" class="x" id="close-detail">&times;</button>
@@ -135,7 +135,7 @@
 </div>
 
 <!-- 操作確認彈窗 -->
-<div class="overlay hidden" id="confirm-modal" style="z-index: 1350;">
+<div class="overlay hidden u-s-f3fe0f5e" id="confirm-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2 id="confirm-modal-title">操作確認</h2>
@@ -150,7 +150,7 @@
 </div>
 
 <!-- 提示彈窗 -->
-<div class="overlay hidden" id="alert-modal" style="z-index: 1380;">
+<div class="overlay hidden u-s-ddabf769" id="alert-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2>提示訊息</h2>
@@ -165,7 +165,7 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="js/navbar.js?v=424"></script>
+<script src="js/navbar.js?v=426"></script>
 <script src="js/common.js?v=412"></script>
 <script src="js/reviewexpenses.js?v=381"></script>
 

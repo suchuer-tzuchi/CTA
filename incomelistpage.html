@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>收入管理｜收入列帳</title>
-<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="stylesheet" href="css/style.css?v=426">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -42,7 +42,7 @@
         <option value="東">東</option>
       </select>
     </div>
-    <div class="search-actions" style="margin-left: 10px;">
+    <div class="search-actions u-s-214d836b">
       <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
       <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
     </div>
@@ -54,7 +54,7 @@
       <table class="detail-table" id="master-table">
         <thead>
           <tr>
-            <th class="center" style="width: 60px;">序號</th>
+            <th class="center u-s-902c6d16">序號</th>
             <th>作業區</th>
             <th>組別</th>
             <th class="center">狀態</th>
@@ -64,7 +64,7 @@
             <th>匯款帳號</th>
             <th class="center">備註</th>
             <th class="num-col">金額</th>
-            <th class="center" style="width: 140px;">是否列帳</th>
+            <th class="center u-s-14175304">是否列帳</th>
           </tr>
         </thead>
         <tbody id="master-tbody">
@@ -81,7 +81,7 @@
         <option value="100">100 筆 / 頁</option>
       </select>
       <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+      <div id="page-numbers" class="u-s-3e22b634"></div>
       <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
       <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
     </div>
@@ -90,14 +90,14 @@
 </main>
 
 <!-- 操作確認彈窗 -->
-<div class="overlay hidden" id="confirm-modal" style="z-index: 1300;">
-  <div class="modal" style="width: min(420px, 100%);">
-    <div class="modal-head" style="padding: 18px 24px; border-bottom: 1px solid #e1e7f0; display: flex; align-items: center; justify-content: space-between;">
-      <h2 style="margin: 0; font-size: 17px; color: #14264b;" id="confirm-modal-title">操作確認</h2>
+<div class="overlay hidden u-s-f1715561" id="confirm-modal">
+  <div class="modal u-s-7c480f2c">
+    <div class="modal-head u-s-15dc3e33">
+      <h2 id="confirm-modal-title" class="u-s-c11b4007">操作確認</h2>
       <button type="button" class="x" id="close-confirm">&times;</button>
     </div>
-    <div class="modal-body" style="padding: 24px; font-size: 15px; color: #3d5176; line-height: 1.6; text-align: left;" id="confirm-modal-body"></div>
-    <div class="modal-foot" style="padding: 16px 24px; border-top: 1px solid #e1e7f0; background: #f8fafc; display: flex; justify-content: flex-end; gap: 12px;">
+    <div class="modal-body u-s-300819be" id="confirm-modal-body"></div>
+    <div class="modal-foot u-s-173cf8f5">
       <button type="button" class="btn primary" id="btn-confirm-ok">確定</button>
       <button type="button" class="btn" id="btn-confirm-cancel">取消</button>
     </div>
@@ -105,21 +105,21 @@
 </div>
 
 <!-- 備註彈窗 -->
-<div class="overlay hidden" id="remark-modal" style="z-index: 1400;">
-  <div class="modal" style="width: min(420px, 100%);">
-    <div class="modal-head" style="padding: 18px 24px; border-bottom: 1px solid #e1e7f0; display: flex; align-items: center; justify-content: space-between;">
-      <h2 style="margin: 0; font-size: 17px; color: #14264b;">檢視備註</h2>
+<div class="overlay hidden u-s-f5d08ab1" id="remark-modal">
+  <div class="modal u-s-7c480f2c">
+    <div class="modal-head u-s-15dc3e33">
+      <h2 class="u-s-c11b4007">檢視備註</h2>
       <button type="button" class="x" id="close-remark">&times;</button>
     </div>
-    <div class="modal-body" style="padding: 24px; font-size: 15px; color: #3d5176; line-height: 1.6; text-align: left;" id="remark-modal-body"></div>
-    <div class="modal-foot" style="padding: 16px 24px; border-top: 1px solid #e1e7f0; background: #f8fafc; display: flex; justify-content: flex-end; gap: 12px;">
+    <div class="modal-body u-s-300819be" id="remark-modal-body"></div>
+    <div class="modal-foot u-s-173cf8f5">
       <button type="button" class="btn primary" id="btn-remark-ok">關閉</button>
     </div>
   </div>
 </div>
 
 <div id="toast" class="toast hidden"></div>
-<script src="js/navbar.js?v=424"></script>
+<script src="js/navbar.js?v=426"></script>
 <script src="js/common.js?v=412"></script>
 <script src="js/incomelistpage.js?v=347"></script>
 </body>

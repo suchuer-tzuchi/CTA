@@ -7,222 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>系統設定｜作業區倉庫設定</title>
-<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="stylesheet" href="css/style.css?v=426">
 <link rel="icon" href="images/logo.png" type="image/png">
-<style>
-/* === 作業區倉庫設定專屬雙向穿梭框與拖曳樣式（沿用全站設計系統） === */
-html, body {
-  min-height: 100%;
-  background: linear-gradient(120deg, #f0f5fb, #f9fbff) fixed;
-}
-.page {
-  min-height: calc(100vh - 58px);
-}
-#relay-combo-wrap,
-#area-wh-combo-wrap {
-  min-width: 185px;
-  max-width: 100%;
-  transition: width 0.15s ease;
-}
-#relay-combo-menu,
-#area-wh-combo-menu {
-  max-height: 360px;
-}
-.shuttle-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
-  gap: 16px;
-  align-items: stretch;
-  margin-top: 14px;
-}
-.shuttle-box {
-  background: #ffffff;
-  border: 1px solid #d9e3f1;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
-}
-.shuttle-box.is-assigned {
-  border-color: #bfd6f6;
-}
-.shuttle-box.drag-over {
-  border: 2px dashed #0869ed;
-  background: #f0f7ff;
-  box-shadow: 0 0 0 3px rgba(8, 105, 237, 0.12);
-}
-.shuttle-box-head {
-  padding: 12px 16px;
-  background: #f4f8fd;
-  border-bottom: 1px solid #dce6f4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.shuttle-box.is-assigned .shuttle-box-head {
-  background: #e8f1ff;
-  border-bottom-color: #c6dbf8;
-}
-.shuttle-box-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #14264b;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.shuttle-count-pill {
-  font-size: 13px;
-  font-weight: 700;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  color: #334155;
-}
-.shuttle-box.is-assigned .shuttle-count-pill {
-  background: #0869ed;
-  color: #ffffff;
-}
-.shuttle-filter-bar {
-  padding: 10px 12px;
-  background: #fafcff;
-  border-bottom: 1px solid #e5ecf6;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.shuttle-filter-input-wrap {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-}
-.shuttle-filter-input-wrap input {
-  width: 100%;
-  height: 36px;
-  padding: 0 30px 0 12px;
-  font-size: 14px;
-}
-.shuttle-filter-clear {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  border: 0;
-  background: transparent;
-  color: #6c7992;
-  font-size: 16px;
-  line-height: 1;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  cursor: pointer;
-}
-.shuttle-filter-clear:hover {
-  background: #eef2f7;
-  color: #14264b;
-}
-.shuttle-table-wrap {
-  height: 440px;
-  overflow-y: auto;
-  overflow-x: auto;
-  background: #ffffff;
-}
-.shuttle-table {
-  min-width: 0;
-  width: 100%;
-}
-.shuttle-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  background: #eaf1fa;
-  height: 42px;
-  padding: 6px 12px;
-  font-size: 14px;
-}
-.shuttle-table tbody tr {
-  cursor: pointer;
-  user-select: none;
-  transition: background-color 0.12s;
-}
-.shuttle-table tbody tr[draggable="true"]:active {
-  cursor: grabbing;
-}
-.shuttle-table tbody tr.is-checked td {
-  background: #dceeff;
-  font-weight: 600;
-}
-.shuttle-table tbody tr.is-dragging {
-  opacity: 0.45;
-}
-.shuttle-table td {
-  height: 40px;
-  padding: 5px 12px;
-  font-size: 15px;
-}
-.shuttle-drag-handle {
-  color: #94a3b8;
-  font-size: 15px;
-  letter-spacing: -1px;
-  cursor: grab;
-  display: inline-block;
-  padding: 0 2px;
-}
-.shuttle-table tbody tr:hover .shuttle-drag-handle {
-  color: #0869ed;
-}
-.shuttle-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.shuttle-move-btn {
-  width: 64px;
-  height: 38px;
-  padding: 0 8px;
-  font-size: 14px;
-  font-weight: 700;
-  border-radius: 6px;
-}
-.shuttle-hint-text {
-  font-size: 12px;
-  color: #64748b;
-  text-align: center;
-  line-height: 1.4;
-}
-.setupwork-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid #e5ebf5;
-}
-@media (max-width: 960px) {
-  .shuttle-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .shuttle-controls {
-    flex-direction: row;
-    padding: 4px 0;
-  }
-  .shuttle-table-wrap {
-    height: 320px;
-  }
-}
-</style>
 </head>
 <body>
 
@@ -265,18 +51,18 @@ html, body {
       </div>
     </div>
 
-    <div class="search-actions" style="margin-left: 6px;">
+    <div class="search-actions u-s-6ec01bee">
       <button type="button" class="btn primary" id="btn-search"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>查詢</button>
       <button type="button" class="btn" id="btn-reset"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
     </div>
   </section>
 
   <!-- ==================== 下方和氣組隊雙欄配置區 ==================== -->
-  <section class="panel table-panel hidden" id="shuttle-panel" style="margin-top: 15px;" aria-label="作業區倉庫所屬組隊維護">
+  <section class="panel table-panel hidden u-s-8ecca844" id="shuttle-panel" aria-label="作業區倉庫所屬組隊維護">
     <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
     <!-- 橘黃色操作提示橫幅 -->
-    <div class="fellowship-notice-bar" role="status" style="margin-bottom: 14px;">
+    <div class="fellowship-notice-bar u-s-761c6dc3" role="status">
       <span class="fellowship-notice-icon" aria-hidden="true">!</span>
       <span>請將「<span id="notice-warehouse-name"></span>」所屬組隊，從左邊移到右邊表格。 (可用勾選、雙擊或直接拖曳方式移動)</span>
     </div>
@@ -289,7 +75,7 @@ html, body {
             <span>未分配組隊</span>
             <span class="shuttle-count-pill" id="left-count-pill">0 筆</span>
           </div>
-          <span style="font-size: 13px; color: #64748b;" id="left-selected-hint">已勾選 0 筆</span>
+          <span id="left-selected-hint" class="u-s-f7dbe1a3">已勾選 0 筆</span>
         </div>
 
         <div class="shuttle-filter-bar">
@@ -303,9 +89,9 @@ html, body {
           <table class="detail-table shuttle-table" id="left-team-table">
             <thead>
               <tr>
-                <th class="center" style="width: 44px;"><input type="checkbox" class="submit-row-checkbox" id="check-all-left" title="全選 / 取消全選" aria-label="全選未分配組隊"></th>
-                <th style="width: 34px;"></th>
-                <th style="width: 112px;">代碼</th>
+                <th class="center u-s-3cc93563"><input type="checkbox" class="submit-row-checkbox" id="check-all-left" title="全選 / 取消全選" aria-label="全選未分配組隊"></th>
+                <th class="u-s-93d2018e"></th>
+                <th class="u-s-d6f5926c">代碼</th>
                 <th>名稱</th>
               </tr>
             </thead>
@@ -330,7 +116,7 @@ html, body {
             <span><span id="right-warehouse-label">台南</span> 所屬組隊</span>
             <span class="shuttle-count-pill" id="right-count-pill">0 筆</span>
           </div>
-          <span style="font-size: 13px; color: #0657c7; font-weight: 600;" id="right-selected-hint">已勾選 0 筆</span>
+          <span id="right-selected-hint" class="u-s-49dff0e6">已勾選 0 筆</span>
         </div>
 
         <div class="shuttle-filter-bar">
@@ -344,11 +130,11 @@ html, body {
           <table class="detail-table shuttle-table" id="right-team-table">
             <thead>
               <tr>
-                <th class="center" style="width: 44px;"><input type="checkbox" class="submit-row-checkbox" id="check-all-right" title="全選 / 取消全選" aria-label="全選已歸屬組隊"></th>
-                <th style="width: 34px;"></th>
-                <th style="width: 108px;">代碼</th>
+                <th class="center u-s-3cc93563"><input type="checkbox" class="submit-row-checkbox" id="check-all-right" title="全選 / 取消全選" aria-label="全選已歸屬組隊"></th>
+                <th class="u-s-93d2018e"></th>
+                <th class="u-s-c2eb63d9">代碼</th>
                 <th>名稱</th>
-                <th class="center" style="width: 76px;">刪除</th>
+                <th class="center u-s-4b7c9bba">刪除</th>
               </tr>
             </thead>
             <tbody id="right-team-tbody">
@@ -361,17 +147,17 @@ html, body {
 
     <!-- 底部操作按鈕：儲存 / 還原（沿用全站統一按鈕規範） -->
     <div class="setupwork-footer">
-      <div style="font-size: 14px; color: #64748b;" id="dirty-status-hint">目前尚未有未儲存的變更</div>
-      <div style="display: flex; align-items: center; gap: 10px;">
+      <div id="dirty-status-hint" class="u-s-41aec17c">目前尚未有未儲存的變更</div>
+      <div class="u-s-b512c985">
         <button type="button" class="btn" id="btn-reset-warehouse" disabled>還原變更</button>
-        <button type="button" class="btn primary" id="btn-save-warehouse" style="min-width: 96px; height: 38px; font-size: 15px; font-weight: 600;">儲存</button>
+        <button type="button" class="btn primary u-s-50835b62" id="btn-save-warehouse">儲存</button>
       </div>
     </div>
   </section>
 </main>
 
 <!-- 操作確認彈窗 -->
-<div class="overlay hidden" id="confirm-modal" style="z-index: 1320;">
+<div class="overlay hidden u-s-9d308759" id="confirm-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2 id="confirm-modal-title">操作確認</h2>
@@ -386,7 +172,7 @@ html, body {
 </div>
 
 <!-- 單一按鈕提示彈窗 -->
-<div class="overlay hidden" id="alert-modal" style="z-index: 1360;">
+<div class="overlay hidden u-s-d2ba7333" id="alert-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2>提示訊息</h2>
@@ -401,7 +187,7 @@ html, body {
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="js/navbar.js?v=424"></script>
+<script src="js/navbar.js?v=426"></script>
 <script src="js/common.js?v=412"></script>
 <script src="js/setupworkstock.js?v=399"></script>
 

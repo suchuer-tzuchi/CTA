@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <title>支出管理｜申請 / 編輯聯誼物資</title>
 <!-- 載入共用 CSS -->
-<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="stylesheet" href="css/style.css?v=426">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -42,7 +42,7 @@
       </div>
       <div class="field">
         <label for="filter-item">項目</label>
-        <select id="filter-item" style="min-width: 150px;">
+        <select id="filter-item" class="u-s-684a19e0">
           <option value="全部" selected>全部</option>
           <option value="飛天">飛天</option>
           <option value="生育禮盒">生育禮盒</option>
@@ -50,19 +50,19 @@
           <option value="法船">法船</option>
         </select>
       </div>
-      <div class="search-actions" style="margin-left: 10px;">
+      <div class="search-actions u-s-214d836b">
         <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
         <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
       </div>
     </section>
 
     <!-- 資料列表 -->
-    <section class="panel table-panel" style="margin-top: 15px;">
+    <section class="panel table-panel u-s-8ecca844">
       <div class="table-scroll">
         <table class="detail-table" id="goods-table">
           <thead>
             <tr>
-              <th class="center" style="width: 60px;">序號</th>
+              <th class="center u-s-902c6d16">序號</th>
               <th>姓名</th>
               <th>項目</th>
               <th>申請日</th>
@@ -70,7 +70,7 @@
               <th>委員號</th>
               <th>慈誠號</th>
               <th class="center">狀態</th>
-              <th class="center" style="width: 80px;">詳細</th>
+              <th class="center u-s-588c2dd8">詳細</th>
             </tr>
           </thead>
           <tbody id="goods-tbody">
@@ -88,7 +88,7 @@
           <option value="100">100 筆 / 頁</option>
         </select>
         <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-        <div id="page-numbers" style="display:flex; gap:6px; align-items:center;"></div>
+        <div id="page-numbers" class="u-s-3e22b634"></div>
         <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
         <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
       </div>
@@ -96,7 +96,7 @@
       <!-- 表格區塊讀取動畫 (預設隱藏) -->
       <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
-      <div class="footer hidden" id="list-footer" style="margin-top: 20px;">
+      <div class="footer hidden u-s-194b571d" id="list-footer">
         <button type="button" class="btn" id="btn-add-form">新增請領單</button>
       </div>
     </section>
@@ -108,7 +108,7 @@
       <!-- 類別 -->
       <div class="claim-category-bar">
         <span class="claim-category-label">類別：</span>
-        <div class="choice claim-category-choice" style="margin: 0; height: auto;">
+        <div class="choice claim-category-choice u-s-8a6cbcdf">
           <label class="is-disabled"><input type="radio" name="claim-category" value="聯誼金物資" checked disabled>聯誼金物資</label>
         </div>
       </div>
@@ -138,7 +138,7 @@
       </div>
 
       <!-- 第二排：備註 -->
-      <div class="claim-field" style="margin-bottom: 18px;">
+      <div class="claim-field u-s-96ff2721">
         <label for="form-remark">備註</label>
         <input type="text" id="form-remark" class="claim-control" placeholder="請輸入備註...">
       </div>
@@ -157,7 +157,7 @@
             <label for="goods-lookup-id">委員號 / 慈誠號</label>
             <input type="text" id="goods-lookup-id" class="claim-control" placeholder="請輸入編號">
           </div>
-          <button type="button" class="btn primary" id="btn-lookup-member" style="height: 40px; padding: 0 20px; font-size: 15px; font-weight: 600;">查詢</button>
+          <button type="button" class="btn primary u-s-71ad6788" id="btn-lookup-member">查詢</button>
         </div>
 
         <!-- 第三排：姓名 / 法號 / 組別名稱 / 組別代碼 / 項目* -->
@@ -191,7 +191,7 @@
         </div>
 
         <!-- 第四排起：依「項目*」動態切換對應欄位（完全比照圖 2～圖 6） -->
-        <div id="dynamic-item-fields" class="hidden" style="margin-bottom: 6px;"></div>
+        <div id="dynamic-item-fields" class="hidden u-s-1015cafb"></div>
       </div>
 
       <!-- 底部操作按鈕列 -->
@@ -205,7 +205,7 @@
 </main>
 
 <!-- 操作確認彈窗（送審確認 / 離開確認 / 刪除確認） -->
-<div class="overlay hidden" id="confirm-modal" style="z-index: 1300;">
+<div class="overlay hidden u-s-f1715561" id="confirm-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2 id="confirm-modal-title">操作確認</h2>
@@ -220,7 +220,7 @@
 </div>
 
 <!-- 單一按鈕提示彈窗 -->
-<div class="overlay hidden" id="alert-modal" style="z-index: 1350;">
+<div class="overlay hidden u-s-f3fe0f5e" id="alert-modal">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
       <h2>提示訊息</h2>
@@ -234,23 +234,23 @@
 </div>
 
 <!-- 聯誼金：查詢委員號或慈誠號時若有多筆符合人員供選擇彈窗 -->
-<div class="overlay hidden" id="person-select-modal" style="z-index: 1320;">
+<div class="overlay hidden u-s-9d308759" id="person-select-modal">
   <div class="modal dialog-modal-wide">
     <div class="modal-head dialog-head">
       <h2>請選擇人員</h2>
       <button type="button" class="x" id="close-person-select" aria-label="關閉">&times;</button>
     </div>
     <div class="modal-body dialog-body">
-      <div class="table-scroll" style="border-radius: 6px; border: 1px solid #e5ebf5;">
-        <table class="detail-table" id="person-select-table" style="min-width: 0; width: 100%;">
-          <thead style="background: #f5e6d8;">
+      <div class="table-scroll u-s-82188cc8">
+        <table class="detail-table u-s-19e29170" id="person-select-table">
+          <thead class="u-s-3a83bfbc">
             <tr>
-              <th style="color: #3d2c1e; height: 44px; font-size: 15px;">姓名</th>
-              <th style="color: #3d2c1e; height: 44px; font-size: 15px;">法號</th>
-              <th style="color: #3d2c1e; height: 44px; font-size: 15px;">委員號</th>
-              <th style="color: #3d2c1e; height: 44px; font-size: 15px;">慈誠號</th>
-              <th style="color: #3d2c1e; height: 44px; font-size: 15px;">組隊名</th>
-              <th class="center" style="color: #3d2c1e; height: 44px; font-size: 15px; width: 84px;">選用</th>
+              <th class="u-s-9723bc16">姓名</th>
+              <th class="u-s-9723bc16">法號</th>
+              <th class="u-s-9723bc16">委員號</th>
+              <th class="u-s-9723bc16">慈誠號</th>
+              <th class="u-s-9723bc16">組隊名</th>
+              <th class="center u-s-376af63c">選用</th>
             </tr>
           </thead>
           <tbody id="person-select-tbody"></tbody>
@@ -266,7 +266,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <!-- 載入共用頂部選單 (自動生成) -->
-<script src="js/navbar.js?v=424"></script>
+<script src="js/navbar.js?v=426"></script>
 <script src="js/common.js?v=412"></script>
 
 <script src="js/applicationgoods.js?v=381"></script>

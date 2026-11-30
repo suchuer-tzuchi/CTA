@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", function() {
       <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="選單">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
-      <a class="brand-logo" href="index.html" title="慈濟基金會｜返回首頁" style="text-decoration:none;">
+      <a class="brand-logo" href="index.html" title="慈濟基金會｜返回首頁">
         <img src="images/logo.png" alt="慈濟 Logo">
       </a>
       <ul class="main-menu">
@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", function() {
           </ul>
         </li>
         <li class="menu-node">
-          <a class="menu-link" href="#" onclick="alert('已執行登出')">登出</a>
+          <a class="menu-link" id="btn-nav-logout" href="#">登出</a>
         </li>
       </ul>
     </div>
@@ -125,6 +125,14 @@ document.addEventListener("DOMContentLoaded", function() {
   </div>
 </header>`;
   document.body.insertAdjacentHTML('afterbegin', headerHTML);
+
+  const logoutBtn = document.getElementById('btn-nav-logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('已執行登出');
+    });
+  }
 
   // 漢堡選單切換
   const mobileBtn = document.getElementById('mobileMenuBtn');
