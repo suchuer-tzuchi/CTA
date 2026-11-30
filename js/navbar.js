@@ -218,10 +218,12 @@ document.addEventListener("DOMContentLoaded", function() {
   };
   const cleanTrimGlobal = (str) => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+|[\s\u3000\u00A0\u200B-\u200D\uFEFF]+$/g, '');
   const stripLeadingGlobal = (str) => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+/, '');
-  window.CTA = Object.assign(window.CTA || {}, {
-    cleanTrim: cleanTrimGlobal,
-    money: (n) => Number(n || 0).toLocaleString('zh-TW')
-  });
+  if (!window.CTA) {
+    window.CTA = {
+      cleanTrim: cleanTrimGlobal,
+      money: (n) => Number(n || 0).toLocaleString('zh-TW')
+    };
+  }
 
   document.addEventListener('paste', (e) => {
     const el = e.target;

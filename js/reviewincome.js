@@ -262,19 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
 
-  const compareIdAsc = (aVal, bVal) => {
-    const sa = String(aVal || '').trim();
-    const sb = String(bVal || '').trim();
-    if (!sa && !sb) return 0;
-    if (!sa) return 1;
-    if (!sb) return -1;
-    return sa.localeCompare(sb, 'en', { numeric: true });
-  };
-
-  const sortMembersByUnit = (members, unitType) => {
-    const field = unitType === '隊' ? 'charity' : 'member';
-    return [...members].sort((a, b) => compareIdAsc(a[field], b[field]));
-  };
+  const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list, unitType);
 
   const parseUnitLabel = (label) => {
     const unitPattern = new RegExp('^(.+?)\\s*\\(([隊組])\\)$');

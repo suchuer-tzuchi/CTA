@@ -45,18 +45,7 @@ function getHeqiSets(year, heqi) {
 // ==========================================
 const currentPayments = r => (r.payments || []).filter(p => !p.ledgerDate);
 const total = r => currentPayments(r).reduce((sum, p) => sum + p.amount, 0);
-const compareIdAsc = (aVal, bVal) => {
-  const sa = String(aVal || '').trim();
-  const sb = String(bVal || '').trim();
-  if (!sa && !sb) return 0;
-  if (!sa) return 1;
-  if (!sb) return -1;
-  return sa.localeCompare(sb, 'en', { numeric: true });
-};
-const sortRowsByUnit = (rows, unitType) => {
-  const field = unitType === '隊' ? 'charity' : 'member';
-  return [...rows].sort((a, b) => compareIdAsc(a[field], b[field]));
-};
+const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list, unitType);
 
 function getTableState() {
   const heqiSets = getHeqiSets($('year').value, $('heqi').value);
@@ -118,7 +107,7 @@ const dataReady = fetch('json/data.json?v=346', { cache: 'no-store' })
         });
       }
       records[key] = {
-        rows: sortRowsByUnit(rows, item.unit),
+        rows: sortMembersByUnit(rows, item.unit),
         submitted: Boolean(item.submitted)
       };
     });
@@ -305,7 +294,7 @@ function render() {
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
   const isFilterPaid = $('filter-paid-checkbox').checked;
   const activeUnit = activeKey ? activeKey.split('|')[3] : getUnit();
-  const sortedFiltered = sortRowsByUnit(filtered, activeUnit);
+  const sortedFiltered = sortMembersByUnit(filtered, activeUnit);
   const displayData = isFilterPaid ? sortedFiltered.filter(r => total(r) > 0) : sortedFiltered;
 
   const totalPages = Math.max(1, Math.ceil(displayData.length / itemsPerPage));

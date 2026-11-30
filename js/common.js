@@ -744,6 +744,45 @@
     initAllGroupSelectAutoWidth();
   }
 
+
+  // ==================== 九、共用法親編號排序與雙向穿梭框元件 ====================
+  const compareIdAsc = (aVal, bVal) => {
+    const sa = String(aVal || '').trim();
+    const sb = String(bVal || '').trim();
+    if (!sa && !sb) return 0;
+    if (!sa) return 1;
+    if (!sb) return -1;
+    return sa.localeCompare(sb, 'en', { numeric: true });
+  };
+
+  const sortMembersByUnit = (members, unitType) => {
+    const field = unitType === '隊' ? 'charity' : 'member';
+    return [...(Array.isArray(members) ? members : [])].sort((a, b) => compareIdAsc(a[field], b[field]));
+  };
+
+  const bindShuttleDropZone = (boxEl, targetSide, getDragState, onDropCodes) => {
+    if (!boxEl) return;
+    boxEl.addEventListener('dragover', (e) => {
+      const { sourceSide } = getDragState();
+      if (!sourceSide || sourceSide === targetSide) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      boxEl.classList.add('drag-over');
+    });
+    boxEl.addEventListener('dragleave', (e) => {
+      if (!boxEl.contains(e.relatedTarget)) {
+        boxEl.classList.remove('drag-over');
+      }
+    });
+    boxEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      boxEl.classList.remove('drag-over');
+      const { sourceSide, codes } = getDragState();
+      if (!sourceSide || sourceSide === targetSide || !codes || codes.length === 0) return;
+      onDropCodes(codes);
+    });
+  };
+
   window.CTA = Object.assign(window.CTA || {}, {
     $, cleanTrim, stripLeadingSpace, money, escapeAttr,
     toHyphenDate, toSlashDate, getTodayDates, getNowMsRecord, syncRecordedFloorMs, parseTimestampMs, getRecordTimeMs,
@@ -753,6 +792,7 @@
     bindFormLeaveGuard,
     openPersonSelectModal, closePersonSelectModal, lookupMemberByCode,
     sortByApplyDateDesc,
-    clearAllCtaStorage
+    clearAllCtaStorage,
+    compareIdAsc, sortMembersByUnit, bindShuttleDropZone
   });
 })();

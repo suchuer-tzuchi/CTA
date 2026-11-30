@@ -150,19 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $('btn-member-detail-ok').addEventListener('click', closeMemberDetail);
   window.CTA.registerModalEsc('member-detail-modal', closeMemberDetail);
 
-  const compareIdAsc = (aVal, bVal) => {
-    const sa = String(aVal || '').trim();
-    const sb = String(bVal || '').trim();
-    if (!sa && !sb) return 0;
-    if (!sa) return 1;
-    if (!sb) return -1;
-    return sa.localeCompare(sb, 'en', { numeric: true });
-  };
-
-  const sortMembersByUnit = (members, unitType) => {
-    const field = unitType === '隊' ? 'charity' : 'member';
-    return [...members].sort((a, b) => compareIdAsc(a[field], b[field]));
-  };
+  const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list, unitType);
 
   const calcMemberStats = (m) => {
     const payments = Array.isArray(m.payments) ? m.payments : [];

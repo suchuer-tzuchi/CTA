@@ -40,10 +40,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!loaded) {
       try {
-        const res = await fetch('json/setup_work_data.json?v=374', { cache: 'no-store' });
-        if (res && res.ok) {
-          loaded = await res.json();
-        }
+        const [sharedRes, res] = await Promise.all([
+          fetch('json/shared_master.json?v=427', { cache: 'no-store' }),
+          fetch('json/setup_work_data.json?v=427', { cache: 'no-store' })
+        ]);
+        const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
+        const pageJson = (res && res.ok) ? await res.json() : {};
+        loaded = Object.assign({}, sharedJson, pageJson);
       } catch (err) {
         console.error('讀取 setup_work_data.json 失敗：', err);
       }
@@ -356,35 +359,9 @@ document.addEventListener("DOMContentLoaded", () => {
     moveCodesToLeft(Array.from(rightCheckedCodes));
   });
 
-  // 拖曳放置區綁定（左拖到右、右拖到左）
-  const bindDropZone = (boxEl, targetSide) => {
-    boxEl.addEventListener('dragover', (e) => {
-      if (!dragSourceSide || dragSourceSide === targetSide) return;
-      e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-      boxEl.classList.add('drag-over');
-    });
-
-    boxEl.addEventListener('dragleave', (e) => {
-      if (!boxEl.contains(e.relatedTarget)) {
-        boxEl.classList.remove('drag-over');
-      }
-    });
-
-    boxEl.addEventListener('drop', (e) => {
-      e.preventDefault();
-      boxEl.classList.remove('drag-over');
-      if (!dragSourceSide || dragSourceSide === targetSide || draggedCodes.length === 0) return;
-      if (targetSide === 'right') {
-        moveCodesToRight(draggedCodes);
-      } else {
-        moveCodesToLeft(draggedCodes);
-      }
-    });
-  };
-
-  bindDropZone($('right-shuttle-box'), 'right');
-  bindDropZone($('left-shuttle-box'), 'left');
+    const getDragState = () => ({ sourceSide: dragSourceSide, codes: draggedCodes });
+  window.CTA.bindShuttleDropZone($('right-shuttle-box'), 'right', getDragState, moveCodesToRight);
+  window.CTA.bindShuttleDropZone($('left-shuttle-box'), 'left', getDragState, moveCodesToLeft);
 
   // 左右篩選框（左側自動轉大寫英文，並提供一鍵清除鈕）
   $('left-filter-input').addEventListener('input', (e) => {

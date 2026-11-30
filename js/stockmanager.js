@@ -214,10 +214,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const loadInitialData = async () => {
     let baseData = null;
     try {
-      const res = await fetch('json/stock_manager_data.json?v=410', { cache: 'no-store' });
-      if (res && res.ok) {
-        baseData = await res.json();
-      }
+      const [sharedRes, res] = await Promise.all([
+        fetch('json/shared_master.json?v=427', { cache: 'no-store' }),
+        fetch('json/stock_manager_data.json?v=427', { cache: 'no-store' })
+      ]);
+      const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
+      const pageJson = (res && res.ok) ? await res.json() : {};
+      baseData = Object.assign({}, sharedJson, pageJson);
     } catch (err) {
       console.error('讀取 stock_manager_data.json 失敗：', err);
     }
@@ -477,9 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==================== 清空名單 & 觀看範例 / 套用範例 ====================
   const fetchFreshStockManagerJson = async () => {
-    const res = await fetch('json/stock_manager_data.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!res || !res.ok) throw new Error('無法讀取 stock_manager_data.json');
-    return await res.json();
+    const [sharedRes, res] = await Promise.all([fetch('json/shared_master.json?v=' + Date.now(), { cache: 'no-store' }), fetch('json/stock_manager_data.json?v=' + Date.now(), { cache: 'no-store' })]); if (!res || !res.ok) throw new Error('無法讀取 stock_manager_data.json'); const sObj = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {}; const pObj = await res.json(); return Object.assign({}, sObj, pObj);
   };
 
   $('btn-clear-all-sample').addEventListener('click', () => {
