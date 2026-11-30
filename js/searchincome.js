@@ -427,13 +427,26 @@ window.CTA.registerModalEsc('overlay',hideModal);
 document.addEventListener('click',() =>{
 document.querySelectorAll('.elegant-select-options').forEach(el => el.classList.add('hidden'));
 });
+['heqi','xieli'].forEach(id =>{
+if($(id)) $(id).onchange =(e) => e.target.classList.remove('highlight-error');
+});
 $('search').onclick = async() =>{
 await dataReady;
+$('heqi').classList.remove('highlight-error');
+$('xieli').classList.remove('highlight-error');
+if(!$('heqi').value && !$('xieli').value){
+$('heqi').classList.add('highlight-error');
+$('xieli').classList.add('highlight-error');
+window.CTA.alert('請先選擇「合心和氣」與「互愛協力」！',() => $('heqi').focus());
+return;
+}
 if(!$('heqi').value){
+$('heqi').classList.add('highlight-error');
 window.CTA.alert('請先選擇「合心和氣」！',() => $('heqi').focus());
 return;
 }
 if(!$('xieli').value){
+$('xieli').classList.add('highlight-error');
 window.CTA.alert('請先選擇「互愛協力」！',() => $('xieli').focus());
 return;
 }
@@ -448,6 +461,8 @@ $('reset').onclick =() =>{
 $('year').value = '2026';
 $('heqi').value = '';
 $('xieli').value = '';
+$('heqi').classList.remove('highlight-error');
+$('xieli').classList.remove('highlight-error');
 document.querySelector('input[name="unit"][value="隊"]').checked = true;
 $('filter-paid-checkbox').checked = false;
 activeKey = '';
@@ -457,7 +472,9 @@ render();
 };
 $('total').onclick = async() =>{
 await dataReady;
+$('heqi').classList.remove('highlight-error');
 if(!$('heqi').value){
+$('heqi').classList.add('highlight-error');
 window.CTA.alert('請先選擇「合心和氣」！',() => $('heqi').focus());
 return;
 }
