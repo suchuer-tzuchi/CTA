@@ -23,8 +23,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let heqiOptions = [];
 
   const dataReady = Promise.all([
-    fetch('json/goods_data.json?v=431', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
-    fetch('json/member_master.json?v=431', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    fetch('json/goods_data.json?v=432', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
+    fetch('json/member_master.json?v=432', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
   ]).then(([gData, masterData]) => {
     if (gData && typeof gData === 'object') {
       goodsDatasets = gData.goodsDatasets && typeof gData.goodsDatasets === 'object' ? gData.goodsDatasets : {};
@@ -94,7 +94,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const pageData = currentGoodsRecords.slice(startIndex, startIndex + itemsPerPage);
     pager.render(currentGoodsRecords.length, totalPages, currentPage);
 
-    tbody.innerHTML = pageData.map((item, idx) => `
+    const resolvedArea = window.CTA.resolveAreaByHeqi(activeHeqiKey);
+    tbody.innerHTML = pageData.map((item, idx) => {
+      const receiveUrl = `goodsreceive.html?area=${encodeURIComponent(resolvedArea)}&item=${encodeURIComponent(item.goodsItem || '全部')}`;
+      return `
       <tr>
         <td class="center">${startIndex + idx + 1}</td>
         <td>${item.name}</td>
@@ -103,10 +106,40 @@ document.addEventListener("DOMContentLoaded", () => {
         <td>${item.processDate}</td>
         <td>${item.member || '<span class="blank">—</span>'}</td>
         <td>${item.charity || '<span class="blank">—</span>'}</td>
-        <td class="center"><span class="status-badge pending">待領取</span></td>
+        <td class="center"><a href="${receiveUrl}" class="status-badge pending btn-receive-link" data-id="${item.id}" data-area="${window.CTA.escapeAttr(resolvedArea)}" title="點擊前往聯誼物資領取作業">待領取</a></td>
         <td class="center"><button type="button" class="btn primary small btn-detail" data-id="${item.id}">詳細</button></td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
+
+    tbody.querySelectorAll('.btn-receive-link').forEach(link => {
+      link.addEventListener('click', () => {
+        const id = Number(link.dataset.id);
+        const area = link.dataset.area || resolvedArea;
+        const list = goodsDatasets[activeHeqiKey] || [];
+        const record = list.find(r => r.id === id);
+        if (record) {
+          try {
+            const heqiTitle = (activeHeqiKey.split(' ')[0] || '').trim();
+            sessionStorage.setItem('cta_goodsreceive_sync', JSON.stringify({
+              area,
+              record: {
+                unitLabel: heqiTitle ? `${heqiTitle} / 仁愛互愛 仁中協力` : '仁德和氣 / 仁愛互愛 仁中協力',
+                name: record.name || '',
+                goodsItem: record.goodsItem || '',
+                applyDate: record.applyDate || '',
+                processDate: record.processDate || '',
+                member: record.member || '',
+                charity: record.charity || '',
+                embedDate: record.embedDate || '',
+                frameDate: record.frameDate || '',
+                finishDate: record.finishDate || ''
+              }
+            }));
+          } catch (_) {}
+        }
+      });
+    });
 
     tbody.querySelectorAll('.btn-detail').forEach(btn => {
       btn.addEventListener('click', (e) => {

@@ -1196,7 +1196,7 @@
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '431';
+  const ASSET_VERSION = '432';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1289,8 +1289,39 @@
     return { schedule, flush };
   };
 
+    const resolveAreaByHeqi = (heqiStr) => {
+    const cleaned = cleanTrim(heqiStr);
+    if (!cleaned) return '';
+    const codeMatch = cleaned.match(/\b([A-Z]{2,4}\d{2})\b/);
+    const code = codeMatch ? codeMatch[1] : '';
+    const prefixMap = {
+      'ETE': '台南',
+      'DTD': '高雄',
+      'NTN': '台北',
+      'NTO': '台北',
+      'TTW': '台北',
+      'TXG': '台中',
+      'HUN': '花蓮',
+      'ILN': '宜蘭',
+      'HTE': '高雄',
+      'ATA': '花蓮',
+      'ATB': '台東'
+    };
+    if (code) {
+      const prefix = code.replace(/\d+$/, '');
+      if (prefixMap[prefix]) return prefixMap[prefix];
+    }
+    if (/仁德|永康|學甲|安南|新營|佳里|麻豆|善化|歸仁|台南/.test(cleaned)) return '台南';
+    if (/三民|鳳山|岡山|左營|前鎮|苓雅|鼓山|小港|高雄/.test(cleaned)) return '高雄';
+    if (/三峽|板橋|雙和|永和|中和|萬華|內湖|信義|台北|大安|蘆洲/.test(cleaned)) return '台北';
+    if (/大里|豐原|大甲|清水|太平|霧峰|台中/.test(cleaned)) return '台中';
+    if (/花蓮|吉安|玉里/.test(cleaned)) return '花蓮';
+    if (/宜蘭|羅東/.test(cleaned)) return '宜蘭';
+    return '台南';
+  };
+
   window.CTA = Object.assign(window.CTA || {}, {
-    ASSET_VERSION, CONFIG, jsonUrl,
+    ASSET_VERSION, CONFIG, jsonUrl, resolveAreaByHeqi,
     getCurrentUser, getOperatorName,
     DEFAULT_LDAP_DIRECTORY, mergeLdapDirectory,
     safeSetStorage, createDebouncedStorageSaver,

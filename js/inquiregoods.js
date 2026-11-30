@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
       goodsItemOptions.map(name => `<option value="${name}">${name}</option>`).join('');
   };
 
-  const dataReady = fetch('json/inquire_goods_data.json?v=431', { cache: 'no-store' })
+  const dataReady = fetch('json/inquire_goods_data.json?v=432', { cache: 'no-store' })
     .then(res => res.ok ? res.json() : null)
     .then(json => {
       if (json && typeof json === 'object') {
@@ -242,7 +242,12 @@ document.addEventListener("DOMContentLoaded", () => {
     pager.render(currentRenderedRecords.length, totalPages, currentPage);
 
     tbody.innerHTML = pageData.map((item, idx) => {
-      const badgeClass = item.status === '已領取' ? 'approved' : 'pending';
+      const isReceived = item.status === '已領取';
+      const resolvedArea = window.CTA.resolveAreaByHeqi(item._heqiKey || item.groupName || activeHeqiKey);
+      const receiveUrl = `goodsreceive.html?area=${encodeURIComponent(resolvedArea)}&item=${encodeURIComponent(item.goodsItem || '全部')}`;
+      const statusHtml = isReceived
+        ? `<span class="status-badge approved">已領取</span>`
+        : `<a href="${receiveUrl}" class="status-badge pending btn-receive-link" data-id="${item.id}" data-area="${escapeAttr(resolvedArea)}" title="點擊前往聯誼物資領取作業">${escapeHtml(item.status || '待領取')}</a>`;
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
@@ -253,11 +258,39 @@ document.addEventListener("DOMContentLoaded", () => {
           <td>${item.processDate || '<span class="blank">—</span>'}</td>
           <td>${item.member || '<span class="blank">—</span>'}</td>
           <td>${item.charity || '<span class="blank">—</span>'}</td>
-          <td class="center"><span class="status-badge ${badgeClass}">${escapeHtml(item.status || '待領取')}</span></td>
+          <td class="center">${statusHtml}</td>
           <td class="center"><button type="button" class="btn primary small btn-detail" data-id="${item.id}">詳細</button></td>
         </tr>
       `;
     }).join('');
+
+    tbody.querySelectorAll('.btn-receive-link').forEach(link => {
+      link.addEventListener('click', () => {
+        const id = Number(link.dataset.id);
+        const area = link.dataset.area || '台南';
+        const record = currentRenderedRecords.find(r => r.id === id);
+        if (record) {
+          try {
+            const heqiTitle = (record.groupName || '').trim();
+            sessionStorage.setItem('cta_goodsreceive_sync', JSON.stringify({
+              area,
+              record: {
+                unitLabel: heqiTitle ? `${heqiTitle} / 仁愛互愛 仁中協力` : '仁德和氣 / 仁愛互愛 仁中協力',
+                name: record.name || '',
+                goodsItem: record.goodsItem || '',
+                applyDate: record.applyDate || '',
+                processDate: record.processDate || '',
+                member: record.member || '',
+                charity: record.charity || '',
+                embedDate: record.embedDate || '',
+                frameDate: record.frameDate || '',
+                finishDate: record.finishDate || ''
+              }
+            }));
+          } catch (_) {}
+        }
+      });
+    });
 
     tbody.querySelectorAll('.btn-detail').forEach(btn => {
       btn.addEventListener('click', (e) => {

@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
 
     try {
-      const res = await fetch('json/goods_manage_data.json?v=431', { cache: 'no-store' });
+      const res = await fetch('json/goods_manage_data.json?v=432', { cache: 'no-store' });
       if (res && res.ok) {
         const json = await res.json();
         if (json && typeof json === 'object') {
@@ -252,7 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const rData = await fetch('json/goods_receive_data.json?v=431', { cache: 'no-store' })
+    const rData = await fetch('json/goods_receive_data.json?v=432', { cache: 'no-store' })
       .then(res => res.ok ? res.json() : null)
       .catch(() => null);
 
@@ -495,6 +495,68 @@ document.addEventListener("DOMContentLoaded", () => {
     currentReceiveRecords = [];
     pager.setPage(1);
     pager.render(0, 1, 1);
+    if (window.location.search && window.history && window.history.replaceState) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
     $('receive-goods-tbody').innerHTML = `<tr><td colspan="9" class="empty">請選擇條件搜尋</td></tr>`;
+  });
+
+  // 支援從「申請 / 編輯聯誼物資」或「聯誼物資支出查詢」點擊「待領取」跳轉過來並自動帶入作業區與項目搜尋
+  dataReady.then(() => {
+    try {
+      const syncRaw = sessionStorage.getItem('cta_goodsreceive_sync');
+      if (syncRaw) {
+        const syncObj = JSON.parse(syncRaw);
+        sessionStorage.removeItem('cta_goodsreceive_sync');
+        if (syncObj && syncObj.area && syncObj.record) {
+          const targetArea = syncObj.area;
+          if (!Array.isArray(receiveDatasets[targetArea])) {
+            receiveDatasets[targetArea] = [];
+            if (!areaOptions.includes(targetArea)) areaOptions.push(targetArea);
+          }
+          const rec = syncObj.record;
+          const exists = receiveDatasets[targetArea].some(r =>
+            !r.received &&
+            r.name === rec.name &&
+            r.goodsItem === rec.goodsItem &&
+            r.applyDate === rec.applyDate &&
+            (r.member || '') === (rec.member || '')
+          );
+          if (!exists) {
+            const maxId = Object.values(receiveDatasets).flat().reduce((m, r) => Math.max(m, Number(r.id || 0)), 0);
+            const nowRec = window.CTA.getNowMsRecord();
+            receiveDatasets[targetArea].unshift({
+              id: maxId + 1,
+              ...rec,
+              received: false,
+              createdAtStr: nowRec.fullMs,
+              createdAtMs: nowRec.ms,
+              updatedAtStr: nowRec.fullMs,
+              updatedAtMs: nowRec.ms
+            });
+            saveReceiveToStorage();
+          }
+        }
+      }
+    } catch (_) {}
+
+    const params = new URLSearchParams(window.location.search);
+    const paramArea = cleanTrim(params.get('area') || '');
+    const paramItem = cleanTrim(params.get('item') || '');
+    if (paramArea) {
+      const matchedArea = window.CTA.resolveOptionKey(paramArea, areaOptions) || paramArea;
+      if (!areaOptions.includes(matchedArea)) {
+        areaOptions.push(matchedArea);
+        receiveDatasets[matchedArea] = receiveDatasets[matchedArea] || [];
+      }
+      areaCombo.setValue(matchedArea);
+      const itemSel = $('filter-item');
+      if (paramItem && Array.from(itemSel.options).some(o => o.value === paramItem)) {
+        itemSel.value = paramItem;
+      } else {
+        itemSel.value = '全部';
+      }
+      executeSearch();
+    }
   });
 });
