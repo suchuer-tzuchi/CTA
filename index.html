@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>首頁｜慈濟委員暨慈誠聯誼會</title>
+<link rel="stylesheet" href="css/style.css?v=384">
+<link rel="icon" href="images/logo.png" type="image/png">
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #edf1f6;
+}
+
+/* ==================== 1. Banner 區塊 ==================== */
+.home-banner {
+  width: 100%;
+  min-height: 520px;
+  background: linear-gradient(180deg, #1d86e5 0%, #58b4f3 58%, #9be0ff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+}
+.home-banner-box {
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  padding: 18px 40px;
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ==================== 2. 關於區塊 ==================== */
+.home-about {
+  width: 100%;
+  background: #f0f3f7;
+  padding: 72px 24px 80px;
+}
+.home-about-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.home-section-heading {
+  margin: 0 0 28px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333333;
+  letter-spacing: 2px;
+}
+.home-about-text {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 2;
+  color: #3d4856;
+  text-align: left;
+}
+
+/* ==================== 3. 聯絡我們區塊 ==================== */
+.home-contact {
+  width: 100%;
+  background: #dce1e8;
+  padding: 68px 24px 84px;
+}
+.home-contact-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.home-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+.contact-card {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.contact-card-head {
+  background: #595757;
+  color: #ffffff;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  padding: 18px 12px;
+}
+.contact-card-row {
+  padding: 15px 14px;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #333333;
+  border-top: 1px solid #eeeeee;
+}
+.contact-card-row:first-of-type {
+  border-top: none;
+}
+
+@media (max-width: 960px) {
+  .home-contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .home-banner {
+    min-height: 360px;
+  }
+  .home-banner-box {
+    font-size: 24px;
+    padding: 14px 24px;
+  }
+  .home-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>
+</head>
+<body>
+
+<main>
+  <!-- 1. Banner -->
+  <section class="home-banner" aria-label="慈濟委員暨慈誠聯誼會">
+    <div class="home-banner-box">慈濟委員暨慈誠聯誼會</div>
+  </section>
+
+  <!-- 2. 關於 -->
+  <section class="home-about" aria-label="關於">
+    <div class="home-about-inner">
+      <h2 class="home-section-heading">- 關於 -</h2>
+      <p class="home-about-text">
+        慈濟委員、慈誠組織為一清淨修行之法親菩薩團體，彼此以智慧相結合、以愛心相扶持，攜手同心力行菩提善道，戮力於「傳承靜思法脈」與「弘揚慈濟宗門」。為使慈濟委員、慈誠隊員以團體之力量，和合大眾結善緣，合心協力協助慈濟會務之推動，並於法親之間互助關懷與聯誼，特成立 "慈濟委員暨慈誠聯誼會"，協助推動慈濟會務，凝聚法親互愛情誼，傳達共同之關懷與祝福。
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. 聯絡我們 -->
+  <section class="home-contact" aria-label="聯絡我們">
+    <div class="home-contact-inner">
+      <h2 class="home-section-heading">- 聯絡我們 -</h2>
+      <div class="home-contact-grid">
+        <!-- 北區 -->
+        <div class="contact-card">
+          <div class="contact-card-head">北區</div>
+          <div class="contact-card-row">台北分會<br>02-22187770</div>
+          <div class="contact-card-row">李潔韻 / 1332</div>
+          <div class="contact-card-row">鄭惠茹 / 1333</div>
+        </div>
+
+        <!-- 中區 -->
+        <div class="contact-card">
+          <div class="contact-card-head">中區</div>
+          <div class="contact-card-row">台中分會雲端總機<br>40510777</div>
+          <div class="contact-card-row">陳麗淨 / 2039</div>
+          <div class="contact-card-row">梁興怡 / 2148</div>
+        </div>
+
+        <!-- 南區 -->
+        <div class="contact-card">
+          <div class="contact-card-head">南區</div>
+          <div class="contact-card-row">高雄分會<br>07-3987667</div>
+          <div class="contact-card-row">沈婉妤 / 2753</div>
+          <div class="contact-card-row">謝佳秀 / 2517</div>
+        </div>
+
+        <!-- 東區 -->
+        <div class="contact-card">
+          <div class="contact-card-head">東區</div>
+          <div class="contact-card-row">花蓮本會<br>03-8266779</div>
+          <div class="contact-card-row">釋德俱 / 318</div>
+          <div class="contact-card-row">陳雅莉 / 551</div>
+          <div class="contact-card-row">釋德森(會計) / 255</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/navbar.js?v=424"></script>
+<script src="js/common.js?v=412"></script>
+</body>
+</html>

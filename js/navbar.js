@@ -18,9 +18,9 @@ document.addEventListener("DOMContentLoaded", function() {
       <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="選單">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
-      <div class="brand-logo" title="慈濟基金會">
+      <a class="brand-logo" href="index.html" title="慈濟基金會｜返回首頁" style="text-decoration:none;">
         <img src="images/logo.png" alt="慈濟 Logo">
-      </div>
+      </a>
       <ul class="main-menu">
         <li class="menu-node">
           <a class="menu-link has-dropdown" href="#"><span>收入管理</span><span class="mobile-arrow">▾</span></a>
