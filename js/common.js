@@ -1235,7 +1235,7 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '445';
+  const ASSET_VERSION = '448';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,

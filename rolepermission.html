@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>系統設定｜角色權限設定</title>
+<link rel="stylesheet" href="css/style.css?v=448">
+<link rel="icon" href="images/logo.png" type="image/png">
+</head>
+<body>
+
+<main class="page">
+  <div class="u-s-868ff92c">
+    <nav class="crumb u-s-e2b74ba6" id="page-crumb">
+      <span class="home-icon">
+        <svg class="ico" aria-hidden="true"><use href="#ico-shield-check"></use></svg>
+      </span>
+      <span class="sep">│</span>
+      <span>系統設定</span>
+      <span class="sep">/</span>
+      <strong id="crumb-current">角色權限設定</strong>
+    </nav>
+    <div class="search-actions u-s-dc310e06">
+      <button type="button" class="btn primary" id="btn-create-role">+ 新增權限群組</button>
+    </div>
+  </div>
+
+  <div class="role-perm-layout">
+    <!-- 左側：角色／群組列表 -->
+    <section class="panel role-list-panel" aria-label="權限群組列表">
+      <div class="role-panel-head">
+        <div class="role-panel-title">權限群組（<span id="role-total-count">0</span>）</div>
+      </div>
+      <div class="role-search-box">
+        <input type="text" id="role-search-input" class="claim-control" autocomplete="off" placeholder="搜尋群組名稱或指派人員...">
+      </div>
+      <div class="role-card-list" id="role-card-list"></div>
+    </section>
+
+    <!-- 右側：群組基本資訊、權限矩陣與大規模指派人員 -->
+    <section class="panel role-detail-panel" aria-label="角色權限設定明細">
+      <div id="role-loading" class="block-loading hidden"><div class="spinner"></div></div>
+
+      <div class="role-detail-header">
+        <div>
+          <div class="role-detail-title-row">
+            <h2 id="active-role-title" class="role-detail-title">請選擇權限群組</h2>
+            <span class="status-badge approved" id="active-role-status-badge">啟用</span>
+            <span class="pill" id="active-role-type-pill">自定義權限群組</span>
+          </div>
+          <p id="active-role-desc" class="role-detail-desc"></p>
+        </div>
+        <div class="role-detail-top-actions">
+          <button type="button" class="btn" id="btn-copy-role">複製群組</button>
+          <button type="button" class="btn" id="btn-edit-role-info">編輯群組資訊</button>
+          <button type="button" class="btn btn-danger-solid hidden" id="btn-delete-role">刪除群組</button>
+        </div>
+      </div>
+
+      <!-- 子頁籤：功能權限勾選 / 指派人員名單 -->
+      <div class="role-subtabs-bar" role="tablist">
+        <button type="button" class="role-subtab-btn active" id="tab-role-matrix" role="tab" aria-selected="true" data-subtab="matrix">
+          功能權限勾選
+        </button>
+        <button type="button" class="role-subtab-btn" id="tab-role-members" role="tab" aria-selected="false" data-subtab="members">
+          指派人員名單（<span id="role-member-count">0</span> 人）
+        </button>
+      </div>
+
+      <!-- Subpanel 1: 功能權限矩陣 -->
+      <div id="subpanel-role-matrix">
+        <div class="role-matrix-toolbar">
+          <div class="role-matrix-filter">
+            <label for="filter-module-select">模組篩選：</label>
+            <select id="filter-module-select" class="page-select">
+              <option value="ALL" selected>全部模組</option>
+              <option value="收入管理">收入管理</option>
+              <option value="支出管理">支出管理</option>
+              <option value="庫存管理">庫存管理</option>
+              <option value="系統設定">系統設定</option>
+            </select>
+            <span id="super-admin-lock-hint" class="hidden" style="margin-left: 8px; font-size: 13px; color: #0369a1; background: #e0f2fe; padding: 4px 10px; border-radius: 6px;">
+              總管理者預設全站全開，不可取消勾選
+            </span>
+          </div>
+          <div class="role-matrix-quick-btns" id="role-matrix-quick-btns">
+            <button type="button" class="btn small" id="btn-check-all-view">僅勾選全部「檢視」</button>
+            <button type="button" class="btn small" id="btn-uncheck-all">全部取消勾選</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="detail-table role-matrix-table" id="role-matrix-table">
+            <thead id="role-matrix-thead"></thead>
+            <tbody id="role-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subpanel 2: 大規模指派人員名單（支援多筆貼上、組織名單勾選、搜尋、批次移除與分頁） -->
+      <div id="subpanel-role-members" class="hidden">
+        <div class="role-member-bulk-panel">
+          <div class="role-member-bulk-left">
+            <label for="role-ldap-batch-input" style="font-size: 14px; font-weight: 600; color: #3d5176; display: block; margin-bottom: 6px;">
+              批次輸入或貼上 LDAP 帳號（支援逗號、空白、分號或 Excel 整欄複製貼上）
+            </label>
+            <div class="role-batch-input-row">
+              <textarea id="role-ldap-batch-input" class="claim-control role-batch-textarea" rows="2" placeholder="例如：su02, lin01, kuo01&#10;或直接從 Excel 複製整欄帳號貼上..."></textarea>
+              <div class="role-batch-btns">
+                <button type="button" class="btn primary" id="btn-batch-add-members" style="height: 38px;">批次加入</button>
+                <button type="button" class="btn btn-heqi-outline" id="btn-open-member-picker" style="height: 38px;">
+                  <svg class="ico" style="width:16px;height:16px;" aria-hidden="true"><use href="#ico-users"></use></svg>從組織名單挑選
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="role-member-hint">
+            <strong>規模化管理提示：</strong><br>
+            • 單一群組可容納數百至上千人，並支援分頁檢視與即時搜尋。<br>
+            • 同一位人員可同時指派於多個群組，系統將自動聯集所有勾選權限。
+          </div>
+        </div>
+
+        <!-- 已指派人員工具列：篩選與批次移除 -->
+        <div class="role-member-list-toolbar">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <input type="text" id="assigned-member-filter" class="claim-control" style="width: 260px; height: 36px;" autocomplete="off" placeholder="篩選已指派人員（姓名 / LDAP / 兼任群組）...">
+            <span id="assigned-filter-summary" style="font-size: 13px; color: #64748b;"></span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="assigned-selected-hint" style="font-size: 13px; color: #0869ed; font-weight: 600;">已勾選 0 人</span>
+            <button type="button" class="btn btn-danger-solid small" id="btn-batch-remove-members" disabled>批次移除所選</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="detail-table" id="role-members-table" style="min-width: 0; width: 100%;">
+            <thead>
+              <tr>
+                <th class="center" style="width: 48px;">
+                  <input type="checkbox" class="submit-row-checkbox" id="check-all-assigned-members" title="全選本頁人員" aria-label="全選本頁人員">
+                </th>
+                <th class="center" style="width: 68px;">序號</th>
+                <th style="width: 150px;">LDAP 帳號</th>
+                <th style="width: 150px;">姓名</th>
+                <th>所屬和氣組隊</th>
+                <th>同時兼任群組</th>
+                <th class="center" style="width: 90px;">移除</th>
+              </tr>
+            </thead>
+            <tbody id="role-members-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- 指派人員分頁控制列 -->
+        <div class="pagination hidden" id="members-pagination">
+          <select id="members-per-page-select" class="page-select" aria-label="每頁顯示人數">
+            <option value="20" selected>20 人 / 頁</option>
+            <option value="50">50 人 / 頁</option>
+            <option value="100">100 人 / 頁</option>
+            <option value="200">200 人 / 頁</option>
+          </select>
+          <button type="button" class="page-btn disabled" id="members-page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
+          <div id="members-page-numbers" class="u-s-3e22b634"></div>
+          <button type="button" class="page-btn" id="members-page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
+          <span class="page-info">共 <span id="members-total-pages">1</span> 頁 / <span id="members-total-items">0</span> 人</span>
+        </div>
+      </div>
+
+      <!-- 底部操作列 -->
+      <div class="stockmgr-footer">
+        <div id="role-dirty-hint" class="u-s-41aec17c">目前尚未有未儲存的變更（展示預覽模式，尚未連動全站選單鎖定）</div>
+        <div class="u-s-b512c985">
+          <button type="button" class="btn" id="btn-role-revert" disabled>還原變更</button>
+          <button type="button" class="btn primary u-s-50835b62" id="btn-role-save" disabled>儲存設定</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- 新增 / 編輯 / 複製權限群組彈窗（簡化為純自定義名稱與備註） -->
+<div class="overlay hidden u-s-9d308759" id="role-info-modal">
+  <div class="modal dialog-modal" style="width: min(520px, 100%);">
+    <div class="modal-head dialog-head">
+      <h2 id="role-info-modal-title">新增權限群組</h2>
+      <button type="button" class="x" id="close-role-info-modal" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body">
+      <div class="claim-field" style="margin-bottom: 14px;">
+        <label for="modal-role-name">群組名稱 <b>*</b></label>
+        <input type="text" id="modal-role-name" class="claim-control" placeholder="例如：南區財務兼倉管窗口、北區審核窗口">
+      </div>
+      <div class="claim-field" style="margin-bottom: 14px;">
+        <label for="modal-role-desc">備註說明</label>
+        <input type="text" id="modal-role-desc" class="claim-control" placeholder="請簡述此群組的負責業務或適用人員...">
+      </div>
+      <div class="bank-status-inline-row" id="modal-role-status-row">
+        <label>狀態</label>
+        <div class="choice">
+          <label><input type="radio" name="modal-role-status" value="啟用" checked>啟用</label>
+          <label><input type="radio" name="modal-role-status" value="停用">停用</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot dialog-foot">
+      <button type="button" class="btn" id="btn-role-info-cancel">取消</button>
+      <button type="button" class="btn primary" id="btn-role-info-confirm">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 從組織人員名單挑選（大規模多選彈窗） -->
+<div class="overlay hidden u-s-fcb100da" id="member-picker-modal">
+  <div class="modal u-s-9036a277" style="width: min(920px, 100%);">
+    <div class="modal-head u-s-38cdfb3a">
+      <h2 class="u-s-c11b4007">從組織人員名單挑選（可多選批次加入）</h2>
+      <button type="button" class="x" id="close-member-picker" aria-label="關閉">&times;</button>
+    </div>
+
+    <div style="padding: 14px 24px; background: #f8fafc; border-bottom: 1px solid #e1e7f0; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <select id="picker-team-filter" class="page-select" style="height: 38px; min-width: 190px;">
+          <option value="ALL" selected>全部和氣組隊</option>
+        </select>
+        <input type="text" id="picker-keyword-input" class="claim-control" style="width: 240px; height: 38px;" autocomplete="off" placeholder="搜尋姓名、LDAP 或組隊...">
+        <button type="button" class="btn small" id="btn-picker-select-filtered">全選目前篩選結果</button>
+        <button type="button" class="btn small" id="btn-picker-clear-selection">清除勾選</button>
+      </div>
+      <div style="font-size: 14px; color: #14264b; font-weight: 600;">
+        已勾選：<span id="picker-selected-count" style="color: #0869ed; font-size: 16px;">0</span> 人
+      </div>
+    </div>
+
+    <div class="modal-body u-s-8e0895c2" style="max-height: 55vh;">
+      <div class="table-scroll u-s-06848aa9">
+        <table class="detail-table u-s-19e29170">
+          <thead class="u-s-3cbd3b78">
+            <tr>
+              <th class="center" style="width: 52px;">
+                <input type="checkbox" class="submit-row-checkbox" id="picker-check-all-visible" title="全選目前列表" aria-label="全選目前列表">
+              </th>
+              <th style="width: 140px;">LDAP 帳號</th>
+              <th style="width: 140px;">姓名</th>
+              <th>所屬和氣組隊</th>
+              <th class="center" style="width: 110px;">狀態</th>
+            </tr>
+          </thead>
+          <tbody id="member-picker-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-foot u-s-50c1ec10">
+      <button type="button" class="btn" id="btn-member-picker-cancel">取消</button>
+      <button type="button" class="btn primary" id="btn-member-picker-confirm">加入所選人員（<span id="picker-confirm-btn-count">0</span> 人）</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/navbar.js?v=448"></script>
+<script src="js/common.js?v=448"></script>
+<script src="js/rolepermission.js?v=448"></script>
+
+</body>
+</html>
