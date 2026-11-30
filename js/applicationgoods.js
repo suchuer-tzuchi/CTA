@@ -23,8 +23,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let heqiOptions = [];
 
   const dataReady = Promise.all([
-    fetch('json/goods_data.json?v=429', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
-    fetch('json/member_master.json?v=429', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    fetch('json/goods_data.json?v=430', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
+    fetch('json/member_master.json?v=430', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
   ]).then(([gData, masterData]) => {
     if (gData && typeof gData === 'object') {
       goodsDatasets = gData.goodsDatasets && typeof gData.goodsDatasets === 'object' ? gData.goodsDatasets : {};
@@ -362,7 +362,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('crumb-current').textContent = '申請 / 編輯聯誼物資 / 新增請領單';
 
       $('form-process-date').value = todayHyphen;
-      $('form-creator').value = '蘇2';
+      $('form-creator').value = window.CTA.getOperatorName();
       $('form-status').value = '待領取';
       $('form-apply-date').value = todayHyphen;
       $('form-receipt-count').value = '';
@@ -385,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('crumb-current').textContent = '申請 / 編輯聯誼物資 / 編輯請領單';
 
       $('form-process-date').value = toHyphenDate(record.processDate || todaySlash);
-      $('form-creator').value = '蘇2';
+      $('form-creator').value = window.CTA.getOperatorName();
       $('form-status').value = '待領取';
       $('form-apply-date').value = toHyphenDate(record.applyDate || '');
       $('form-receipt-count').value = record.receiptCount != null ? record.receiptCount : 1;

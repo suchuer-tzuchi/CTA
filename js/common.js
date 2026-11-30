@@ -1194,11 +1194,107 @@
     applyProductionDemoControls();
   }
 
+  // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '429';
+  const ASSET_VERSION = '430';
+
+  const CONFIG = Object.assign({
+    assetVersion: ASSET_VERSION,
+    enableApi: false,
+    apiBaseUrl: '/api',
+    defaultUser: { ldap: 'su02', name: '蘇2' }
+  }, window.CTA_CONFIG || {});
+
+  const jsonUrl = (relPath) => {
+    const cleanPath = String(relPath || '').split('?')[0];
+    return `${cleanPath}?v=${CONFIG.assetVersion}`;
+  };
+
+  const getCurrentUser = () => {
+    try {
+      const raw = sessionStorage.getItem('cta_current_user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.name) return parsed;
+      }
+    } catch (_) {}
+    return { ...CONFIG.defaultUser };
+  };
+
+  const getOperatorName = () => getCurrentUser().name || '蘇2';
+
+  const DEFAULT_LDAP_DIRECTORY = {
+    chang01: '張1', chang02: '張2', lin01: '林1', lin02: '林2',
+    su02: '蘇2', chiu01: '丘1', huang01: '黃1',
+    kuo01: '郭1', kuo02: '郭2', wang01: '王1',
+    chen01: '陳1', wu01: '吳1', test1: '蘇1', test2: '林1', test3: '王1'
+  };
+
+  const mergeLdapDirectory = (remoteDir) => {
+    const merged = Object.assign(
+      {},
+      DEFAULT_LDAP_DIRECTORY,
+      (remoteDir && typeof remoteDir === 'object') ? remoteDir : {}
+    );
+    delete merged.shih01;
+    delete merged.wang02;
+    return merged;
+  };
+
+  let quotaWarnedRecently = false;
+  const safeSetStorage = (key, dataObj) => {
+    try {
+      const serialized = typeof dataObj === 'string' ? dataObj : JSON.stringify(dataObj);
+      localStorage.setItem(key, serialized);
+      return true;
+    } catch (err) {
+      console.error(`寫入 localStorage [${key}] 失敗：`, err);
+      const isQuota = err && (
+        err.name === 'QuotaExceededError' ||
+        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        err.code === 22 ||
+        err.code === 1014
+      );
+      if (!quotaWarnedRecently) {
+        quotaWarnedRecently = true;
+        setTimeout(() => { quotaWarnedRecently = false; }, 5000);
+        const msg = isQuota
+          ? '瀏覽器暫存空間（localStorage）已滿，部分變更可能無法持久化儲存，請先清除舊快取！'
+          : '瀏覽器暫存資料寫入失敗，請檢查瀏覽器隱私或儲存權限設定。';
+        if (typeof alertModal === 'function') alertModal(msg);
+        else toast(msg, 4000);
+      }
+      return false;
+    }
+  };
+
+  const createDebouncedStorageSaver = (key, getDataFn, delayMs = 150) => {
+    let timer = null;
+    const flush = (overrideData) => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      const payload = overrideData !== undefined ? overrideData : getDataFn();
+      return safeSetStorage(key, payload);
+    };
+    const schedule = (overrideData) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        const payload = overrideData !== undefined ? overrideData : getDataFn();
+        safeSetStorage(key, payload);
+      }, delayMs);
+    };
+    return { schedule, flush };
+  };
 
   window.CTA = Object.assign(window.CTA || {}, {
-    ASSET_VERSION, escapeHtml, isDemoMode,
+    ASSET_VERSION, CONFIG, jsonUrl,
+    getCurrentUser, getOperatorName,
+    DEFAULT_LDAP_DIRECTORY, mergeLdapDirectory,
+    safeSetStorage, createDebouncedStorageSaver,
+    escapeHtml, isDemoMode,
     createShuttleBox,
     $, cleanTrim, stripLeadingSpace, money, escapeAttr,
     toHyphenDate, toSlashDate, getTodayDates, getNowMsRecord, syncRecordedFloorMs, parseTimestampMs, getRecordTimeMs,

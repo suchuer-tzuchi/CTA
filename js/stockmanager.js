@@ -16,9 +16,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const saveStateToLocalStorage = () => {
     try {
-      localStorage.setItem(STOCK_MANAGER_STORAGE_KEY, JSON.stringify({
+      window.CTA.safeSetStorage(STOCK_MANAGER_STORAGE_KEY, {
         managersByWarehouse: savedManagersByWarehouse
-      }));
+      });
     } catch (err) {
       console.error('儲存倉庫管理者設定失敗：', err);
     }
@@ -215,8 +215,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let baseData = null;
     try {
       const [sharedRes, res] = await Promise.all([
-        fetch('json/shared_master.json?v=429', { cache: 'no-store' }),
-        fetch('json/stock_manager_data.json?v=429', { cache: 'no-store' })
+        fetch('json/shared_master.json?v=430', { cache: 'no-store' }),
+        fetch('json/stock_manager_data.json?v=430', { cache: 'no-store' })
       ]);
       const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
       const pageJson = (res && res.ok) ? await res.json() : {};
@@ -234,7 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
           cachedManagers = parsed.managersByWarehouse;
           // 若舊快取還包含下拉選單等冗餘欄位，自動瘦身覆寫為精簡格式
           if ('hqWarehouses' in parsed || 'ldapDirectory' in parsed) {
-            localStorage.setItem(STOCK_MANAGER_STORAGE_KEY, JSON.stringify({ managersByWarehouse: cachedManagers }));
+            window.CTA.safeSetStorage(STOCK_MANAGER_STORAGE_KEY, { managersByWarehouse: cachedManagers });
           }
         }
       }
@@ -246,20 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
       areaWarehousesByRelay = (baseData.areaWarehousesByRelay && typeof baseData.areaWarehousesByRelay === 'object')
         ? baseData.areaWarehousesByRelay
         : {};
-      const fallbackLdap = {
-        chang01: '張1', chang02: '張2', lin01: '林1', lin02: '林2',
-        su02: '蘇2', chiu01: '丘1', huang01: '黃1',
-        kuo01: '郭1', kuo02: '郭2', wang01: '王1',
-        chen01: '陳1', wu01: '吳1', test1: '蘇1', test2: '林1', test3: '王1'
-      };
-      const mergedLdap = Object.assign(
-        {},
-        fallbackLdap,
-        (baseData.ldapDirectory && typeof baseData.ldapDirectory === 'object') ? baseData.ldapDirectory : {}
-      );
-      delete mergedLdap.shih01;
-      delete mergedLdap.wang02;
-      ldapDirectory = mergedLdap;
+      ldapDirectory = window.CTA.mergeLdapDirectory(baseData.ldapDirectory);
     }
 
     const rawMgrs = cachedManagers !== null

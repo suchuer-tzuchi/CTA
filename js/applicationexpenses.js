@@ -19,8 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let heqiOptions = [];
 
   const dataReady = Promise.all([
-    fetch('json/expenses_data.json?v=429', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
-    fetch('json/member_master.json?v=429', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    fetch('json/expenses_data.json?v=430', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
+    fetch('json/member_master.json?v=430', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
   ]).then(([expData, masterData]) => {
     if (expData && typeof expData === 'object') {
       expenseDatasets = expData.expenseDatasets && typeof expData.expenseDatasets === 'object' ? expData.expenseDatasets : {};
@@ -458,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelector(`input[name="claim-category"][value="${initCat}"]`).checked = true;
 
       $('form-process-date').value = todayHyphen;
-      $('form-creator').value = '蘇2';
+      $('form-creator').value = window.CTA.getOperatorName();
       $('form-status').value = '新申請';
       $('form-apply-date').value = todayHyphen;
       $('form-receipt-count').value = '';
@@ -494,7 +494,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setCategoryRadiosDisabled(true);
 
       $('form-process-date').value = toHyphenDate(record.processDate || todaySlash);
-      $('form-creator').value = '蘇2';
+      $('form-creator').value = window.CTA.getOperatorName();
       $('form-status').value = record.status || '新申請';
       $('form-apply-date').value = toHyphenDate(record.applyDate || '');
       $('form-receipt-count').value = record.receiptCount != null ? record.receiptCount : 1;

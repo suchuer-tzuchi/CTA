@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedRemitIds = new Set();
   let currentDetailId = null;
 
-  const dataReady = fetch('json/remit_expenses_data.json?v=429', { cache: 'no-store' })
+  const dataReady = fetch('json/remit_expenses_data.json?v=430', { cache: 'no-store' })
     .then(res => res.ok ? res.json() : null)
     .then(json => {
       if (json && json.remitDatasets && typeof json.remitDatasets === 'object') {
@@ -189,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="claim-field">
           <label>填表人</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.creator || '蘇2')}" readonly>
+          <input type="text" class="claim-control" value="${escapeHtml(record.creator || window.CTA.getOperatorName())}" readonly>
         </div>
         <div class="claim-field">
           <label>目前狀態</label>

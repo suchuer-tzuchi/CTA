@@ -48,9 +48,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==================== 資料載入與 localStorage 持久化 ====================
   const saveStateToLocalStorage = () => {
     try {
-      localStorage.setItem(REMIT_BANK_STORAGE_KEY, JSON.stringify({
+      window.CTA.safeSetStorage(REMIT_BANK_STORAGE_KEY, {
         accounts: bankAccounts
-      }));
+      });
     } catch (err) {
       console.error('儲存匯款帳戶資料失敗：', err);
     }
@@ -60,8 +60,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let baseData = null;
     try {
       const [sharedRes, res] = await Promise.all([
-        fetch('json/shared_master.json?v=429', { cache: 'no-store' }),
-        fetch('json/remit_bank_data.json?v=429', { cache: 'no-store' })
+        fetch('json/shared_master.json?v=430', { cache: 'no-store' }),
+        fetch('json/remit_bank_data.json?v=430', { cache: 'no-store' })
       ]);
       const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
       const pageJson = (res && res.ok) ? await res.json() : {};
@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (parsed && Array.isArray(parsed.accounts)) {
           cachedAccounts = parsed.accounts;
           if ('banks' in parsed || 'heqiTeams' in parsed || 'ldapDirectory' in parsed) {
-            localStorage.setItem(REMIT_BANK_STORAGE_KEY, JSON.stringify({ accounts: cachedAccounts }));
+            window.CTA.safeSetStorage(REMIT_BANK_STORAGE_KEY, { accounts: cachedAccounts });
           }
         }
       }
@@ -87,20 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (baseData && typeof baseData === 'object') {
       bankCatalog = Array.isArray(baseData.banks) ? baseData.banks : [];
       heqiTeamCatalog = Array.isArray(baseData.heqiTeams) ? baseData.heqiTeams : [];
-      const fallbackLdap = {
-        chang01: '張1', chang02: '張2', lin01: '林1', lin02: '林2',
-        su02: '蘇2', chiu01: '丘1', huang01: '黃1',
-        kuo01: '郭1', kuo02: '郭2', wang01: '王1',
-        chen01: '陳1', wu01: '吳1', test1: '蘇1', test2: '林1', test3: '王1'
-      };
-      const mergedLdap = Object.assign(
-        {},
-        fallbackLdap,
-        (baseData.ldapDirectory && typeof baseData.ldapDirectory === 'object') ? baseData.ldapDirectory : {}
-      );
-      delete mergedLdap.shih01;
-      delete mergedLdap.wang02;
-      ldapDirectory = mergedLdap;
+      ldapDirectory = window.CTA.mergeLdapDirectory(baseData.ldapDirectory);
     }
 
     const rawAccs = cachedAccounts !== null

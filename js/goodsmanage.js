@@ -670,7 +670,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <td>${row.warehouse || ''}</td>
         <td>${row.goodsItem || ''}</td>
         <td class="num-col">${money(row.inQty)}</td>
-        <td>${row.operator || '蘇2'}</td>
+        <td>${row.operator || window.CTA.getOperatorName()}</td>
         <td class="center"><button type="button" class="btn primary small btn-vendor-edit" data-id="${row.id}">編輯</button></td>
       </tr>
     `).join('');
@@ -947,7 +947,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <td>${row.goodsItem || ''}</td>
           <td class="num-col">${money(row.outQty)}</td>
           <td>${row.inWarehouse || ''}</td>
-          <td>${row.operator || '蘇2'}</td>
+          <td>${row.operator || window.CTA.getOperatorName()}</td>
           <td class="center">${actionHtml}</td>
         </tr>
       `;
@@ -1413,7 +1413,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <td>${row.inWarehouse || ''}</td>
           <td>${row.goodsItem || ''}</td>
           <td class="num-col">${money(row.outQty)}</td>
-          <td>${row.operator || '蘇2'}</td>
+          <td>${row.operator || window.CTA.getOperatorName()}</td>
           <td class="center">${editCellHtml}</td>
           <td class="center">${getTransferStatusBadge(row)}</td>
         </tr>
@@ -1503,7 +1503,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <td>${row.goodsItem || ''}</td>
         <td class="num-col">${money(row.diffQty)}</td>
         <td>${row.diffReason || ''}</td>
-        <td>${row.operator || '蘇2'}</td>
+        <td>${row.operator || window.CTA.getOperatorName()}</td>
         ${canEditDiff ? `<td class="center"><button type="button" class="btn primary small btn-diff-edit" data-id="${row.id}">編輯</button></td>` : ''}
       </tr>
     `).join('');
@@ -1706,7 +1706,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const { whVal, itemVal, intQty } = valid;
     const nowRec = getNowMsRecord();
     const todayHyphen = nowRec.hyphen;
-    const operatorName = '蘇2';
+    const operatorName = window.CTA.getOperatorName();
     const movId = appendVendorMovement(whVal, itemVal, todayHyphen, intQty, nowRec);
 
     vendorInRecords.unshift({
@@ -1976,7 +1976,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const { mode, outWh, itemVal, inWh, intQty } = valid;
     const nowRec = getNowMsRecord();
     const todayHyphen = nowRec.hyphen;
-    const operatorName = '蘇2';
+    const operatorName = window.CTA.getOperatorName();
     const createdTransferId = nextTransferRecordId++;
     const createdSignInId = nextSignInRecordId++;
 
@@ -2133,8 +2133,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $('btn-transfer-delete').addEventListener('click', () => {
     if (editingTransferRecordId == null) return;
+    const delTransferId = editingTransferRecordId;
     openConfirmModal('確定刪除出庫 / 調貨紀錄嗎？', '確認', () => {
-      const idx = transferOutRecords.findIndex(r => r.id === editingTransferRecordId);
+      const idx = transferOutRecords.findIndex(r => r.id === delTransferId);
       if (idx !== -1) {
         const [removed] = transferOutRecords.splice(idx, 1);
         filteredTransferRows = filteredTransferRows.filter(r => r.id !== removed.id);
@@ -2146,9 +2147,8 @@ document.addEventListener("DOMContentLoaded", () => {
           signInRecords.splice(sIdx, 1);
         }
       }
-          exitTransferEditMode();
+      exitTransferEditMode();
       renderSignInTable();
-      const delTransferId = editingTransferRecordId;
       syncGoodsApi(`${GOODS_API_CONFIG.endpoints.transferOut}/${encodeURIComponent(delTransferId)}`, 'DELETE', { action: 'delete', id: delTransferId });
       toast('已成功刪除出庫 / 調貨紀錄。');
     });
@@ -2295,7 +2295,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const intQty = Math.trunc(qtyNum);
     const nowRec = getNowMsRecord();
     const todayHyphen = nowRec.hyphen;
-    const operatorName = '蘇2';
+    const operatorName = window.CTA.getOperatorName();
 
     const createdMovId = nextMovementId++;
     diffRecords.unshift({
@@ -2687,17 +2687,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $('btn-diff-delete').addEventListener('click', () => {
     if (editingDiffRecordId == null) return;
+    const targetId = editingDiffRecordId;
     openConfirmModal('確定刪除盤差紀錄嗎？', '確認', () => {
-      const idx = diffRecords.findIndex(r => r.id === editingDiffRecordId);
+      const idx = diffRecords.findIndex(r => r.id === targetId);
       if (idx !== -1) {
         const [removed] = diffRecords.splice(idx, 1);
         filteredDiffRows = filteredDiffRows.filter(r => r.id !== removed.id);
         syncStockForDiffChange(removed, null, null, null, null);
       }
-          exitDiffEditMode();
+      exitDiffEditMode();
       updateTransferCurrentStockDisplay();
-      const delDiffId = editingDiffRecordId;
-      syncGoodsApi(`${GOODS_API_CONFIG.endpoints.diff}/${encodeURIComponent(delDiffId)}`, 'DELETE', { action: 'delete', id: delDiffId });
+      syncGoodsApi(`${GOODS_API_CONFIG.endpoints.diff}/${encodeURIComponent(targetId)}`, 'DELETE', { action: 'delete', id: targetId });
       toast('已成功刪除盤差紀錄，庫存數量已更新。');
     });
   });
@@ -3246,7 +3246,6 @@ document.addEventListener("DOMContentLoaded", () => {
     warehouseCombo.close();
     $('filter-item').value = '';
     applyQueryDefaultTodayDates();
-    applyQueryDefaultTodayDates();
     ['filter-warehouse', 'filter-item', 'filter-start-date', 'filter-end-date'].forEach(fid => {
       $(fid).classList.remove('highlight-error');
     });
@@ -3530,32 +3529,32 @@ document.addEventListener("DOMContentLoaded", () => {
     //      - (大林)嘉義（南）：期初 10 => 維持 10（南區下轄作業區合計：day2=59, day1=65, day0=71）
 
     const sampleVendorIn = [
-      { id: 1, movementId: 101, date: day3, warehouse: '花蓮本會', goodsItem: '飛天', inQty: 30, operator: '蘇2', createdAtStr: `${day3} 09:00:00.000`, createdAtMs: sampleMs - 259200000, updatedAtStr: `${day3} 09:00:00.000`, updatedAtMs: sampleMs - 259200000 },
-      { id: 2, movementId: 102, date: day2, warehouse: '內湖倉儲', goodsItem: '飛天', inQty: 35, operator: '蘇2', createdAtStr: `${day2} 09:30:00.000`, createdAtMs: sampleMs - 172800000, updatedAtStr: `${day2} 09:30:00.000`, updatedAtMs: sampleMs - 172800000 },
-      { id: 3, movementId: 103, date: day1, warehouse: '花蓮本會', goodsItem: '飛天', inQty: 20, operator: '蘇2', createdAtStr: `${day1} 10:00:00.000`, createdAtMs: sampleMs - 86400000, updatedAtStr: `${day1} 10:00:00.000`, updatedAtMs: sampleMs - 86400000 },
-      { id: 4, movementId: 104, date: day1, warehouse: '三重國際倉儲', goodsItem: '生育禮盒', inQty: 25, operator: '蘇2', createdAtStr: `${day1} 11:00:00.000`, createdAtMs: sampleMs - 82800000, updatedAtStr: `${day1} 11:00:00.000`, updatedAtMs: sampleMs - 82800000 },
-      { id: 5, movementId: 105, date: day0, warehouse: '台中清水', goodsItem: '賀匾', inQty: 20, operator: '蘇2', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 6, movementId: 106, date: day0, warehouse: '花蓮本會', goodsItem: '法船', inQty: 15, operator: '蘇2', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
+      { id: 1, movementId: 101, date: day3, warehouse: '花蓮本會', goodsItem: '飛天', inQty: 30, operator: window.CTA.getOperatorName(), createdAtStr: `${day3} 09:00:00.000`, createdAtMs: sampleMs - 259200000, updatedAtStr: `${day3} 09:00:00.000`, updatedAtMs: sampleMs - 259200000 },
+      { id: 2, movementId: 102, date: day2, warehouse: '內湖倉儲', goodsItem: '飛天', inQty: 35, operator: window.CTA.getOperatorName(), createdAtStr: `${day2} 09:30:00.000`, createdAtMs: sampleMs - 172800000, updatedAtStr: `${day2} 09:30:00.000`, updatedAtMs: sampleMs - 172800000 },
+      { id: 3, movementId: 103, date: day1, warehouse: '花蓮本會', goodsItem: '飛天', inQty: 20, operator: window.CTA.getOperatorName(), createdAtStr: `${day1} 10:00:00.000`, createdAtMs: sampleMs - 86400000, updatedAtStr: `${day1} 10:00:00.000`, updatedAtMs: sampleMs - 86400000 },
+      { id: 4, movementId: 104, date: day1, warehouse: '三重國際倉儲', goodsItem: '生育禮盒', inQty: 25, operator: window.CTA.getOperatorName(), createdAtStr: `${day1} 11:00:00.000`, createdAtMs: sampleMs - 82800000, updatedAtStr: `${day1} 11:00:00.000`, updatedAtMs: sampleMs - 82800000 },
+      { id: 5, movementId: 105, date: day0, warehouse: '台中清水', goodsItem: '賀匾', inQty: 20, operator: window.CTA.getOperatorName(), createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
+      { id: 6, movementId: 106, date: day0, warehouse: '花蓮本會', goodsItem: '法船', inQty: 15, operator: window.CTA.getOperatorName(), createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
     ];
 
     const sampleTransfers = [
-      { id: 1, signInId: 1, date: day2, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '北', goodsItem: '飛天', outQty: 10, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 10:00:00.000`, createdAtMs: sampleMs - 170000000, updatedAtStr: `${day2} 10:00:00.000`, updatedAtMs: sampleMs - 170000000 },
-      { id: 2, signInId: 2, date: day2, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '南', goodsItem: '飛天', outQty: 10, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 10:15:00.000`, createdAtMs: sampleMs - 169000000, updatedAtStr: `${day2} 10:15:00.000`, updatedAtMs: sampleMs - 169000000 },
-      { id: 3, signInId: 3, date: day2, mode: '出庫', outWarehouse: '北', inWarehouse: '台北', goodsItem: '飛天', outQty: 8, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 14:00:00.000`, createdAtMs: sampleMs - 155000000, updatedAtStr: `${day2} 14:00:00.000`, updatedAtMs: sampleMs - 155000000 },
-      { id: 4, signInId: 4, date: day2, mode: '出庫', outWarehouse: '南', inWarehouse: '台南', goodsItem: '飛天', outQty: 12, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 14:30:00.000`, createdAtMs: sampleMs - 153000000, updatedAtStr: `${day2} 14:30:00.000`, updatedAtMs: sampleMs - 153000000 },
-      { id: 5, signInId: 5, date: day1, mode: '出庫', outWarehouse: '內湖倉儲', inWarehouse: '中', goodsItem: '飛天', outQty: 15, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 09:30:00.000`, createdAtMs: sampleMs - 85000000, updatedAtStr: `${day1} 09:30:00.000`, updatedAtMs: sampleMs - 85000000 },
-      { id: 6, signInId: 6, date: day1, mode: '調貨', outWarehouse: '北', inWarehouse: '中', goodsItem: '飛天', outQty: 6, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 11:20:00.000`, createdAtMs: sampleMs - 79000000, updatedAtStr: `${day1} 11:20:00.000`, updatedAtMs: sampleMs - 79000000 },
-      { id: 7, signInId: 7, date: day1, mode: '出庫', outWarehouse: '中', inWarehouse: '台中', goodsItem: '飛天', outQty: 10, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 15:00:00.000`, createdAtMs: sampleMs - 65000000, updatedAtStr: `${day1} 15:00:00.000`, updatedAtMs: sampleMs - 65000000 },
-      { id: 8, signInId: 8, date: day1, mode: '出庫', outWarehouse: '南', inWarehouse: '高雄', goodsItem: '飛天', outQty: 8, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 15:30:00.000`, createdAtMs: sampleMs - 63000000, updatedAtStr: `${day1} 15:30:00.000`, updatedAtMs: sampleMs - 63000000 },
-      { id: 9, signInId: 9, date: day0, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '北', goodsItem: '飛天', outQty: 15, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 10, signInId: 10, date: day0, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '南', goodsItem: '飛天', outQty: 15, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 11, signInId: 11, date: day0, mode: '出庫', outWarehouse: '北', inWarehouse: '台北', goodsItem: '飛天', outQty: 10, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 12, signInId: 12, date: day0, mode: '出庫', outWarehouse: '中', inWarehouse: '台中', goodsItem: '飛天', outQty: 8, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 13, signInId: 13, date: day0, mode: '出庫', outWarehouse: '南', inWarehouse: '台南', goodsItem: '飛天', outQty: 10, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 14, signInId: 14, date: day0, mode: '出庫', outWarehouse: '內湖倉儲', inWarehouse: '東', goodsItem: '飛天', outQty: 10, operator: '蘇2', signed: false, returned: false, status: '待簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 15, signInId: 15, date: day1, mode: '出庫', outWarehouse: '三重國際倉儲', inWarehouse: '北', goodsItem: '生育禮盒', outQty: 12, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 14:00:00.000`, createdAtMs: sampleMs - 68000000, updatedAtStr: `${day1} 14:00:00.000`, updatedAtMs: sampleMs - 68000000 },
-      { id: 16, signInId: 16, date: day0, mode: '出庫', outWarehouse: '北', inWarehouse: '大安', goodsItem: '生育禮盒', outQty: 8, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 17, signInId: 17, date: day0, mode: '出庫', outWarehouse: '台中清水', inWarehouse: '中', goodsItem: '賀匾', outQty: 10, operator: '蘇2', signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
+      { id: 1, signInId: 1, date: day2, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '北', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 10:00:00.000`, createdAtMs: sampleMs - 170000000, updatedAtStr: `${day2} 10:00:00.000`, updatedAtMs: sampleMs - 170000000 },
+      { id: 2, signInId: 2, date: day2, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '南', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 10:15:00.000`, createdAtMs: sampleMs - 169000000, updatedAtStr: `${day2} 10:15:00.000`, updatedAtMs: sampleMs - 169000000 },
+      { id: 3, signInId: 3, date: day2, mode: '出庫', outWarehouse: '北', inWarehouse: '台北', goodsItem: '飛天', outQty: 8, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 14:00:00.000`, createdAtMs: sampleMs - 155000000, updatedAtStr: `${day2} 14:00:00.000`, updatedAtMs: sampleMs - 155000000 },
+      { id: 4, signInId: 4, date: day2, mode: '出庫', outWarehouse: '南', inWarehouse: '台南', goodsItem: '飛天', outQty: 12, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 14:30:00.000`, createdAtMs: sampleMs - 153000000, updatedAtStr: `${day2} 14:30:00.000`, updatedAtMs: sampleMs - 153000000 },
+      { id: 5, signInId: 5, date: day1, mode: '出庫', outWarehouse: '內湖倉儲', inWarehouse: '中', goodsItem: '飛天', outQty: 15, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 09:30:00.000`, createdAtMs: sampleMs - 85000000, updatedAtStr: `${day1} 09:30:00.000`, updatedAtMs: sampleMs - 85000000 },
+      { id: 6, signInId: 6, date: day1, mode: '調貨', outWarehouse: '北', inWarehouse: '中', goodsItem: '飛天', outQty: 6, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 11:20:00.000`, createdAtMs: sampleMs - 79000000, updatedAtStr: `${day1} 11:20:00.000`, updatedAtMs: sampleMs - 79000000 },
+      { id: 7, signInId: 7, date: day1, mode: '出庫', outWarehouse: '中', inWarehouse: '台中', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 15:00:00.000`, createdAtMs: sampleMs - 65000000, updatedAtStr: `${day1} 15:00:00.000`, updatedAtMs: sampleMs - 65000000 },
+      { id: 8, signInId: 8, date: day1, mode: '出庫', outWarehouse: '南', inWarehouse: '高雄', goodsItem: '飛天', outQty: 8, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 15:30:00.000`, createdAtMs: sampleMs - 63000000, updatedAtStr: `${day1} 15:30:00.000`, updatedAtMs: sampleMs - 63000000 },
+      { id: 9, signInId: 9, date: day0, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '北', goodsItem: '飛天', outQty: 15, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
+      { id: 10, signInId: 10, date: day0, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '南', goodsItem: '飛天', outQty: 15, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
+      { id: 11, signInId: 11, date: day0, mode: '出庫', outWarehouse: '北', inWarehouse: '台北', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
+      { id: 12, signInId: 12, date: day0, mode: '出庫', outWarehouse: '中', inWarehouse: '台中', goodsItem: '飛天', outQty: 8, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
+      { id: 13, signInId: 13, date: day0, mode: '出庫', outWarehouse: '南', inWarehouse: '台南', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
+      { id: 14, signInId: 14, date: day0, mode: '出庫', outWarehouse: '內湖倉儲', inWarehouse: '東', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: false, returned: false, status: '待簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
+      { id: 15, signInId: 15, date: day1, mode: '出庫', outWarehouse: '三重國際倉儲', inWarehouse: '北', goodsItem: '生育禮盒', outQty: 12, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 14:00:00.000`, createdAtMs: sampleMs - 68000000, updatedAtStr: `${day1} 14:00:00.000`, updatedAtMs: sampleMs - 68000000 },
+      { id: 16, signInId: 16, date: day0, mode: '出庫', outWarehouse: '北', inWarehouse: '大安', goodsItem: '生育禮盒', outQty: 8, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
+      { id: 17, signInId: 17, date: day0, mode: '出庫', outWarehouse: '台中清水', inWarehouse: '中', goodsItem: '賀匾', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
     ];
 
     const sampleSignIns = sampleTransfers.map(t => ({
@@ -3577,8 +3576,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
 
     const sampleDiffs = [
-      { id: 1, movementId: 201, date: day1, warehouse: '花蓮本會', goodsItem: '飛天', diffQty: -1, diffReason: '包裝不完整有瑕疵', operator: '蘇2', createdAtStr: `${day1} 16:00:00.000`, createdAtMs: sampleMs - 60000000, updatedAtStr: `${day1} 16:00:00.000`, updatedAtMs: sampleMs - 60000000 },
-      { id: 2, movementId: 202, date: day1, warehouse: '東', goodsItem: '飛天', diffQty: 2, diffReason: '到貨點收誤差', operator: '蘇2', createdAtStr: `${day1} 16:10:00.000`, createdAtMs: sampleMs - 59000000, updatedAtStr: `${day1} 16:10:00.000`, updatedAtMs: sampleMs - 59000000 }
+      { id: 1, movementId: 201, date: day1, warehouse: '花蓮本會', goodsItem: '飛天', diffQty: -1, diffReason: '包裝不完整有瑕疵', operator: window.CTA.getOperatorName(), createdAtStr: `${day1} 16:00:00.000`, createdAtMs: sampleMs - 60000000, updatedAtStr: `${day1} 16:00:00.000`, updatedAtMs: sampleMs - 60000000 },
+      { id: 2, movementId: 202, date: day1, warehouse: '東', goodsItem: '飛天', diffQty: 2, diffReason: '到貨點收誤差', operator: window.CTA.getOperatorName(), createdAtStr: `${day1} 16:10:00.000`, createdAtMs: sampleMs - 59000000, updatedAtStr: `${day1} 16:10:00.000`, updatedAtMs: sampleMs - 59000000 }
     ];
 
     const sampleInv = {
@@ -4063,9 +4062,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==================== localStorage 持久化與 API 設定（V351） ====================
   const GOODS_API_CONFIG = window.GOODS_API_CONFIG || {
-    enableApi: false,
-    baseUrl: '/api/goods-manage',
-    fallbackJsonUrl: 'json/goods_manage_data.json?v=428',
+    enableApi: Boolean(window.CTA.CONFIG && window.CTA.CONFIG.enableApi),
+    baseUrl: `${(window.CTA.CONFIG && window.CTA.CONFIG.apiBaseUrl) || '/api'}/goods-manage`,
+    fallbackJsonUrl: window.CTA.jsonUrl('json/goods_manage_data.json'),
     endpoints: {
       state: '/state',
       vendorIn: '/vendor-in',
@@ -4150,15 +4149,15 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   };
 
-  const saveGoodsStateToLocalStorage = (snapshot) => {
-    try {
-      const dataToSave = snapshot || buildGoodsStateSnapshot();
-      localStorage.setItem(GOODS_MANAGE_STORAGE_KEY, JSON.stringify(dataToSave));
-      return true;
-    } catch (err) {
-      console.error('寫入 localStorage 失敗：', err);
-      return false;
-    }
+  const goodsStorageSaver = window.CTA.createDebouncedStorageSaver(
+    GOODS_MANAGE_STORAGE_KEY,
+    () => buildGoodsStateSnapshot(),
+    150
+  );
+
+  const saveGoodsStateToLocalStorage = (snapshot, immediate = true) => {
+    const dataToSave = snapshot || buildGoodsStateSnapshot();
+    return immediate ? goodsStorageSaver.flush(dataToSave) : (goodsStorageSaver.schedule(dataToSave), true);
   };
 
   const loadGoodsStateFromLocalStorage = () => {

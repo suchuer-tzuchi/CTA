@@ -16,12 +16,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const saveStateToLocalStorage = () => {
     try {
-      localStorage.setItem(SETUP_WORKSTOCK_STORAGE_KEY, JSON.stringify({
+      window.CTA.safeSetStorage(SETUP_WORKSTOCK_STORAGE_KEY, {
         relayWarehouses,
         areaWarehousesByRelay,
         allTeams,
         warehouseAssignments: savedWarehouseAssignments
-      }));
+      });
     } catch (err) {
       console.error('儲存作業區倉庫設定失敗：', err);
     }
@@ -42,8 +42,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!loaded) {
       try {
         const [sharedRes, res] = await Promise.all([
-          fetch('json/shared_master.json?v=429', { cache: 'no-store' }),
-          fetch('json/setup_workstock_data.json?v=429', { cache: 'no-store' })
+          fetch('json/shared_master.json?v=430', { cache: 'no-store' }),
+          fetch('json/setup_workstock_data.json?v=430', { cache: 'no-store' })
         ]);
         const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
         const pageJson = (res && res.ok) ? await res.json() : {};

@@ -13,9 +13,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const saveStateToLocalStorage = () => {
     try {
-      localStorage.setItem(SETUP_CREW_STORAGE_KEY, JSON.stringify({
+      window.CTA.safeSetStorage(SETUP_CREW_STORAGE_KEY, {
         crewAssignments: savedCrewAssignments
-      }));
+      });
     } catch (err) {
       console.error('儲存人員設定失敗：', err);
     }
@@ -25,8 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let baseData = null;
     try {
       const [sharedRes, res] = await Promise.all([
-        fetch('json/shared_master.json?v=429', { cache: 'no-store' }),
-        fetch('json/setup_crew_data.json?v=429', { cache: 'no-store' })
+        fetch('json/shared_master.json?v=430', { cache: 'no-store' }),
+        fetch('json/setup_crew_data.json?v=430', { cache: 'no-store' })
       ]);
       const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
       const pageJson = (res && res.ok) ? await res.json() : {};
@@ -43,27 +43,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (parsed && parsed.crewAssignments && typeof parsed.crewAssignments === 'object') {
           cachedAssignments = parsed.crewAssignments;
           if ('allTeams' in parsed || 'ldapDirectory' in parsed) {
-            localStorage.setItem(SETUP_CREW_STORAGE_KEY, JSON.stringify({ crewAssignments: cachedAssignments }));
+            window.CTA.safeSetStorage(SETUP_CREW_STORAGE_KEY, { crewAssignments: cachedAssignments });
           }
         }
       }
     } catch (_) {}
 
     if (baseData && typeof baseData === 'object') {
-      const fallbackLdap = {
-        chang01: '張1', chang02: '張2', lin01: '林1', lin02: '林2',
-        su02: '蘇2', chiu01: '丘1', huang01: '黃1',
-        kuo01: '郭1', kuo02: '郭2', wang01: '王1',
-        chen01: '陳1', wu01: '吳1', test1: '蘇1', test2: '林1', test3: '王1'
-      };
-      const mergedLdap = Object.assign(
-        {},
-        fallbackLdap,
-        (baseData.ldapDirectory && typeof baseData.ldapDirectory === 'object') ? baseData.ldapDirectory : {}
-      );
-      delete mergedLdap.shih01;
-      delete mergedLdap.wang02;
-      ldapDirectory = mergedLdap;
+      ldapDirectory = window.CTA.mergeLdapDirectory(baseData.ldapDirectory);
       allTeams = Array.isArray(baseData.allTeams) ? baseData.allTeams : [];
     }
 

@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const saveReceiveToStorage = () => {
     try {
-      localStorage.setItem(GOODS_RECEIVE_STORAGE_KEY, JSON.stringify({ receiveDatasets }));
+      window.CTA.safeSetStorage(GOODS_RECEIVE_STORAGE_KEY, { receiveDatasets });
     } catch (_) {}
   };
 
@@ -55,11 +55,11 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
 
     try {
-      const res = await fetch('json/goods_manage_data.json?v=429', { cache: 'no-store' });
+      const res = await fetch('json/goods_manage_data.json?v=430', { cache: 'no-store' });
       if (res && res.ok) {
         const json = await res.json();
         if (json && typeof json === 'object') {
-          localStorage.setItem(GOODS_MANAGE_STORAGE_KEY, JSON.stringify(json));
+          window.CTA.safeSetStorage(GOODS_MANAGE_STORAGE_KEY, json);
           return json;
         }
       }
@@ -233,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      localStorage.setItem(GOODS_MANAGE_STORAGE_KEY, JSON.stringify(state));
+      window.CTA.safeSetStorage(GOODS_MANAGE_STORAGE_KEY, state);
     } catch (err) {
       console.error('同步庫存至 localStorage 失敗：', err);
     }
@@ -252,7 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const rData = await fetch('json/goods_receive_data.json?v=429', { cache: 'no-store' })
+    const rData = await fetch('json/goods_receive_data.json?v=430', { cache: 'no-store' })
       .then(res => res.ok ? res.json() : null)
       .catch(() => null);
 
