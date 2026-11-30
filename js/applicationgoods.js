@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dataReady = Promise.all([
     window.CTA.loadGoodsWorkflowState(),
-    fetch('json/member_master.json?v=435', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    fetch('json/member_master.json?v=436', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
   ]).then(([gData, masterData]) => {
     if (gData && typeof gData === 'object') {
       goodsDatasets = gData.goodsDatasets && typeof gData.goodsDatasets === 'object' ? gData.goodsDatasets : {};

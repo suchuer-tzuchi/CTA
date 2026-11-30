@@ -1156,9 +1156,10 @@
   const isDemoMode = () => {
     try {
       const params = new URLSearchParams(window.location.search);
-      return params.get('demo') === '1';
+      if (params.get('demo') === '0') return false;
+      return true;
     } catch (_) {
-      return false;
+      return true;
     }
   };
 
@@ -1225,7 +1226,7 @@
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '435';
+  const ASSET_VERSION = '436';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
