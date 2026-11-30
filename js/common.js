@@ -736,7 +736,6 @@
     });
   };
 
-
   // 自動同步所有帶有 .group-select-auto 的下拉欄位寬度與清除鈕狀態（涵蓋 setupwork.js / goodsmanage.js 等獨立實作選單邏輯的頁面）
   const initAllGroupSelectAutoWidth = () => {
     document.querySelectorAll('.combo-select-wrap.group-select-auto').forEach(wrap => {
@@ -785,7 +784,6 @@
   } else {
     initAllGroupSelectAutoWidth();
   }
-
 
   // ==================== 九、共用法親編號排序與雙向穿梭框元件 ====================
   const compareIdAsc = (aVal, bVal) => {
@@ -1226,7 +1224,7 @@
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '438';
+  const ASSET_VERSION = '441';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1239,6 +1237,11 @@
     const cleanPath = String(relPath || '').split('?')[0];
     return `${cleanPath}?v=${CONFIG.assetVersion}`;
   };
+
+  const fetchJson = (relPath) =>
+    fetch(jsonUrl(relPath), { cache: 'no-store' })
+      .then(res => (res && res.ok ? res.json() : null))
+      .catch(() => null);
 
   const getCurrentUser = () => {
     try {
@@ -1364,8 +1367,8 @@
     } catch (_) {}
 
     const [gData, iqData] = await Promise.all([
-      fetch(jsonUrl('json/goods_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch(jsonUrl('json/inquire_goods_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+      fetchJson('json/goods_data.json'),
+      fetchJson('json/inquire_goods_data.json')
     ]);
 
     const state = {
@@ -1496,10 +1499,10 @@
     } catch (_) {}
 
     const [expData, revData, remData, iqData] = await Promise.all([
-      fetch(jsonUrl('json/expenses_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch(jsonUrl('json/review_expenses_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch(jsonUrl('json/remit_expenses_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch(jsonUrl('json/inquire_expenses_data.json'), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+      fetchJson('json/expenses_data.json'),
+      fetchJson('json/review_expenses_data.json'),
+      fetchJson('json/remit_expenses_data.json'),
+      fetchJson('json/inquire_expenses_data.json')
     ]);
 
     const state = {
@@ -1587,8 +1590,302 @@
     return state;
   };
 
+
+  // ==================== 十四、共用倉庫層級三選一元件（本會 / 中繼 / 作業區） ====================
+  const createWarehouseTierSelector = ({
+    radioName,
+    hqSelectId,
+    regionSelectId,
+    areaSelectId,
+    getHqList = () => [],
+    getRegionList = () => [],
+    getAreaMap = () => ({}),
+    onAnyChange = null
+  }) => {
+    const getTier = () => {
+      const checked = document.querySelector(`input[name="${radioName}"]:checked`);
+      return checked ? checked.value : 'hq';
+    };
+
+    const getTierLabel = (tier = getTier()) => {
+      if (tier === 'hq') return '本會倉庫';
+      if (tier === 'region') return '中繼倉庫';
+      if (tier === 'area') return '作業區倉庫';
+      return '';
+    };
+
+    const clearErrors = () => {
+      [hqSelectId, regionSelectId, areaSelectId].forEach(fid => {
+        const el = $(fid);
+        if (el) el.classList.remove('highlight-error');
+      });
+    };
+
+    const triggerBluePulse = (el) => {
+      if (!el || el.disabled || el.classList.contains('hidden')) return;
+      el.classList.remove('blue-pulse');
+      void el.offsetWidth;
+      el.classList.add('blue-pulse');
+    };
+
+    const syncAreaOptions = (regionFilter = '', preserveArea = false) => {
+      const areaSel = $(areaSelectId);
+      if (!areaSel) return;
+      const prevArea = preserveArea ? areaSel.value : '';
+      const hasRegion = Boolean(regionFilter);
+      const areaMap = getAreaMap() || {};
+      const candidates = hasRegion && Array.isArray(areaMap[regionFilter])
+        ? areaMap[regionFilter]
+        : [];
+      const validArea = candidates.includes(prevArea) ? prevArea : '';
+      areaSel.disabled = !hasRegion;
+      areaSel.innerHTML = `<option value="" ${validArea ? '' : 'selected'} disabled>請選擇</option>` +
+        candidates.map(a => `<option value="${escapeAttr(a)}" ${a === validArea ? 'selected' : ''}>${escapeAttr(a)}</option>`).join('');
+    };
+
+    const syncUI = (preserveValues = false) => {
+      const tier = getTier();
+      const hqSel = $(hqSelectId);
+      const regSel = $(regionSelectId);
+      const areaSel = $(areaSelectId);
+      if (!hqSel || !regSel || !areaSel) return;
+
+      clearErrors();
+      if (!preserveValues) {
+        hqSel.value = '';
+        regSel.value = '';
+        syncAreaOptions('', false);
+      }
+
+      hqSel.classList.toggle('hidden', tier !== 'hq');
+      regSel.classList.toggle('hidden', tier === 'hq');
+      areaSel.classList.toggle('hidden', tier !== 'area');
+
+      if (tier === 'area') {
+        syncAreaOptions(regSel.value.trim(), preserveValues);
+      }
+
+      if (!preserveValues) {
+        triggerBluePulse(tier === 'hq' ? hqSel : regSel);
+      }
+    };
+
+    const populate = (preserveValues = false) => {
+      const hqSel = $(hqSelectId);
+      const regSel = $(regionSelectId);
+      if (!hqSel || !regSel) return;
+      const prevHq = preserveValues ? hqSel.value : '';
+      const prevReg = preserveValues ? regSel.value : '';
+      const hqList = getHqList() || [];
+      const regList = getRegionList() || [];
+
+      hqSel.innerHTML = `<option value="" ${prevHq ? '' : 'selected'} disabled>請選擇</option>` +
+        hqList.map(wh => `<option value="${escapeAttr(wh)}" ${wh === prevHq ? 'selected' : ''}>${escapeAttr(wh)}</option>`).join('');
+
+      regSel.innerHTML = `<option value="" ${prevReg ? '' : 'selected'} disabled>請選擇</option>` +
+        regList.map(rg => `<option value="${escapeAttr(rg)}" ${rg === prevReg ? 'selected' : ''}>${escapeAttr(rg)}</option>`).join('');
+
+      syncUI(preserveValues);
+    };
+
+    const reset = () => {
+      const defaultRadio = document.querySelector(`input[name="${radioName}"][value="hq"]`);
+      if (defaultRadio) defaultRadio.checked = true;
+      syncUI(false);
+    };
+
+    const setSelection = (tier, warehouse, relay = '') => {
+      const targetTier = ['hq', 'region', 'area'].includes(tier) ? tier : 'hq';
+      const radio = document.querySelector(`input[name="${radioName}"][value="${targetTier}"]`);
+      if (radio) radio.checked = true;
+      syncUI(false);
+      if (targetTier === 'hq') {
+        if ($(hqSelectId)) $(hqSelectId).value = warehouse || '';
+      } else if (targetTier === 'region') {
+        if ($(regionSelectId)) $(regionSelectId).value = warehouse || '';
+      } else {
+        if ($(regionSelectId)) $(regionSelectId).value = relay || '';
+        syncAreaOptions(relay || '', false);
+        if ($(areaSelectId)) $(areaSelectId).value = warehouse || '';
+      }
+      clearErrors();
+    };
+
+    const getSelection = ({ validate = false } = {}) => {
+      const tier = getTier();
+      const hqSel = $(hqSelectId);
+      const regSel = $(regionSelectId);
+      const areaSel = $(areaSelectId);
+      clearErrors();
+
+      let relay = '';
+      let warehouse = '';
+      let invalidEl = null;
+      let errorMsg = '';
+
+      if (tier === 'hq') {
+        warehouse = hqSel ? hqSel.value.trim() : '';
+        if (validate && !warehouse) {
+          if (hqSel) hqSel.classList.add('highlight-error');
+          invalidEl = hqSel;
+          errorMsg = '請先選擇「本會倉庫」！';
+        }
+      } else if (tier === 'region') {
+        warehouse = regSel ? regSel.value.trim() : '';
+        if (validate && !warehouse) {
+          if (regSel) regSel.classList.add('highlight-error');
+          invalidEl = regSel;
+          errorMsg = '請先選擇「中繼倉庫」！';
+        }
+      } else {
+        relay = regSel ? regSel.value.trim() : '';
+        warehouse = areaSel ? areaSel.value.trim() : '';
+        if (validate) {
+          if (!relay) {
+            if (regSel) regSel.classList.add('highlight-error');
+            invalidEl = regSel;
+            errorMsg = '請先選擇「中繼倉庫」，再選擇「作業區倉庫」！';
+          } else if (!warehouse) {
+            if (areaSel) areaSel.classList.add('highlight-error');
+            invalidEl = areaSel;
+            errorMsg = '請先選擇「作業區倉庫」！';
+          }
+        }
+      }
+
+      return { tier, tierLabel: getTierLabel(tier), relay, warehouse, invalidEl, errorMsg };
+    };
+
+    document.querySelectorAll(`input[name="${radioName}"]`).forEach(radio => {
+      radio.addEventListener('change', () => {
+        syncUI(false);
+        if (typeof onAnyChange === 'function') onAnyChange('tier');
+      });
+    });
+
+    [hqSelectId, regionSelectId, areaSelectId].forEach(fid => {
+      const el = $(fid);
+      if (el) {
+        el.addEventListener('animationend', () => el.classList.remove('blue-pulse'));
+      }
+    });
+
+    if ($(hqSelectId)) {
+      $(hqSelectId).addEventListener('change', () => {
+        clearErrors();
+        if (typeof onAnyChange === 'function') onAnyChange('hq');
+      });
+    }
+    if ($(regionSelectId)) {
+      $(regionSelectId).addEventListener('change', (e) => {
+        clearErrors();
+        if (getTier() === 'area') {
+          syncAreaOptions(e.currentTarget.value.trim(), false);
+          triggerBluePulse($(areaSelectId));
+        }
+        if (typeof onAnyChange === 'function') onAnyChange('region');
+      });
+    }
+    if ($(areaSelectId)) {
+      $(areaSelectId).addEventListener('change', () => {
+        clearErrors();
+        if (typeof onAnyChange === 'function') onAnyChange('area');
+      });
+    }
+
+    return {
+      getTier,
+      getTierLabel,
+      clearErrors,
+      syncAreaOptions,
+      syncUI,
+      populate,
+      reset,
+      setSelection,
+      getSelection
+    };
+  };
+
+  // ==================== 十五、共用表格多欄位排序工具 ====================
+  const createTableSorter = ({
+    numericKeys = ['inQty', 'outQty', 'diffQty', 'receiveQty', 'transferQty', 'stockQty'],
+    fixedOrderMap = {}
+  } = {}) => {
+    const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
+    const numSet = new Set(numericKeys);
+
+    const sortRows = (rows, sortState, fallbackDateDesc = false) => {
+      const list = Array.isArray(rows) ? [...rows] : [];
+      const { key, dir } = sortState || {};
+      if (!key || !dir) return list;
+      const factor = dir === 'asc' ? 1 : -1;
+      const fixedList = Array.isArray(fixedOrderMap[key]) ? fixedOrderMap[key] : null;
+
+      return list.sort((a, b) => {
+        let cmp = 0;
+        if (numSet.has(key)) {
+          cmp = Number(a[key] || 0) - Number(b[key] || 0);
+        } else if (key === 'date') {
+          cmp = String(a.date || '').localeCompare(String(b.date || ''));
+          if (cmp === 0) cmp = getRecordTimeMs(a) - getRecordTimeMs(b);
+        } else {
+          const sa = String(a[key] || '').trim();
+          const sb = String(b[key] || '').trim();
+          if (!sa && !sb) {
+            cmp = 0;
+          } else if (!sa) {
+            return 1;
+          } else if (!sb) {
+            return -1;
+          } else if (fixedList) {
+            const ia = fixedList.indexOf(sa);
+            const ib = fixedList.indexOf(sb);
+            cmp = (ia !== -1 && ib !== -1) ? (ia - ib) : strokeCollator.compare(sa, sb);
+          } else {
+            cmp = strokeCollator.compare(sa, sb);
+          }
+        }
+        if (cmp !== 0) return cmp * factor;
+        if (fallbackDateDesc && key !== 'date') {
+          const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+          if (dateCmp !== 0) return dateCmp;
+          const msCmp = getRecordTimeMs(b) - getRecordTimeMs(a);
+          if (msCmp !== 0) return msCmp;
+        }
+        if (fallbackDateDesc) return Number(b.id || 0) - Number(a.id || 0);
+        return 0;
+      });
+    };
+
+    const buildSortableTh = (label, sortKey, currentState, extraClass = '') => {
+      const isActive = currentState && currentState.key === sortKey && Boolean(currentState.dir);
+      const dir = isActive ? currentState.dir : '';
+      const icon = dir === 'asc' ? '▲' : (dir === 'desc' ? '▼' : '⇅');
+      const ariaSort = dir === 'asc' ? 'ascending' : (dir === 'desc' ? 'descending' : 'none');
+      const cls = [extraClass, 'sortable', isActive ? 'is-sorted' : ''].filter(Boolean).join(' ');
+      return `<th class="${cls}" data-sort="${sortKey}" aria-sort="${ariaSort}" title="點擊排序">${label}<span class="sort-icon" aria-hidden="true">${icon}</span></th>`;
+    };
+
+    const cycleSortState = (currentState, clickedKey, customNumKeys = null) => {
+      if (clickedKey === 'date') {
+        return {
+          key: 'date',
+          dir: (currentState.key === 'date' && currentState.dir === 'desc') ? 'asc' : 'desc'
+        };
+      }
+      const isNumeric = Array.isArray(customNumKeys) ? customNumKeys.includes(clickedKey) : numSet.has(clickedKey);
+      const firstDir = isNumeric ? 'desc' : 'asc';
+      const secondDir = isNumeric ? 'asc' : 'desc';
+      if (currentState.key !== clickedKey) return { key: clickedKey, dir: firstDir };
+      if (currentState.dir === firstDir) return { key: clickedKey, dir: secondDir };
+      return { key: 'date', dir: 'desc' };
+    };
+
+    return { sortRows, buildSortableTh, cycleSortState };
+  };
+
   window.CTA = Object.assign(window.CTA || {}, {
-    ASSET_VERSION, CONFIG, jsonUrl, resolveAreaByHeqi,
+    ASSET_VERSION, CONFIG, jsonUrl, fetchJson, resolveAreaByHeqi,
     GOODS_WORKFLOW_STORAGE_KEY, EXPENSES_WORKFLOW_STORAGE_KEY,
     loadGoodsWorkflowState, saveGoodsWorkflowState, syncGoodsRecordAcrossWorkflow, markGoodsReceivedAcrossWorkflow,
     loadExpensesWorkflowState, saveExpensesWorkflowState, syncExpenseRecordAcrossWorkflow,
@@ -1596,7 +1893,7 @@
     DEFAULT_LDAP_DIRECTORY, mergeLdapDirectory,
     safeSetStorage, createDebouncedStorageSaver,
     escapeHtml, isDemoMode,
-    createShuttleBox,
+    createShuttleBox, createWarehouseTierSelector, createTableSorter,
     $, cleanTrim, stripLeadingSpace, money, escapeAttr,
     toHyphenDate, toSlashDate, getTodayDates, getNowMsRecord, syncRecordedFloorMs, parseTimestampMs, getRecordTimeMs,
     toast, alert: alertModal, closeAlert, confirm: confirmModal, closeConfirm, registerModalEsc,

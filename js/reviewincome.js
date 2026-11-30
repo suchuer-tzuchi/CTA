@@ -50,8 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
   const reviewDataReady = Promise.all([
-    fetch('json/review_data.json?v=438', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
-    fetch('json/data.json?v=438', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null)
+    window.CTA.fetchJson('json/review_data.json'),
+    window.CTA.fetchJson('json/data.json')
   ]).then(([revJson, unitList]) => {
     if (revJson && Array.isArray(revJson.heqiList)) {
       heqiData = revJson.heqiList.map(item => ({
@@ -260,7 +260,6 @@ document.addEventListener("DOMContentLoaded", () => {
       row.cells[3].style.color = '#6a7994';
     }
   };
-
 
   const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list, unitType);
 
@@ -626,7 +625,6 @@ document.addEventListener("DOMContentLoaded", () => {
       toggleRows();
     });
   });
-
 
   // 取得現在時間：顯示用 (YYYY/MM/DD HH:mm) 與排序記錄用（精確至毫秒）
   let lastRecordedMs = 0;

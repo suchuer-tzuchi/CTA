@@ -7,13 +7,11 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>支出管理｜申請 / 編輯聯誼物資</title>
-<!-- 載入共用 CSS -->
-<link rel="stylesheet" href="css/style.css?v=438">
+<link rel="stylesheet" href="css/style.css?v=441">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
 
-<!-- 主要內容區塊 -->
 <main class="page">
   <nav class="crumb" id="page-crumb">
     <span class="home-icon">
@@ -25,9 +23,7 @@
     <strong id="crumb-current">申請 / 編輯聯誼物資</strong>
   </nav>
 
-  <!-- ==================== 視圖一：請領單列表 ==================== -->
   <div id="list-view">
-    <!-- 查詢條件 -->
     <section class="panel filters" aria-label="查詢條件">
       <div class="field">
         <label for="filter-heqi">和氣組別 <b>*</b></label>
@@ -56,7 +52,6 @@
       </div>
     </section>
 
-    <!-- 資料列表 -->
     <section class="panel table-panel u-s-8ecca844">
       <div class="table-scroll">
         <table class="detail-table" id="goods-table">
@@ -79,7 +74,6 @@
         </table>
       </div>
 
-      <!-- 分頁元件 -->
       <div class="pagination hidden" id="pagination">
         <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
           <option value="10" selected>10 筆 / 頁</option>
@@ -93,7 +87,6 @@
         <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
       </div>
 
-      <!-- 表格區塊讀取動畫 (預設隱藏) -->
       <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
       <div class="footer hidden u-s-194b571d" id="list-footer">
@@ -102,10 +95,8 @@
     </section>
   </div>
 
-  <!-- ==================== 視圖二：新增 / 編輯請領單 (聯誼金物資) ==================== -->
   <div id="form-view" class="hidden">
     <section class="panel claim-form-panel" aria-label="請領單表單">
-      <!-- 類別 -->
       <div class="claim-category-bar">
         <span class="claim-category-label">類別：</span>
         <div class="choice claim-category-choice u-s-8a6cbcdf">
@@ -113,7 +104,6 @@
         </div>
       </div>
 
-      <!-- 第一排：作業日期 / 填表人 / 目前狀態 / 申請日* / 單據張數 -->
       <div class="claim-grid-5">
         <div class="claim-field">
           <label for="form-process-date">作業日期</label>
@@ -137,21 +127,17 @@
         </div>
       </div>
 
-      <!-- 第二排：備註 -->
       <div class="claim-field u-s-96ff2721">
         <label for="form-remark">備註</label>
         <input type="text" id="form-remark" class="claim-control" placeholder="請輸入備註...">
       </div>
 
-      <!-- ==================== 【聯誼金物資】專屬區塊 ==================== -->
       <div id="goods-section">
-        <!-- 橘黃色必填提示橫幅（完全比照 applicationexpenses.html） -->
         <div class="fellowship-notice-bar" role="status">
           <span class="fellowship-notice-icon" aria-hidden="true">!</span>
           <span>請輸入「委員號」或「慈誠號」再按查詢，感恩。</span>
         </div>
 
-        <!-- 委員號 / 慈誠號 / 查詢按鈕 -->
         <div class="fellowship-lookup-row">
           <div class="claim-field">
             <label for="goods-lookup-id">委員號 / 慈誠號</label>
@@ -160,7 +146,6 @@
           <button type="button" class="btn primary u-s-71ad6788" id="btn-lookup-member">查詢</button>
         </div>
 
-        <!-- 第三排：姓名 / 法號 / 組別名稱 / 組別代碼 / 項目* -->
         <div class="claim-grid-5">
           <div class="claim-field">
             <label for="goods-name">姓名</label>
@@ -190,11 +175,9 @@
           </div>
         </div>
 
-        <!-- 第四排起：依「項目*」動態切換對應欄位（完全比照圖 2～圖 6） -->
         <div id="dynamic-item-fields" class="hidden u-s-1015cafb"></div>
       </div>
 
-      <!-- 底部操作按鈕列 -->
       <div class="claim-form-footer" id="claim-form-footer">
         <button type="button" class="btn" id="btn-form-leave">離開</button>
         <button type="button" class="btn primary" id="btn-form-save">儲存</button>
@@ -204,7 +187,6 @@
   </div>
 </main>
 
-<!-- 聯誼金：查詢委員號或慈誠號時若有多筆符合人員供選擇彈窗 -->
 <div class="overlay hidden u-s-9d308759" id="person-select-modal">
   <div class="modal dialog-modal-wide">
     <div class="modal-head dialog-head">
@@ -234,11 +216,10 @@
   </div>
 </div>
 
-<!-- 載入共用頂部選單 (自動生成) -->
-<script src="js/navbar.js?v=438"></script>
-<script src="js/common.js?v=438"></script>
+<script src="js/navbar.js?v=441"></script>
+<script src="js/common.js?v=441"></script>
 
-<script src="js/applicationgoods.js?v=438"></script>
+<script src="js/applicationgoods.js?v=441"></script>
 
 </body>
 </html>

@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>收入管理｜查詢收入明細</title>
-<link rel="stylesheet" href="css/style.css?v=438">
+<link rel="stylesheet" href="css/style.css?v=441">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -21,7 +21,6 @@
     <strong>查詢收入明細</strong>
   </nav>
 
-  <!-- 頂部查詢條件 -->
   <section class="panel filters" aria-label="查詢條件">
     <div class="field">
       <label for="filter-year">年份 <b>*</b></label>
@@ -61,9 +60,7 @@
     </div>
   </section>
 
-  <!-- 下方雙欄結果區塊：左側組別彙總 + 右側會員明細 -->
   <div class="inquire-split-grid" id="main-grid">
-    <!-- 左側：組別彙總表 -->
     <section class="panel table-panel" aria-label="組別彙總">
       <div class="panel-subhead">
         <div class="panel-subhead-title">組別彙總</div>
@@ -88,7 +85,6 @@
           </tbody>
         </table>
       </div>
-    <!-- 分頁元件 -->
     <div class="pagination hidden" id="pagination">
       <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
         <option value="10" selected>10 筆 / 頁</option>
@@ -107,8 +103,6 @@
   </div>
 </main>
 
-
-<!-- 組別會員名單彈窗 (Level 2 彈窗規格) -->
 <div class="overlay hidden u-s-63d3f2c7" id="unit-detail-modal">
   <div class="modal u-s-5a76b86d">
     <div class="modal-head u-s-38cdfb3a">
@@ -148,7 +142,6 @@
   </div>
 </div>
 
-<!-- 個人詳細繳款明細彈窗 (統一 Level 3 彈窗規格) -->
 <div class="overlay hidden u-s-2dcc728d" id="member-detail-modal">
   <div class="modal u-s-18485fd4">
     <div class="modal-head u-s-2b838428">
@@ -162,9 +155,8 @@
   </div>
 </div>
 
-
-<script src="js/navbar.js?v=438"></script>
-<script src="js/common.js?v=438"></script>
-<script src="js/inquireincome.js?v=438"></script>
+<script src="js/navbar.js?v=441"></script>
+<script src="js/common.js?v=441"></script>
+<script src="js/inquireincome.js?v=441"></script>
 </body>
 </html>

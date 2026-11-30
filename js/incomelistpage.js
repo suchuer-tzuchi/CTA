@@ -4,11 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let ledgerData = [];
   let currentLedgerRecords = [];
 
-  const dataReady = fetch('json/ledger_data.json?v=438', { cache: 'no-store' })
-    .then(res => {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    })
+  const dataReady = window.CTA.fetchJson('json/ledger_data.json')
     .then(list => {
       ledgerData = Array.isArray(list) ? list : [];
       if (typeof window.CTA.syncRecordedFloorMs === 'function') {

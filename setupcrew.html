@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>系統設定｜人員設定</title>
-<link rel="stylesheet" href="css/style.css?v=438">
+<link rel="stylesheet" href="css/style.css?v=441">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -31,7 +31,6 @@
     </div>
   </div>
 
-  <!-- ==================== 頂部作業區查詢條件 ==================== -->
   <section class="panel filters" aria-label="人員查詢條件">
     <div class="field">
       <label for="ldap-account-input">LDAP帳號 <b>*</b></label>
@@ -44,18 +43,15 @@
     </div>
   </section>
 
-  <!-- ==================== 下方和氣組隊雙欄配置區 ==================== -->
   <section class="panel table-panel hidden u-s-8ecca844" id="shuttle-panel" aria-label="人員所屬組隊設定">
     <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
-    <!-- 橘黃色操作提示橫幅 -->
     <div class="fellowship-notice-bar u-s-761c6dc3" role="status">
       <span class="fellowship-notice-icon" aria-hidden="true">!</span>
       <span>請將「<span id="notice-person-name"></span>」所屬組隊，從左邊移到右邊表格。 (可用勾選、雙擊或直接拖曳方式移動)</span>
     </div>
 
     <div class="shuttle-layout">
-      <!-- 左側：未分配和氣組隊 -->
       <div class="shuttle-box" id="left-shuttle-box" aria-label="未分配組隊列表">
         <div class="shuttle-box-head">
           <div class="shuttle-box-title">
@@ -89,14 +85,12 @@
         </div>
       </div>
 
-      <!-- 中間：雙向移轉操作鈕 -->
       <div class="shuttle-controls" aria-label="組隊移轉操作按鈕">
         <button type="button" class="btn primary shuttle-move-btn" id="btn-move-right" title="加入所選組隊至右邊" aria-label="加入所選組隊" disabled>&gt;</button>
         <button type="button" class="btn shuttle-move-btn" id="btn-move-left" title="移出右邊所選組隊" aria-label="移出所選組隊" disabled>&lt;</button>
         <span class="shuttle-hint-text">勾選移動<br>或拖曳列</span>
       </div>
 
-      <!-- 右側：目前已歸屬該作業區的組隊 -->
       <div class="shuttle-box is-assigned" id="right-shuttle-box" aria-label="已歸屬人員組隊列表">
         <div class="shuttle-box-head">
           <div class="shuttle-box-title">
@@ -132,7 +126,6 @@
       </div>
     </div>
 
-    <!-- 底部操作按鈕：儲存 / 還原（沿用全站統一按鈕規範） -->
     <div class="setupwork-footer">
       <div id="dirty-status-hint" class="u-s-41aec17c">目前尚未有未儲存的變更</div>
       <div class="u-s-b512c985">
@@ -143,7 +136,6 @@
   </section>
 </main>
 
-<!-- 觀看範例：預設範例總表彈窗 -->
 <div class="overlay hidden u-s-9d308759" id="sample-data-modal">
   <div class="modal u-s-9036a277">
     <div class="modal-head u-s-38cdfb3a">
@@ -158,9 +150,9 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=438"></script>
-<script src="js/common.js?v=438"></script>
-<script src="js/setupcrew.js?v=438"></script>
+<script src="js/navbar.js?v=441"></script>
+<script src="js/common.js?v=441"></script>
+<script src="js/setupcrew.js?v=441"></script>
 
 </body>
 </html>

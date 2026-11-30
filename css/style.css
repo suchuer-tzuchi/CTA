@@ -6,7 +6,6 @@ button,input,select{font:inherit}
 button{cursor:pointer;position:relative;overflow:hidden}
 button:disabled{cursor:not-allowed}
 .btn.primary:disabled{background:#95c1f9;border-color:#95c1f9;color:#fff;box-shadow:none;opacity:1}
-/* === 上方選單導覽列 (Top Navigation) === */
 .top-navbar{background:#fff;border-bottom:1px solid #e1e7f0;box-shadow:0 2px 8px rgba(0,0,0,.04);position:relative;z-index:50}
 .top-navbar-container{max-width:1660px;margin:auto;padding:0 21px;height:58px;display:flex;align-items:center;justify-content:space-between}
 .nav-left{display:flex;align-items:center;gap:24px}
@@ -16,7 +15,6 @@ button:disabled{cursor:not-allowed}
 .menu-node{position:relative}
 .menu-link{display:flex;align-items:center;padding:16px 14px;color:#333c4d;font-size:17px;font-weight:600;text-decoration:none;transition:color .15s,background .15s;border-radius:4px;cursor:pointer;white-space:nowrap;}
 .menu-node:hover > .menu-link{color:#0869ed}
-/* 下拉選單與子選單 */
 .dropdown-menu{display:none;position:absolute;top:100%;left:0;background:#fff;min-width:180px;border:1px solid #dce4ee;border-radius:4px;box-shadow:0 6px 20px rgba(18,38,75,.12);padding:6px 0;margin:0;list-style:none;z-index:60}
 .dropdown-menu li{position:relative}
 .dropdown-item{display:flex;align-items:center;justify-content:space-between;padding:9px 18px;color:#333d4e;font-size:16px;font-weight:normal;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s;cursor:pointer}
@@ -27,7 +25,6 @@ button:disabled{cursor:not-allowed}
 .menu-node:hover > .dropdown-menu{display:block}
 .has-submenu:hover > .submenu{display:block}
 .nav-right{font-size:17px;color:#94a3b8;font-weight:normal;white-space:nowrap}
-/* === 原頁面樣式 === */
 .page{width:100%;max-width:1660px;min-width:0;margin:auto;padding:0 21px 32px;min-height:calc(100vh - 58px)}
 .crumb{height:55px;display:flex;align-items:center;gap:16px;font-size:16px;color:#3d5176}
 .crumb strong{color:#152c56}
@@ -40,7 +37,6 @@ button:disabled{cursor:not-allowed}
 .year,.heqi,.xieli{width:auto}
 select{height:42px;border:1px solid #c7d3e3;border-radius:6px;background:#fff;color:#101c38;padding:0 38px 0 15px;max-width:100%;outline:none;transition:border-color .2s,box-shadow .2s}
 .field select{font-size:16px;width:auto}
-/* === 新增：選單必填提醒的紅框樣式 === */
 select.highlight-error {
   border: 2px solid #fa8db2;
   outline: none;
@@ -92,13 +88,11 @@ tbody tr:hover{background:#e8f1ff}
 .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px 22px}
 .empty{text-align:center;padding:35px;color:#667992}
 .toast{position:fixed;right:25px;bottom:20px;background:#233858;color:white;border-radius:7px;padding:12px 20px;box-shadow:var(--shadow);z-index:95;}
-/* === Loading 動畫樣式 === */
 .btn.loading{color:transparent;pointer-events:none}
 .btn.loading .ico{opacity:0}
 .btn.loading::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite}
 .btn:not(.primary).loading::after{border:3px solid rgba(8,105,237,.2);border-top-color:#0869ed}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* 區塊 Loading (表格用) */
 .block-loading{position:absolute;inset:0;background:rgba(255,255,255,.7);z-index:10;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);border-radius:11px}
 .spinner{width:40px;height:40px;border:4px solid #d9e3f1;border-top-color:#0869ed;border-radius:50%;animation:spin 0.8s linear infinite}
 @media(max-width:1150px){.year,.heqi,.xieli{width:auto}.choice{margin-left:0;margin-right:5px}}
@@ -205,7 +199,6 @@ a.status-badge.pending:hover {
 .status-badge.draft { background: #f1f5f9; color: #64748b; }
 .status-badge.approved,
 .status-badge.new-apply { background: #dcfce7; color: #166534; }
-/* 全螢幕審核彈窗 */
 .full-modal-overlay {
   position: fixed;
   inset: 0;
@@ -246,7 +239,6 @@ a.status-badge.pending:hover {
   background: #f1f5f9;
   color: #14264b;
 }
-/* === 單行標籤與底線輸入列 === */
 .inline-underline-field {
   display: flex;
   align-items: center;
@@ -292,7 +284,6 @@ a.status-badge.pending:hover {
   padding: 0 4px;
   height: 100%;
 }
-/* === 自訂優雅下拉選單 (去重藍色，柔和素雅排版) === */
 .elegant-select {
   position: relative;
   width: 100%;
@@ -342,7 +333,6 @@ a.status-badge.pending:hover {
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-/* 滑過或選中時：使用溫潤雅緻的淺灰白底，絕非刺眼藍色 */
 .elegant-option:hover {
   background: #f1f4f8;
   color: #152c56;
@@ -367,7 +357,6 @@ a.status-badge.pending:hover {
 .elegant-input:focus {
   border-bottom-color: #3d5176;
 }
-/* 柔和典雅按鈕 (低飽和度、舒適耐看) */
 .elegant-btn-add {
   background: #4687d6;
   border: 1px solid #4687d6;
@@ -396,7 +385,6 @@ a.status-badge.pending:hover {
   background: #c73557;
   border-color: #c73557;
 }
-/* 備註輸入框樣式 */
 .remark-input {
   width: 100%;
   height: 42px;
@@ -412,7 +400,6 @@ a.status-badge.pending:hover {
   border-color: var(--blue, #0869ed);
   box-shadow: 0 0 0 2px rgba(8, 105, 237, 0.2);
 }
-/* Detail page overrides */
 .modal table, .full-modal-overlay table { font-size: 15px; }
 .modal input, .modal select, .modal .elegant-input, .modal .elegant-select-trigger, .modal .elegant-option, .full-modal-overlay input, .full-modal-overlay select { font-size: 15px; }
 .modal th, .modal td, .full-modal-overlay th, .full-modal-overlay td { font-size: 15px; }
@@ -433,7 +420,6 @@ a.status-badge.pending:hover {
     grid-template-columns: 1fr;
   }
 }
-/* 手機版漢堡選單樣式 */
 .mobile-arrow {
   display: none;
 }
@@ -472,8 +458,7 @@ a.status-badge.pending:hover {
     display: none;
   }
   .main-menu {
-    display: none; /* 預設隱藏 */
-    position: absolute;
+    display: none; position: absolute;
     top: 58px;
     left: 0;
     right: 0;
@@ -487,8 +472,7 @@ a.status-badge.pending:hover {
     overflow-y: auto;
   }
   .main-menu.active {
-    display: block; /* 點擊後顯示 */
-  }
+    display: block; }
   .menu-node {
     width: 100%;
     border-bottom: 1px solid #e1e7f0;
@@ -499,7 +483,6 @@ a.status-badge.pending:hover {
     white-space: normal;
   }
   
-  /* 手機版停用 hover 自動展開，改由點擊切換 .open，防止選單收合跳動誤觸下方項目 */
   .menu-node:hover > .dropdown-menu,
   .has-submenu:hover > .submenu {
     display: none;
@@ -629,7 +612,6 @@ a.status-badge.pending:hover {
     font-weight: 600;
   }
 }
-/* === 已關帳 / 送審鎖定狀態（原色淡化） === */
 .elegant-select-trigger.disabled,
 .elegant-input:disabled {
   background: transparent;
@@ -659,7 +641,6 @@ a.status-badge.pending:hover {
 .btn:disabled {
   cursor: not-allowed;
 }
-/* === 共用數值對齊與表單輔助 === */
 .num-col { text-align: right; font-variant-numeric: tabular-nums; }
 .filter-input {
   height: 42px;
@@ -681,7 +662,6 @@ a.status-badge.pending:hover {
   border: 2px solid #fa8db2;
   outline: none;
 }
-/* === 共用可輸入下拉選單 (Combo-box) === */
 .combo-select-wrap {
   position: relative;
   display: inline-flex;
@@ -815,7 +795,6 @@ a.status-badge.pending:hover {
   color: #64748b;
   white-space: nowrap;
 }
-/* === 審核作業與彈窗分頁樣式 === */
 .kpi-row {
   display: flex;
   gap: 18px;
@@ -933,7 +912,6 @@ a.status-badge.pending:hover {
   height: 38px;
   font-size: 15px;
 }
-/* === 收入列帳作業按鈕狀態 === */
 .btn.btn-yes,
 .btn.btn-yes:hover:not(:disabled),
 .btn.btn-yes:focus:not(:disabled),
@@ -983,7 +961,6 @@ a.status-badge.pending:hover {
 .btn.btn-remark:hover:not(:disabled) {
   background: #e2e6f0;
 }
-/* === 查詢收入明細頁面樣式 === */
 .inquire-split-grid {
   margin-top: 15px;
 }
@@ -1060,7 +1037,6 @@ a.status-badge.pending:hover {
 #member-list-tbody tr.matched-member:hover {
   background: #e8f1ff;
 }
-/* === 申請 / 編輯活動金、聯誼金頁面樣式 === */
 .claim-form-panel {
   padding: 26px 28px;
 }
@@ -1368,7 +1344,6 @@ a.status-badge.pending:hover {
     padding: 18px;
   }
 }
-/* === 列表個別送審勾選欄樣式 === */
 .submit-check-all-label {
   display: inline-flex;
   align-items: center;
@@ -1392,7 +1367,6 @@ a.status-badge.pending:hover {
   cursor: not-allowed;
   opacity: 0.45;
 }
-/* === 匯款日期列內配置 === */
 .remit-date-inline {
   display: inline-flex;
   align-items: center;
@@ -1401,14 +1375,12 @@ a.status-badge.pending:hover {
 .remit-date-inline.left-aligned {
   margin-right: auto;
 }
-/* === 聯誼物資領取作業：賀匾日期欄位群組 === */
 .receive-plaque-fields {
   margin-top: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-/* === 全站統一小型操作確認／提示／備註彈窗版型（比照收入列帳標準） === */
 .modal.dialog-modal {
   width: min(420px, 100%);
   padding: 0;
@@ -1444,7 +1416,6 @@ a.status-badge.pending:hover {
   justify-content: flex-end;
   gap: 12px;
 }
-/* === 庫存管理：次分頁頁籤列、庫存指標列與可收合明細面板 === */
 .sub-tabs-bar {
   display: flex;
   align-items: center;
@@ -1601,7 +1572,6 @@ a.status-badge.pending:hover {
     justify-content: flex-start;
   }
 }
-/* === 可點選排序表頭樣式 === */
 th.sortable {
   cursor: pointer;
   user-select: none;
@@ -1630,7 +1600,6 @@ th.sortable:hover .sort-icon,
 th.sortable.is-sorted .sort-icon {
   color: #0869ed;
 }
-/* === 全域隱藏與列印控制（置於末端依層疊優先序生效） === */
 .hidden,
 .overlay.hidden,
 .modal.hidden,
@@ -1647,7 +1616,6 @@ th.sortable.is-sorted .sort-icon {
   display: none;
 }
 @media print{body{background:#fff}.top-navbar,.filters,.footer,.btn,.crumb{display:none}.page{padding:0}.panel{box-shadow:none;border:0}.table-scroll{overflow:visible}table{min-width:0;font-size:14px}th,td{padding:5px}}
-/* === 模擬權限切換區塊 === */
 .role-simulator {
   display: flex;
   align-items: center;
@@ -1688,7 +1656,6 @@ th.sortable.is-sorted .sort-icon {
   }
 }
 a.brand-logo { text-decoration: none; }
-/* --- 從 goodsmanage.html 抽離之頁面樣式 --- */
 #role-combo-wrap {
   min-width: 185px;
   max-width: 100%;
@@ -1701,7 +1668,6 @@ a.brand-logo { text-decoration: none; }
   min-width: 100%;
   width: max-content;
 }
-/* --- 從 goodsstock.html 抽離之頁面樣式 --- */
 .goodsstock-split-layout {
   display: grid;
   grid-template-columns: 1.48fr 1fr;
@@ -1759,14 +1725,12 @@ a.brand-logo { text-decoration: none; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* --- 從 index.html 抽離之頁面樣式 --- */
 html, body.page-home-body {
   margin: 0;
   padding: 0;
   min-height: 100%;
   background: #edf1f6;
 }
-/* ==================== 1. Banner 區塊 ==================== */
 .home-banner {
   width: 100%;
   min-height: 520px;
@@ -1786,7 +1750,6 @@ html, body.page-home-body {
   text-align: center;
   background: rgba(255, 255, 255, 0.08);
 }
-/* ==================== 2. 關於區塊 ==================== */
 .home-about {
   width: 100%;
   background: #f0f3f7;
@@ -1811,7 +1774,6 @@ html, body.page-home-body {
   color: #3d4856;
   text-align: left;
 }
-/* ==================== 3. 聯絡我們區塊 ==================== */
 .home-contact {
   width: 100%;
   background: #dce1e8;
@@ -1868,8 +1830,6 @@ html, body.page-home-body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* --- 從 remitbank.html 抽離之頁面樣式 --- */
-/* === 匯款帳戶設定專屬微調（沿用全站設計系統色彩與圓角規範） === */
 .bank-picker-wrap {
   position: relative;
   display: inline-flex;
@@ -1984,7 +1944,6 @@ html, body.page-home-body {
   color: #475569;
   background: #f1f5f9;
 }
-/* 右側精簡卡片樣式 */
 #bank-editor-box {
   padding: 16px 18px;
   gap: 12px;
@@ -2038,7 +1997,6 @@ html, body.page-home-body {
   height: auto;
   gap: 16px;
 }
-/* 精簡分段切換器 + 膠囊標籤區塊（取代佔空間的子表格） */
 .bank-assign-box {
   background: #ffffff;
   border: 1px solid #d9e3f1;
@@ -2247,8 +2205,6 @@ html, body.page-home-body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* --- 從 setupcrew.html 抽離之頁面樣式 --- */
-/* === 人員設定專屬雙向穿梭框與拖曳樣式（沿用全站設計系統） === */
 #ldap-account-input {
   width: 365px;
   max-width: 100%;
@@ -2447,8 +2403,6 @@ html, body.page-home-body {
     height: 320px;
   }
 }
-/* --- 從 setupwork.html 抽離之頁面樣式 --- */
-/* === 作業區設定專屬雙向穿梭框與拖曳樣式（沿用全站設計系統） === */
 #area-combo-wrap {
   min-width: 185px;
   max-width: 100%;
@@ -2457,8 +2411,6 @@ html, body.page-home-body {
 #area-combo-menu {
   max-height: 360px;
 }
-/* --- 從 setupworkstock.html 抽離之頁面樣式 --- */
-/* === 作業區倉庫設定專屬雙向穿梭框與拖曳樣式（沿用全站設計系統） === */
 #relay-combo-wrap,
 #area-wh-combo-wrap {
   min-width: 185px;
@@ -2469,7 +2421,6 @@ html, body.page-home-body {
 #area-wh-combo-menu {
   max-height: 360px;
 }
-/* --- 從 stockmanager.html 抽離之頁面樣式 --- */
 .stockmgr-split-layout {
   display: grid;
   grid-template-columns: 1.48fr 1fr;
@@ -2524,7 +2475,6 @@ html, body.page-home-body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* === 全站行內樣式抽離共用類別 === */
 .u-s-2e9962cd { min-width: 130px; }
 .u-s-214d836b { margin-left: 10px; }
 .u-s-8ecca844 { margin-top: 15px; }
@@ -2582,7 +2532,6 @@ html, body.page-home-body {
 .u-s-41aec17c { font-size: 14px; color: #64748b; }
 .u-s-b512c985 { display: flex; align-items: center; gap: 10px; }
 .u-s-50835b62 { min-width: 96px; height: 38px; font-size: 15px; font-weight: 600; }
-.u-s-d2ba7333 { z-index: 1360; }
 .u-s-9036a277 { width: min(1040px, 100%); display: flex; flex-direction: column; max-height: 92vh; padding: 0; }
 .u-s-14175304 { width: 140px; }
 .u-s-7c480f2c { width: min(420px, 100%); }
@@ -2638,7 +2587,6 @@ html, body.page-home-body {
 .u-s-fd08d76c { align-items: center; flex-wrap: wrap; }
 .u-s-622aed56 { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; }
 .u-s-bc05a543 { font-size: 15px; font-weight: 600; color: #3d5176; white-space: nowrap; }
-.u-s-ddabf769 { z-index: 1380; }
 .u-s-e3d221c5 { width: 100px; }
 .u-s-c1e4bcd7 { z-index: 1000; }
 .u-s-046a0cfb { width: min(1200px, 100%); display: flex; flex-direction: column; max-height: 95vh; padding: 0; }
@@ -2683,7 +2631,6 @@ html, body.page-home-body {
 .u-s-1e7559d6 { padding: 40px; text-align: center; color: #72809c; }
 .u-s-228f5c21 { color: #14264b; margin-top: 0; }
 
-/* === 寬表格橫向捲動漸層陰影提示 === */
 .table-scroll {
   position: relative;
 }

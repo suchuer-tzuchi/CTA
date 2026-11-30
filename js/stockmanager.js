@@ -24,88 +24,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  const getTierLabel = (tier) => {
-    if (tier === 'hq') return '本會倉庫';
-    if (tier === 'region') return '中繼倉庫';
-    if (tier === 'area') return '作業區倉庫';
-    return '';
-  };
-
-  const getSelectedTier = () => {
-    const checked = document.querySelector('input[name="mgr-wh-tier"]:checked');
-    return checked ? checked.value : 'hq';
-  };
-
-  const triggerBluePulse = (el) => {
-    if (!el || el.disabled || el.classList.contains('hidden')) return;
-    el.classList.remove('blue-pulse');
-    void el.offsetWidth;
-    el.classList.add('blue-pulse');
-  };
-
-  const clearWarehouseErrors = () => {
-    ['mgr-wh-hq', 'mgr-wh-region', 'mgr-wh-area'].forEach(fid => {
-      const el = $(fid);
-      if (el) el.classList.remove('highlight-error');
-    });
-  };
-
-  const syncAreaDropdownOptions = (regionFilter = '', preserveArea = false) => {
-    const areaSel = $('mgr-wh-area');
-    const prevArea = preserveArea ? areaSel.value : '';
-    const hasRegion = Boolean(regionFilter);
-    const candidates = hasRegion && Array.isArray(areaWarehousesByRelay[regionFilter])
-      ? areaWarehousesByRelay[regionFilter]
-      : [];
-    const validArea = candidates.includes(prevArea) ? prevArea : '';
-    areaSel.disabled = !hasRegion;
-    areaSel.innerHTML = `<option value="" ${validArea ? '' : 'selected'} disabled>請選擇</option>` +
-      candidates.map(a => `<option value="${escapeAttr(a)}" ${a === validArea ? 'selected' : ''}>${escapeAttr(a)}</option>`).join('');
-  };
-
-  const syncTierUI = (preserveValues = false) => {
-    const tier = getSelectedTier();
-    const hqSel = $('mgr-wh-hq');
-    const regSel = $('mgr-wh-region');
-    const areaSel = $('mgr-wh-area');
-
-    clearWarehouseErrors();
-
-    if (!preserveValues) {
-      hqSel.value = '';
-      regSel.value = '';
-      syncAreaDropdownOptions('', false);
-    }
-
-    hqSel.classList.toggle('hidden', tier !== 'hq');
-    regSel.classList.toggle('hidden', tier === 'hq');
-    areaSel.classList.toggle('hidden', tier !== 'area');
-
-    if (tier === 'area') {
-      syncAreaDropdownOptions(regSel.value.trim(), preserveValues);
-    }
-
-    if (!preserveValues) {
-      if (tier === 'hq') {
-        triggerBluePulse(hqSel);
-      } else {
-        triggerBluePulse(regSel);
-      }
-    }
-  };
-
-  const populateDropdowns = () => {
-    const hqSel = $('mgr-wh-hq');
-    const regSel = $('mgr-wh-region');
-
-    hqSel.innerHTML = '<option value="" selected disabled>請選擇</option>' +
-      hqWarehouses.map(wh => `<option value="${escapeAttr(wh)}">${escapeAttr(wh)}</option>`).join('');
-
-    regSel.innerHTML = '<option value="" selected disabled>請選擇</option>' +
-      regionalWarehouses.map(rg => `<option value="${escapeAttr(rg)}">${escapeAttr(rg)}</option>`).join('');
-
-    syncTierUI(false);
-  };
+  const whSelector = window.CTA.createWarehouseTierSelector({
+    radioName: 'mgr-wh-tier',
+    hqSelectId: 'mgr-wh-hq',
+    regionSelectId: 'mgr-wh-region',
+    areaSelectId: 'mgr-wh-area',
+    getHqList: () => hqWarehouses,
+    getRegionList: () => regionalWarehouses,
+    getAreaMap: () => areaWarehousesByRelay
+  });
+  const getTierLabel = (tier) => whSelector.getTierLabel(tier);
+  const populateDropdowns = () => whSelector.populate(false);
 
   const getSavedManagersForWarehouse = (whName) => {
     const list = savedManagersByWarehouse[whName];
@@ -215,11 +144,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let baseData = null;
     try {
       const [sharedRes, res] = await Promise.all([
-        fetch('json/shared_master.json?v=438', { cache: 'no-store' }),
-        fetch('json/stock_manager_data.json?v=438', { cache: 'no-store' })
+        window.CTA.fetchJson('json/shared_master.json'),
+        window.CTA.fetchJson('json/stock_manager_data.json')
       ]);
-      const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
-      const pageJson = (res && res.ok) ? await res.json() : {};
+      const sharedJson = sharedRes || {};
+      const pageJson = res || {};
       baseData = Object.assign({}, sharedJson, pageJson);
     } catch (err) {
       console.error('讀取 stock_manager_data.json 失敗：', err);
@@ -263,79 +192,12 @@ document.addEventListener("DOMContentLoaded", () => {
     renderManagersTable();
   };
 
-  // 倉庫層級單選切換（本會倉庫 / 中繼倉庫 / 作業區倉庫）
-  document.querySelectorAll('input[name="mgr-wh-tier"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-      syncTierUI(false);
-    });
-  });
-
-  ['mgr-wh-hq', 'mgr-wh-region', 'mgr-wh-area'].forEach(fid => {
-    const el = $(fid);
-    if (el) {
-      el.addEventListener('animationend', () => el.classList.remove('blue-pulse'));
-    }
-  });
-
-  $('mgr-wh-hq').addEventListener('change', () => {
-    clearWarehouseErrors();
-  });
-
-  $('mgr-wh-region').addEventListener('change', (e) => {
-    clearWarehouseErrors();
-    if (getSelectedTier() === 'area') {
-      syncAreaDropdownOptions(e.currentTarget.value, false);
-      triggerBluePulse($('mgr-wh-area'));
-    }
-  });
-
-  $('mgr-wh-area').addEventListener('change', () => {
-    clearWarehouseErrors();
-  });
-
   // 查詢
   const executeSearch = async () => {
     await dataReady;
-    const tier = getSelectedTier();
-    const hqSel = $('mgr-wh-hq');
-    const regSel = $('mgr-wh-region');
-    const areaSel = $('mgr-wh-area');
-
-    clearWarehouseErrors();
-
-    let targetRelay = '';
-    let targetWh = '';
-    let firstInvalid = null;
-
-    if (tier === 'hq') {
-      targetWh = hqSel.value.trim();
-      if (!targetWh) {
-        hqSel.classList.add('highlight-error');
-        firstInvalid = hqSel;
-      }
-    } else if (tier === 'region') {
-      targetWh = regSel.value.trim();
-      if (!targetWh) {
-        regSel.classList.add('highlight-error');
-        firstInvalid = regSel;
-      }
-    } else {
-      targetRelay = regSel.value.trim();
-      targetWh = areaSel.value.trim();
-      if (!targetRelay) {
-        regSel.classList.add('highlight-error');
-        firstInvalid = regSel;
-      } else if (!targetWh) {
-        areaSel.classList.add('highlight-error');
-        firstInvalid = areaSel;
-      }
-    }
-
-    if (firstInvalid) {
-      const msg = (tier === 'area' && !regSel.value.trim())
-        ? '請先選擇「中繼倉庫」，再選擇「作業區倉庫」！'
-        : `請先選擇「${getTierLabel(tier)}」！`;
-      openAlertModal(msg, () => firstInvalid.focus());
+    const { tier, relay: targetRelay, warehouse: targetWh, invalidEl, errorMsg } = whSelector.getSelection({ validate: true });
+    if (invalidEl) {
+      openAlertModal(errorMsg, () => invalidEl.focus());
       return;
     }
 
@@ -363,9 +225,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 清除
   $('btn-mgr-reset').addEventListener('click', () => {
     const runReset = () => {
-      const defaultRadio = document.querySelector('input[name="mgr-wh-tier"][value="hq"]');
-      if (defaultRadio) defaultRadio.checked = true;
-      syncTierUI(false);
+      whSelector.reset();
       activeTier = '';
       activeRelay = '';
       activeWarehouse = '';
@@ -463,7 +323,6 @@ document.addEventListener("DOMContentLoaded", () => {
   window.CTA.bindFormLeaveGuard({
     isActive: () => isDirty()
   });
-
 
   // ==================== 清空名單 & 觀看範例 / 套用範例 ====================
   const fetchFreshStockManagerJson = async () => {

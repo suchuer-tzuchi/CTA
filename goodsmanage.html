@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>庫存管理｜物資庫存管理</title>
-<link rel="stylesheet" href="css/style.css?v=438">
+<link rel="stylesheet" href="css/style.css?v=441">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -48,7 +48,6 @@
     </div>
   </section>
 
-  <!-- 次功能頁籤列 -->
   <div class="sub-tabs-bar hidden" id="manage-sub-tabs" role="tablist" aria-label="物資庫存管理功能頁籤">
     <button type="button" class="sub-tab-btn active" role="tab" aria-selected="true" data-tab="query">庫存查詢</button>
     <button type="button" class="sub-tab-btn" id="tab-btn-vendor-in" role="tab" aria-selected="false" data-tab="vendor-in">廠商入庫</button>
@@ -57,12 +56,9 @@
     <button type="button" class="sub-tab-btn" id="tab-btn-diff" role="tab" aria-selected="false" data-tab="diff">盤差作業</button>
   </div>
 
-  <!-- ==================== 空白預設提示 ==================== -->
   <div id="tab-empty-view" class="hidden u-s-9419811f">請由上方選擇「作業倉庫」以載入對應的庫存管理功能。</div>
 
-  <!-- ==================== 分頁一：庫存查詢 ==================== -->
   <div id="tab-query-view" class="hidden">
-    <!-- 查詢條件 -->
     <section class="panel filters" aria-label="查詢條件">
       <div class="field">
         <label for="filter-warehouse">倉庫 <b>*</b></label>
@@ -103,14 +99,12 @@
       </div>
     </section>
 
-    <!-- 庫存量摘要指標列（搜尋後顯示） -->
     <section class="panel kpi-strip" id="inventory-kpi-bar" aria-label="庫存數量摘要">
       <div class="kpi-strip-item">安全庫存量：<span class="kpi-strip-val" id="kpi-safety-stock">0</span></div>
       <div class="kpi-strip-item center-col">前期庫存量：<span class="kpi-strip-val" id="kpi-opening-stock">0</span></div>
       <div class="kpi-strip-item right-col">查詢期間總庫存量：<span class="kpi-strip-val" id="kpi-total-stock">0</span></div>
     </section>
 
-    <!-- 區塊一：庫存明細（預設展開） -->
     <section class="panel accordion-panel" id="panel-stock-detail">
       <button type="button" class="accordion-head" id="toggle-stock-detail" aria-expanded="true" aria-controls="body-stock-detail">
         <span>庫存明細</span>
@@ -138,7 +132,6 @@
           </table>
         </div>
 
-        <!-- 分頁元件 -->
         <div class="pagination hidden" id="pagination">
           <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
             <option value="10" selected>10 筆 / 頁</option>
@@ -160,7 +153,6 @@
       </div>
     </section>
 
-    <!-- 區塊二：下轄倉庫庫存明細（依權限動態顯示中繼倉庫或作業區倉庫明細） -->
     <section class="panel accordion-panel" id="panel-regional-detail">
       <button type="button" class="accordion-head" id="toggle-regional-detail" aria-expanded="true" aria-controls="body-regional-detail">
         <span id="accordion-region-title">中繼倉庫庫存明細</span>
@@ -195,9 +187,7 @@
     </section>
   </div>
 
-  <!-- ==================== 分頁二：廠商入庫 ==================== -->
   <div id="tab-vendor-in-view" class="hidden">
-    <!-- 廠商入庫查詢條件 -->
     <section class="panel filters" aria-label="廠商入庫查詢條件">
       <div class="field">
         <label for="vendor-query-warehouse">倉庫入庫</label>
@@ -236,7 +226,6 @@
 
     <section class="panel claim-form-panel u-s-8ecca844" aria-label="廠商入庫作業">
       <div class="claim-items-split standalone-split">
-        <!-- 左側：廠商入庫紀錄列表 -->
         <div class="u-s-d85c4e64">
           <div id="vendor-loading" class="block-loading hidden"><div class="spinner"></div></div>
           <div class="u-s-19d369b5">
@@ -262,7 +251,6 @@
             </table>
           </div>
 
-          <!-- 廠商入庫分頁元件 -->
           <div class="pagination hidden" id="vendor-pagination">
             <select id="vendor-per-page-select" class="page-select" aria-label="每頁顯示筆數">
               <option value="10" selected>10 筆 / 頁</option>
@@ -277,7 +265,6 @@
           </div>
         </div>
 
-        <!-- 右側：新增入庫物品表單卡片 -->
         <div class="claim-add-box" aria-label="新增入庫物品">
           <div class="claim-field">
             <label for="vendor-warehouse">入庫倉庫 <b>*</b></label>
@@ -318,9 +305,7 @@
     </section>
   </div>
 
-  <!-- ==================== 分頁三：出庫 / 調貨 ==================== -->
   <div id="tab-transfer-out-view" class="hidden">
-    <!-- 出庫 / 調貨查詢條件 -->
     <section class="panel filters" aria-label="出庫與調貨查詢條件">
       <div class="field">
         <label for="transfer-query-warehouse">倉庫</label>
@@ -359,7 +344,6 @@
 
     <section class="panel claim-form-panel u-s-8ecca844" aria-label="出庫與調貨作業">
       <div class="claim-items-split standalone-split">
-        <!-- 左側：出庫 / 調貨紀錄列表 -->
         <div class="u-s-d85c4e64">
           <div id="transfer-loading" class="block-loading hidden"><div class="spinner"></div></div>
           <div class="u-s-19d369b5">
@@ -387,7 +371,6 @@
             </table>
           </div>
 
-          <!-- 出庫 / 調貨分頁元件 -->
           <div class="pagination hidden" id="transfer-pagination">
             <select id="transfer-per-page-select" class="page-select" aria-label="每頁顯示筆數">
               <option value="10" selected>10 筆 / 頁</option>
@@ -402,7 +385,6 @@
           </div>
         </div>
 
-        <!-- 右側：新增出庫 / 調貨表單卡片 -->
         <div class="claim-add-box" aria-label="新增出庫或調貨物品">
           <div class="choice u-s-5405c12e">
             <label><input type="radio" name="transfer-mode" value="出庫" checked>出庫</label>
@@ -448,9 +430,7 @@
     </section>
   </div>
 
-  <!-- ==================== 分頁四：簽收入庫 ==================== -->
   <div id="tab-sign-in-view" class="hidden">
-    <!-- 簽收入庫查詢條件 -->
     <section class="panel filters" aria-label="簽收入庫查詢條件">
       <div class="field">
         <label for="signin-query-out-warehouse">出庫倉庫</label>
@@ -526,7 +506,6 @@
         </table>
       </div>
 
-      <!-- 簽收入庫分頁元件 -->
       <div class="pagination hidden" id="signin-pagination">
         <select id="signin-per-page-select" class="page-select" aria-label="每頁顯示筆數">
           <option value="10" selected>10 筆 / 頁</option>
@@ -542,9 +521,7 @@
     </section>
   </div>
 
-  <!-- ==================== 分頁五：盤差作業（查詢 ＋ 依權限顯示右側編輯） ==================== -->
   <div id="tab-diff-view" class="hidden">
-    <!-- 上方查詢條件 -->
     <section class="panel filters" aria-label="盤差作業查詢條件">
       <div class="field">
         <label for="diff-query-warehouse">倉庫</label>
@@ -585,10 +562,8 @@
       </div>
     </section>
 
-    <!-- 下方盤差作業面板：左側盤差列表、右側新增盤差原因（僅本會倉庫權限顯示） -->
     <section class="panel claim-form-panel u-s-8ecca844" aria-label="盤差作業">
       <div class="claim-items-split standalone-split" id="diff-split-wrap">
-        <!-- 左側：盤差紀錄列表 -->
         <div class="u-s-d85c4e64">
           <div class="u-s-19d369b5">
             <div class="u-s-6b70e610">盤差紀錄：<span id="diff-count-display" class="u-s-4fe49d50">0</span> 筆</div>
@@ -614,7 +589,6 @@
             </table>
           </div>
 
-          <!-- 盤差作業分頁元件 -->
           <div class="pagination hidden" id="diff-pagination">
             <select id="diff-per-page-select" class="page-select" aria-label="每頁顯示筆數">
               <option value="10" selected>10 筆 / 頁</option>
@@ -631,7 +605,6 @@
           <div id="diff-loading" class="block-loading hidden"><div class="spinner"></div></div>
         </div>
 
-        <!-- 右側：新增盤差原因表單卡片（依權限顯示／隱藏） -->
         <div class="claim-add-box" id="diff-edit-box" aria-label="新增盤差原因">
           <div class="claim-field">
             <label>盤差倉庫 <b>*</b></label>
@@ -692,7 +665,6 @@
   </div>
 </main>
 
-<!-- 觀看範例：倉庫庫存預設表彈窗 -->
 <div class="overlay hidden u-s-9d308759" id="sample-inventory-modal">
   <div class="modal u-s-559efe4b">
     <div class="modal-head u-s-38cdfb3a">
@@ -707,9 +679,9 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=438"></script>
-<script src="js/common.js?v=438"></script>
-<script src="js/goodsmanage.js?v=438"></script>
+<script src="js/navbar.js?v=441"></script>
+<script src="js/common.js?v=441"></script>
+<script src="js/goodsmanage.js?v=441"></script>
 
 </body>
 </html>

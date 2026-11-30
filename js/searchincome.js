@@ -71,8 +71,7 @@ function sortDropdownByStroke(id) {
 // ==========================================
 // 三、外部資料載入 (data.json)
 // ==========================================
-const dataReady = fetch('json/data.json?v=438', { cache: 'no-store' })
-  .then(res => res.json())
+const dataReady = window.CTA.fetchJson('json/data.json')
   .then(list => {
     const entries = Array.isArray(list) ? list : [];
     const teamByYearHeqi = {};

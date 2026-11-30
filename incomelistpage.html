@@ -7,11 +7,10 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>收入管理｜收入列帳</title>
-<link rel="stylesheet" href="css/style.css?v=438">
+<link rel="stylesheet" href="css/style.css?v=441">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
-
 
 <main class="page">
   <nav class="crumb">
@@ -22,7 +21,6 @@
     <strong>收入列帳</strong>
   </nav>
 
-  <!-- 頂部搜尋分類 -->
   <section class="panel filters" aria-label="查詢條件">
     <div class="field">
       <label for="filter-year">年份 <b>*</b></label>
@@ -48,7 +46,6 @@
     </div>
   </section>
 
-  <!-- 下方資料清單 -->
   <section class="panel table-panel">
     <div class="table-scroll">
       <table class="detail-table" id="master-table">
@@ -68,11 +65,9 @@
           </tr>
         </thead>
         <tbody id="master-tbody">
-          <!-- 資料由 json/ledger_data.json 動態載入產生 -->
-        </tbody>
+          </tbody>
       </table>
     </div>
-    <!-- 分頁元件 -->
     <div class="pagination hidden" id="pagination">
       <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
         <option value="10" selected>10 筆 / 頁</option>
@@ -89,7 +84,6 @@
   </section>
 </main>
 
-<!-- 備註彈窗 -->
 <div class="overlay hidden u-s-f5d08ab1" id="remark-modal">
   <div class="modal u-s-7c480f2c">
     <div class="modal-head u-s-15dc3e33">
@@ -103,8 +97,8 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=438"></script>
-<script src="js/common.js?v=438"></script>
-<script src="js/incomelistpage.js?v=438"></script>
+<script src="js/navbar.js?v=441"></script>
+<script src="js/common.js?v=441"></script>
+<script src="js/incomelistpage.js?v=441"></script>
 </body>
 </html>

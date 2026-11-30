@@ -7,13 +7,11 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>支出管理｜聯誼物資領取作業</title>
-<!-- 載入共用 CSS -->
-<link rel="stylesheet" href="css/style.css?v=438">
+<link rel="stylesheet" href="css/style.css?v=441">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
 
-<!-- 主要內容區塊 -->
 <main class="page">
   <nav class="crumb" id="page-crumb">
     <span class="home-icon">
@@ -25,7 +23,6 @@
     <strong id="crumb-current">聯誼物資領取作業</strong>
   </nav>
 
-  <!-- 查詢條件 -->
   <section class="panel filters" aria-label="查詢條件">
     <div class="field">
       <label for="filter-area">作業區 <b>*</b></label>
@@ -54,7 +51,6 @@
     </div>
   </section>
 
-  <!-- 待領取物資列表 -->
   <section class="panel table-panel u-s-8ecca844">
     <div class="table-scroll">
       <table class="detail-table" id="receive-goods-table">
@@ -77,7 +73,6 @@
       </table>
     </div>
 
-    <!-- 分頁元件 -->
     <div class="pagination hidden" id="pagination">
       <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
         <option value="10" selected>10 筆 / 頁</option>
@@ -91,12 +86,10 @@
       <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
     </div>
 
-    <!-- 表格區塊讀取動畫 (預設隱藏) -->
     <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
   </section>
 </main>
 
-<!-- 領取作業彈窗 -->
 <div class="overlay hidden u-s-f1715561" id="receive-modal" role="dialog" aria-modal="true" aria-labelledby="receive-modal-title">
   <div class="modal dialog-modal">
     <div class="modal-head dialog-head">
@@ -127,11 +120,10 @@
   </div>
 </div>
 
-<!-- 載入共用頂部選單 (自動生成) -->
-<script src="js/navbar.js?v=438"></script>
-<script src="js/common.js?v=438"></script>
+<script src="js/navbar.js?v=441"></script>
+<script src="js/common.js?v=441"></script>
 
-<script src="js/goodsreceive.js?v=438"></script>
+<script src="js/goodsreceive.js?v=441"></script>
 
 </body>
 </html>

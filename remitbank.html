@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>系統設定｜匯款帳戶設定</title>
-<link rel="stylesheet" href="css/style.css?v=438">
+<link rel="stylesheet" href="css/style.css?v=441">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -29,7 +29,6 @@
     </div>
   </div>
 
-  <!-- ==================== 頂部查詢條件 ==================== -->
   <section class="panel filters" aria-label="匯款銀行查詢條件">
     <div class="field">
       <label for="filter-bank-code">代碼 / 銀行名稱</label>
@@ -52,12 +51,10 @@
     </div>
   </section>
 
-  <!-- ==================== 下方雙欄作業區：左側帳戶列表 / 右側新增與修改表單 ==================== -->
   <section class="panel table-panel hidden u-s-8ecca844" id="bank-result-panel" aria-label="匯款銀行維護作業">
     <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
     <div class="bank-split-layout" id="bank-split-layout">
-      <!-- 左側：匯款銀行帳戶列表 -->
       <div>
         <div class="u-s-78a50b30">
           <div class="u-s-6b70e610">銀行帳戶：<span id="account-count-display" class="u-s-4fe49d50">0</span> 筆<span class="u-s-c74adb42">（啟用：<span id="account-active-count-display" class="u-s-be8e63ca">0</span> 筆）</span></div>
@@ -82,7 +79,6 @@
           </table>
         </div>
 
-        <!-- 分頁元件 -->
         <div class="pagination hidden" id="pagination">
           <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
             <option value="10" selected>10 筆 / 頁</option>
@@ -97,7 +93,6 @@
         </div>
       </div>
 
-      <!-- 右側：新增 / 修改匯款帳戶資料精簡表單卡片 -->
       <div class="claim-add-box is-create-mode" id="bank-editor-box" aria-label="匯款銀行編輯表單">
         <div class="bank-editor-header">
           <div class="bank-editor-title">
@@ -106,7 +101,6 @@
           <span class="status-badge pending hidden" id="editor-mode-badge">編輯中</span>
         </div>
 
-        <!-- 銀行代碼 * -->
         <div class="claim-field">
           <label for="form-bank-code">銀行代碼 <b>*</b></label>
           <div class="bank-picker-wrap full-width" id="form-bank-picker-wrap">
@@ -117,7 +111,6 @@
           </div>
         </div>
 
-        <!-- 戶名 * 與 帳號 * 並排精簡呈現 -->
         <div class="bank-form-two-col">
           <div class="claim-field">
             <label for="form-account-name">戶名 <b>*</b></label>
@@ -130,14 +123,12 @@
           </div>
         </div>
 
-        <!-- 人員 / 組隊 精簡膠囊標籤區塊 -->
         <div class="bank-assign-box">
           <div class="bank-segmented-tabs" role="tablist" aria-label="人員與組隊切換">
             <button type="button" class="bank-sub-tab active" id="subtab-staff" role="tab" aria-selected="true" data-subtab="staff">人員 (<span id="staff-tab-count">0</span>)</button>
             <button type="button" class="bank-sub-tab" id="subtab-team" role="tab" aria-selected="false" data-subtab="team">組隊 (<span id="team-tab-count">0</span>)</button>
           </div>
 
-          <!-- 子頁籤一：人員（輸入 LDAP + 膠囊標籤） -->
           <div class="bank-sub-panel" id="subpanel-staff">
             <div class="ldap-input-row">
               <input type="text" id="form-ldap-input" class="claim-control" placeholder="請輸入 LDAP 帳號">
@@ -148,7 +139,6 @@
             </div>
           </div>
 
-          <!-- 子頁籤二：組隊（選擇和氣組隊按鈕 + 膠囊標籤） -->
           <div class="bank-sub-panel hidden" id="subpanel-team">
             <button type="button" class="btn btn-heqi-outline u-s-48359e00" id="btn-open-heqi-modal">
               <svg class="ico u-s-6dd23ef8" aria-hidden="true"><use href="#ico-search"></use></svg>新增和氣組隊
@@ -159,7 +149,6 @@
           </div>
         </div>
 
-        <!-- 狀態（單行精簡列） -->
         <div class="bank-status-inline-row">
           <label>狀態</label>
           <div class="choice">
@@ -168,7 +157,6 @@
           </div>
         </div>
 
-        <!-- 底部操作按鈕：確認送出 / 儲存 / 刪除 / 離開 -->
         <div class="bank-editor-actions">
           <button type="button" class="btn primary" id="btn-save-bank">確認送出</button>
           <button type="button" class="btn btn-danger-solid hidden" id="btn-delete-bank">刪除</button>
@@ -178,9 +166,7 @@
     </div>
   </section>
 
-  <!-- ==================== 下方雙欄作業區：左側帳戶列表 / 右側新增與修改表單 ==================== -->
-</main>
-<!-- ==================== 彈窗零：請選擇銀行（小放大鏡 Popup） ==================== -->
+  </main>
 <div class="overlay hidden u-s-fbd644d0" id="bank-select-modal">
   <div class="modal u-s-f3cc1ba4">
     <div class="modal-head u-s-38cdfb3a">
@@ -213,7 +199,6 @@
   </div>
 </div>
 
-<!-- ==================== 彈窗一：請選擇和氣組隊 ==================== -->
 <div class="overlay hidden u-s-fcb100da" id="heqi-select-modal">
   <div class="modal u-s-f3cc1ba4">
     <div class="modal-head u-s-38cdfb3a">
@@ -246,7 +231,6 @@
   </div>
 </div>
 
-<!-- 觀看範例：預設範例總表彈窗 -->
 <div class="overlay hidden u-s-9d308759" id="sample-data-modal">
   <div class="modal u-s-9036a277">
     <div class="modal-head u-s-38cdfb3a">
@@ -261,9 +245,9 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=438"></script>
-<script src="js/common.js?v=438"></script>
-<script src="js/remitbank.js?v=438"></script>
+<script src="js/navbar.js?v=441"></script>
+<script src="js/common.js?v=441"></script>
+<script src="js/remitbank.js?v=441"></script>
 
 </body>
 </html>

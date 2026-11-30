@@ -55,9 +55,9 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
 
     try {
-      const res = await fetch('json/goods_manage_data.json?v=438', { cache: 'no-store' });
-      if (res && res.ok) {
-        const json = await res.json();
+      const res = await window.CTA.fetchJson('json/goods_manage_data.json');
+      if (res) {
+        const json = res;
         if (json && typeof json === 'object') {
           window.CTA.safeSetStorage(GOODS_MANAGE_STORAGE_KEY, json);
           return json;
@@ -252,9 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const rData = await fetch('json/goods_receive_data.json?v=438', { cache: 'no-store' })
-      .then(res => res.ok ? res.json() : null)
-      .catch(() => null);
+    const rData = await window.CTA.fetchJson('json/goods_receive_data.json');
 
     if (rData && typeof rData === 'object') {
       receiveDatasets = rData.receiveDatasets && typeof rData.receiveDatasets === 'object'

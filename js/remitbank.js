@@ -60,11 +60,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let baseData = null;
     try {
       const [sharedRes, res] = await Promise.all([
-        fetch('json/shared_master.json?v=438', { cache: 'no-store' }),
-        fetch('json/remit_bank_data.json?v=438', { cache: 'no-store' })
+        window.CTA.fetchJson('json/shared_master.json'),
+        window.CTA.fetchJson('json/remit_bank_data.json')
       ]);
-      const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
-      const pageJson = (res && res.ok) ? await res.json() : {};
+      const sharedJson = sharedRes || {};
+      const pageJson = res || {};
       baseData = Object.assign({}, sharedJson, pageJson);
     } catch (err) {
       console.error('讀取 remit_bank_data.json 失敗：', err);
@@ -103,7 +103,6 @@ document.addEventListener("DOMContentLoaded", () => {
     filteredAccounts = [...bankAccounts];
     enterCreateMode(false);
   };
-
 
   // ==================== 小放大鏡「請選擇銀行」Popup 彈窗（上方查詢 & 右側表單共用） ====================
   let bankModalTarget = 'filter';
@@ -786,7 +785,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
-
 
   // ==================== 清空名單 & 觀看範例 / 套用範例 ====================
   const fetchFreshRemitBankJson = async () => {

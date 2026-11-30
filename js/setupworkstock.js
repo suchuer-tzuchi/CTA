@@ -42,11 +42,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!loaded) {
       try {
         const [sharedRes, res] = await Promise.all([
-          fetch('json/shared_master.json?v=438', { cache: 'no-store' }),
-          fetch('json/setup_workstock_data.json?v=438', { cache: 'no-store' })
+          window.CTA.fetchJson('json/shared_master.json'),
+          window.CTA.fetchJson('json/setup_workstock_data.json')
         ]);
-        const sharedJson = (sharedRes && sharedRes.ok) ? await sharedRes.json() : {};
-        const pageJson = (res && res.ok) ? await res.json() : {};
+        const sharedJson = sharedRes || {};
+        const pageJson = res || {};
         loaded = Object.assign({}, sharedJson, pageJson);
       } catch (err) {
         console.error('讀取 setup_workstock_data.json 失敗：', err);

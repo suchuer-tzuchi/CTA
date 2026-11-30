@@ -246,61 +246,25 @@ document.addEventListener("DOMContentLoaded", () => {
     updateTransferCurrentStockDisplay();
   };
 
-  const getDiffWarehouseTier = () => {
-    const checked = document.querySelector('input[name="diff-wh-tier"]:checked');
-    return checked ? checked.value : 'hq';
+  const getAreaMapFromArrays = () => {
+    const map = {};
+    regionalWarehouses.forEach(rg => {
+      map[rg] = areaWarehouses.filter(a => areaWarehouseRegions[a] === rg);
+    });
+    return map;
   };
 
-  const syncDiffAreaOptions = (regionFilter = '', preserveArea = false) => {
-    const areaSel = $('diff-wh-area');
-    const prevArea = preserveArea ? areaSel.value : '';
-    const hasRegion = Boolean(regionFilter);
-    const candidates = hasRegion
-      ? areaWarehouses.filter(a => areaWarehouseRegions[a] === regionFilter)
-      : [];
-    const validArea = candidates.includes(prevArea) ? prevArea : '';
-    areaSel.disabled = !hasRegion;
-    areaSel.innerHTML = `<option value="" ${validArea ? '' : 'selected'} disabled>請選擇</option>` +
-      candidates.map(a => `<option value="${a}" ${a === validArea ? 'selected' : ''}>${a}</option>`).join('');
-  };
-
-  const triggerDiffBluePulse = (el) => {
-    if (!el || el.disabled || el.classList.contains('hidden')) return;
-    el.classList.remove('blue-pulse');
-    void el.offsetWidth;
-    el.classList.add('blue-pulse');
-  };
-
-  const syncDiffWarehouseTierUI = (preserveValues = false) => {
-    const tier = getDiffWarehouseTier();
-    const hqSel = $('diff-wh-hq');
-    const regSel = $('diff-wh-region');
-    const areaSel = $('diff-wh-area');
-
-    [hqSel, regSel, areaSel].forEach(el => el.classList.remove('highlight-error'));
-
-    if (!preserveValues) {
-      hqSel.value = '';
-      regSel.value = '';
-      syncDiffAreaOptions('', false);
-    }
-
-    hqSel.classList.toggle('hidden', tier !== 'hq');
-    regSel.classList.toggle('hidden', tier === 'hq');
-    areaSel.classList.toggle('hidden', tier !== 'area');
-
-    if (tier === 'area') {
-      syncDiffAreaOptions(regSel.value.trim(), preserveValues);
-    }
-
-    if (!preserveValues) {
-      if (tier === 'hq') {
-        triggerDiffBluePulse(hqSel);
-      } else {
-        triggerDiffBluePulse(regSel);
-      }
-    }
-  };
+  const diffWhSelector = window.CTA.createWarehouseTierSelector({
+    radioName: 'diff-wh-tier',
+    hqSelectId: 'diff-wh-hq',
+    regionSelectId: 'diff-wh-region',
+    areaSelectId: 'diff-wh-area',
+    getHqList: () => warehouses,
+    getRegionList: () => regionalWarehouses,
+    getAreaMap: getAreaMapFromArrays
+  });
+  const syncDiffWarehouseTierUI = (preserveValues = false) => diffWhSelector.syncUI(preserveValues);
+  const clearDiffWarehouseErrors = () => diffWhSelector.clearErrors();
 
   const populateSelectOptions = () => {
     // 1. 庫存查詢：物品 *（不含「全部」）
@@ -345,17 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
     syncTransferWarehouseDropdowns(true);
 
     // 4. 盤差維護：三層倉庫、物品 *、盤差原因 *
-    const diffHqSel = $('diff-wh-hq');
-    const prevDiffHq = diffHqSel.value;
-    diffHqSel.innerHTML = `<option value="" ${prevDiffHq ? '' : 'selected'} disabled>請選擇</option>` +
-      warehouses.map(wh => `<option value="${wh}" ${wh === prevDiffHq ? 'selected' : ''}>${wh}</option>`).join('');
-
-    const diffRegSel = $('diff-wh-region');
-    const prevDiffReg = diffRegSel.value;
-    diffRegSel.innerHTML = `<option value="" ${prevDiffReg ? '' : 'selected'} disabled>請選擇</option>` +
-      regionalWarehouses.map(rg => `<option value="${rg}" ${rg === prevDiffReg ? 'selected' : ''}>${rg}</option>`).join('');
-
-    syncDiffWarehouseTierUI(true);
+    diffWhSelector.populate(true);
 
     const diffItemSel = $('diff-item');
     const prevDiffItem = diffItemSel.value;
@@ -382,85 +336,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
-
   const numericSortKeys = new Set(['inQty', 'outQty', 'diffQty', 'receiveQty', 'transferQty', 'stockQty']);
-
-  const sortRowsByState = (rows, sortState, fallbackDateDesc = false) => {
-    const list = Array.isArray(rows) ? [...rows] : [];
-    const { key, dir } = sortState || {};
-    if (!key || !dir) return list;
-    const factor = dir === 'asc' ? 1 : -1;
-
-    return list.sort((a, b) => {
-      let cmp = 0;
-      if (numericSortKeys.has(key)) {
-        cmp = Number(a[key] || 0) - Number(b[key] || 0);
-      } else if (key === 'date') {
-        cmp = String(a.date || '').localeCompare(String(b.date || ''));
-        if (cmp === 0) {
-          cmp = getRecordTimeMs(a) - getRecordTimeMs(b);
-        }
-      } else {
-        const sa = String(a[key] || '').trim();
-        const sb = String(b[key] || '').trim();
-        if (!sa && !sb) {
-          cmp = 0;
-        } else if (!sa) {
-          return 1;
-        } else if (!sb) {
-          return -1;
-        } else {
-          const ia = REGIONAL_WAREHOUSE_ORDER.indexOf(sa);
-          const ib = REGIONAL_WAREHOUSE_ORDER.indexOf(sb);
-          if (ia !== -1 && ib !== -1) {
-            cmp = ia - ib;
-          } else {
-            cmp = strokeCollator.compare(sa, sb);
-          }
-        }
-      }
-      if (cmp !== 0) return cmp * factor;
-      if (fallbackDateDesc && key !== 'date') {
-        const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
-        if (dateCmp !== 0) return dateCmp;
-        const msCmp = getRecordTimeMs(b) - getRecordTimeMs(a);
-        if (msCmp !== 0) return msCmp;
-      }
-      if (fallbackDateDesc) {
-        return Number(b.id || 0) - Number(a.id || 0);
-      }
-      return 0;
-    });
-  };
-
-  const buildSortableTh = (label, sortKey, currentState, extraClass = '') => {
-    const isActive = currentState && currentState.key === sortKey && Boolean(currentState.dir);
-    const dir = isActive ? currentState.dir : '';
-    const icon = dir === 'asc' ? '▲' : (dir === 'desc' ? '▼' : '⇅');
-    const ariaSort = dir === 'asc' ? 'ascending' : (dir === 'desc' ? 'descending' : 'none');
-    const cls = [extraClass, 'sortable', isActive ? 'is-sorted' : ''].filter(Boolean).join(' ');
-    return `<th class="${cls}" data-sort="${sortKey}" aria-sort="${ariaSort}" title="點擊排序">${label}<span class="sort-icon" aria-hidden="true">${icon}</span></th>`;
-  };
-
-  const cycleSortState = (currentState, clickedKey, numericKeys = []) => {
-    if (clickedKey === 'date') {
-      return {
-        key: 'date',
-        dir: (currentState.key === 'date' && currentState.dir === 'desc') ? 'asc' : 'desc'
-      };
-    }
-    const isNumeric = numericKeys.includes(clickedKey);
-    const firstDir = isNumeric ? 'desc' : 'asc';
-    const secondDir = isNumeric ? 'asc' : 'desc';
-    if (currentState.key !== clickedKey) {
-      return { key: clickedKey, dir: firstDir };
-    }
-    if (currentState.dir === firstDir) {
-      return { key: clickedKey, dir: secondDir };
-    }
-    return { key: 'date', dir: 'desc' };
-  };
+  const { sortRows: sortRowsByState, buildSortableTh, cycleSortState } = window.CTA.createTableSorter({
+    numericKeys: Array.from(numericSortKeys),
+    fixedOrderMap: { warehouse: REGIONAL_WAREHOUSE_ORDER }
+  });
 
   const bindRecordQueryFilter = ({
     inputId, wrapId, menuId, clearBtnId, toggleBtnId,
@@ -553,17 +433,19 @@ document.addEventListener("DOMContentLoaded", () => {
     return { combo, reset };
   };
 
-  // ==================== 分頁二：廠商入庫（列表與排序） ====================
-  const vendorPager = window.CTA.createPagination({
-    containerId: 'vendor-pagination',
-    perPageId: 'vendor-per-page-select',
-    prevId: 'vendor-page-prev',
-    nextId: 'vendor-page-next',
-    numbersId: 'vendor-page-numbers',
-    totalPagesId: 'vendor-total-pages',
-    totalItemsId: 'vendor-total-items',
-    onChange: () => renderVendorInTable()
+  const createGoodsPager = (prefix, onChange) => window.CTA.createPagination({
+    containerId: `${prefix}-pagination`,
+    perPageId: `${prefix}-per-page-select`,
+    prevId: `${prefix}-page-prev`,
+    nextId: `${prefix}-page-next`,
+    numbersId: `${prefix}-page-numbers`,
+    totalPagesId: `${prefix}-total-pages`,
+    totalItemsId: `${prefix}-total-items`,
+    onChange
   });
+
+  // ==================== 分頁二：廠商入庫（列表與排序） ====================
+  const vendorPager = createGoodsPager('vendor', () => renderVendorInTable());
 
   const syncVendorTableHeaders = () => {
     const thead = $('vendor-in-thead');
@@ -693,16 +575,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ==================== 分頁三：簽收入庫（列表、排序與簽收） ====================
-  const signInPager = window.CTA.createPagination({
-    containerId: 'signin-pagination',
-    perPageId: 'signin-per-page-select',
-    prevId: 'signin-page-prev',
-    nextId: 'signin-page-next',
-    numbersId: 'signin-page-numbers',
-    totalPagesId: 'signin-total-pages',
-    totalItemsId: 'signin-total-items',
-    onChange: () => renderSignInTable()
-  });
+  const signInPager = createGoodsPager('signin', () => renderSignInTable());
 
   const syncSignInTableHeaders = () => {
     const thead = $('sign-in-thead');
@@ -1257,16 +1130,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ==================== 分頁四：出庫 / 調貨（列表與排序） ====================
-  const transferPager = window.CTA.createPagination({
-    containerId: 'transfer-pagination',
-    perPageId: 'transfer-per-page-select',
-    prevId: 'transfer-page-prev',
-    nextId: 'transfer-page-next',
-    numbersId: 'transfer-page-numbers',
-    totalPagesId: 'transfer-total-pages',
-    totalItemsId: 'transfer-total-items',
-    onChange: () => renderTransferOutTable()
-  });
+  const transferPager = createGoodsPager('transfer', () => renderTransferOutTable());
 
   const syncTransferTableHeaders = () => {
     const thead = $('transfer-out-thead');
@@ -1438,16 +1302,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ==================== 分頁五：盤差作業（列表與排序） ====================
-  const diffPager = window.CTA.createPagination({
-    containerId: 'diff-pagination',
-    perPageId: 'diff-per-page-select',
-    prevId: 'diff-page-prev',
-    nextId: 'diff-page-next',
-    numbersId: 'diff-page-numbers',
-    totalPagesId: 'diff-total-pages',
-    totalItemsId: 'diff-total-items',
-    onChange: () => renderDiffTable()
-  });
+  const diffPager = createGoodsPager('diff', () => renderDiffTable());
 
   const syncDiffTableHeaders = () => {
     const thead = $('diff-thead');
@@ -1526,9 +1381,6 @@ document.addEventListener("DOMContentLoaded", () => {
     diffPager.setPage(1);
     renderDiffTable();
   });
-
-
-
 
   // ==================== 次分頁頁籤切換 ====================
   const tabViewIds = {
@@ -2057,7 +1909,6 @@ document.addEventListener("DOMContentLoaded", () => {
     
     openConfirmModal('確定送出出庫 / 調貨紀錄嗎？', '確認', () => {
 
-
     const rec = transferOutRecords.find(r => r.id === editingTransferRecordId);
     if (!rec || rec.signed || rec.status === '已簽收') {
       exitTransferEditMode();
@@ -2155,40 +2006,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ==================== 分頁五：盤差維護右側表單互動 ====================
-  const clearDiffWarehouseErrors = () => {
-    ['diff-wh-hq', 'diff-wh-region', 'diff-wh-area'].forEach(fid => {
-      $(fid).classList.remove('highlight-error');
-    });
-  };
-
-  document.querySelectorAll('input[name="diff-wh-tier"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-      syncDiffWarehouseTierUI(false);
-    });
-  });
-
-  $('diff-wh-hq').addEventListener('change', () => {
-    clearDiffWarehouseErrors();
-  });
-
-  ['diff-wh-hq', 'diff-wh-region', 'diff-wh-area'].forEach(fid => {
-    const el = $(fid);
-    if (el) {
-      el.addEventListener('animationend', () => el.classList.remove('blue-pulse'));
-    }
-  });
-
-  $('diff-wh-region').addEventListener('change', (e) => {
-    clearDiffWarehouseErrors();
-    if (getDiffWarehouseTier() === 'area') {
-      syncDiffAreaOptions(e.currentTarget.value, false);
-      triggerDiffBluePulse($('diff-wh-area'));
-    }
-  });
-
-  $('diff-wh-area').addEventListener('change', () => {
-    clearDiffWarehouseErrors();
-  });
 
   ['diff-item', 'diff-reason'].forEach(fid => {
     $(fid).addEventListener('change', (e) => e.currentTarget.classList.remove('highlight-error'));
@@ -2211,10 +2028,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $('btn-diff-add').addEventListener('click', async () => {
     await dataReady;
-    const tier = getDiffWarehouseTier();
-    const hqSel = $('diff-wh-hq');
-    const regSel = $('diff-wh-region');
-    const areaSel = $('diff-wh-area');
     const itemSel = $('diff-item');
     const qtyInput = $('diff-qty');
     const reasonSel = $('diff-reason');
@@ -2224,42 +2037,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const qtyNum = rawQtyStr === '' ? NaN : Number(rawQtyStr);
     const reasonVal = reasonSel.value.trim();
 
-    clearDiffWarehouseErrors();
+    const whPick = diffWhSelector.getSelection({ validate: true });
     [itemSel, qtyInput, reasonSel].forEach(el => el.classList.remove('highlight-error'));
 
-    let firstInvalid = null;
-    const missingFields = [];
-    let targetWh = '';
-
-    if (tier === 'hq') {
-      targetWh = hqSel.value.trim();
-      if (!targetWh) {
-        hqSel.classList.add('highlight-error');
-        firstInvalid = firstInvalid || hqSel;
-        missingFields.push('盤差倉庫');
-      }
-    } else if (tier === 'region') {
-      targetWh = regSel.value.trim();
-      if (!targetWh) {
-        regSel.classList.add('highlight-error');
-        firstInvalid = firstInvalid || regSel;
-        missingFields.push('盤差倉庫');
-      }
-    } else {
-      const regVal = regSel.value.trim();
-      const areaVal = areaSel.value.trim();
-      if (!regVal) {
-        regSel.classList.add('highlight-error');
-        firstInvalid = firstInvalid || regSel;
-        missingFields.push('盤差倉庫');
-      } else if (!areaVal) {
-        areaSel.classList.add('highlight-error');
-        firstInvalid = firstInvalid || areaSel;
-        missingFields.push('盤差倉庫');
-      } else {
-        targetWh = areaVal;
-      }
-    }
+    let firstInvalid = whPick.invalidEl;
+    const missingFields = whPick.invalidEl ? ['盤差倉庫'] : [];
+    const targetWh = whPick.warehouse;
 
     if (!itemVal) {
       itemSel.classList.add('highlight-error');
@@ -2282,8 +2065,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (missingFields.length === 1) {
         if (missingFields[0] === '盤差數量') {
           msg = '請輸入不可為 0 的「盤差數量」（可為正數或負數）！';
-        } else if (missingFields[0] === '盤差倉庫' && tier === 'area' && !regSel.value.trim()) {
-          msg = '請先選擇「中繼倉庫」，再選擇「作業區倉庫」！';
+        } else if (missingFields[0] === '盤差倉庫' && whPick.errorMsg) {
+          msg = whPick.errorMsg;
         } else {
           msg = `請選擇「${missingFields[0]}」！`;
         }
@@ -2443,21 +2226,8 @@ document.addEventListener("DOMContentLoaded", () => {
       targetTier = 'region';
     }
     
-    const tierRadio = document.querySelector(`input[name="diff-wh-tier"][value="${targetTier}"]`);
-    if (tierRadio) tierRadio.checked = true;
-    syncDiffWarehouseTierUI(false);
-    
-    if (targetTier === 'hq') {
-      $('diff-wh-hq').value = record.warehouse;
-    } else if (targetTier === 'region') {
-      $('diff-wh-region').value = record.warehouse;
-      syncDiffAreaOptions(record.warehouse, false);
-    } else if (targetTier === 'area') {
-      const parentReg = areaWarehouseRegions[record.warehouse];
-      $('diff-wh-region').value = parentReg || '';
-      syncDiffAreaOptions(parentReg, false);
-      $('diff-wh-area').value = record.warehouse;
-    }
+    const parentReg = targetTier === 'area' ? (areaWarehouseRegions[record.warehouse] || '') : '';
+    diffWhSelector.setSelection(targetTier, record.warehouse, parentReg);
     
     $('diff-item').value = record.goodsItem || '';
     $('diff-qty').value = record.diffQty != null ? record.diffQty : '';
@@ -2609,10 +2379,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const rec = diffRecords.find(r => r.id === editingDiffRecordId);
     if (!rec) { exitDiffEditMode(); return; }
 
-    const tier = getDiffWarehouseTier();
-    const hqSel = $('diff-wh-hq');
-    const regSel = $('diff-wh-region');
-    const areaSel = $('diff-wh-area');
     const itemSel = $('diff-item');
     const qtyInput = $('diff-qty');
     const reasonSel = $('diff-reason');
@@ -2622,26 +2388,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const qtyNum = rawQtyStr === '' ? NaN : Number(rawQtyStr);
     const reasonVal = reasonSel.value.trim();
 
-    clearDiffWarehouseErrors();
+    const whPick = diffWhSelector.getSelection({ validate: true });
     [itemSel, qtyInput, reasonSel].forEach(el => el.classList.remove('highlight-error'));
 
-    let firstInvalid = null;
-    const missingFields = [];
-    let targetWh = '';
-
-    if (tier === 'hq') {
-      targetWh = hqSel.value.trim();
-      if (!targetWh) { hqSel.classList.add('highlight-error'); firstInvalid = firstInvalid || hqSel; missingFields.push('盤差倉庫'); }
-    } else if (tier === 'region') {
-      targetWh = regSel.value.trim();
-      if (!targetWh) { regSel.classList.add('highlight-error'); firstInvalid = firstInvalid || regSel; missingFields.push('盤差倉庫'); }
-    } else {
-      const regVal = regSel.value.trim();
-      const areaVal = areaSel.value.trim();
-      if (!regVal) { regSel.classList.add('highlight-error'); firstInvalid = firstInvalid || regSel; missingFields.push('盤差倉庫'); }
-      else if (!areaVal) { areaSel.classList.add('highlight-error'); firstInvalid = firstInvalid || areaSel; missingFields.push('盤差倉庫'); }
-      else { targetWh = areaVal; }
-    }
+    let firstInvalid = whPick.invalidEl;
+    const missingFields = whPick.invalidEl ? ['盤差倉庫'] : [];
+    const targetWh = whPick.warehouse;
 
     if (!itemVal) { itemSel.classList.add('highlight-error'); firstInvalid = firstInvalid || itemSel; missingFields.push('物品'); }
     if (!Number.isFinite(qtyNum) || Math.trunc(qtyNum) === 0) { qtyInput.classList.add('highlight-error'); firstInvalid = firstInvalid || qtyInput; missingFields.push('盤差數量'); }
@@ -2651,7 +2403,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let msg = '請完整填寫必填欄位（盤差倉庫、物品、盤差數量、盤差原因）！';
       if (missingFields.length === 1) {
         if (missingFields[0] === '盤差數量') msg = '請輸入不可為 0 的「盤差數量」（可為正數或負數）！';
-        else if (missingFields[0] === '盤差倉庫' && tier === 'area' && !regSel.value.trim()) msg = '請先選擇「中繼倉庫」，再選擇「作業區倉庫」！';
+        else if (missingFields[0] === '盤差倉庫' && whPick.errorMsg) msg = whPick.errorMsg;
         else msg = `請選擇「${missingFields[0]}」！`;
       }
       openAlertModal(msg, () => firstInvalid.focus());
@@ -3071,8 +2823,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
 
-
-
       const totals = combinedMovements.reduce((acc, m) => {
         acc.inQty += Number(m.inQty || 0);
         acc.outQty += Number(m.outQty || 0);
@@ -3404,28 +3154,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (typeof diffFilter !== 'undefined') diffFilter.reset();
   };
-
-  const cleanCacheBtn = $('btn-clean-obsolete-cache');
-  if (cleanCacheBtn) {
-    cleanCacheBtn.addEventListener('click', () => {
-      openConfirmModal(
-        '確定要清除瀏覽器中所有 <strong>cta_*</strong> 暫存資料嗎？<br>清除後所有模組的暫存快取將清空，並恢復為預設初始資料。',
-        { title: '清除全部快取確認', okClass: 'btn btn-danger-solid', okText: '確定清除' },
-        () => {
-          const count = typeof window.CTA.clearAllCtaStorage === 'function'
-            ? window.CTA.clearAllCtaStorage()
-            : 0;
-          try {
-            Object.keys(sessionStorage).forEach(k => {
-              if (k.toLowerCase().startsWith('cta_')) sessionStorage.removeItem(k);
-            });
-          } catch (_) {}
-          toast(`已清除 ${count} 筆 cta_* 快取資料，即將重新載入頁面。`);
-          setTimeout(() => window.location.reload(), 650);
-        }
-      );
-    });
-  }
 
   $('btn-clear-all-inventory').addEventListener('click', () => {
     openConfirmModal(
@@ -4016,7 +3744,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     toast('已清除舊快取並套用預設範例庫存資料，可直接進行查詢與單據操作。');
   });
-
 
   const roleCombo = window.CTA.createComboSelect({
     inputId: 'simulated-role',
