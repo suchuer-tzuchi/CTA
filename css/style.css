@@ -1,6 +1,6 @@
 :root{--blue:#0869ed;--ink:#14264b;--muted:#72809c;--edge:#d9e3f1;--bg:#f3f7fd;--shadow:0 3px 19px rgba(37,67,118,.07)}
 *{box-sizing:border-box}
-html,body{max-width:100%;overflow-x:hidden}
+html,body{max-width:100%;overflow-x:hidden;min-height:100%;background:linear-gradient(120deg,#f0f5fb,#f9fbff) fixed}
 body{margin:0;background:linear-gradient(120deg,#f0f5fb,#f9fbff);font-family:Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 button,input,select{font:inherit}
 button{cursor:pointer;position:relative;overflow:hidden}
@@ -28,7 +28,7 @@ button:disabled{cursor:not-allowed}
 .has-submenu:hover > .submenu{display:block}
 .nav-right{font-size:17px;color:#94a3b8;font-weight:normal;white-space:nowrap}
 /* === 原頁面樣式 === */
-.page{width:100%;max-width:1660px;min-width:0;margin:auto;padding:0 21px 32px}
+.page{width:100%;max-width:1660px;min-width:0;margin:auto;padding:0 21px 32px;min-height:calc(100vh - 58px)}
 .crumb{height:55px;display:flex;align-items:center;gap:16px;font-size:16px;color:#3d5176}
 .crumb strong{color:#152c56}
 .crumb .sep{color:#8292a8;font-weight:400}
@@ -1674,13 +1674,6 @@ th.sortable.is-sorted .sort-icon {
 }
 a.brand-logo { text-decoration: none; }
 /* --- 從 goodsmanage.html 抽離之頁面樣式 --- */
-html, body {
-  min-height: 100%;
-  background: linear-gradient(120deg, #f0f5fb, #f9fbff) fixed;
-}
-.page {
-  min-height: calc(100vh - 58px);
-}
 #role-combo-wrap {
   min-width: 185px;
   max-width: 100%;

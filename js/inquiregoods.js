@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
       goodsItemOptions.map(name => `<option value="${name}">${name}</option>`).join('');
   };
 
-  const dataReady = fetch('json/inquire_goods_data.json?v=346', { cache: 'no-store' })
+  const dataReady = fetch('json/inquire_goods_data.json?v=428', { cache: 'no-store' })
     .then(res => res.ok ? res.json() : null)
     .then(json => {
       if (json && typeof json === 'object') {

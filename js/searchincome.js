@@ -71,7 +71,7 @@ function sortDropdownByStroke(id) {
 // ==========================================
 // 三、外部資料載入 (data.json)
 // ==========================================
-const dataReady = fetch('json/data.json?v=346', { cache: 'no-store' })
+const dataReady = fetch('json/data.json?v=428', { cache: 'no-store' })
   .then(res => res.json())
   .then(list => {
     const entries = Array.isArray(list) ? list : [];
@@ -780,7 +780,7 @@ $('per-page-select').onchange = () => {
 };
 
 // 彈窗與下拉選單全域關閉事件
-$('leave').onclick = () => {};
+$('leave').onclick = () => { window.location.href = 'index.html'; };
 $('close').onclick = () => {
   if (typeof window.__searchIncomeRequestClose === 'function') {
     window.__searchIncomeRequestClose();

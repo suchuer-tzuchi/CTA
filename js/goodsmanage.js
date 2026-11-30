@@ -1532,7 +1532,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const GOODS_API_CONFIG = window.GOODS_API_CONFIG || {
     enableApi: false,
     baseUrl: '/api/goods-manage',
-    fallbackJsonUrl: 'json/goods_manage_data.json?v=349',
+    fallbackJsonUrl: 'json/goods_manage_data.json?v=428',
     endpoints: {
       state: '/state',
       vendorIn: '/vendor-in',
