@@ -1224,7 +1224,7 @@
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '441';
+  const ASSET_VERSION = '444';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1493,6 +1493,50 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.expenseDatasets && parsed.reviewDatasets && parsed.remitDatasets && parsed.inquireDatasets) {
+          let migrated = false;
+          ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(dsKey => {
+            Object.values(parsed[dsKey] || {}).forEach(arr => {
+              if (!Array.isArray(arr)) return;
+              arr.forEach(item => {
+                if (item && item.status === '已核可') {
+                  item.status = '待匯款';
+                  migrated = true;
+                } else if (item && item.status === '已匯款') {
+                  item.status = '已列帳';
+                  if (!item.ledgerDate && item.remitDate) item.ledgerDate = item.remitDate;
+                  migrated = true;
+                }
+              });
+            });
+          });
+          ['expenseDatasets', 'reviewDatasets', 'remitDatasets'].forEach(dsKey => {
+            Object.entries(parsed[dsKey] || {}).forEach(([hKey, items]) => {
+              if (!Array.isArray(items)) return;
+              const gName = (hKey.split(' ')[0] || '').trim();
+              if (!Array.isArray(parsed.inquireDatasets[hKey])) parsed.inquireDatasets[hKey] = [];
+              const targetList = parsed.inquireDatasets[hKey];
+              items.forEach(item => {
+                const exists = targetList.some(r =>
+                  (r.id != null && item.id != null && r.id === item.id) ||
+                  (r.name === item.name && r.type === item.type && r.applyDate === item.applyDate && Number(r.amount || 0) === Number(item.amount || 0))
+                );
+                if (!exists) {
+                  targetList.unshift({
+                    year: item.year || '2026',
+                    groupName: item.groupName || gName,
+                    creator: item.creator || getOperatorName(),
+                    remitDate: item.remitDate || '',
+                    ledgerDate: item.ledgerDate || '',
+                    activityName: item.type === '活動金' ? (item.activityName || item.name || '') : '',
+                    personName: item.type === '聯誼金' ? (item.personName || item.name || '') : '',
+                    ...item
+                  });
+                  migrated = true;
+                }
+              });
+            });
+          });
+          if (migrated) safeSetStorage(EXPENSES_WORKFLOW_STORAGE_KEY, parsed);
           return parsed;
         }
       }
@@ -1514,6 +1558,31 @@
         ? iqData.expenseItemsByCategory
         : { '活動金': [], '聯誼金': [] }
     };
+    ['expenseDatasets', 'reviewDatasets', 'remitDatasets'].forEach(dsKey => {
+      Object.entries(state[dsKey] || {}).forEach(([hKey, items]) => {
+        if (!Array.isArray(items)) return;
+        const gName = (hKey.split(' ')[0] || '').trim();
+        if (!Array.isArray(state.inquireDatasets[hKey])) state.inquireDatasets[hKey] = [];
+        const targetList = state.inquireDatasets[hKey];
+        items.forEach(item => {
+          const exists = targetList.some(r =>
+            (r.id != null && item.id != null && r.id === item.id)
+          );
+          if (!exists) {
+            targetList.unshift({
+              year: item.year || '2026',
+              groupName: item.groupName || gName,
+              creator: item.creator || getOperatorName(),
+              remitDate: item.remitDate || '',
+              ledgerDate: item.ledgerDate || '',
+              activityName: item.type === '活動金' ? (item.activityName || item.name || '') : '',
+              personName: item.type === '聯誼金' ? (item.personName || item.name || '') : '',
+              ...item
+            });
+          }
+        });
+      });
+    });
     safeSetStorage(EXPENSES_WORKFLOW_STORAGE_KEY, state);
     return state;
   };
@@ -1563,6 +1632,8 @@
       if (idx !== -1) list.splice(idx, 1);
     };
 
+    if (normalized.status === '已核可') normalized.status = '待匯款';
+    if (normalized.status === '已匯款') normalized.status = '已列帳';
     const st = normalized.status;
     if (st === '新申請' || st === '待修正') {
       upsertTo(state.expenseDatasets[heqiKey], normalized);
@@ -1574,12 +1645,12 @@
       upsertTo(state.reviewDatasets[heqiKey], normalized);
       removeFrom(state.remitDatasets[heqiKey]);
       upsertTo(state.inquireDatasets[heqiKey], normalized);
-    } else if (st === '已核可') {
+    } else if (st === '待匯款') {
       removeFrom(state.expenseDatasets[heqiKey]);
       removeFrom(state.reviewDatasets[heqiKey]);
       upsertTo(state.remitDatasets[heqiKey], normalized);
       upsertTo(state.inquireDatasets[heqiKey], normalized);
-    } else if (st === '已匯款' || st === '已列帳') {
+    } else if (st === '已列帳') {
       removeFrom(state.expenseDatasets[heqiKey]);
       removeFrom(state.reviewDatasets[heqiKey]);
       removeFrom(state.remitDatasets[heqiKey]);

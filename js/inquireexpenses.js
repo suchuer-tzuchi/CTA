@@ -229,7 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const getStatusBadgeClass = (status) => {
-    if (status === '待審核') return 'pending';
+    if (status === '待審核' || status === '待匯款') return 'pending';
     if (status === '待修正') return 'revise';
     if (status === '新申請') return 'new-apply';
     return 'approved';
@@ -306,6 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const checkedCat = document.querySelector('input[name="expense-category"]:checked');
     const catVal = checkedCat ? checkedCat.value : '全部';
     const itemVal = $('filter-item').value || '全部';
+    const statusVal = $('filter-status') ? ($('filter-status').value || '全部') : '全部';
     const kwLower = rawKeyword.toLowerCase();
     const actDateRaw = cleanTrim($('filter-activity-date').value);
     const actDateSlash = actDateRaw ? actDateRaw.split('-').join('/') : '';
@@ -337,6 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const filtered = candidateList.filter(record => {
         if (yearVal && String(record.year || '2026') !== yearVal) return false;
         if (catVal && catVal !== '全部' && record.type !== catVal) return false;
+        if (statusVal && statusVal !== '全部' && record.status !== statusVal) return false;
 
         if (itemVal && itemVal !== '全部') {
           if (record.type === '活動金') {
@@ -379,6 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const allRadio = document.querySelector('input[name="expense-category"][value="全部"]');
     if (allRadio) allRadio.checked = true;
     populateItemOptions('全部');
+    if ($('filter-status')) $('filter-status').value = '全部';
     $('filter-keyword').value = '';
     $('filter-activity-date').value = '';
     activeHeqiKey = '';

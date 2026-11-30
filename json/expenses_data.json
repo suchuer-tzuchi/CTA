@@ -101,9 +101,9 @@
         "id": 205,
         "name": "一般",
         "type": "活動金",
-        "applyDate": "2026/11/18",
-        "processDate": "2026/11/18",
-        "activityDate": "2026/11/18",
+        "applyDate": "2026/11/20",
+        "processDate": "2026/11/19",
+        "activityDate": "2026/11/20",
         "receiptCount": 1,
         "remark": "",
         "member": "",
@@ -118,8 +118,8 @@
         ],
         "createdAtStr": "2026/11/18 08:00:40.371",
         "createdAtMs": 1794960040371,
-        "updatedAtStr": "2026/11/18 08:05:09.511",
-        "updatedAtMs": 1794960309511
+        "updatedAtStr": "2026/11/20 08:06:00.000",
+        "updatedAtMs": 1795133160000
       },
       {
         "id": 206,

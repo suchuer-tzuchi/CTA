@@ -20,7 +20,7 @@
         "receiptCount": 1,
         "remark": "社區愛灑活動文宣印刷費用。",
         "amount": 100,
-        "status": "已核可",
+        "status": "待匯款",
         "remitDate": "",
         "items": [
           {
@@ -52,13 +52,13 @@
         "receiptCount": 1,
         "remark": "法親眷屬住院關懷慰問金。",
         "amount": 100,
-        "status": "已核可",
+        "status": "待匯款",
         "remitDate": "",
         "items": [],
         "createdAtStr": "2026/11/19 08:00:26.914",
         "createdAtMs": 1795046426914,
-        "updatedAtStr": "2026/11/20 08:04:56.054",
-        "updatedAtMs": 1795133096054
+        "updatedAtStr": "2026/11/20 08:08:30.000",
+        "updatedAtMs": 1795133310000
       },
       {
         "id": 603,
@@ -79,7 +79,7 @@
         "receiptCount": 1,
         "remark": "家屬住院慰問金申請。",
         "amount": 100,
-        "status": "已核可",
+        "status": "待匯款",
         "remitDate": "",
         "items": [],
         "createdAtStr": "2026/11/19 08:00:13.457",
@@ -108,7 +108,7 @@
         "receiptCount": 2,
         "remark": "三峽園區浴佛活動設備及花材費。",
         "amount": 3500,
-        "status": "已核可",
+        "status": "待匯款",
         "remitDate": "",
         "items": [
           {
@@ -144,7 +144,7 @@
         "receiptCount": 1,
         "remark": "委員住院關懷慰問。",
         "amount": 1000,
-        "status": "已核可",
+        "status": "待匯款",
         "remitDate": "",
         "items": [],
         "createdAtStr": "2026/11/18 08:00:13.457",
@@ -173,7 +173,7 @@
         "receiptCount": 1,
         "remark": "敬致奠儀慰問家屬。",
         "amount": 2000,
-        "status": "已核可",
+        "status": "待匯款",
         "remitDate": "",
         "items": [],
         "createdAtStr": "2026/11/13 08:00:13.457",

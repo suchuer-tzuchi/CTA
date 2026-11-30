@@ -367,7 +367,7 @@ document.addEventListener("DOMContentLoaded", () => {
     openConfirmModal(msg, btnClass, btnText, () => {
       targetItems.forEach(item => {
         const nowRec = window.CTA.getNowMsRecord();
-        item.status = isApprove ? '已核可' : '待修正';
+        item.status = isApprove ? '待匯款' : '待修正';
         item.reviewDate = nowRec.slash;
         item.reviewedAtStr = nowRec.fullMs;
         item.reviewedAtMs = nowRec.ms;
@@ -378,7 +378,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       closeDetailModal();
       renderTable(getPendingReviewList(activeHeqiKey, activeCategoryFilter));
-      toast(isApprove ? `已核可 ${count} 筆請領單。` : `已不核可 ${count} 筆請領單，退回「待修正」。`);
+      toast(isApprove ? `已核可 ${count} 筆請領單，狀態轉為「待匯款」。` : `已不核可 ${count} 筆請領單，退回「待修正」。`);
     }, modalTitle);
   };
 

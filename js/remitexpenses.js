@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const getApprovedRemitList = (heqiKey, categoryFilter = activeCategoryFilter) => {
     if (!heqiKey) return [];
-    const approved = (remitDatasets[heqiKey] || []).filter(item => item.status === '已核可');
+    const approved = (remitDatasets[heqiKey] || []).filter(item => item.status === '待匯款');
     if (!categoryFilter || categoryFilter === '全部') return approved;
     return approved.filter(item => item.type === categoryFilter);
   };
@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="claim-field">
           <label>目前狀態</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.status || '已核可')}" readonly>
+          <input type="text" class="claim-control" value="${escapeHtml(record.status || '待匯款')}" readonly>
         </div>
         <div class="claim-field">
           <label>申請日</label>
@@ -395,8 +395,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const slashDate = remitDateRaw.split('-').join('/');
 
     const msg = isCompleteRemit
-      ? `請問確定完成匯款嗎？（已勾選 ${count} 筆）<br>匯款日期：${slashDate}，總金額：${money(totalBatchAmt)}`
-      : `請問確定退件嗎？（已勾選 ${count} 筆）<br>表單將退回「待修正」。`;
+      ? `請問確定完成匯款嗎？（已勾選 ${count} 筆）<br>匯款日期：${slashDate}，總金額：${money(totalBatchAmt)}<br>完成後狀態將轉為「已列帳」。`
+      : `請問確定退件嗎？（已勾選 ${count} 筆）<br>表單將退回「待審核」。`;
     const btnClass = isCompleteRemit ? 'btn primary' : 'btn btn-reject';
     const btnText = isCompleteRemit ? '✓ 完成匯款' : '✕ 退件';
     const modalTitle = isCompleteRemit ? '確認完成匯款' : '確認退件';
@@ -405,12 +405,13 @@ document.addEventListener("DOMContentLoaded", () => {
       targetItems.forEach(item => {
         const nowRec = window.CTA.getNowMsRecord();
         if (isCompleteRemit) {
-          item.status = '已匯款';
+          item.status = '已列帳';
           item.remitDate = slashDate;
+          item.ledgerDate = slashDate;
           item.remittedAtStr = nowRec.fullMs;
           item.remittedAtMs = nowRec.ms;
         } else {
-          item.status = '待修正';
+          item.status = '待審核';
         }
         item.updatedAtStr = nowRec.fullMs;
         item.updatedAtMs = nowRec.ms;
@@ -420,8 +421,8 @@ document.addEventListener("DOMContentLoaded", () => {
       closeDetailModal();
       renderTable(getApprovedRemitList(activeHeqiKey, activeCategoryFilter));
       toast(isCompleteRemit
-        ? `已完成 ${count} 筆請領單匯款（匯款日：${slashDate}）。`
-        : `已退件 ${count} 筆請領單，退回「待修正」。`);
+        ? `已完成 ${count} 筆請領單匯款（匯款日：${slashDate}），狀態轉為「已列帳」。`
+        : `已退件 ${count} 筆請領單，退回「待審核」。`);
     }, modalTitle);
   };
 
@@ -439,13 +440,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $('btn-detail-remit').addEventListener('click', () => {
     if (currentDetailId == null || !activeHeqiKey) return;
-    const rec = (remitDatasets[activeHeqiKey] || []).find(r => r.id === currentDetailId && r.status === '已核可');
+    const rec = (remitDatasets[activeHeqiKey] || []).find(r => r.id === currentDetailId && r.status === '待匯款');
     if (rec) processRemitAction([rec], true, $('detail-remit-date'));
   });
 
   $('btn-detail-reject').addEventListener('click', () => {
     if (currentDetailId == null || !activeHeqiKey) return;
-    const rec = (remitDatasets[activeHeqiKey] || []).find(r => r.id === currentDetailId && r.status === '已核可');
+    const rec = (remitDatasets[activeHeqiKey] || []).find(r => r.id === currentDetailId && r.status === '待匯款');
     if (rec) processRemitAction([rec], false, $('detail-remit-date'));
   });
 });
