@@ -1196,7 +1196,7 @@
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '430';
+  const ASSET_VERSION = '431';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,

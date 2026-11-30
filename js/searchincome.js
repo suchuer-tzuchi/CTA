@@ -71,7 +71,7 @@ function sortDropdownByStroke(id) {
 // ==========================================
 // 三、外部資料載入 (data.json)
 // ==========================================
-const dataReady = fetch('json/data.json?v=430', { cache: 'no-store' })
+const dataReady = fetch('json/data.json?v=431', { cache: 'no-store' })
   .then(res => res.json())
   .then(list => {
     const entries = Array.isArray(list) ? list : [];
@@ -205,6 +205,7 @@ function renderStatusAndSubmit() {
     currentState === '已列帳' ? 'success' : ''
   );
 
+  pill.style.textDecoration = 'none';
   if (currentState === '待審核') {
     const targetUrl = `reviewincome.html?year=${encodeURIComponent(currentYear)}&status=pending`;
     pill.setAttribute('href', targetUrl);
@@ -240,10 +241,10 @@ function renderStatusAndSubmit() {
       window.location.href = targetUrl;
     };
   } else {
-    pill.setAttribute('href', '#');
+    pill.removeAttribute('href');
     pill.style.cursor = 'default';
     pill.removeAttribute('title');
-    pill.onclick = (e) => e.preventDefault();
+    pill.onclick = null;
   }
 
   $('paid-count').textContent = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${set.rows.length}`;
