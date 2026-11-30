@@ -1196,7 +1196,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (row.signed || row.status === '已簽收') {
       return '<span class="status-badge approved">已簽收</span>';
     }
-    return '<span class="status-badge pending">待簽收</span>';
+    return '<span class="status-badge remit-wait">待簽收</span>';
   };
 
   const getRoleFilteredTransferRecords = () => {

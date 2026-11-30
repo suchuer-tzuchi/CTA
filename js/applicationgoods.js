@@ -106,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <td>${item.processDate}</td>
         <td>${item.member || '<span class="blank">—</span>'}</td>
         <td>${item.charity || '<span class="blank">—</span>'}</td>
-        <td class="center"><a href="${receiveUrl}" class="status-badge pending btn-receive-link" data-id="${item.id}" data-area="${window.CTA.escapeAttr(resolvedArea)}" title="點擊前往聯誼物資領取作業">待領取</a></td>
+        <td class="center"><a href="${receiveUrl}" class="status-badge remit-wait btn-receive-link" data-id="${item.id}" data-area="${window.CTA.escapeAttr(resolvedArea)}" title="點擊前往聯誼物資領取作業">待領取</a></td>
         <td class="center"><button type="button" class="btn primary small btn-detail" data-id="${item.id}">詳細</button></td>
       </tr>
     `;

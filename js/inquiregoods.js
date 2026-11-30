@@ -246,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const receiveUrl = `goodsreceive.html?area=${encodeURIComponent(resolvedArea)}&item=${encodeURIComponent(item.goodsItem || '全部')}`;
       const statusHtml = isReceived
         ? `<span class="status-badge approved">已領取</span>`
-        : `<a href="${receiveUrl}" class="status-badge pending btn-receive-link" data-id="${item.id}" data-area="${escapeAttr(resolvedArea)}" title="點擊前往聯誼物資領取作業">${escapeHtml(item.status || '待領取')}</a>`;
+        : `<a href="${receiveUrl}" class="status-badge remit-wait btn-receive-link" data-id="${item.id}" data-area="${escapeAttr(resolvedArea)}" title="點擊前往聯誼物資領取作業">${escapeHtml(item.status || '待領取')}</a>`;
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>

@@ -1223,8 +1223,19 @@
   }
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
+    const getStatusBadgeClass = (status) => {
+    const s = cleanTrim(status);
+    if (s === '新申請') return 'new-apply';
+    if (s === '待審核') return 'pending';
+    if (s === '待修正' || s === '退回' || s === '退回修正') return 'revise';
+    if (s === '待匯款' || s === '待列帳' || s === '待領取' || s === '待簽收' || s === '編輯中') return 'remit-wait';
+    if (s === '已列帳' || s === '已領取' || s === '已簽收') return 'approved';
+    if (s === '未編輯') return 'draft';
+    return 'approved';
+  };
+
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '444';
+  const ASSET_VERSION = '445';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1493,7 +1504,8 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.expenseDatasets && parsed.reviewDatasets && parsed.remitDatasets && parsed.inquireDatasets) {
-          let migrated = false;
+          let migrated = (parsed.workflowSchemaVersion !== 445);
+          parsed.workflowSchemaVersion = 445;
           ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(dsKey => {
             Object.values(parsed[dsKey] || {}).forEach(arr => {
               if (!Array.isArray(arr)) return;
@@ -1517,8 +1529,7 @@
               const targetList = parsed.inquireDatasets[hKey];
               items.forEach(item => {
                 const exists = targetList.some(r =>
-                  (r.id != null && item.id != null && r.id === item.id) ||
-                  (r.name === item.name && r.type === item.type && r.applyDate === item.applyDate && Number(r.amount || 0) === Number(item.amount || 0))
+                  (r.id != null && item.id != null && r.id === item.id)
                 );
                 if (!exists) {
                   targetList.unshift({
@@ -1550,6 +1561,7 @@
     ]);
 
     const state = {
+      workflowSchemaVersion: 445,
       expenseDatasets: (expData && expData.expenseDatasets && typeof expData.expenseDatasets === 'object') ? expData.expenseDatasets : {},
       reviewDatasets: (revData && revData.reviewDatasets && typeof revData.reviewDatasets === 'object') ? revData.reviewDatasets : {},
       remitDatasets: (remData && remData.remitDatasets && typeof remData.remitDatasets === 'object') ? remData.remitDatasets : {},
@@ -1603,7 +1615,7 @@
 
     const matchSame = (r) =>
       (r.id != null && record.id != null && r.id === record.id) ||
-      (r.name === record.name && r.type === record.type && r.applyDate === record.applyDate && Number(r.amount || 0) === Number(record.amount || 0));
+      (r.id == null && record.id == null && r.name === record.name && r.type === record.type && r.applyDate === record.applyDate && Number(r.amount || 0) === Number(record.amount || 0));
 
     if (stageAction === 'delete') {
       ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(dsKey => {
@@ -1963,7 +1975,7 @@
     getCurrentUser, getOperatorName,
     DEFAULT_LDAP_DIRECTORY, mergeLdapDirectory,
     safeSetStorage, createDebouncedStorageSaver,
-    escapeHtml, isDemoMode,
+    escapeHtml, getStatusBadgeClass, isDemoMode,
     createShuttleBox, createWarehouseTierSelector, createTableSorter,
     $, cleanTrim, stripLeadingSpace, money, escapeAttr,
     toHyphenDate, toSlashDate, getTodayDates, getNowMsRecord, syncRecordedFloorMs, parseTimestampMs, getRecordTimeMs,

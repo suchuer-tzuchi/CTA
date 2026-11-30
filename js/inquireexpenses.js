@@ -228,12 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  const getStatusBadgeClass = (status) => {
-    if (status === '待審核' || status === '待匯款') return 'pending';
-    if (status === '待修正') return 'revise';
-    if (status === '新申請') return 'new-apply';
-    return 'approved';
-  };
+  const getStatusBadgeClass = (status) => window.CTA.getStatusBadgeClass(status);
 
   const renderTable = (data) => {
     const tbody = $('inquire-expense-tbody');

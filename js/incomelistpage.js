@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <td class="center">${startIndex + idx + 1}</td>
           <td>${r.area}</td>
           <td>${r.unit}</td>
-          <td class="center"><span class="status-badge ${r.statusClass}">${r.status}</span></td>
+          <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.status)}">${r.status}</span></td>
           <td class="center" style="color: #556477;">${r.date}</td>
           <td>${r.name}</td>
           <td>${r.bank}</td>

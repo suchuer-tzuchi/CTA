@@ -132,9 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pager.render(currentExpenseRecords.length, totalPages, currentPage);
 
     tbody.innerHTML = pageData.map((item, idx) => {
-      const badgeClass = item.status === '待修正'
-        ? 'revise'
-        : (item.status === '待審核' ? 'pending' : 'new-apply');
+      const badgeClass = window.CTA.getStatusBadgeClass(item.status);
       const canSubmit = item.status === '待修正' || item.status === '新申請';
       if (!canSubmit) {
         selectedSubmitIds.delete(item.id);

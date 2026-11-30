@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = pageData.map(r => `
       <tr>
         <td>${escapeHtml(r.name)}</td>
-        <td class="center"><span class="status-badge ${r.status}">${escapeHtml(r.statusText)}</span></td>
+        <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.statusText)}">${escapeHtml(r.statusText)}</span></td>
         <td class="center" style="color: #556477;">${r.date || '<span class="blank">—</span>'}</td>
         <td class="num-col">${r.people > 0 ? r.people : '<span class="blank">0</span>'}</td>
         <td class="num-col">${r.teamAmount > 0 ? money(r.teamAmount) : '<span class="blank">NT$ 0</span>'}</td>
@@ -521,7 +521,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $('modal-title').textContent = `${modalYear} 年度｜${dataset.name} - 收入明細審核`;
     
     const badge = $('modal-status-badge');
-    badge.className = `status-badge ${dataset.status}`;
+    badge.className = `status-badge ${window.CTA.getStatusBadgeClass(dataset.statustext)}`;
     badge.textContent = dataset.statustext;
 
     // 預設切回「隊」頁籤
