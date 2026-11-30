@@ -239,8 +239,8 @@ const loadInitialData = async() =>{
 let baseData = null;
 try{
 const[sharedRes,res] = await Promise.all([
-fetch('json/shared_master.json?v=427',{cache: 'no-store'}),
-fetch('json/goods_stock_data.json?v=427',{cache: 'no-store'})
+fetch(`json/shared_master.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'}),
+fetch(`json/goods_stock_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'})
 ]);
 const sharedJson =(sharedRes && sharedRes.ok) ? await sharedRes.json() :{};
 const pageJson =(res && res.ok) ? await res.json() :{};

@@ -8,7 +8,7 @@ let activeHeqiKey = '';
 let activeCategoryFilter = '全部';
 let selectedReviewIds = new Set();
 let currentDetailId = null;
-const dataReady = fetch('json/review_expenses_data.json?v=346',{cache: 'no-store'})
+const dataReady = fetch(`json/review_expenses_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'})
 .then(res => res.ok ? res.json() : null)
 .then(json =>{
 if(json && json.reviewDatasets && typeof json.reviewDatasets === 'object'){

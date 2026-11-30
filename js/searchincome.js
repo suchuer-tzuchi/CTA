@@ -51,41 +51,14 @@ const choices = options
 select.replaceChildren(...placeholder,...choices);
 select.value = '';
 }
-const dataReady = fetch('json/data.json?v=346',{cache: 'no-store'})
+const dataReady = fetch(`json/data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'})
 .then(res => res.json())
 .then(list =>{
 const entries = Array.isArray(list) ? list :[];
-const teamByYearHeqi ={};
-entries.forEach(item =>{
-if(item.unit === '隊'){
-const yh = `${String(item.year || '2026')}|${item.heqi}`;
-if(!teamByYearHeqi[yh]) teamByYearHeqi[yh] =[];
-teamByYearHeqi[yh].push(...(Array.isArray(item.rows) ? item.rows :[]));
-}
-});
 entries.forEach(item =>{
 const y = String(item.year || '2026');
 const key =[y,item.heqi,item.xieli,item.unit].join('|');
 const rows = Array.isArray(item.rows) ? item.rows :[];
-if(item.unit === '組'){
-const teamRows = teamByYearHeqi[`${y}|${item.heqi}`] ||[];
-rows.forEach(r =>{
-if(!r.charity){
-const sp = String(r.spouseId || '').trim();
-if(sp && sp.includes('/')){
-const charityPart = sp.split('/')[1].trim();
-if(charityPart && charityPart !== '—'){
-r.charity = charityPart;
-return;
-}
-}
-if(r.member){
-const matched = teamRows.find(t => t.member === r.member && t.charity);
-if(matched) r.charity = matched.charity;
-}
-}
-});
-}
 records[key] ={
 rows: sortMembersByUnit(rows,item.unit),
 submitted: Boolean(item.submitted)
@@ -361,4 +334,185 @@ const form = `
 
     <div style="margin-bottom: 24px;">
       <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
-      <input type="text" id="remark-input" class="remark-input" placeholder="請輸入備註內容..." value="${
+      <input type="text" id="remark-input" class="remark-input" placeholder="請輸入備註內容..." value="${(r.remark || '').replace(/"/g,'&quot;')}" ${isClosed ? 'disabled' : ''}>
+    </div>
+
+    <div style="margin-bottom: 18px;">
+      <div style="font-size: 15px; color: #122a55; font-weight: 700; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #c9d8eb; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a4291" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          繳款明細
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="detail-year-select" style="font-size: 14px; color: #556477; font-weight: 600;">檢視年度：</label>
+          <select id="detail-year-select" style="height: 32px; font-size: 14px; padding: 0 28px 0 10px;">${yearOptionsHtml}</select>
+        </div>
+      </div>
+      <div class="table-scroll" style="margin:0; border-radius:6px;">
+        <table class="detail-table" style="min-width: 520px;">
+          <thead>
+            <tr>
+              <th style="padding:12px 16px;">繳款月份</th>
+              <th style="padding:12px 16px;">作業日</th>
+              <th style="padding:12px 16px;">結帳日</th>
+              <th style="padding:12px 16px;">列帳日</th>
+              <th class="num-col" style="padding:12px 16px;">金額</th>
+            </tr>
+          </thead>
+          <tbody>${sortedPaymentsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+
+    ${!isClosed && maxCount > 0 ? `
+    <div style="background:#f8fafc; border:1px solid #e1e7f0; border-radius:8px; padding:16px 20px;">
+      <div style="font-size:15px; font-weight:700; color:#122a55; margin-bottom:12px;">新增本次繳款</div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+        ${startMonthBlockHtml}
+        <div class="inline-underline-field custom-select-group">
+          <label>繳交次數：</label>
+          <div class="elegant-select" id="wrapper-pay-count">
+            <input type="hidden" id="payment-count" value="">
+            <div class="elegant-select-trigger" id="trigger-pay-count">
+              <span id="text-pay-count"></span>
+              <span class="elegant-select-arrow">▾</span>
+            </div>
+            <div class="elegant-select-options hidden" id="options-pay-count">
+              ${Array.from({length: maxCount},(_,i) => `<div class="elegant-option" data-value="${i + 1}">${i + 1}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>` : ''}
+  `;
+const foot = isClosed
+? `<button type="button" class="btn" id="btn-modal-close">關閉</button>`
+: `<button type="button" class="btn primary" id="btn-modal-save">儲存</button><button type="button" class="btn" id="btn-modal-close">取消</button>`;
+modal(`${currentDetailYear} 年度｜${heqi} - ${unitName}（${r.name}）`,form,foot);
+if($('detail-year-select')){
+$('detail-year-select').onchange = e => payment(id,e.target.value);
+}
+if(!isClosed){
+setupCustomSelect('trigger-start-month','options-start-month','payment-start-month','text-start-month');
+setupCustomSelect('trigger-pay-count','options-pay-count','payment-count','text-pay-count');
+}
+if($('btn-modal-close')) $('btn-modal-close').onclick = hideModal;
+if($('btn-modal-save')){
+$('btn-modal-save').onclick =() =>{
+if(detailRow){
+const remarkEl = $('remark-input');
+if(remarkEl) detailRow.remark = remarkEl.value.trim();
+const countVal = parseInt(($('payment-count') && $('payment-count').value) || '0',10);
+if(countVal > 0){
+const startMonth = hasExistingPayments
+? maxPaidMonth + 1
+: parseInt(($('payment-start-month') && $('payment-start-month').value) || '1',10);
+const today = window.CTA.getTodayDates().slash;
+for(let i = 0;i < countVal;i++){
+const m = startMonth + i;
+if(m <= 12){
+detailRow.payments.push({month: m,date: today,settleDate: '',ledgerDate: '',amount: 100});
+}
+}
+}
+}
+hideModal();
+render();
+toast('已儲存繳款明細');
+};
+}
+}
+$('close').onclick = hideModal;
+window.CTA.registerModalEsc('overlay',hideModal);
+document.addEventListener('click',() =>{
+document.querySelectorAll('.elegant-select-options').forEach(el => el.classList.add('hidden'));
+});
+$('search').onclick = async() =>{
+await dataReady;
+if(!$('heqi').value){
+window.CTA.alert('請先選擇「合心和氣」！',() => $('heqi').focus());
+return;
+}
+if(!$('xieli').value){
+window.CTA.alert('請先選擇「互愛協力」！',() => $('xieli').focus());
+return;
+}
+withTableLoading(() =>{
+activeKey = getKey();
+filtered =[...getSet().rows];
+currentPage = 1;
+render();
+},250);
+};
+$('reset').onclick =() =>{
+$('year').value = '2026';
+$('heqi').value = '';
+$('xieli').value = '';
+document.querySelector('input[name="unit"][value="隊"]').checked = true;
+$('filter-paid-checkbox').checked = false;
+activeKey = '';
+filtered =[];
+currentPage = 1;
+render();
+};
+$('total').onclick = async() =>{
+await dataReady;
+if(!$('heqi').value){
+window.CTA.alert('請先選擇「合心和氣」！',() => $('heqi').focus());
+return;
+}
+const y = $('year').value;
+const h = $('heqi').value;
+let teamSum = 0,groupSum = 0;
+Object.keys(records).forEach(k =>{
+if(!k.startsWith(`${y}|${h}|`)) return;
+const u = k.split('|')[3];
+const sum = (records[k].rows ||[]).reduce((s,r) => s + total(r),0);
+if(u === '隊') teamSum += sum;
+else if(u === '組') groupSum += sum;
+});
+modal(`${y} 年度｜${h} 總金額彙總`,`
+    <div class="total-summary" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="summary-item"><div class="summary-header"><span class="summary-label">慈誠隊合計</span><span class="summary-amount">NT$ ${money(teamSum)}</span></div></div>
+      <div class="summary-item"><div class="summary-header"><span class="summary-label">委員組合計</span><span class="summary-amount">NT$ ${money(groupSum)}</span></div></div>
+      <div class="summary-item"><div class="summary-header"><span class="summary-label">和氣總金額</span><span class="summary-amount" style="color:#0869ed;">NT$ ${money(teamSum + groupSum)}</span></div></div>
+    </div>
+  `,'<button type="button" class="btn primary" id="btn-total-close">關閉</button>');
+$('btn-total-close').onclick = hideModal;
+};
+$('filter-paid-checkbox').onchange =() =>{
+currentPage = 1;
+render();
+};
+$('per-page-select').onchange =() =>{
+currentPage = 1;
+render();
+};
+$('page-prev').onclick =() =>{
+if(currentPage > 1){
+currentPage--;
+render();
+}
+};
+$('page-next').onclick =() =>{
+currentPage++;
+render();
+};
+$('submit').onclick =() =>{
+window.CTA.confirm('確定要將本和氣的收入明細送出審核嗎？',{title: '送審確認',okClass: 'btn primary',okText: '確定送審'},() =>{
+const y = $('year').value;
+const h = $('heqi').value;
+Object.keys(records).forEach(k =>{
+if(k.startsWith(`${y}|${h}|`)) records[k].submitted = true;
+});
+render();
+toast('已送出審核');
+});
+};
+$('leave').onclick =() =>{
+window.location.href = 'index.html';
+};
+sortDropdownByStroke('heqi');
+sortDropdownByStroke('xieli');
+render();
+})();

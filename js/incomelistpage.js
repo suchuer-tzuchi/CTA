@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded",() =>{
 const{$,money,toast}= window.CTA;
 let ledgerData =[];
 let currentLedgerRecords =[];
-const dataReady = fetch('json/ledger_data.json?v=346',{cache: 'no-store'})
+const dataReady = fetch(`json/ledger_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'})
 .then(res =>{
 if(!res.ok) throw new Error('HTTP ' + res.status);
 return res.json();

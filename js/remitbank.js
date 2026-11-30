@@ -50,8 +50,8 @@ const loadInitialData = async() =>{
 let baseData = null;
 try{
 const[sharedRes,res] = await Promise.all([
-fetch('json/shared_master.json?v=427',{cache: 'no-store'}),
-fetch('json/remit_bank_data.json?v=427',{cache: 'no-store'})
+fetch(`json/shared_master.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'}),
+fetch(`json/remit_bank_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'})
 ]);
 const sharedJson =(sharedRes && sharedRes.ok) ? await sharedRes.json() :{};
 const pageJson =(res && res.ok) ? await res.json() :{};
@@ -595,7 +595,7 @@ $('btn-delete-bank').addEventListener('click',() =>{
 if(selectedAccountId == null) return;
 const target = bankAccounts.find(r => r.id === selectedAccountId);
 if(!target){
-hideEditorPanel();
+enterCreateMode(false);
 return;
 }
 const label = `${formatBankLabel(target.bankCode,target.bankName)} - ${target.accountName}（${target.accountNumber}）`;

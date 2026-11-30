@@ -688,7 +688,232 @@ if(!sourceSide || sourceSide === targetSide || !codes || codes.length === 0) ret
 onDropCodes(codes);
 });
 };
+const ASSET_VERSION = '429';
+const createShuttleBox =({
+getAllItems,
+getAssignedCodes,
+setAssignedCodes,
+getExtraExcludedCodes = null,
+onAfterChange = null
+}) =>{
+let leftCheckedCodes = new Set();
+let rightCheckedCodes = new Set();
+let dragSourceSide = null;
+let draggedCodes =[];
+const getLeftFilteredItems =() =>{
+const assignedSet = new Set(getAssignedCodes());
+const extraExcluded = typeof getExtraExcludedCodes === 'function' ? getExtraExcludedCodes() : null;
+const kw = cleanTrim($('left-filter-input').value).toLowerCase();
+return getAllItems().filter(item =>{
+if(assignedSet.has(item.code)) return false;
+if(extraExcluded && extraExcluded.has(item.code)) return false;
+if(!kw) return true;
+return item.code.toLowerCase().includes(kw) || item.name.toLowerCase().includes(kw);
+});
+};
+const getRightFilteredItems =() =>{
+const itemMap = new Map(getAllItems().map(t =>[t.code,t]));
+const kw = cleanTrim($('right-filter-input').value).toLowerCase();
+return getAssignedCodes()
+.map(code => itemMap.get(code) ||{code,name: code})
+.filter(item =>{
+if(!kw) return true;
+return item.code.toLowerCase().includes(kw) || item.name.toLowerCase().includes(kw);
+});
+};
+const renderSide =({
+side,
+list,
+tbodyEl,
+checkedSet,
+checkAllEl,
+countPillEl,
+selectedHintEl,
+moveBtnEl
+}) =>{
+countPillEl.textContent = `${list.length} 筆`;
+const visibleCodes = new Set(list.map(t => t.code));
+Array.from(checkedSet).forEach(code =>{
+if(!visibleCodes.has(code)) checkedSet.delete(code);
+});
+selectedHintEl.textContent = `已勾選 ${checkedSet.size} 筆`;
+moveBtnEl.disabled = checkedSet.size === 0;
+if(list.length === 0){
+checkAllEl.checked = false;
+checkAllEl.indeterminate = false;
+checkAllEl.disabled = true;
+const colSpan = side === 'right' ? 5 : 4;
+const emptyMsg = side === 'left' ? '無可選取的未分配組隊' : '尚未設定所屬組隊（可由左側移轉或拖曳加入）';
+tbodyEl.innerHTML = `<tr><td colspan="${colSpan}" class="empty" style="padding: 36px 12px;">${emptyMsg}</td></tr>`;
+return;
+}
+checkAllEl.disabled = false;
+checkAllEl.checked = checkedSet.size === list.length;
+checkAllEl.indeterminate = checkedSet.size > 0 && checkedSet.size < list.length;
+tbodyEl.innerHTML = list.map(team =>{
+const isChecked = checkedSet.has(team.code);
+const delCellHtml = side === 'right'
+? `<td class="center"><button type="button" class="btn btn-danger-solid small btn-del-right-row" data-code="${escapeAttr(team.code)}">刪除</button></td>`
+: '';
+return `
+        <tr class="${isChecked ? 'is-checked' : ''}" draggable="true" data-side="${side}" data-code="${escapeAttr(team.code)}">
+          <td class="center"><input type="checkbox" class="submit-row-checkbox row-chk" data-code="${escapeAttr(team.code)}" ${isChecked ? 'checked' : ''} aria-label="選取 ${escapeAttr(team.code)} ${escapeAttr(team.name)}"></td>
+          <td class="center"><span class="shuttle-drag-handle" title="拖曳移動">⋮⋮</span></td>
+          <td style="font-weight: 600; color: #14264b;">${escapeAttr(team.code)}</td>
+          <td>${escapeAttr(team.name)}</td>
+          ${delCellHtml}
+        </tr>
+      `;
+}).join('');
+tbodyEl.querySelectorAll('tr[data-code]').forEach(tr =>{
+const code = tr.dataset.code;
+const chk = tr.querySelector('.row-chk');
+chk.addEventListener('click',(e) =>{
+e.stopPropagation();
+if(chk.checked) checkedSet.add(code);
+else checkedSet.delete(code);
+render();
+});
+const delBtn = tr.querySelector('.btn-del-right-row');
+if(delBtn){
+delBtn.addEventListener('click',(e) =>{
+e.stopPropagation();
+moveToLeft([code]);
+});
+}
+tr.addEventListener('click',() =>{
+if(checkedSet.has(code)) checkedSet.delete(code);
+else checkedSet.add(code);
+render();
+});
+tr.addEventListener('dblclick',() =>{
+if(side === 'left'){
+moveToRight([code]);
+}else{
+moveToLeft([code]);
+}
+});
+tr.addEventListener('dragstart',(e) =>{
+dragSourceSide = side;
+draggedCodes = checkedSet.has(code) ? Array.from(checkedSet) :[code];
+tr.classList.add('is-dragging');
+if(e.dataTransfer){
+e.dataTransfer.effectAllowed = 'move';
+e.dataTransfer.setData('text/plain',draggedCodes.join(','));
+}
+});
+tr.addEventListener('dragend',() =>{
+tr.classList.remove('is-dragging');
+$('left-shuttle-box').classList.remove('drag-over');
+$('right-shuttle-box').classList.remove('drag-over');
+dragSourceSide = null;
+draggedCodes =[];
+});
+});
+};
+const render =() =>{
+const leftList = getLeftFilteredItems();
+const rightList = getRightFilteredItems();
+renderSide({
+side: 'left',
+list: leftList,
+tbodyEl: $('left-team-tbody'),
+checkedSet: leftCheckedCodes,
+checkAllEl: $('check-all-left'),
+countPillEl: $('left-count-pill'),
+selectedHintEl: $('left-selected-hint'),
+moveBtnEl: $('btn-move-right')
+});
+renderSide({
+side: 'right',
+list: rightList,
+tbodyEl: $('right-team-tbody'),
+checkedSet: rightCheckedCodes,
+checkAllEl: $('check-all-right'),
+countPillEl: $('right-count-pill'),
+selectedHintEl: $('right-selected-hint'),
+moveBtnEl: $('btn-move-left')
+});
+if(typeof onAfterChange === 'function') onAfterChange();
+};
+const moveToRight =(codes) =>{
+if(!Array.isArray(codes) || codes.length === 0) return;
+const next =[...getAssignedCodes()];
+const existingSet = new Set(next);
+codes.forEach(code =>{
+if(!existingSet.has(code)){
+next.unshift(code);
+existingSet.add(code);
+}
+leftCheckedCodes.delete(code);
+});
+setAssignedCodes(next);
+render();
+};
+const moveToLeft =(codes) =>{
+if(!Array.isArray(codes) || codes.length === 0) return;
+const removeSet = new Set(codes);
+const next = getAssignedCodes().filter(c => !removeSet.has(c));
+codes.forEach(code => rightCheckedCodes.delete(code));
+setAssignedCodes(next);
+render();
+};
+$('check-all-left').addEventListener('change',(e) =>{
+const leftList = getLeftFilteredItems();
+if(e.target.checked) leftList.forEach(t => leftCheckedCodes.add(t.code));
+else leftCheckedCodes.clear();
+render();
+});
+$('check-all-right').addEventListener('change',(e) =>{
+const rightList = getRightFilteredItems();
+if(e.target.checked) rightList.forEach(t => rightCheckedCodes.add(t.code));
+else rightCheckedCodes.clear();
+render();
+});
+$('btn-move-right').addEventListener('click',() =>{
+moveToRight(Array.from(leftCheckedCodes));
+});
+$('btn-move-left').addEventListener('click',() =>{
+moveToLeft(Array.from(rightCheckedCodes));
+});
+const getDragState =() =>({sourceSide: dragSourceSide,codes: draggedCodes});
+bindShuttleDropZone($('right-shuttle-box'),'right',getDragState,moveToRight);
+bindShuttleDropZone($('left-shuttle-box'),'left',getDragState,moveToLeft);
+$('left-filter-input').addEventListener('input',(e) =>{
+const upper = e.target.value.toUpperCase();
+if(e.target.value !== upper) e.target.value = upper;
+$('btn-clear-left-filter').classList.toggle('hidden',!upper);
+render();
+});
+$('btn-clear-left-filter').addEventListener('click',() =>{
+$('left-filter-input').value = '';
+$('btn-clear-left-filter').classList.add('hidden');
+render();
+$('left-filter-input').focus();
+});
+$('right-filter-input').addEventListener('input',(e) =>{
+const val = e.target.value;
+$('btn-clear-right-filter').classList.toggle('hidden',!val);
+render();
+});
+$('btn-clear-right-filter').addEventListener('click',() =>{
+$('right-filter-input').value = '';
+$('btn-clear-right-filter').classList.add('hidden');
+render();
+$('right-filter-input').focus();
+});
+const clearSelectionAndFilters =() =>{
+leftCheckedCodes.clear();
+rightCheckedCodes.clear();
+if($('left-filter-input')) $('left-filter-input').value = '';
+if($('right-filter-input')) $('right-filter-input').value = '';
+if($('btn-clear-left-filter')) $('btn-clear-left-filter').classList.add('hidden');
+if($('btn-clear-right-filter')) $('btn-clear-right-filter').classList.add('hidden');
+};
+return{render,moveToRight,moveToLeft,clearSelectionAndFilters};
+};
 window.CTA = Object.assign(window.CTA ||{},{
+ASSET_VERSION,createShuttleBox,
 $,cleanTrim,stripLeadingSpace,money,escapeAttr,
 toHyphenDate,toSlashDate,getTodayDates,getNowMsRecord,syncRecordedFloorMs,parseTimestampMs,getRecordTimeMs,
 toast,alert: alertModal,closeAlert,confirm: confirmModal,closeConfirm,registerModalEsc,

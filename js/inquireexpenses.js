@@ -16,7 +16,7 @@ else list = Array.from(new Set([...actItems,...felItems]));
 itemSelect.innerHTML = `<option value="全部" selected>全部</option>` +
 list.map(name => `<option value="${name}">${name}</option>`).join('');
 };
-const dataReady = fetch('json/inquire_expenses_data.json?v=346',{cache: 'no-store'})
+const dataReady = fetch(`json/inquire_expenses_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'})
 .then(res => res.ok ? res.json() : null)
 .then(json =>{
 if(json && typeof json === 'object'){

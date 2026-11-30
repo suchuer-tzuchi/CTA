@@ -47,7 +47,7 @@ if(parsed && typeof parsed === 'object') return parsed;
 }
 }catch(_){}
 try{
-const res = await fetch('json/goods_manage_data.json?v=349',{cache: 'no-store'});
+const res = await fetch(`json/goods_manage_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'});
 if(res && res.ok){
 const json = await res.json();
 if(json && typeof json === 'object'){
@@ -223,7 +223,7 @@ window.CTA.syncRecordedFloorMs(Object.values(receiveDatasets).flat());
 }
 return;
 }
-const rData = await fetch('json/goods_receive_data.json?v=346',{cache: 'no-store'})
+const rData = await fetch(`json/goods_receive_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'})
 .then(res => res.ok ? res.json() : null)
 .catch(() => null);
 if(rData && typeof rData === 'object'){

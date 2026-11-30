@@ -78,47 +78,13 @@ return `<div class="combo-option-item ${isSelected ? 'selected' : ''} ${isHighli
 },
 onEnter:() => executeSearch()
 });
-const dataReady = fetch('json/inquire_data.json?v=346',{cache: 'no-store'})
+const dataReady = fetch(`json/inquire_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'})
 .then(res =>{
 if(!res.ok) throw new Error('HTTP ' + res.status);
 return res.json();
 })
 .then(list =>{
 inquireData = Array.isArray(list) ? list :[];
-const teamByYearHeqi ={};
-inquireData.forEach(u =>{
-if(u.unitType === '隊'){
-const yh = `${String(u.year || '2026')}|${u.heqi || ''}`;
-if(!teamByYearHeqi[yh]) teamByYearHeqi[yh] =[];
-teamByYearHeqi[yh].push(...(Array.isArray(u.members) ? u.members :[]));
-}
-});
-inquireData.forEach(u =>{
-if(u.unitType === '組' && Array.isArray(u.members)){
-const teamMembers = teamByYearHeqi[`${String(u.year || '2026')}|${u.heqi || ''}`] ||[];
-u.members.forEach(m =>{
-if(!m.charity){
-const sp = String(m.spouseId || '').trim();
-if(sp && sp.includes('/')){
-const charityPart = sp.split('/')[1].trim();
-if(charityPart && charityPart !== '—'){
-m.charity = charityPart;
-}
-}
-if(!m.charity && m.member){
-const matched = teamMembers.find(t => t.member === m.member && t.charity);
-if(matched) m.charity = matched.charity;
-}
-}
-if(m.member && m.charity){
-const husband = teamMembers.find(t => t.charity === m.charity);
-if(husband && husband.member !== m.member){
-husband.member = m.member;
-}
-}
-});
-}
-});
 buildComboOptions();
 })
 .catch(err =>{

@@ -14,8 +14,8 @@ let memberDirectory =[];
 let expenseDatasets ={};
 let heqiOptions =[];
 const dataReady = Promise.all([
-fetch('json/expenses_data.json?v=346',{cache: 'no-store'}).then(res => res.ok ? res.json() : null).catch(() => null),
-fetch('json/member_master.json?v=346',{cache: 'no-store'}).then(res => res.ok ? res.json() : null).catch(() => null)
+fetch(`json/expenses_data.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'}).then(res => res.ok ? res.json() : null).catch(() => null),
+fetch(`json/member_master.json?v=${window.CTA.ASSET_VERSION}`,{cache: 'no-store'}).then(res => res.ok ? res.json() : null).catch(() => null)
 ]).then(([expData,masterData]) =>{
 if(expData && typeof expData === 'object'){
 expenseDatasets = expData.expenseDatasets && typeof expData.expenseDatasets === 'object' ? expData.expenseDatasets :{};
