@@ -1,5 +1,6 @@
-document.addEventListener("DOMContentLoaded",function(){
-const headerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true"><symbol id="ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></symbol><symbol id="ico-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></symbol>
+// 自動載入頂部導覽列與圖示 SVG
+document.addEventListener("DOMContentLoaded", function() {
+  const headerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true"><symbol id="ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></symbol><symbol id="ico-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></symbol>
 <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></symbol><symbol id="ico-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol><symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 5 5"/></symbol><symbol id="ico-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol><symbol id="ico-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.4-4.8L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.4 4.8L21 15"/><path d="M16 15h5v5"/></symbol><symbol id="ico-calculator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="4"/><path d="M8 12h1m3 0h1m3 0h.01M8 16h1m3 0h1m3 0h.01M8 19h1m3 0h1m3 0h.01"/></symbol><symbol id="ico-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
 <symbol id="ico-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
 <symbol id="ico-clipboard-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
@@ -123,117 +124,136 @@ const headerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" a
     </div>
   </div>
 </header>`;
-document.body.insertAdjacentHTML('afterbegin',headerHTML);
-const logoutBtn = document.getElementById('btn-nav-logout');
-if(logoutBtn){
-logoutBtn.addEventListener('click',(e) =>{
-e.preventDefault();
-alert('已執行登出');
-});
-}
-const mobileBtn = document.getElementById('mobileMenuBtn');
-const mainMenu = document.querySelector('.main-menu');
-if(mobileBtn && mainMenu){
-mobileBtn.addEventListener('click',(e) =>{
-e.stopPropagation();
-mainMenu.classList.toggle('active');
-});
-}
-document.querySelectorAll('.menu-link').forEach(link =>{
-link.addEventListener('click',(e) =>{
-if(link.getAttribute('href') === '#'){
-e.preventDefault();
-}
-const parentNode = link.closest('.menu-node');
-const hasDropdown = parentNode && parentNode.querySelector('.dropdown-menu');
-if(hasDropdown && window.innerWidth <= 850){
-e.stopPropagation();
-const willOpen = !parentNode.classList.contains('open');
-document.querySelectorAll('.main-menu > .menu-node').forEach(node =>{
-if(node !== parentNode){
-node.classList.remove('open');
-node.querySelectorAll('.has-submenu.open').forEach(sub => sub.classList.remove('open'));
-}
-});
-parentNode.classList.toggle('open',willOpen);
-if(willOpen && mainMenu && parentNode.offsetTop < mainMenu.scrollTop){
-mainMenu.scrollTop = parentNode.offsetTop;
-}
-}
-});
-});
-document.querySelectorAll('.dropdown-item').forEach(item =>{
-item.addEventListener('click',(e) =>{
-if(item.getAttribute('href') === '#'){
-e.preventDefault();
-}
-const parentSub = item.closest('.has-submenu');
-if(parentSub && parentSub.querySelector('.submenu') && window.innerWidth <= 850){
-e.stopPropagation();
-const willOpen = !parentSub.classList.contains('open');
-const siblingDropdown = parentSub.closest('.dropdown-menu');
-if(siblingDropdown){
-siblingDropdown.querySelectorAll('.has-submenu').forEach(sub =>{
-if(sub !== parentSub){
-sub.classList.remove('open');
-}
-});
-}
-parentSub.classList.toggle('open',willOpen);
-}
-});
-});
-document.addEventListener('click',(e) =>{
-if(window.innerWidth <= 850 && mainMenu && mainMenu.classList.contains('active')){
-if(!e.target.closest('.top-navbar')){
-mainMenu.classList.remove('active');
-}
-}
-});
-const isTrimmableTextField =(el) =>{
-if(!el || el.disabled || el.readOnly) return false;
-if(el.tagName === 'TEXTAREA') return true;
-if(el.tagName === 'INPUT'){
-const t =(el.type || 'text').toLowerCase();
-return t === 'text' || t === 'search';
-}
-return false;
-};
-const cleanTrimGlobal =(str) => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+|[\s\u3000\u00A0\u200B-\u200D\uFEFF]+$/g,'');
-const stripLeadingGlobal =(str) => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+/,'');
-if(!window.CTA){
-window.CTA ={
-cleanTrim: cleanTrimGlobal,
-money:(n) => Number(n || 0).toLocaleString('zh-TW')
-};
-}
-document.addEventListener('paste',(e) =>{
-const el = e.target;
-if(!isTrimmableTextField(el)) return;
-setTimeout(() =>{
-const trimmed = cleanTrimGlobal(el.value);
-if(el.value !== trimmed){
-el.value = trimmed;
-el.dispatchEvent(new Event('input',{bubbles: true}));
-}
-},0);
-},true);
-document.addEventListener('input',(e) =>{
-const el = e.target;
-if(!isTrimmableTextField(el)) return;
-const stripped = stripLeadingGlobal(el.value);
-if(el.value !== stripped){
-el.value = stripped;
-}
-},true);
-['focusout','change'].forEach((evtName) =>{
-document.addEventListener(evtName,(e) =>{
-const el = e.target;
-if(!isTrimmableTextField(el)) return;
-const trimmed = cleanTrimGlobal(el.value);
-if(el.value !== trimmed){
-el.value = trimmed;
-}
-},true);
-});
+  document.body.insertAdjacentHTML('afterbegin', headerHTML);
+
+  const logoutBtn = document.getElementById('btn-nav-logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('已執行登出');
+    });
+  }
+
+  // 漢堡選單切換
+  const mobileBtn = document.getElementById('mobileMenuBtn');
+  const mainMenu = document.querySelector('.main-menu');
+  if (mobileBtn && mainMenu) {
+    mobileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mainMenu.classList.toggle('active');
+    });
+  }
+
+  // 主選單點擊：手機版手風琴模式（展開當前選單時，自動收合其他主選單）
+  document.querySelectorAll('.menu-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      if (link.getAttribute('href') === '#') {
+        e.preventDefault();
+      }
+      const parentNode = link.closest('.menu-node');
+      const hasDropdown = parentNode && parentNode.querySelector('.dropdown-menu');
+      if (hasDropdown && window.innerWidth <= 850) {
+        e.stopPropagation();
+        const willOpen = !parentNode.classList.contains('open');
+
+        // 收合其他所有主選單及其內部已展開的次選單
+        document.querySelectorAll('.main-menu > .menu-node').forEach(node => {
+          if (node !== parentNode) {
+            node.classList.remove('open');
+            node.querySelectorAll('.has-submenu.open').forEach(sub => sub.classList.remove('open'));
+          }
+        });
+
+        parentNode.classList.toggle('open', willOpen);
+
+        // 若上方選單收合導致捲動位置偏移，確保目前展開的選單維持在可視範圍頂部
+        if (willOpen && mainMenu && parentNode.offsetTop < mainMenu.scrollTop) {
+          mainMenu.scrollTop = parentNode.offsetTop;
+        }
+      }
+    });
+  });
+
+  // 次選單點擊：手機版支援點擊展開/收合第三層選單（同層級互斥自動收合）
+  document.querySelectorAll('.dropdown-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      if (item.getAttribute('href') === '#') {
+        e.preventDefault();
+      }
+      const parentSub = item.closest('.has-submenu');
+      if (parentSub && parentSub.querySelector('.submenu') && window.innerWidth <= 850) {
+        e.stopPropagation();
+        const willOpen = !parentSub.classList.contains('open');
+        const siblingDropdown = parentSub.closest('.dropdown-menu');
+        if (siblingDropdown) {
+          siblingDropdown.querySelectorAll('.has-submenu').forEach(sub => {
+            if (sub !== parentSub) {
+              sub.classList.remove('open');
+            }
+          });
+        }
+        parentSub.classList.toggle('open', willOpen);
+      }
+    });
+  });
+
+  // 點擊選單外部時關閉手機版漢堡選單
+  document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 850 && mainMenu && mainMenu.classList.contains('active')) {
+      if (!e.target.closest('.top-navbar')) {
+        mainMenu.classList.remove('active');
+      }
+    }
+  });
+
+  // 全站通用：所有可編輯文字／搜尋輸入框自動清除前後空白（含半形、全形空格與零寬字元）
+  const isTrimmableTextField = (el) => {
+    if (!el || el.disabled || el.readOnly) return false;
+    if (el.tagName === 'TEXTAREA') return true;
+    if (el.tagName === 'INPUT') {
+      const t = (el.type || 'text').toLowerCase();
+      return t === 'text' || t === 'search';
+    }
+    return false;
+  };
+  const cleanTrimGlobal = (str) => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+|[\s\u3000\u00A0\u200B-\u200D\uFEFF]+$/g, '');
+  const stripLeadingGlobal = (str) => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+/, '');
+  if (!window.CTA) {
+    window.CTA = {
+      cleanTrim: cleanTrimGlobal,
+      money: (n) => Number(n || 0).toLocaleString('zh-TW')
+    };
+  }
+
+  document.addEventListener('paste', (e) => {
+    const el = e.target;
+    if (!isTrimmableTextField(el)) return;
+    setTimeout(() => {
+      const trimmed = cleanTrimGlobal(el.value);
+      if (el.value !== trimmed) {
+        el.value = trimmed;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }, 0);
+  }, true);
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!isTrimmableTextField(el)) return;
+    const stripped = stripLeadingGlobal(el.value);
+    if (el.value !== stripped) {
+      el.value = stripped;
+    }
+  }, true);
+
+  ['focusout', 'change'].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      const el = e.target;
+      if (!isTrimmableTextField(el)) return;
+      const trimmed = cleanTrimGlobal(el.value);
+      if (el.value !== trimmed) {
+        el.value = trimmed;
+      }
+    }, true);
+  });
 });
