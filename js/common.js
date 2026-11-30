@@ -125,6 +125,7 @@
   // ==================== 二、右下角 Toast 提示 ====================
   let toastTimer = null;
   const toast = (msg, duration = 2600) => {
+    ensureGlobalModals();
     const el = $('toast');
     if (!el) return;
     el.textContent = msg;
@@ -171,7 +172,48 @@
     el.addEventListener(eventName, handler);
   };
 
+  const ensureGlobalModals = () => {
+    if (!document.body) return;
+    if (!$('confirm-modal')) {
+      document.body.insertAdjacentHTML('beforeend', `
+        <div class="overlay hidden u-s-f1715561" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+          <div class="modal dialog-modal">
+            <div class="modal-head dialog-head">
+              <h2 id="confirm-modal-title">操作確認</h2>
+              <button type="button" class="x" id="close-confirm" aria-label="關閉">&times;</button>
+            </div>
+            <div class="modal-body dialog-body" id="confirm-modal-body"></div>
+            <div class="modal-foot dialog-foot">
+              <button type="button" class="btn primary" id="btn-confirm-ok">確定</button>
+              <button type="button" class="btn" id="btn-confirm-cancel">取消</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+    if (!$('alert-modal')) {
+      document.body.insertAdjacentHTML('beforeend', `
+        <div class="overlay hidden u-s-f3fe0f5e" id="alert-modal" role="dialog" aria-modal="true" aria-labelledby="alert-modal-title">
+          <div class="modal dialog-modal">
+            <div class="modal-head dialog-head">
+              <h2 id="alert-modal-title">提示訊息</h2>
+              <button type="button" class="x" id="close-alert" aria-label="關閉">&times;</button>
+            </div>
+            <div class="modal-body dialog-body" id="alert-modal-body">提示訊息</div>
+            <div class="modal-foot dialog-foot">
+              <button type="button" class="btn primary" id="btn-alert-ok">確定</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+    if (!$('toast')) {
+      document.body.insertAdjacentHTML('beforeend', `<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>`);
+    }
+  };
+
   const ensureDialogBindings = () => {
+    ensureGlobalModals();
     bindOnce('close-alert', 'click', closeAlert);
     bindOnce('btn-alert-ok', 'click', closeAlert);
     bindOnce('close-confirm', 'click', closeConfirm);
@@ -1011,10 +1053,152 @@
     return { render, moveToRight, moveToLeft, clearSelectionAndFilters };
   };
 
-  const ASSET_VERSION = '428';
+  // ==================== 十、無障礙彈窗焦點限制 (Focus Trap) 與表格橫向捲動提示 ====================
+  let lastFocusedBeforeModal = null;
+  const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  const getTopVisibleModal = () => {
+    const overlays = Array.from(document.querySelectorAll('.overlay:not(.hidden)'));
+    return overlays.length ? overlays[overlays.length - 1] : null;
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const activeModal = getTopVisibleModal();
+    if (!activeModal) return;
+    const focusables = Array.from(activeModal.querySelectorAll(FOCUSABLE_SELECTOR))
+      .filter(el => el.offsetParent !== null);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !activeModal.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last || !activeModal.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }, true);
+
+  const initAccessibilityAndScrollHints = () => {
+    const enhanceOverlay = (ov) => {
+      if (!ov || ov.dataset.ctaA11yBound === '1') return;
+      ov.dataset.ctaA11yBound = '1';
+      if (!ov.hasAttribute('role')) ov.setAttribute('role', 'dialog');
+      if (!ov.hasAttribute('aria-modal')) ov.setAttribute('aria-modal', 'true');
+      const heading = ov.querySelector('.modal-head h2');
+      if (heading) {
+        if (!heading.id) heading.id = `${ov.id || 'modal'}-heading-${Math.random().toString(36).slice(2, 6)}`;
+        if (!ov.hasAttribute('aria-labelledby')) ov.setAttribute('aria-labelledby', heading.id);
+      }
+      const obs = new MutationObserver(() => {
+        const isHidden = ov.classList.contains('hidden');
+        if (!isHidden) {
+          if (document.activeElement && !ov.contains(document.activeElement)) {
+            lastFocusedBeforeModal = document.activeElement;
+          }
+          const firstFocus = ov.querySelector(FOCUSABLE_SELECTOR);
+          if (firstFocus && !ov.contains(document.activeElement)) {
+            setTimeout(() => firstFocus.focus(), 0);
+          }
+        } else if (!getTopVisibleModal() && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+          const toRestore = lastFocusedBeforeModal;
+          lastFocusedBeforeModal = null;
+          setTimeout(() => toRestore.focus(), 0);
+        }
+      });
+      obs.observe(ov, { attributes: true, attributeFilter: ['class'] });
+    };
+
+    const bindTableScrollHint = (el) => {
+      if (!el || el.dataset.ctaScrollBound === '1') return;
+      el.dataset.ctaScrollBound = '1';
+      const update = () => {
+        const canLeft = el.scrollLeft > 2;
+        const canRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+        el.classList.toggle('can-scroll-left', canLeft);
+        el.classList.toggle('can-scroll-right', canRight);
+      };
+      el.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { passive: true });
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(update);
+        ro.observe(el);
+        const tbl = el.querySelector('table');
+        if (tbl) ro.observe(tbl);
+      }
+      setTimeout(update, 50);
+    };
+
+    document.querySelectorAll('.overlay').forEach(enhanceOverlay);
+    document.querySelectorAll('.table-scroll').forEach(bindTableScrollHint);
+
+    const bodyObs = new MutationObserver((mutations) => {
+      mutations.forEach(m => {
+        m.addedNodes.forEach(node => {
+          if (node.nodeType === 1) {
+            if (node.classList.contains('overlay')) enhanceOverlay(node);
+            node.querySelectorAll && node.querySelectorAll('.overlay').forEach(enhanceOverlay);
+            if (node.classList.contains('table-scroll')) bindTableScrollHint(node);
+            node.querySelectorAll && node.querySelectorAll('.table-scroll').forEach(bindTableScrollHint);
+          }
+        });
+      });
+    });
+    bodyObs.observe(document.body, { childList: true, subtree: true });
+  };
+
+  // ==================== 十一、正式環境與展示模式控制 (?demo=1) ====================
+  const isDemoMode = () => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('demo') === '1') {
+        sessionStorage.setItem('cta_demo_mode', '1');
+        return true;
+      }
+      if (params.get('demo') === '0') {
+        sessionStorage.removeItem('cta_demo_mode');
+        return false;
+      }
+      return sessionStorage.getItem('cta_demo_mode') === '1';
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const applyProductionDemoControls = () => {
+    const demo = isDemoMode();
+    const devBtnIds = [
+      'btn-clean-obsolete-cache',
+      'btn-clear-all-inventory',
+      'btn-clear-all-sample',
+      'btn-view-sample'
+    ];
+    devBtnIds.forEach(id => {
+      const btn = $(id);
+      if (btn) btn.classList.toggle('hidden', !demo);
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      initAccessibilityAndScrollHints();
+      applyProductionDemoControls();
+    });
+  } else {
+    initAccessibilityAndScrollHints();
+    applyProductionDemoControls();
+  }
+
+  const escapeHtml = escapeAttr;
+  const ASSET_VERSION = '429';
 
   window.CTA = Object.assign(window.CTA || {}, {
-    ASSET_VERSION,
+    ASSET_VERSION, escapeHtml, isDemoMode,
     createShuttleBox,
     $, cleanTrim, stripLeadingSpace, money, escapeAttr,
     toHyphenDate, toSlashDate, getTodayDates, getNowMsRecord, syncRecordedFloorMs, parseTimestampMs, getRecordTimeMs,
