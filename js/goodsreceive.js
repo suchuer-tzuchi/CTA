@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
 
     try {
-      const res = await fetch('json/goods_manage_data.json?v=436', { cache: 'no-store' });
+      const res = await fetch('json/goods_manage_data.json?v=438', { cache: 'no-store' });
       if (res && res.ok) {
         const json = await res.json();
         if (json && typeof json === 'object') {
@@ -252,7 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const rData = await fetch('json/goods_receive_data.json?v=436', { cache: 'no-store' })
+    const rData = await fetch('json/goods_receive_data.json?v=438', { cache: 'no-store' })
       .then(res => res.ok ? res.json() : null)
       .catch(() => null);
 
