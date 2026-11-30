@@ -97,8 +97,13 @@ document.addEventListener("DOMContentLoaded", function() {
           <a class="menu-link has-dropdown" href="#"><span>系統設定</span><span class="mobile-arrow">▾</span></a>
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="remitbank.html">匯款帳戶設定</a></li>
-            <li><a class="dropdown-item" href="setupwork.html">作業區設定</a></li>
-            <li><a class="dropdown-item" href="setupcrew.html">人員設定</a></li>
+            <li class="has-submenu">
+              <a class="dropdown-item" href="#">組隊設定 <span class="sub-arrow">▶</span></a>
+              <ul class="submenu">
+                <li><a class="dropdown-item" href="setupcrew.html">人員設定</a></li>
+                <li><a class="dropdown-item" href="setupwork.html">作業區設定</a></li>
+              </ul>
+            </li>
             <li class="has-submenu">
               <a class="dropdown-item" href="#">倉庫設定 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
