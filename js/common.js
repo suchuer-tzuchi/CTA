@@ -30,8 +30,18 @@
   const escapeAttr = str => String(str || '')
     .replace(/&/g, '&amp;')
     .replace(/\x22/g, '&quot;')
+    .replace(/\x27/g, '&#39;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+
+  const sanitizeModalHtml = (rawHtml) => {
+    const escaped = escapeAttr(rawHtml);
+    return escaped
+      .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+      .replace(/&lt;(\/?)(strong|b)&gt;/gi, '<$1$2>')
+      .replace(/&lt;span style=&quot;color:\s*(#[0-9a-fA-F]{3,6})&quot;&gt;/gi, '<span style="color:$1">')
+      .replace(/&lt;\/span&gt;/gi, '</span>');
+  };
 
   const toHyphenDate = d => String(d || '').trim().split('/').join('-');
   const toSlashDate = d => String(d || '').trim().split('-').join('/');
@@ -232,7 +242,7 @@
     const modal = $('alert-modal');
     const body = $('alert-modal-body');
     if (!modal || !body) return;
-    body.innerHTML = message;
+    body.innerHTML = sanitizeModalHtml(message);
     pendingAlertCloseCallback = typeof onClose === 'function' ? onClose : null;
     modal.classList.remove('hidden');
     const okBtn = $('btn-alert-ok');
@@ -261,7 +271,7 @@
     const titleEl = $('confirm-modal-title');
     if (titleEl) titleEl.textContent = modalTitle;
 
-    body.innerHTML = message;
+    body.innerHTML = sanitizeModalHtml(message);
     btnOk.className = okClass;
     btnOk.textContent = okText;
     pendingConfirmCallback = typeof onOk === 'function' ? onOk : null;
@@ -486,7 +496,7 @@
       const allOptions = getOptions() || [];
 
       if (allOptions.length === 0) {
-        menu.innerHTML = `<div class="combo-empty-hint">${emptyText}</div>`;
+        menu.innerHTML = `<div class="combo-empty-hint">${escapeAttr(emptyText)}</div>`;
         highlightedIndex = -1;
         return;
       }
@@ -496,7 +506,7 @@
         : (kw ? allOptions.filter(opt => String(getOptionValue(opt) || '').toLowerCase().includes(kw)) : allOptions);
 
       if (!candidates || candidates.length === 0) {
-        menu.innerHTML = `<div class="combo-empty-hint">${emptyText}</div>`;
+        menu.innerHTML = `<div class="combo-empty-hint">${escapeAttr(emptyText)}</div>`;
         highlightedIndex = -1;
         return;
       }
@@ -508,7 +518,7 @@
         if (typeof renderOption === 'function') {
           return renderOption(opt, { kw, currentVal, isSelected, isHighlighted, idx, val });
         }
-        return `<div class="combo-option-item ${isSelected ? 'selected' : ''} ${isHighlighted ? 'highlighted' : ''}" role="option" data-idx="${idx}" data-val="${escapeAttr(val)}"><span>${val}</span></div>`;
+        return `<div class="combo-option-item ${isSelected ? 'selected' : ''} ${isHighlighted ? 'highlighted' : ''}" role="option" data-idx="${idx}" data-val="${escapeAttr(val)}"><span>${escapeAttr(val)}</span></div>`;
       }).join('');
 
       menu.querySelectorAll('.combo-option-item').forEach(el => {
@@ -655,11 +665,11 @@
       const displayCharity = p.unitType === '組' ? '—' : (p.charity || '—');
       return `
         <tr>
-          <td>${p.name || '—'}</td>
-          <td>${p.dharmaName || '—'}</td>
-          <td>${p.member || '—'}</td>
-          <td>${displayCharity}</td>
-          <td>${p.teamName || '—'}</td>
+          <td>${escapeAttr(p.name || '—')}</td>
+          <td>${escapeAttr(p.dharmaName || '—')}</td>
+          <td>${escapeAttr(p.member || '—')}</td>
+          <td>${escapeAttr(displayCharity)}</td>
+          <td>${escapeAttr(p.teamName || '—')}</td>
           <td class="center"><button type="button" class="btn primary small btn-pick-person" data-idx="${idx}">選用</button></td>
         </tr>
       `;
@@ -1235,7 +1245,7 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '448';
+  const ASSET_VERSION = '453';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1975,7 +1985,7 @@
     getCurrentUser, getOperatorName,
     DEFAULT_LDAP_DIRECTORY, mergeLdapDirectory,
     safeSetStorage, createDebouncedStorageSaver,
-    escapeHtml, getStatusBadgeClass, isDemoMode,
+    escapeHtml, sanitizeModalHtml, getStatusBadgeClass, isDemoMode,
     createShuttleBox, createWarehouseTierSelector, createTableSorter,
     $, cleanTrim, stripLeadingSpace, money, escapeAttr,
     toHyphenDate, toSlashDate, getTodayDates, getNowMsRecord, syncRecordedFloorMs, parseTimestampMs, getRecordTimeMs,

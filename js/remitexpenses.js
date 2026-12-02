@@ -113,11 +113,11 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="claim-grid-4">
           <div class="claim-field">
             <label>組別名稱</label>
-            <input type="text" class="claim-control" value="${groupName}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
           </div>
           <div class="claim-field">
             <label>組別代碼</label>
-            <input type="text" class="claim-control" value="${groupCode}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
           </div>
           <div class="claim-field">
             <label>活動別</label>
@@ -162,11 +162,11 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <div class="claim-field">
             <label>組別名稱</label>
-            <input type="text" class="claim-control" value="${groupName}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
           </div>
           <div class="claim-field">
             <label>組別代碼</label>
-            <input type="text" class="claim-control" value="${groupCode}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
           </div>
           <div class="claim-field">
             <label>項目</label>
@@ -263,9 +263,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <td>${escapeHtml(item.type)}</td>
           <td>${escapeHtml(item.applyDate)}</td>
           <td>${escapeHtml(item.processDate)}</td>
-          <td>${item.member || '<span class="blank">—</span>'}</td>
-          <td>${item.charity || '<span class="blank">—</span>'}</td>
-          <td>${item.relation || '<span class="blank">—</span>'}</td>
+          <td>${item.member ? escapeHtml(item.member) : '<span class="blank">—</span>'}</td>
+          <td>${item.charity ? escapeHtml(item.charity) : '<span class="blank">—</span>'}</td>
+          <td>${item.relation ? escapeHtml(item.relation) : '<span class="blank">—</span>'}</td>
           <td class="center">${item.receiptCount != null ? item.receiptCount : 0}</td>
           <td class="center"><button type="button" class="btn small btn-remark" data-id="${item.id}">查看</button></td>
           <td class="num-col">${money(item.amount)}</td>

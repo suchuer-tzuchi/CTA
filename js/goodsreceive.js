@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { $, cleanTrim, toHyphenDate, toSlashDate, toast, alert: openAlertModal } = window.CTA;
+  const { $, cleanTrim, toHyphenDate, toSlashDate, toast, alert: openAlertModal, escapeHtml } = window.CTA;
 
   const GOODS_MANAGE_STORAGE_KEY = 'cta_goodsmanage_state_v1';
   const GOODS_RECEIVE_STORAGE_KEY = 'cta_goodsreceive_state_v1';
@@ -293,7 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     activeReceiveRecord = record;
 
-    $('receive-modal-message').innerHTML = `您確定要領取「<strong>${record.name}</strong>」的「<strong>${record.goodsItem}</strong>」嗎？`;
+    $('receive-modal-message').innerHTML = `您確定要領取「<strong>${escapeHtml(record.name)}</strong>」的「<strong>${escapeHtml(record.goodsItem)}</strong>」嗎？`;
 
     const plaqueBox = $('receive-plaque-fields');
     const embedEl = $('receive-embed-date');
@@ -436,13 +436,13 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = pageData.map((item, idx) => `
       <tr>
         <td class="center">${startIndex + idx + 1}</td>
-        <td>${formatUnitLabel(item.unitLabel)}</td>
-        <td>${item.name || ''}</td>
-        <td>${item.goodsItem || ''}</td>
-        <td>${item.applyDate || ''}</td>
-        <td>${item.processDate || ''}</td>
-        <td>${item.member || '<span class="blank">—</span>'}</td>
-        <td>${item.charity || '<span class="blank">—</span>'}</td>
+        <td>${escapeHtml(formatUnitLabel(item.unitLabel))}</td>
+        <td>${escapeHtml(item.name || '')}</td>
+        <td>${escapeHtml(item.goodsItem || '')}</td>
+        <td>${escapeHtml(item.applyDate || '')}</td>
+        <td>${escapeHtml(item.processDate || '')}</td>
+        <td>${item.member ? escapeHtml(item.member) : '<span class="blank">—</span>'}</td>
+        <td>${item.charity ? escapeHtml(item.charity) : '<span class="blank">—</span>'}</td>
         <td class="center"><button type="button" class="btn primary small btn-receive" data-id="${item.id}">領取</button></td>
       </tr>
     `).join('');

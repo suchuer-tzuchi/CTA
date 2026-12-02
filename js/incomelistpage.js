@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { $, money, toast } = window.CTA;
+  const { $, money, toast, escapeHtml } = window.CTA;
 
   let ledgerData = [];
   let currentLedgerRecords = [];
@@ -50,13 +50,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
-          <td>${r.area}</td>
-          <td>${r.unit}</td>
-          <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.status)}">${r.status}</span></td>
-          <td class="center" style="color: #556477;">${r.date}</td>
-          <td>${r.name}</td>
-          <td>${r.bank}</td>
-          <td>${r.account}</td>
+          <td>${escapeHtml(r.area)}</td>
+          <td>${escapeHtml(r.unit)}</td>
+          <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+          <td class="center" style="color: #556477;">${escapeHtml(r.date)}</td>
+          <td>${escapeHtml(r.name)}</td>
+          <td>${escapeHtml(r.bank)}</td>
+          <td>${escapeHtml(r.account)}</td>
           <td class="center"><button type="button" class="btn small btn-remark" data-id="${r.id}">查看</button></td>
           <td class="num-col">${r.amount > 0 ? money(r.amount) : '<span class="blank">0</span>'}</td>
           <td class="center">

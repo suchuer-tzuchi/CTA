@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else list = Array.from(new Set([...actItems, ...felItems]));
 
     itemSelect.innerHTML = `<option value="全部" selected>全部</option>` +
-      list.map(name => `<option value="${name}">${name}</option>`).join('');
+      list.map(name => `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`).join('');
   };
 
   const dataReady = window.CTA.loadExpensesWorkflowState()
@@ -77,11 +77,11 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="claim-grid-4">
           <div class="claim-field">
             <label>組別名稱</label>
-            <input type="text" class="claim-control" value="${groupName}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
           </div>
           <div class="claim-field">
             <label>組別代碼</label>
-            <input type="text" class="claim-control" value="${groupCode}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
           </div>
           <div class="claim-field">
             <label>活動別</label>
@@ -126,11 +126,11 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <div class="claim-field">
             <label>組別名稱</label>
-            <input type="text" class="claim-control" value="${groupName}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
           </div>
           <div class="claim-field">
             <label>組別代碼</label>
-            <input type="text" class="claim-control" value="${groupCode}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
           </div>
           <div class="claim-field">
             <label>項目</label>
@@ -257,16 +257,16 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
-          <td>${item.groupName || '<span class="blank">—</span>'}</td>
+          <td>${item.groupName ? escapeHtml(item.groupName) : '<span class="blank">—</span>'}</td>
           <td>${escapeHtml(item.name)}</td>
           <td>${escapeHtml(item.type)}</td>
-          <td>${item.applyDate || '<span class="blank">—</span>'}</td>
-          <td>${item.processDate || '<span class="blank">—</span>'}</td>
-          <td>${item.remitDate || '<span class="blank">—</span>'}</td>
-          <td>${item.ledgerDate || '<span class="blank">—</span>'}</td>
-          <td>${item.member || '<span class="blank">—</span>'}</td>
-          <td>${item.charity || '<span class="blank">—</span>'}</td>
-          <td>${item.relation || '<span class="blank">—</span>'}</td>
+          <td>${item.applyDate ? escapeHtml(item.applyDate) : '<span class="blank">—</span>'}</td>
+          <td>${item.processDate ? escapeHtml(item.processDate) : '<span class="blank">—</span>'}</td>
+          <td>${item.remitDate ? escapeHtml(item.remitDate) : '<span class="blank">—</span>'}</td>
+          <td>${item.ledgerDate ? escapeHtml(item.ledgerDate) : '<span class="blank">—</span>'}</td>
+          <td>${item.member ? escapeHtml(item.member) : '<span class="blank">—</span>'}</td>
+          <td>${item.charity ? escapeHtml(item.charity) : '<span class="blank">—</span>'}</td>
+          <td>${item.relation ? escapeHtml(item.relation) : '<span class="blank">—</span>'}</td>
           <td class="num-col">${money(item.amount)}</td>
           <td class="center"><span class="status-badge ${badgeClass}">${escapeHtml(item.status || '已列帳')}</span></td>
           <td class="center"><button type="button" class="btn primary small btn-detail" data-id="${item.id}">詳細</button></td>

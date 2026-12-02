@@ -3,7 +3,7 @@
     {
       "id": "super_admin",
       "name": "總管理者",
-      "description": "系統最高權限角色（預設全站全開、不可刪除），可自由新增、複製與編輯自定義權限群組，並批次指派所屬人員。",
+      "description": "系統最高權限角色（全站全開、不可刪除），可新增與管理所有權限群組及人員。",
       "isSuperAdmin": true,
       "status": "啟用",
       "members": [
@@ -208,7 +208,7 @@
     {
       "id": "custom_sample_1",
       "name": "和氣財務與物資窗口（範例群組）",
-      "description": "可自由編輯名稱、勾選功能、複製或刪除此群組；同一人可同時指派於多個群組，權限自動聯集。",
+      "description": "負責和氣收支明細、物資申請與庫存管理（同一人可兼任多群組，權限自動聯集）。",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [

@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const {
     $, cleanTrim, money, toHyphenDate, toSlashDate, getTodayDates,
-    toast, alert: openAlertModal, confirm: openConfirmModal
+    toast, alert: openAlertModal, confirm: openConfirmModal, escapeHtml
   } = window.CTA;
 
   const { slash: todaySlash, hyphen: todayHyphen } = getTodayDates();
@@ -141,14 +141,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
       <tr>
         <td class="center">${startIndex + idx + 1}</td>
-        <td>${item.name}</td>
-        <td>${item.type}</td>
-        <td>${item.applyDate}</td>
-        <td>${item.processDate}</td>
-        <td>${item.member || '<span class="blank">—</span>'}</td>
-        <td>${item.charity || '<span class="blank">—</span>'}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.type)}</td>
+        <td>${escapeHtml(item.applyDate)}</td>
+        <td>${escapeHtml(item.processDate)}</td>
+        <td>${item.member ? escapeHtml(item.member) : '<span class="blank">—</span>'}</td>
+        <td>${item.charity ? escapeHtml(item.charity) : '<span class="blank">—</span>'}</td>
         <td class="num-col">${money(item.amount)}</td>
-        <td class="center"><span class="status-badge ${badgeClass}">${item.status}</span></td>
+        <td class="center"><span class="status-badge ${badgeClass}">${escapeHtml(item.status)}</span></td>
         <td class="center"><button type="button" class="btn primary small btn-detail" data-id="${item.id}">詳細</button></td>
         <td class="center"><input type="checkbox" class="submit-row-checkbox" data-id="${item.id}" aria-label="勾選送審第 ${startIndex + idx + 1} 筆" ${isChecked ? 'checked' : ''} ${canSubmit ? '' : 'disabled title="已送審"'}></td>
       </tr>
@@ -393,7 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tbody.innerHTML = currentLineItems.map((it, idx) => `
       <tr>
-        <td>${it.name}</td>
+        <td>${escapeHtml(it.name)}</td>
         <td class="num-col">${money(it.amount)}</td>
         <td class="center"><button type="button" class="btn danger small btn-del-item" data-idx="${idx}">刪除</button></td>
       </tr>

@@ -370,9 +370,9 @@ document.addEventListener("DOMContentLoaded", () => {
       .sort((a, b) => Number(a.month) - Number(b.month))
       .map(p => `<tr style="border-bottom: 1px solid #ecf0f6;">
         <td style="padding:12px 16px;">${p.month} 月</td>
-        <td style="padding:12px 16px; color:#3d5176;">${p.date || ''}</td>
-        <td style="padding:12px 16px; color:#3d5176;">${p.settleDate || ''}</td>
-        <td style="padding:12px 16px; color:#3d5176;">${p.ledgerDate || ''}</td>
+        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.date || '')}</td>
+        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.settleDate || '')}</td>
+        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.ledgerDate || '')}</td>
         <td class="num-col" style="padding:12px 16px;">${money(p.amount)}</td>
       </tr>`)
       .join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>';
@@ -456,8 +456,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <tr>
           <td class="center">${idx + 1}</td>
           <td>${escapeHtml(m.name)}</td>
-          <td>${m.member || '<span class="blank">—</span>'}</td>
-          <td>${m.charity || '<span class="blank">—</span>'}</td>
+          <td>${m.member ? escapeHtml(m.member) : '<span class="blank">—</span>'}</td>
+          <td>${m.charity ? escapeHtml(m.charity) : '<span class="blank">—</span>'}</td>
           <td class="center">${m.paid}</td>
           <td class="center">${m.times}</td>
           <td class="num-col" style="${amtStyle}">${money(m.amount)}</td>

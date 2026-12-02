@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const populateItemOptions = () => {
     const itemSelect = $('filter-item');
     itemSelect.innerHTML = `<option value="全部" selected>全部</option>` +
-      goodsItemOptions.map(name => `<option value="${name}">${name}</option>`).join('');
+      goodsItemOptions.map(name => `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`).join('');
   };
 
   const dataReady = window.CTA.loadGoodsWorkflowState()
@@ -125,11 +125,11 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="claim-grid-5">
         <div class="claim-field">
           <label>組別名稱</label>
-          <input type="text" class="claim-control" value="${groupName}" readonly>
+          <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
         </div>
         <div class="claim-field">
           <label>組別代碼</label>
-          <input type="text" class="claim-control" value="${groupCode}" readonly>
+          <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
         </div>
         <div class="claim-field">
           <label>填表人</label>
@@ -250,13 +250,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
-          <td>${item.groupName || '<span class="blank">—</span>'}</td>
-          <td>${item.name || '<span class="blank">—</span>'}</td>
-          <td>${item.goodsItem || '<span class="blank">—</span>'}</td>
-          <td>${item.applyDate || '<span class="blank">—</span>'}</td>
-          <td>${item.processDate || '<span class="blank">—</span>'}</td>
-          <td>${item.member || '<span class="blank">—</span>'}</td>
-          <td>${item.charity || '<span class="blank">—</span>'}</td>
+          <td>${item.groupName ? escapeHtml(item.groupName) : '<span class="blank">—</span>'}</td>
+          <td>${item.name ? escapeHtml(item.name) : '<span class="blank">—</span>'}</td>
+          <td>${item.goodsItem ? escapeHtml(item.goodsItem) : '<span class="blank">—</span>'}</td>
+          <td>${item.applyDate ? escapeHtml(item.applyDate) : '<span class="blank">—</span>'}</td>
+          <td>${item.processDate ? escapeHtml(item.processDate) : '<span class="blank">—</span>'}</td>
+          <td>${item.member ? escapeHtml(item.member) : '<span class="blank">—</span>'}</td>
+          <td>${item.charity ? escapeHtml(item.charity) : '<span class="blank">—</span>'}</td>
           <td class="center">${statusHtml}</td>
           <td class="center"><button type="button" class="btn primary small btn-detail" data-id="${item.id}">詳細</button></td>
         </tr>

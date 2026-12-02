@@ -4,7 +4,7 @@
 // ==========================================
 // 一、DOM 捷徑、常數設定與狀態管理
 // ==========================================
-const { $, money, toast } = window.CTA;
+const { $, money, toast, escapeHtml } = window.CTA;
 const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
 
 const DEFINITIONS = [
@@ -314,7 +314,7 @@ function render() {
             key === 'times' ? currentPayments(r).length :
             key === 'amount' ? money(total(r)) :
             key === 'action' ? `<button class="btn primary small payment" data-id="${r.id}">詳細</button>` :
-            r[key];
+            escapeHtml(r[key]);
     if (((key === 'member' || key === 'charity') && !v) || (key === 'paid' && v == null)) {
       v = '<span class="blank">—</span>';
     }
@@ -398,10 +398,10 @@ function payment(id, detailYear) {
   const sortedPaymentsHtml = [...detailPayments]
     .sort((a, b) => a.month - b.month)
     .map(p => `<tr style="border-bottom: 1px solid #ecf0f6;">
-      <td style="padding:12px 16px;">${p.month} 月</td>
-      <td style="padding:12px 16px; color:#3d5176;">${p.date}</td>
-      <td style="padding:12px 16px; color:#3d5176;">${p.settleDate || ''}</td>
-      <td style="padding:12px 16px; color:#3d5176;">${p.ledgerDate || ''}</td>
+      <td style="padding:12px 16px;">${escapeHtml(p.month)} 月</td>
+      <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.date)}</td>
+      <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.settleDate || '')}</td>
+      <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.ledgerDate || '')}</td>
       <td class="num-col" style="padding:12px 16px;">${p.amount}</td>
     </tr>`)
     .join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>';
@@ -416,9 +416,9 @@ function payment(id, detailYear) {
       <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">和氣名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${heqi}</div></div>
       <div class="detail-grid-span-2" style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">組別名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${unitName}</div></div>
 
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">委員 (委員號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${r.member || '—'}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${r.name}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${dharmaName}</div></div>
+      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">委員 (委員號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(r.member || '—')}</div></div>
+      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(r.name)}</div></div>
+      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(dharmaName)}</div></div>
       <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${isAlive}</div></div>
 
       <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶委員 (慈誠號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${r.charity || '—'}</div></div>
@@ -429,7 +429,7 @@ function payment(id, detailYear) {
 
     <div style="margin-bottom: 24px;">
       <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
-      <input type="text" id="remark-input" class="remark-input" placeholder="請輸入備註內容..." value="${(r.remark || '').replace(/"/g, '&quot;')}">
+      <input type="text" id="remark-input" class="remark-input" placeholder="請輸入備註內容..." value="${escapeHtml(r.remark || '')}">
     </div>
 
     <div class="bottom-split-grid">
@@ -656,7 +656,7 @@ $('total').onclick = () => {
       const buildSubSection = unit => {
         const subs = summary[unit].subgroups;
         if (!subs.length) return '';
-        const itemsHtml = subs.map(sub => `<a class="sub-link" data-unit="${unit}" data-xieli="${sub.name}" style="display:flex;align-items:center;justify-content:flex-start;width:100%;text-align:left;"><span class="bullet" style="display:inline-block;color:#0869ed;margin-right:8px;font-size:16px;line-height:1;">•</span><span class="sub-name" style="text-decoration:underline;">${sub.name}</span><strong class="sub-amt" style="margin-left:auto;color:#14264b;font-weight:700;">${money(sub.amount)}</strong></a>`).join('');
+        const itemsHtml = subs.map(sub => `<a class="sub-link" data-unit="${unit}" data-xieli="${escapeHtml(sub.name)}" style="display:flex;align-items:center;justify-content:flex-start;width:100%;text-align:left;"><span class="bullet" style="display:inline-block;color:#0869ed;margin-right:8px;font-size:16px;line-height:1;">•</span><span class="sub-name">${escapeHtml(sub.name)}</span><strong class="sub-amt" style="margin-left:auto;color:inherit;font-weight:700;">${money(sub.amount)}</strong></a>`).join('');
         return `<div class="summary-sub-container" style="padding:0 16px 16px;text-align:left;"><div class="sub-list" style="display:flex;flex-direction:column;gap:12px;border-top:1px dashed #d1d9e6;padding-top:16px;">${itemsHtml}</div></div>`;
       };
 

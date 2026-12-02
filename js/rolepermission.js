@@ -185,16 +185,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!draftRole) return;
     const isSuper = Boolean(draftRole.isSuperAdmin);
     $('active-role-title').textContent = draftRole.name;
-    $('active-role-desc').textContent = draftRole.description || '無備註說明';
+
+    const descEl = $('active-role-desc');
+    const descText = cleanTrim(draftRole.description || '');
+    if (descText) {
+      descEl.textContent = descText;
+      descEl.classList.remove('hidden');
+    } else {
+      descEl.textContent = '';
+      descEl.classList.add('hidden');
+    }
 
     const statusBadge = $('active-role-status-badge');
     const isActive = draftRole.status !== '停用';
     statusBadge.textContent = isActive ? '啟用' : '停用';
     statusBadge.className = `status-badge ${isActive ? 'approved' : 'draft'}`;
-
-    const typePill = $('active-role-type-pill');
-    typePill.textContent = isSuper ? '總管理者（可新增與設定所有群組權限）' : '自定義權限群組（勾選開放功能）';
-    typePill.className = isSuper ? 'pill new-apply' : 'pill';
 
     // 僅「總管理者」不可刪除；所有一般／自定義群組皆可自由編輯、複製或刪除
     $('btn-delete-role').classList.toggle('hidden', isSuper);
@@ -535,8 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     textarea.classList.remove('highlight-error');
 
-    const tokens = raw.split(/[\s,;，；、
-	]+/).map(t => cleanTrim(t)).filter(Boolean);
+    const tokens = raw.split(/[\s,;，；、\n\r\t]+/).map(t => cleanTrim(t)).filter(Boolean);
     const uniqueTokens = Array.from(new Set(tokens.map(t => t.toLowerCase())));
 
     const directoryMap = new Map(Object.entries(ldapDirectory).map(([k, v]) => [k.toLowerCase(), { ldap: k, name: v }]));
@@ -909,7 +913,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const newRole = {
         id: 'custom_' + Date.now(),
         name: rName,
-        description: rDesc || '自定義權限群組（依勾選開放功能）',
+        description: rDesc,
         isSuperAdmin: false,
         status: rStatus,
         members: [],

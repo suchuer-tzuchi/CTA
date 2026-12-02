@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { $, cleanTrim, money, getTodayDates, getNowMsRecord, getRecordTimeMs, toast, alert: openAlertModal, confirm: openConfirmModal } = window.CTA;
+  const { $, cleanTrim, money, getTodayDates, getNowMsRecord, getRecordTimeMs, toast, alert: openAlertModal, confirm: openConfirmModal, escapeHtml, escapeAttr } = window.CTA;
 
   let currentRole = ''; // '' | 'hq' | 'region' | 'area'
   let myPermittedWarehouses = [];
@@ -272,7 +272,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (queryItemSel) {
       const prevQueryItem = queryItemSel.value;
       queryItemSel.innerHTML = `<option value="" ${prevQueryItem ? '' : 'selected'} disabled>請選擇</option>` +
-        goodsItems.map(item => `<option value="${item}" ${item === prevQueryItem ? 'selected' : ''}>${item}</option>`).join('');
+        goodsItems.map(item => `<option value="${escapeAttr(item)}" ${item === prevQueryItem ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('');
     }
 
     // 2. 廠商入庫、簽收入庫、出庫 / 調貨、盤差作業：查詢條件物品選項（含「全部」）
@@ -287,25 +287,25 @@ document.addEventListener("DOMContentLoaded", () => {
         : `<option value="" ${prev ? '' : 'selected'} disabled>請選擇</option>`;
       sel.innerHTML = `${placeholderHtml}
         <option value="全部" ${prev === '全部' ? 'selected' : ''}>全部</option>` +
-        goodsItems.map(item => `<option value="${item}" ${item === prev ? 'selected' : ''}>${item}</option>`).join('');
+        goodsItems.map(item => `<option value="${escapeAttr(item)}" ${item === prev ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('');
     });
 
     // 2. 廠商入庫：入庫倉庫 * & 物品 *
     const vendorWhSel = $('vendor-warehouse');
     const prevVendorWh = vendorWhSel.value;
     vendorWhSel.innerHTML = `<option value="" ${prevVendorWh ? '' : 'selected'} disabled>請選擇</option>` +
-      warehouses.map(wh => `<option value="${wh}" ${wh === prevVendorWh ? 'selected' : ''}>${wh}</option>`).join('');
+      warehouses.map(wh => `<option value="${escapeAttr(wh)}" ${wh === prevVendorWh ? 'selected' : ''}>${escapeHtml(wh)}</option>`).join('');
 
     const vendorItemSel = $('vendor-item');
     const prevVendorItem = vendorItemSel.value;
     vendorItemSel.innerHTML = `<option value="" ${prevVendorItem ? '' : 'selected'} disabled>請選擇</option>` +
-      goodsItems.map(item => `<option value="${item}" ${item === prevVendorItem ? 'selected' : ''}>${item}</option>`).join('');
+      goodsItems.map(item => `<option value="${escapeAttr(item)}" ${item === prevVendorItem ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('');
 
     // 3. 出庫 / 調貨：物品 * & 倉庫
     const transferItemSel = $('transfer-item');
     const prevTransferItem = transferItemSel.value;
     transferItemSel.innerHTML = `<option value="" ${prevTransferItem ? '' : 'selected'} disabled>請選擇</option>` +
-      goodsItems.map(item => `<option value="${item}" ${item === prevTransferItem ? 'selected' : ''}>${item}</option>`).join('');
+      goodsItems.map(item => `<option value="${escapeAttr(item)}" ${item === prevTransferItem ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('');
     syncTransferWarehouseDropdowns(true);
 
     // 4. 盤差維護：三層倉庫、物品 *、盤差原因 *
@@ -314,12 +314,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const diffItemSel = $('diff-item');
     const prevDiffItem = diffItemSel.value;
     diffItemSel.innerHTML = `<option value="" ${prevDiffItem ? '' : 'selected'} disabled>請選擇</option>` +
-      goodsItems.map(item => `<option value="${item}" ${item === prevDiffItem ? 'selected' : ''}>${item}</option>`).join('');
+      goodsItems.map(item => `<option value="${escapeAttr(item)}" ${item === prevDiffItem ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('');
 
     const diffReasonSel = $('diff-reason');
     const prevDiffReason = diffReasonSel.value;
     diffReasonSel.innerHTML = `<option value="" ${prevDiffReason ? '' : 'selected'} disabled>請選擇</option>` +
-      diffReasons.map(rs => `<option value="${rs}" ${rs === prevDiffReason ? 'selected' : ''}>${rs}</option>`).join('');
+      diffReasons.map(rs => `<option value="${escapeAttr(rs)}" ${rs === prevDiffReason ? 'selected' : ''}>${escapeHtml(rs)}</option>`).join('');
   };
 
   const REGIONAL_WAREHOUSE_ORDER = ['北', '中', '南', '東'];
@@ -548,11 +548,11 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = pageData.map((row, idx) => `
       <tr class="${row.id === editingVendorRecordId ? 'is-editing-row' : ''}">
         <td class="center">${startIndex + idx + 1}</td>
-        <td>${row.date || ''}</td>
-        <td>${row.warehouse || ''}</td>
-        <td>${row.goodsItem || ''}</td>
+        <td>${escapeHtml(row.date || '')}</td>
+        <td>${escapeHtml(row.warehouse || '')}</td>
+        <td>${escapeHtml(row.goodsItem || '')}</td>
         <td class="num-col">${money(row.inQty)}</td>
-        <td>${row.operator || window.CTA.getOperatorName()}</td>
+        <td>${escapeHtml(row.operator || window.CTA.getOperatorName())}</td>
         <td class="center"><button type="button" class="btn primary small btn-vendor-edit" data-id="${row.id}">編輯</button></td>
       </tr>
     `).join('');
@@ -815,12 +815,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
-          <td>${row.date || ''}</td>
-          <td>${row.outWarehouse || ''}</td>
-          <td>${row.goodsItem || ''}</td>
+          <td>${escapeHtml(row.date || '')}</td>
+          <td>${escapeHtml(row.outWarehouse || '')}</td>
+          <td>${escapeHtml(row.goodsItem || '')}</td>
           <td class="num-col">${money(row.outQty)}</td>
-          <td>${row.inWarehouse || ''}</td>
-          <td>${row.operator || window.CTA.getOperatorName()}</td>
+          <td>${escapeHtml(row.inWarehouse || '')}</td>
+          <td>${escapeHtml(row.operator || window.CTA.getOperatorName())}</td>
           <td class="center">${actionHtml}</td>
         </tr>
       `;
@@ -1272,12 +1272,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr class="${row.id === editingTransferRecordId ? 'is-editing-row' : ''}">
           <td class="center">${startIndex + idx + 1}</td>
-          <td>${row.date || ''}</td>
-          <td>${row.outWarehouse || ''}</td>
-          <td>${row.inWarehouse || ''}</td>
-          <td>${row.goodsItem || ''}</td>
+          <td>${escapeHtml(row.date || '')}</td>
+          <td>${escapeHtml(row.outWarehouse || '')}</td>
+          <td>${escapeHtml(row.inWarehouse || '')}</td>
+          <td>${escapeHtml(row.goodsItem || '')}</td>
           <td class="num-col">${money(row.outQty)}</td>
-          <td>${row.operator || window.CTA.getOperatorName()}</td>
+          <td>${escapeHtml(row.operator || window.CTA.getOperatorName())}</td>
           <td class="center">${editCellHtml}</td>
           <td class="center">${getTransferStatusBadge(row)}</td>
         </tr>
@@ -1353,12 +1353,12 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = pageData.map((row, idx) => `
       <tr class="${row.id === editingDiffRecordId ? 'is-editing-row' : ''}">
         <td class="center">${startIndex + idx + 1}</td>
-        <td>${row.date || ''}</td>
-        <td>${row.warehouse || ''}</td>
-        <td>${row.goodsItem || ''}</td>
+        <td>${escapeHtml(row.date || '')}</td>
+        <td>${escapeHtml(row.warehouse || '')}</td>
+        <td>${escapeHtml(row.goodsItem || '')}</td>
         <td class="num-col">${money(row.diffQty)}</td>
-        <td>${row.diffReason || ''}</td>
-        <td>${row.operator || window.CTA.getOperatorName()}</td>
+        <td>${escapeHtml(row.diffReason || '')}</td>
+        <td>${escapeHtml(row.operator || window.CTA.getOperatorName())}</td>
         ${canEditDiff ? `<td class="center"><button type="button" class="btn primary small btn-diff-edit" data-id="${row.id}">編輯</button></td>` : ''}
       </tr>
     `).join('');
@@ -2589,13 +2589,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const rowsHtml = pageData.map((row, idx) => `
       <tr class="${row.id === editingDiffRecordId ? 'is-editing-row' : ''}">
         <td class="center">${startIndex + idx + 1}</td>
-        <td>${row.date || ''}</td>
-        <td>${row.warehouse || ''}</td>
+        <td>${escapeHtml(row.date || '')}</td>
+        <td>${escapeHtml(row.warehouse || '')}</td>
         <td class="num-col">${money(row.inQty)}</td>
         <td class="num-col">${money(row.outQty)}</td>
         ${showTransferCol ? `<td class="num-col">${money(row.transferQty || 0)}</td>` : ''}
         <td class="num-col">${money(row.diffQty)}</td>
-        <td>${row.diffReason || ''}</td>
+        <td>${escapeHtml(row.diffReason || '')}</td>
       </tr>
     `).join('');
 
@@ -2629,7 +2629,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = list.map((row, idx) => `
       <tr>
         <td class="center">${idx + 1}</td>
-        <td>${row.warehouse || ''}</td>
+        <td>${escapeHtml(row.warehouse || '')}</td>
         <td class="num-col">${money(row.inQty)}</td>
         <td class="num-col">${money(row.receiveQty)}</td>
         <td class="num-col">${money(row.transferQty)}</td>
