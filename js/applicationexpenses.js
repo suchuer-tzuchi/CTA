@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (masterData && Array.isArray(masterData.members)) {
       memberDirectory = masterData.members.map(m => ({
         memberId: m.memberId || '',
-        name: String(m.name || '慈濟人').trim(),
+        name: String(m.name || '慈濟人1').trim(),
         member: String(m.member || '').trim(),
         charity: String(m.charity || '').trim(),
         dharmaName: String(m.dharmaName || '—').trim() || '—',
@@ -328,13 +328,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $('fellowship-name').value = person.name || '';
     $('fellowship-dharma').value = person.dharmaName || '—';
-    if (person.unitType === '組') {
-      selectedFellowshipMember = person.member || '';
-      selectedFellowshipCharity = '';
-    } else {
-      selectedFellowshipMember = person.member || '';
-      selectedFellowshipCharity = person.charity || '';
-    }
+    selectedFellowshipMember = person.member || '';
+    selectedFellowshipCharity = person.charity || '';
 
     const displayId = (searchedVal && (searchedVal === selectedFellowshipMember || searchedVal === selectedFellowshipCharity))
       ? searchedVal
@@ -387,12 +382,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (currentLineItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="3" class="empty" style="padding: 28px;">尚未新增品項細項</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" class="empty" style="padding: 28px;">尚未新增品項細項</td></tr>`;
       return;
     }
 
     tbody.innerHTML = currentLineItems.map((it, idx) => `
       <tr>
+        <td class="center">${idx + 1}</td>
         <td>${escapeHtml(it.name)}</td>
         <td class="num-col">${money(it.amount)}</td>
         <td class="center"><button type="button" class="btn danger small btn-del-item" data-idx="${idx}">刪除</button></td>
@@ -450,7 +446,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (mode === 'add') {
       currentEditingId = null;
-      $('crumb-current').textContent = '申請 / 編輯活動、聯誼金 / 新增請領單';
+      window.CTA.setBreadcrumbSubPath('申請編輯', '新增請領單');
       // 新增請領單時允許自由選擇「活動金」或「聯誼金」
       setCategoryRadiosDisabled(false);
       const initCat = initialCat === '聯誼金' ? '聯誼金' : '活動金';
@@ -486,7 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('claim-form-footer').appendChild($('btn-form-save'));
     } else if (record) {
       currentEditingId = record.id;
-      $('crumb-current').textContent = '申請 / 編輯活動、聯誼金 / 編輯請領單';
+      window.CTA.setBreadcrumbSubPath('申請編輯', '編輯請領單');
       const cat = record.type === '聯誼金' ? '聯誼金' : '活動金';
       document.querySelector(`input[name="claim-category"][value="${cat}"]`).checked = true;
       // 圖一：開過的單，[活動金、聯誼金] 都不能選
@@ -554,7 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clearClaimFormState();
     $('form-view').classList.add('hidden');
     $('list-view').classList.remove('hidden');
-    $('crumb-current').textContent = '申請 / 編輯活動、聯誼金';
+    window.CTA.setBreadcrumbSubPath('申請編輯');
     if (activeHeqiKey) {
       renderTable(getFilteredExpenseList(activeHeqiKey));
     }

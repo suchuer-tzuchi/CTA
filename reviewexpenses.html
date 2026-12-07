@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>支出管理｜活動、聯誼金審核作業</title>
-<link rel="stylesheet" href="css/style.css?v=453">
+<title>支出管理｜活動、聯誼金｜審核作業</title>
+<link rel="stylesheet" href="css/style.css?v=636">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -21,7 +21,9 @@
     <span class="sep">│</span>
     <span>支出管理</span>
     <span class="sep">/</span>
-    <strong id="crumb-current">活動、聯誼金審核作業</strong>
+    <span>活動、聯誼金</span>
+    <span class="sep">/</span>
+    <strong id="crumb-current">審核作業</strong>
   </nav>
 
   <section class="panel filters" aria-label="查詢條件">
@@ -38,7 +40,7 @@
     </div>
     <div class="field">
       <label for="filter-category">類別</label>
-      <select id="filter-category" class="u-s-2e9962cd">
+      <select id="filter-category" class="select-120">
         <option value="全部" selected>全部</option>
         <option value="活動金">活動金</option>
         <option value="聯誼金">聯誼金</option>
@@ -59,7 +61,7 @@
       <table class="detail-table" id="review-expense-table">
         <thead>
           <tr>
-            <th class="center u-s-902c6d16">序號</th>
+            <th class="center u-s-902c6d16">序</th>
             <th>姓名 / 活動別</th>
             <th>類別</th>
             <th>申請日</th>
@@ -118,7 +120,7 @@
 <div class="overlay hidden u-s-fcb100da" id="detail-modal">
   <div class="modal u-s-08bbaa2e">
     <div class="modal-head">
-      <h2 id="detail-modal-title">支出管理 / 活動、聯誼金審核作業 / 詳細</h2>
+      <h2 id="detail-modal-title">支出管理 / 活動、聯誼金 / 審核作業 / 詳細</h2>
       <button type="button" class="x" id="close-detail">&times;</button>
     </div>
     <div class="modal-body" id="detail-modal-body"></div>
@@ -130,9 +132,9 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=453"></script>
-<script src="js/common.js?v=453"></script>
-<script src="js/reviewexpenses.js?v=453"></script>
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/reviewexpenses.js?v=636"></script>
 
 </body>
 </html>

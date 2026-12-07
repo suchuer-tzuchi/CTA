@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>支出管理｜聯誼物資支出查詢</title>
-<link rel="stylesheet" href="css/style.css?v=453">
+<title>支出管理｜聯誼物資｜領取查詢</title>
+<link rel="stylesheet" href="css/style.css?v=636">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -21,13 +21,15 @@
     <span class="sep">│</span>
     <span>支出管理</span>
     <span class="sep">/</span>
-    <strong id="crumb-current">聯誼物資支出查詢</strong>
+    <span>聯誼物資</span>
+    <span class="sep">/</span>
+    <strong id="crumb-current">領取查詢</strong>
   </nav>
 
   <section class="panel filters" aria-label="查詢條件">
     <div class="field">
       <label for="filter-year">年份 <b>*</b></label>
-      <select id="filter-year">
+      <select id="filter-year" class="select-120">
         <option value="2026" selected>2026</option>
         <option value="2025">2025</option>
         <option value="2024">2024</option>
@@ -77,7 +79,7 @@
       <table class="detail-table" id="inquire-goods-table">
         <thead>
           <tr>
-            <th class="center u-s-902c6d16">序號</th>
+            <th class="center u-s-902c6d16">序</th>
             <th>組別</th>
             <th>姓名</th>
             <th>項目</th>
@@ -115,7 +117,7 @@
 <div class="overlay hidden u-s-fcb100da" id="detail-modal">
   <div class="modal u-s-08bbaa2e">
     <div class="modal-head">
-      <h2 id="detail-modal-title">支出管理 / 聯誼物資支出查詢 / 詳細</h2>
+      <h2 id="detail-modal-title">支出管理 / 聯誼物資 / 領取查詢 / 詳細</h2>
       <button type="button" class="x" id="close-detail" aria-label="關閉">&times;</button>
     </div>
     <div class="modal-body" id="detail-modal-body"></div>
@@ -125,9 +127,9 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=453"></script>
-<script src="js/common.js?v=453"></script>
-<script src="js/inquiregoods.js?v=453"></script>
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/inquiregoods.js?v=636"></script>
 
 </body>
 </html>

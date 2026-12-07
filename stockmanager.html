@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>系統設定｜倉庫管理者設定</title>
-<link rel="stylesheet" href="css/style.css?v=453">
+<title>業務設定｜倉庫管理者設定</title>
+<link rel="stylesheet" href="css/style.css?v=636">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -20,16 +20,12 @@
         <svg class="ico" aria-hidden="true"><use href="#ico-users"></use></svg>
       </span>
       <span class="sep">│</span>
-      <span>系統設定</span>
+      <span>業務設定</span>
       <span class="sep">/</span>
       <span>倉庫設定</span>
       <span class="sep">/</span>
       <strong id="crumb-current">倉庫管理者設定</strong>
     </nav>
-    <div class="search-actions u-s-dc310e06">
-      <button type="button" class="btn danger" id="btn-clear-all-sample">清空名單</button>
-      <button type="button" class="btn primary" id="btn-view-sample">觀看範例</button>
-    </div>
   </div>
 
   <section class="panel table-panel u-s-57a71bef" aria-label="倉庫管理者設定">
@@ -50,8 +46,8 @@
           <table class="detail-table" id="stockmgr-table">
             <thead>
               <tr>
-                <th class="center u-s-f7882570">序號</th>
-                <th>名字</th>
+                <th class="center u-s-f7882570">序</th>
+                <th>姓名</th>
                 <th class="center u-s-3e280fa7">刪除</th>
               </tr>
             </thead>
@@ -67,14 +63,14 @@
           <label>倉庫層級 <b>*</b></label>
           <div class="choice diff-tier-choice" role="radiogroup" aria-label="倉庫層級">
             <label><input type="radio" name="mgr-wh-tier" value="hq" checked>本會倉庫</label>
-            <label><input type="radio" name="mgr-wh-tier" value="region">中繼倉庫</label>
+            <label><input type="radio" name="mgr-wh-tier" value="region">管理作業區倉庫</label>
             <label><input type="radio" name="mgr-wh-tier" value="area">作業區倉庫</label>
           </div>
           <div class="diff-wh-stack">
             <select id="mgr-wh-hq" class="claim-control" aria-label="本會倉庫">
               <option value="" selected disabled>請選擇</option>
             </select>
-            <select id="mgr-wh-region" class="claim-control hidden" aria-label="中繼倉庫">
+            <select id="mgr-wh-region" class="claim-control hidden" aria-label="管理作業區倉庫">
               <option value="" selected disabled>請選擇</option>
             </select>
             <select id="mgr-wh-area" class="claim-control hidden" aria-label="作業區倉庫" disabled>
@@ -114,23 +110,10 @@
   </section>
 </main>
 
-<div class="overlay hidden u-s-9d308759" id="sample-data-modal">
-  <div class="modal u-s-9036a277">
-    <div class="modal-head u-s-38cdfb3a">
-      <h2 id="sample-modal-title" class="u-s-c11b4007">預設範例總表</h2>
-      <button type="button" class="x" id="close-sample-modal" aria-label="關閉">&times;</button>
-    </div>
-    <div class="modal-body u-s-9b0e7faf" id="sample-data-modal-body"></div>
-    <div class="modal-foot u-s-50c1ec10">
-      <button type="button" class="btn primary" id="btn-load-sample-data">套用此範例資料至系統</button>
-      <button type="button" class="btn" id="btn-sample-modal-close">關閉</button>
-    </div>
-  </div>
-</div>
 
-<script src="js/navbar.js?v=453"></script>
-<script src="js/common.js?v=453"></script>
-<script src="js/stockmanager.js?v=453"></script>
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/stockmanager.js?v=636"></script>
 
 </body>
 </html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>業務設定｜資料異動｜申請編輯</title>
+<link rel="stylesheet" href="css/style.css?v=636">
+<link rel="icon" href="images/logo.png" type="image/png">
+</head>
+<body>
+
+<main class="page">
+  <nav class="crumb" id="page-crumb">
+    <span class="home-icon">
+      <svg class="ico" aria-hidden="true"><use href="#ico-file-plus"></use></svg>
+    </span>
+    <span class="sep">│</span>
+    <span>業務設定</span>
+    <span class="sep">/</span>
+    <span>資料異動</span>
+    <span class="sep">/</span>
+    <strong id="crumb-current">申請編輯</strong>
+  </nav>
+
+  <!-- ==================== 列表檢視模式 ==================== -->
+  <div id="list-view-container">
+    <section class="panel filters" aria-label="異動申請查詢條件">
+      <div class="field">
+        <label for="filter-year">年度</label>
+        <select id="filter-year" class="select-120">
+          <option value="全部">全部</option>
+          <option value="2026" selected>2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filter-heqi">合心和氣</label>
+        <div class="combo-select-wrap group-select-auto" id="heqi-combo-wrap">
+          <input type="text" id="filter-heqi" class="filter-input" autocomplete="off" value="全部" placeholder="全部" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="heqi-combo-menu">
+          <button type="button" class="combo-clear-btn hidden" id="btn-clear-heqi" title="清除合心和氣" aria-label="清除合心和氣">&times;</button>
+          <button type="button" class="combo-arrow-btn" id="btn-toggle-heqi" title="展開合心和氣選單" aria-label="展開合心和氣選單">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="combo-dropdown-menu hidden" id="heqi-combo-menu" role="listbox"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="filter-unit">單位</label>
+        <select id="filter-unit" class="select-120">
+          <option value="全部" selected>全部</option>
+          <option value="隊">隊</option>
+          <option value="組">組</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filter-type">異動類別</label>
+        <select id="filter-type" class="select-120">
+          <option value="全部" selected>全部</option>
+          <option value="新加入">新加入</option>
+          <option value="轉入">轉入</option>
+          <option value="轉出">轉出</option>
+          <option value="往生">往生</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filter-status">申請狀態</label>
+        <select id="filter-status" class="select-120">
+          <option value="全部" selected>全部</option>
+          <option value="新申請">新申請</option>
+          <option value="待審核">待審核</option>
+          <option value="待修正">待修正</option>
+          <option value="已核可">已核可</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filter-keyword">快速搜尋</label>
+        <input type="text" id="filter-keyword" class="filter-input" style="width: 240px;" placeholder="姓名 / 委員號 / 慈誠號 / 說明">
+      </div>
+
+      <div class="search-actions u-s-6ec01bee">
+        <button type="button" class="btn primary" id="btn-search"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
+        <button type="button" class="btn" id="btn-reset"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
+      </div>
+    </section>
+
+    <section class="panel table-panel u-s-8ecca844" id="mc-result-panel" aria-label="資料異動申請列表">
+      <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
+
+      <div class="table-scroll">
+        <table class="detail-table" id="mc-table">
+          <thead>
+            <tr>
+              <th class="center u-s-f7882570">序</th>
+              <th class="center" style="width:104px;">申請日期</th>
+              <th class="center" style="width:104px;">生效日期</th>
+              <th class="center" style="width:88px;">異動類別</th>
+              <th style="width:280px;">合心和氣 - 互愛協力</th>
+              <th style="width:94px;">姓名</th>
+              <th style="width:88px;">委員號</th>
+              <th style="width:88px;">慈誠號</th>
+              <th class="center" style="width:92px;">狀態</th>
+              <th class="center" style="width:76px;">編輯</th>
+              <th class="center u-s-5dfd085e"><label class="submit-check-all-label"><input type="checkbox" id="check-all-submit" title="全選可送審項目" disabled><span>全選</span></label></th>
+            </tr>
+          </thead>
+          <tbody id="mc-tbody">
+            <tr><td colspan="11" class="empty">請選擇條件搜尋</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination hidden" id="pagination">
+        <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
+          <option value="10" selected>10 筆 / 頁</option>
+          <option value="20">20 筆 / 頁</option>
+          <option value="50">50 筆 / 頁</option>
+        </select>
+        <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
+        <div id="page-numbers" class="u-s-3e22b634"></div>
+        <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
+        <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+      </div>
+
+      <div class="footer u-s-194b571d">
+        <button type="button" class="btn primary hidden" id="btn-submit-apps">送審異動單</button>
+        <button type="button" class="btn" id="btn-switch-create-top">新增異動單</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 全幅表單模式（新增 / 編輯 / 檢視異動單） ==================== -->
+  <section class="panel claim-form-panel hidden" id="form-view-container" aria-label="資料異動申請表單">
+    <div id="reject-reason-banner" class="hidden" style="background:#fff1f2; border:1px solid #fecdd3; color:#be123c; padding:10px 14px; border-radius:6px; font-size:14px; margin-bottom:16px;">
+      <strong>退回原因：</strong><span id="reject-reason-text"></span>
+    </div>
+
+    <!-- 第一列：異動類別（同圖一「類別：」單選列） -->
+    <div class="claim-category-bar">
+      <span class="claim-category-label">異動類別 <b>*</b>：</span>
+      <div class="choice claim-category-choice u-s-8a6cbcdf" id="mc-type-radios">
+        <label><input type="radio" name="form-mc-type" value="新加入" checked>新加入</label>
+        <label><input type="radio" name="form-mc-type" value="轉出">轉出（跨單位轉出）</label>
+        <label><input type="radio" name="form-mc-type" value="轉入">轉入（跨單位轉入）</label>
+        <label><input type="radio" name="form-mc-type" value="往生">往生</label>
+        <label><input type="radio" name="form-mc-type" value="其他">其他</label>
+      </div>
+    </div>
+
+    <!-- 第二列：5 欄表頭（申請日期 / 填表人 / 目前狀態 / 生效日期 / 年度） -->
+    <div class="claim-grid-5">
+      <div class="claim-field">
+        <label for="form-mc-apply-date">申請日期</label>
+        <input type="text" id="form-mc-apply-date" class="claim-control" readonly>
+      </div>
+
+      <div class="claim-field">
+        <label for="form-mc-creator">填表人</label>
+        <input type="text" id="form-mc-creator" class="claim-control" readonly>
+      </div>
+
+      <div class="claim-field">
+        <label for="form-mc-status">目前狀態</label>
+        <input type="text" id="form-mc-status" class="claim-control" value="新申請" readonly>
+      </div>
+
+      <div class="claim-field">
+        <label for="form-mc-time">生效／異動日期 <b>*</b></label>
+        <input type="date" id="form-mc-time" class="claim-control">
+      </div>
+
+      <div class="claim-field">
+        <label for="form-mc-year">年度 <b>*</b></label>
+        <select id="form-mc-year" class="claim-control">
+          <option value="2026" selected>2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 第三列：異動說明與備註（全寬文字框） -->
+    <div class="claim-field u-s-96ff2721">
+      <label for="form-mc-detail">異動說明與備註 <b>*</b></label>
+      <input type="text" id="form-mc-detail" class="claim-control" placeholder="請輸入異動說明或注意事項...">
+    </div>
+
+    <!-- 第四列：橘色提示橫幅（同圖一） -->
+    <div class="fellowship-notice-bar" id="fellowship-lookup-notice">
+      <span class="fellowship-notice-icon">!</span>
+      <span>請輸入「委員號」或「慈誠號」再按查詢，感恩。</span>
+    </div>
+
+    <!-- 第五列：委員號 / 慈誠號 + 查詢按鈕 -->
+    <div class="fellowship-lookup-row">
+      <div class="claim-field">
+        <label for="form-mc-code">委員號 / 慈誠號 <b>*</b></label>
+        <input type="text" id="form-mc-code" class="claim-control" placeholder="請輸入編號">
+      </div>
+      <button type="button" class="btn primary u-s-71ad6788" id="btn-mc-lookup">查詢</button>
+    </div>
+
+    <!-- 第六列：法親基本資料與所屬單位（5 欄水平排列） -->
+    <div class="claim-grid-5" style="margin-bottom: 18px;">
+      <div class="claim-field">
+        <label for="form-mc-name">姓名</label>
+        <input type="text" id="form-mc-name" class="claim-control" readonly placeholder="查詢後自動帶入">
+      </div>
+
+      <div class="claim-field">
+        <label for="form-mc-dharma">法號</label>
+        <input type="text" id="form-mc-dharma" class="claim-control" readonly placeholder="查詢後自動帶入">
+      </div>
+
+      <div class="claim-field">
+        <label for="form-mc-unit">性別單位（同單位限制）</label>
+        <input type="text" id="form-mc-unit" class="claim-control" readonly placeholder="查詢後自動帶入">
+      </div>
+
+      <div class="claim-field" style="grid-column: span 2;">
+        <label id="current-unit-label" for="form-mc-current-unit">所屬合心和氣 - 互愛協力</label>
+        <input type="text" id="form-mc-current-unit" class="claim-control" readonly placeholder="查詢後自動帶入">
+      </div>
+    </div>
+
+    <!-- 第七列（僅「轉出 / 轉入」顯示）：對應目標合心和氣 - 互愛協力（強制隊轉隊、組轉組） -->
+    <div class="claim-grid-5 hidden" id="counterpart-unit-group" style="margin-bottom: 18px;">
+      <div class="claim-field" style="grid-column: span 3;">
+        <label id="counterpart-unit-label" for="form-mc-counterpart-unit">轉入（目標）合心和氣 - 互愛協力 <b>*</b></label>
+        <select id="form-mc-counterpart-unit" class="claim-control">
+          <option value="" selected disabled>請先查詢人員後選擇對應單位</option>
+        </select>
+      </div>
+      <div class="claim-field" style="grid-column: span 2; justify-content: flex-end;">
+        <div id="gender-rule-hint" style="font-size:13px; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; padding:9px 12px; border-radius:6px;">
+          ※ 隊（男眾）僅能轉隊、組（女眾）僅能轉組，核可後自動成對產生轉出與轉入紀錄。
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部操作列（右對齊：刪除 / 離開 / 確認送出） -->
+    <div class="claim-form-footer">
+      <button type="button" class="btn btn-danger-solid hidden" id="btn-delete-mc">刪除</button>
+      <button type="button" class="btn" id="btn-leave-mc">離開</button>
+      <button type="button" class="btn primary" id="btn-save-mc">確認送出</button>
+    </div>
+  </section>
+</main>
+
+<!-- 同編號多人選用彈窗 -->
+<div class="overlay hidden u-s-9d308759" id="person-select-modal">
+  <div class="modal dialog-modal-wide">
+    <div class="modal-head dialog-head">
+      <h2>請選擇人員</h2>
+      <button type="button" class="x" id="close-person-select" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body">
+      <div class="table-scroll u-s-82188cc8">
+        <table class="detail-table u-s-19e29170" id="person-select-table">
+          <thead class="u-s-3a83bfbc">
+            <tr>
+              <th class="u-s-9723bc16">姓名</th>
+              <th class="u-s-9723bc16">法號</th>
+              <th class="u-s-9723bc16">委員號</th>
+              <th class="u-s-9723bc16">慈誠號</th>
+              <th class="u-s-9723bc16">組隊名</th>
+              <th class="center u-s-376af63c">選用</th>
+            </tr>
+          </thead>
+          <tbody id="person-select-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot dialog-foot">
+      <button type="button" class="btn" id="btn-person-select-leave">離開</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/memberchanges_workflow.js?v=636"></script>
+<script src="js/memberchanges.js?v=636"></script>
+</body>
+</html>

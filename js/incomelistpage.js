@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { $, money, toast, escapeHtml } = window.CTA;
+  const { $, money, maskAccountLast5, toast, escapeHtml } = window.CTA;
+  const getCurrentYear = () => String(new Date().getFullYear());
 
   let ledgerData = [];
   let currentLedgerRecords = [];
@@ -55,8 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
           <td class="center" style="color: #556477;">${escapeHtml(r.date)}</td>
           <td>${escapeHtml(r.name)}</td>
-          <td>${escapeHtml(r.bank)}</td>
-          <td>${escapeHtml(r.account)}</td>
+          <td>${escapeHtml(r.bankCode && !String(r.bank || '').startsWith(r.bankCode) ? `${r.bankCode} ${r.bank || ''}` : (r.bank || ''))}</td>
+          <td>${escapeHtml(maskAccountLast5(r.account))}</td>
           <td class="center"><button type="button" class="btn small btn-remark" data-id="${r.id}">查看</button></td>
           <td class="num-col">${r.amount > 0 ? money(r.amount) : '<span class="blank">0</span>'}</td>
           <td class="center">
@@ -135,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const areaOrder = { '北': 1, '中': 2, '南': 3, '東': 4 };
     const getPendingList = () => {
-      const yearFilter = $('filter-year').value;
+      const yearFilter = getCurrentYear();
       const areaFilter = areaSelect.value;
       let filtered = ledgerData.filter(d =>
         String(d.year) === yearFilter &&
@@ -143,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
         (areaFilter === '全部' || d.area === areaFilter)
       );
       if (areaFilter === '全部') {
-        filtered.sort((a, b) => (areaOrder[a.area] || 99) - (areaOrder[b.area] || 99));
+        filtered.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || ((areaOrder[a.area] || 99) - (areaOrder[b.area] || 99)));
       }
       return filtered;
     };
@@ -165,7 +166,6 @@ document.addEventListener("DOMContentLoaded", () => {
   $('btn-search').addEventListener('click', () => executeSearch(true));
 
   $('btn-reset').addEventListener('click', () => {
-    $('filter-year').value = '2026';
     $('filter-area').value = '全部';
     $('filter-area').classList.remove('highlight-error');
     currentLedgerRecords = [];

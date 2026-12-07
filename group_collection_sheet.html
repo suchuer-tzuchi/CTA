@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>收入管理｜聯誼金收款表</title>
+<link rel="stylesheet" href="css/style.css?v=636">
+<link rel="icon" href="images/logo.png" type="image/png">
+<style>
+  .gcs-preview-panel {
+    margin-top: 15px;
+    padding: 20px 21px;
+    background: #ffffff;
+  }
+  .sheets-list {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #0d1729;
+  }
+  .sheet-wrap {
+    width: 100%;
+    background: #ffffff;
+    padding: 4px 2px 12px;
+  }
+  .gcs-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sheet-wrap + .sheet-wrap {
+    border-top: 2px dashed #d9e3f1;
+    padding-top: 26px;
+  }
+  .sheet-header-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    background: #f4f8fd;
+    border: 1px solid #d4e2f4;
+    border-radius: 8px;
+  }
+  .sheet-header-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 16px;
+    color: #3d5176;
+  }
+  .sheet-main-title {
+    font-size: 16px;
+    font-weight: 400;
+    margin: 0;
+    color: #3d5176;
+  }
+  .sheet-title-sep {
+    color: #cbd5e1;
+    font-weight: 400;
+  }
+  .sheet-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    color: #14264b;
+  }
+  table.sheet-table {
+    width: 100%;
+    min-width: 1180px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 1.5px solid #1e293b;
+    font-size: 15px;
+  }
+  table.sheet-table thead {
+    background: #eaf1fa;
+  }
+  table.sheet-table tbody tr:nth-child(even),
+  table.sheet-table tbody tr:hover,
+  table.summary-table tbody tr:nth-child(even),
+  table.summary-table tbody tr:hover {
+    background: #ffffff;
+  }
+  table.sheet-table th,
+  table.sheet-table td {
+    border: 1px solid #334155;
+    padding: 6px 3px;
+    height: 38px;
+    line-height: 1.35;
+    font-size: 15px;
+    color: #0d1729;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  table.sheet-table th {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    height: 46px;
+    background: #eaf1fa;
+    color: #122a55;
+  }
+  table.sheet-table tr.blank-row td {
+    height: 38px;
+  }
+  .col-seq { width: 2.8%; }
+  .col-id1 { width: 6.3%; }
+  .col-id2 { width: 6.3%; }
+  .col-name1 { width: 6.5%; }
+  .col-name2 { width: 6.5%; }
+  .col-pay { width: 6.4%; }
+  .col-m { width: 3.9%; }
+  .col-sub { width: 4.8%; }
+  .col-method { width: 6.8%; }
+  .col-payno { width: 6.8%; }
+  .c { text-align: center; }
+  table.sheet-table td.l, table.summary-table td.l { text-align: left; padding-left: 6px; }
+  table.sheet-table td.r, table.summary-table td.r { text-align: right; padding-right: 6px; }
+  table.summary-table {
+    width: 100%;
+    min-width: 1180px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 1.5px solid #1e293b;
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  table.summary-table td {
+    border: 1px solid #334155;
+    padding: 6px 3px;
+    height: 38px;
+    color: #0d1729;
+    font-size: 15px;
+  }
+  table.sheet-notes-table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    border: 1.5px solid #1e293b;
+    margin-top: 14px;
+    background: #ffffff;
+    color: #0d1729;
+    font-size: 15px;
+  }
+  table.sheet-notes-table th {
+    padding: 8px 12px;
+    border: 1px solid #334155;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: left;
+    color: #14264b;
+    background: #f4f8fd;
+    height: auto;
+  }
+  table.sheet-notes-table tbody tr,
+  table.sheet-notes-table tbody tr:nth-child(even),
+  table.sheet-notes-table tbody tr:hover {
+    background: #ffffff;
+  }
+  table.sheet-notes-table td.notes-body-cell {
+    padding: 0;
+    border: 1px solid #334155;
+    white-space: normal;
+    height: auto;
+  }
+  .sheet-notes-list {
+    margin: 0;
+    padding: 8px 14px 8px 30px;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .sheet-notes-list li {
+    margin: 2px 0;
+  }
+  .sheet-notes-empty {
+    padding: 8px 12px;
+    font-size: 15px;
+    color: #475569;
+  }
+
+  @media (max-width: 700px) {
+    .gcs-preview-panel {
+      padding: 13px;
+    }
+    .sheet-header-banner {
+      padding: 12px 14px;
+    }
+    .sheet-header-left {
+      gap: 6px 10px;
+      font-size: 14px;
+    }
+    .sheet-title {
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .sheet-notes-list {
+      font-size: 14px;
+      padding: 8px 12px 8px 24px;
+    }
+  }
+
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    html, html body { background: #ffffff; }
+    html body .top-navbar,
+    html body .crumb,
+    html body .filters,
+    html body .footer { display: none; }
+    html body .page {
+      max-width: none;
+      padding: 0 2px;
+      margin: 0;
+      min-height: 0;
+      box-sizing: border-box;
+    }
+    html body .gcs-preview-panel {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      border: 0;
+      box-shadow: none;
+    }
+    html body .sheets-list {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      gap: 0;
+      font-family: inherit;
+      font-size: 13px;
+      color: #000000;
+    }
+    html body .gcs-table-scroll {
+      overflow: visible;
+    }
+    html body .sheet-wrap {
+      margin: 0;
+      padding: 0;
+      border-top: 0;
+      box-shadow: none;
+      overflow: visible;
+      page-break-after: always;
+      break-after: page;
+    }
+    html body .sheet-wrap:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    html body .sheet-header-banner {
+      width: 100%;
+      margin: 0 0 10px 0;
+      box-sizing: border-box;
+      padding: 10px 14px;
+      background: #f4f8fd;
+      border: 1px solid #d4e2f4;
+      border-radius: 6px;
+    }
+    html body .sheet-main-title {
+      font-size: 15px;
+      font-weight: 400;
+      color: #3d5176;
+      margin: 0;
+    }
+    html body .sheet-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #14264b;
+      margin: 0;
+    }
+    html body table.sheet-table,
+    html body table.summary-table,
+    html body table.sheet-notes-table {
+      width: 100%;
+      min-width: 0;
+      margin-left: 0;
+      margin-right: 0;
+      box-sizing: border-box;
+      border-collapse: collapse;
+      border: 1px solid #333333;
+      font-size: 12px;
+    }
+    html body table.sheet-table th {
+      font-size: 12px;
+      font-weight: 700;
+      height: auto;
+      padding: 6px 2px;
+      border: 1px solid #333333;
+      background: #eaf1fa;
+      color: #122a55;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    html body table.sheet-table td,
+    html body table.summary-table td {
+      font-size: 12px;
+      font-weight: 400;
+      height: 30px;
+      padding: 5px 2px;
+      border: 1px solid #333333;
+      color: #000000;
+    }
+    html body table.sheet-table tr.blank-row td {
+      height: 30px;
+    }
+    html body table.summary-table,
+    html body table.sheet-notes-table {
+      margin-top: 10px;
+      break-inside: avoid;
+    }
+    html body table.sheet-notes-table th {
+      padding: 6px 8px;
+      height: auto;
+      border: 1px solid #333333;
+      background: #f4f8fd;
+      color: #14264b;
+      font-size: 12px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    html body table.sheet-notes-table td.notes-body-cell {
+      padding: 0;
+      height: auto;
+      border: 1px solid #333333;
+      color: #000000;
+    }
+    html body .sheet-notes-list {
+      padding: 6px 8px 6px 24px;
+      line-height: 1.5;
+      font-size: 12px;
+    }
+    html body .sheet-notes-empty {
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <nav class="crumb" id="page-crumb">
+    <span class="home-icon">
+      <svg class="ico" aria-hidden="true"><use href="#ico-file-text"></use></svg>
+    </span>
+    <span class="sep">│</span>
+    <span>收入管理</span>
+    <span class="sep">/</span>
+    <span>報表查詢</span>
+    <span class="sep">/</span>
+    <strong id="crumb-current">聯誼金收款表</strong>
+  </nav>
+
+  <section class="panel filters" aria-label="收款表篩選與匯出條件">
+    <div class="field heqi">
+      <label for="heqi-select">合心和氣 <b>*</b></label>
+      <select id="heqi-select">
+        <option value="" selected disabled>請選擇</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="unit-select">單位 <b>*</b></label>
+      <select id="unit-select" class="select-120">
+        <option value="隊" selected>隊</option>
+        <option value="組">組</option>
+      </select>
+    </div>
+
+    <div class="search-actions u-s-6ec01bee">
+      <button type="button" class="btn primary" id="btn-confirm-sheet">預覽</button>
+      <button type="button" class="btn" id="btn-reset-sheet"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
+    </div>
+
+    <div class="search-actions u-s-dc310e06 hidden" id="export-actions">
+      <button type="button" class="btn primary" id="btn-print-pdf">列印 / 下載 PDF</button>
+    </div>
+  </section>
+
+  <section class="panel gcs-preview-panel hidden" id="gcs-preview-panel" aria-label="聯誼金收款表預覽">
+    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
+    <div class="sheets-list" id="sheets-container"></div>
+  </section>
+</main>
+
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/group_collection_sheet.js?v=636"></script>
+</body>
+</html>

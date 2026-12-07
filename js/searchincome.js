@@ -4,12 +4,24 @@
 // ==========================================
 // 一、DOM 捷徑、常數設定與狀態管理
 // ==========================================
-const { $, money, toast, escapeHtml } = window.CTA;
+const { $, cleanTrim, money, toast, escapeHtml } = window.CTA;
 const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
 
-const DEFINITIONS = [
-  ['id', '序號'],
-  ['name', '名字'],
+const DEFINITIONS_UNIT = [
+  ['id', '序'],
+  ['name', '姓名'],
+  ['member', '委員號'],
+  ['charity', '慈誠號'],
+  ['paid', '已繳次數'],
+  ['times', '本次繳交次數'],
+  ['amount', '本次會費'],
+  ['action', '詳細']
+];
+
+const DEFINITIONS_GLOBAL = [
+  ['id', '序'],
+  ['unitLabel', '組別'],
+  ['name', '姓名'],
   ['member', '委員號'],
   ['charity', '慈誠號'],
   ['paid', '已繳次數'],
@@ -19,15 +31,89 @@ const DEFINITIONS = [
 ];
 
 const records = {};
+const heqiMasterState = {};
 let activeKey = '';
 let filtered = [];
 let currentPage = 1;
 
-const getUnit = () => document.querySelector('input[name="unit"]:checked').value;
-const getKey = () => [$('year').value, $('heqi').value, $('xieli').value, getUnit()].join('|');
+function initHeqiMasterFromRecords(year, heqi) {
+  if (!year || !heqi) return null;
+  const mKey = `${year}|${heqi}`;
+  const prefix = `${mKey}|`;
+  let teamAmount = 0;
+  let groupAmount = 0;
+  let paidCount = 0;
+  let anySubmitted = false;
+  let anyRejected = false;
+  let anyDraft = false;
+  let anyHistorical = false;
 
-function getSet() {
-  const key = getKey();
+  Object.keys(records).forEach(k => {
+    if (!k.startsWith(prefix)) return;
+    const unit = k.split('|')[3];
+    const s = records[k];
+    if (s.submitted) anySubmitted = true;
+    if (s.rejected) anyRejected = true;
+    if (s.draft) anyDraft = true;
+    (s.rows || []).forEach(r => {
+      const unposted = (r.payments || []).filter(p => !p.ledgerDate);
+      if (unposted.length > 0) {
+        paidCount++;
+        const amt = unposted.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        if (unit === '隊') teamAmount += amt;
+        else if (unit === '組') groupAmount += amt;
+      }
+      if ((r.payments || []).some(p => p.ledgerDate)) anyHistorical = true;
+    });
+  });
+
+  const totalAmount = teamAmount + groupAmount;
+  let status = '草稿中';
+  if (anySubmitted) status = '待審核';
+  else if (anyRejected) status = '待修正';
+  else if (anyDraft || totalAmount > 0) status = '草稿中';
+  else if (anyHistorical) status = '已列帳';
+
+  heqiMasterState[mKey] = { status, totalAmount, teamAmount, groupAmount, paidCount };
+  return heqiMasterState[mKey];
+}
+
+function getHeqiMaster(year, heqi) {
+  const mKey = `${year}|${heqi}`;
+  return heqiMasterState[mKey] || initHeqiMasterFromRecords(year, heqi);
+}
+
+function setHeqiStatusDirect(year, heqi, nextStatus) {
+  const master = getHeqiMaster(year, heqi);
+  if (!master) return null;
+  if (nextStatus === '草稿中' && master.status === '待修正') {
+    return master;
+  }
+  master.status = nextStatus;
+  return master;
+}
+
+function adjustHeqiAmountDirect(year, heqi, unit, deltaAmount, deltaPaidCount = 0) {
+  const master = getHeqiMaster(year, heqi);
+  if (!master) return null;
+  if (unit === '隊') master.teamAmount = Math.max(0, master.teamAmount + deltaAmount);
+  else if (unit === '組') master.groupAmount = Math.max(0, master.groupAmount + deltaAmount);
+  master.totalAmount = master.teamAmount + master.groupAmount;
+  master.paidCount = Math.max(0, master.paidCount + deltaPaidCount);
+  if (master.status !== '待修正') {
+    master.status = '草稿中';
+  }
+  return master;
+}
+
+const isGlobalSearch = () => activeKey.startsWith('GLOBAL|');
+const getCurrentYear = () => String(new Date().getFullYear());
+const getCurrentMonth = () => new Date().getMonth() + 1;
+const getUnit = () => document.querySelector('input[name="unit"]:checked').value;
+const getKey = () => [getCurrentYear(), $('heqi').value, $('xieli').value, getUnit()].join('|');
+
+function getSet(customKey) {
+  const key = customKey || getKey();
   if (!records[key]) {
     records[key] = { rows: [], submitted: false };
   }
@@ -47,14 +133,12 @@ const currentPayments = r => (r.payments || []).filter(p => !p.ledgerDate);
 const total = r => currentPayments(r).reduce((sum, p) => sum + p.amount, 0);
 const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list, unitType);
 
-function getTableState() {
-  const heqiSets = getHeqiSets($('year').value, $('heqi').value);
-  if (heqiSets.some(s => s.submitted)) return '待審核';
-
-  const set = getSet();
-  const hasCurrent = set.rows.some(r => currentPayments(r).length > 0);
-  const hasHistorical = set.rows.some(r => r.payments && r.payments.some(p => p.ledgerDate));
-  return hasCurrent ? '待修正' : (hasHistorical ? '已列帳' : '未編輯');
+function getTableState(customYear, customHeqi, customKey) {
+  const keyParts = customKey ? String(customKey).split('|') : [];
+  const y = customYear || keyParts[0] || getCurrentYear();
+  const h = customHeqi || keyParts[1] || $('heqi').value;
+  const master = getHeqiMaster(y, h);
+  return master ? master.status : '草稿中';
 }
 
 function sortDropdownByStroke(id) {
@@ -86,29 +170,21 @@ const dataReady = window.CTA.fetchJson('json/data.json')
       const y = String(item.year || '2026');
       const key = [y, item.heqi, item.xieli, item.unit].join('|');
       const rows = Array.isArray(item.rows) ? item.rows : [];
-      if (item.unit === '組') {
-        const teamRows = teamByYearHeqi[`${y}|${item.heqi}`] || [];
-        rows.forEach(r => {
-          if (!r.charity) {
-            const sp = String(r.spouseId || '').trim();
-            if (sp && sp.includes('/')) {
-              const charityPart = sp.split('/')[1].trim();
-              if (charityPart && charityPart !== '—') {
-                r.charity = charityPart;
-                return;
-              }
-            }
-            if (r.member) {
-              const matched = teamRows.find(t => t.member === r.member && t.charity);
-              if (matched) r.charity = matched.charity;
-            }
-          }
-        });
-      }
+
       records[key] = {
         rows: sortMembersByUnit(rows, item.unit),
-        submitted: Boolean(item.submitted)
+        submitted: Boolean(item.submitted),
+        rejected: Boolean(item.rejected) || (y === '2026' && item.heqi === '三民和氣二' && rows.some(r => (r.payments || []).some(p => !p.ledgerDate)))
       };
+    });
+    const seenHeqi = new Set();
+    Object.keys(records).forEach(k => {
+      const [y, h] = k.split('|');
+      const yh = `${y}|${h}`;
+      if (!seenHeqi.has(yh)) {
+        seenHeqi.add(yh);
+        initHeqiMasterFromRecords(y, h);
+      }
     });
   })
   .catch(err => {
@@ -190,69 +266,50 @@ function setupCustomSelect(triggerId, optionsId, hiddenInputId, textId) {
 // 五、主畫面狀態列、分頁與表格渲染
 // ==========================================
 function renderStatusAndSubmit() {
+  const pill = $('status-label');
+  const currentYear = getCurrentYear();
+
+  if (isGlobalSearch()) {
+    const kw = activeKey.split('|')[2] || '';
+    $('section-title').textContent = `${currentYear} 年度｜快速搜尋「${kw}」`;
+    pill.textContent = `共 ${filtered.length} 筆`;
+    pill.className = 'pill new-apply';
+    pill.removeAttribute('href');
+    pill.style.cursor = 'default';
+    pill.removeAttribute('title');
+    pill.onclick = null;
+
+    $('paid-count').textContent = `${filtered.filter(r => currentPayments(r).length > 0).length} / ${filtered.length}`;
+    $('paid-sum').textContent = money(filtered.reduce((sum, r) => sum + total(r), 0));
+
+    $('submit').disabled = true;
+    $('submit').classList.add('hidden');
+    return;
+  }
+
   const set = getSet();
   const currentState = getTableState();
-  const pill = $('status-label');
-
-  const currentYear = $('year').value;
   const currentHeqi = $('heqi').value;
   $('section-title').textContent = `${currentYear} 年度｜${currentHeqi} - ${$('xieli').value} (${getUnit()})`;
   pill.textContent = currentState;
   pill.className = 'pill ' + (
+    currentState === '草稿中' ? 'remit-wait' :
     currentState === '待修正' ? 'warning' :
     currentState === '待審核' ? 'info' :
     currentState === '已列帳' ? 'success' : ''
   );
 
-  pill.style.textDecoration = 'none';
-  if (currentState === '待審核') {
-    const targetUrl = `reviewincome.html?year=${encodeURIComponent(currentYear)}&status=pending`;
-    pill.setAttribute('href', targetUrl);
-    pill.style.cursor = 'pointer';
-    pill.title = '點擊前往審核收入明細（待審核）';
-    pill.onclick = (e) => {
-      e.preventDefault();
-      try {
-        const heqiSets = getHeqiSets(currentYear, currentHeqi);
-        let people = 0, teamAmount = 0, groupAmount = 0;
-        Object.keys(records).forEach(k => {
-          if (!k.startsWith(`${currentYear}|${currentHeqi}|`)) return;
-          const unitType = k.split('|')[3];
-          const rows = records[k].rows || [];
-          rows.forEach(r => {
-            const amt = total(r);
-            if (amt > 0) {
-              people += 1;
-              if (unitType === '隊') teamAmount += amt;
-              else if (unitType === '組') groupAmount += amt;
-            }
-          });
-        });
-        sessionStorage.setItem('cta_pending_sync', JSON.stringify({
-          year: currentYear,
-          name: currentHeqi,
-          people,
-          teamAmount,
-          groupAmount,
-          amount: teamAmount + groupAmount
-        }));
-      } catch (_) {}
-      window.location.href = targetUrl;
-    };
-  } else {
-    pill.removeAttribute('href');
-    pill.style.cursor = 'default';
-    pill.removeAttribute('title');
-    pill.onclick = null;
-  }
+  pill.removeAttribute('href');
+  pill.style.cursor = 'default';
+  pill.removeAttribute('title');
+  pill.onclick = null;
 
   $('paid-count').textContent = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${set.rows.length}`;
   $('paid-sum').textContent = money(set.rows.reduce((sum, r) => sum + total(r), 0));
 
-  // 僅在目前表單為「待修正」（已有本次編輯繳款且尚未送審）時顯示送審按鈕；「未編輯」、「已列帳」、「待審核」皆隱藏
-  const canSubmit = currentState === '待修正';
-  $('submit').disabled = !canSubmit;
-  $('submit').classList.toggle('hidden', !canSubmit);
+  const canShowSubmit = Boolean(currentHeqi) && currentState !== '待審核' && currentState !== '已列帳';
+  $('submit').disabled = !canShowSubmit;
+  $('submit').classList.toggle('hidden', !canShowSubmit);
 }
 
 function renderPagination(totalCount, totalPages) {
@@ -282,6 +339,8 @@ function renderPagination(totalCount, totalPages) {
 }
 
 function render() {
+  const globalMode = isGlobalSearch();
+  const defs = globalMode ? DEFINITIONS_GLOBAL : DEFINITIONS_UNIT;
   const visible = Boolean(activeKey && filtered.length);
   $('income-status').classList.toggle('hidden', !visible);
 
@@ -293,8 +352,13 @@ function render() {
 
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
   const isFilterPaid = $('filter-paid-checkbox').checked;
-  const activeUnit = activeKey ? activeKey.split('|')[3] : getUnit();
-  const sortedFiltered = sortMembersByUnit(filtered, activeUnit);
+  const activeUnit = globalMode ? '組' : (activeKey ? activeKey.split('|')[3] : getUnit());
+  const sortedFiltered = globalMode
+    ? [...filtered].sort((a, b) =>
+        strokeCollator.compare(String(a.unitLabel || ''), String(b.unitLabel || '')) ||
+        window.CTA.compareIdAsc(a.member || a.charity, b.member || b.charity)
+      )
+    : sortMembersByUnit(filtered, activeUnit);
   const displayData = isFilterPaid ? sortedFiltered.filter(r => total(r) > 0) : sortedFiltered;
 
   const totalPages = Math.max(1, Math.ceil(displayData.length / itemsPerPage));
@@ -305,30 +369,33 @@ function render() {
 
   renderPagination(displayData.length, totalPages);
 
-  $('headers').innerHTML = DEFINITIONS
+  $('headers').innerHTML = defs
     .map(([key, label]) => `<th class="${['id', 'paid', 'times', 'amount', 'action'].includes(key) ? 'center' : ''}">${label}</th>`)
     .join('');
 
-  $('tbody').innerHTML = pageData.map((r, idx) => `<tr>${DEFINITIONS.map(([key]) => {
+  $('tbody').innerHTML = pageData.map((r, idx) => `<tr>${defs.map(([key]) => {
+    const setAttr = r._setKey ? ` data-set-key="${escapeHtml(r._setKey)}"` : '';
     let v = key === 'id' ? (startIndex + idx + 1) :
             key === 'times' ? currentPayments(r).length :
             key === 'amount' ? money(total(r)) :
-            key === 'action' ? `<button class="btn primary small payment" data-id="${r.id}">詳細</button>` :
+            key === 'action' ? `<button class="btn primary small payment" data-id="${r.id}"${setAttr}>詳細</button>` :
             escapeHtml(r[key]);
     if (((key === 'member' || key === 'charity') && !v) || (key === 'paid' && v == null)) {
       v = '<span class="blank">—</span>';
     }
     return `<td class="${['id', 'paid', 'times', 'amount', 'action'].includes(key) ? 'center' : ''}">${v}</td>`;
-  }).join('')}</tr>`).join('') || `<tr><td class="empty" colspan="${DEFINITIONS.length}">${activeKey ? '查無符合條件的資料' : '請選擇條件搜尋'}</td></tr>`;
+  }).join('')}</tr>`).join('') || `<tr><td class="empty" colspan="${defs.length}">${activeKey ? '查無符合條件的資料' : '請選擇條件搜尋'}</td></tr>`;
 
   document.querySelectorAll('.payment').forEach(btn => {
     btn.onclick = () => {
       btn.classList.add('loading');
       btn.disabled = true;
+      const targetId = Number(btn.dataset.id);
+      const targetSetKey = btn.dataset.setKey || '';
       setTimeout(() => {
         btn.classList.remove('loading');
         btn.disabled = false;
-        payment(Number(btn.dataset.id));
+        payment(targetId, undefined, targetSetKey);
       }, 400);
     };
   });
@@ -337,25 +404,29 @@ function render() {
 // ==========================================
 // 六、詳細明細彈窗 (Payment Detail Modal)
 // ==========================================
-function payment(id, detailYear) {
-  const set = getSet();
+function payment(id, detailYear, customSetKey) {
+  const baseKey = customSetKey || (isGlobalSearch() ? '' : getKey());
+  const set = getSet(baseKey);
   const r = set.rows.find(row => row.id === id);
   if (!r) return;
 
-  const searchedYear = $('year').value || '2026';
-  const currentDetailYear = detailYear || searchedYear;
-  const heqi = $('heqi').value;
-  const xieli = $('xieli').value;
-  const unit = getUnit();
+  const keyParts = baseKey.split('|');
+  const activeYear = getCurrentYear();
+  const activeMonth = getCurrentMonth();
+  const currentDetailYear = activeYear;
+  const heqi = keyParts[1] || $('heqi').value;
+  const xieli = keyParts[2] || $('xieli').value;
+  const unit = keyParts[3] || getUnit();
   const unitName = `${xieli} (${unit})`;
 
   const certYear = r.certYear || (r.charity === '02410' ? '1997' : '2010');
   const dharmaName = r.dharmaName || (r.charity === '02410' ? '本馨' : '—');
   const isAlive = '存';
-  const spouseId = '— / —';
-  const spouseName = '—';
-  const spouseDharma = '—';
-  const spouseAlive = '—';
+  const spouseName = r.spouseName || '—';
+  const hasSpouse = Boolean(spouseName && spouseName !== '—');
+  const spouseId = r.charity || '—';
+  const spouseDharma = r.spouseDharma || '—';
+  const spouseAlive = r.spouseAlive || (hasSpouse ? '存' : '—');
 
   const detailKey = [currentDetailYear, heqi, xieli, unit].join('|');
   const detailSet = records[detailKey];
@@ -366,65 +437,56 @@ function payment(id, detailYear) {
   ) : null;
   const detailPayments = detailRow ? detailRow.payments : [];
 
-  const isDetailSub = detailSet ? detailSet.submitted : set.submitted;
-  const detailHasCurrent = detailSet ? detailSet.rows.some(row => currentPayments(row).length > 0) : false;
-  const detailHasHistorical = detailSet ? detailSet.rows.some(row => row.payments && row.payments.some(p => p.ledgerDate)) : false;
-  const isClosed = isDetailSub || Number(currentDetailYear) < 2026 || (detailHasHistorical && !detailHasCurrent);
+  const heqiState = getTableState(currentDetailYear, heqi, detailKey);
+  const isClosed = heqiState === '待審核';
 
-  const hasExistingPayments = detailPayments.length > 0;
-  const maxPaidMonth = hasExistingPayments
-    ? Math.max(...detailPayments.map(p => Number(p.month) || 0))
-    : 0;
-  let maxCount = hasExistingPayments ? Math.max(0, 12 - maxPaidMonth) : 12;
+  const hasAnyPayment = detailPayments.length > 0;
+  const paidMonthsSet = new Set(detailPayments.map(p => Number(p.month)));
+  const maxPaidMonth = detailPayments.reduce((mx, p) => Math.max(mx, Number(p.month) || 0), 0);
+  const autoNextStartMonth = maxPaidMonth + 1;
+  let maxCount = isClosed ? 0 : (hasAnyPayment ? Math.max(0, 12 - autoNextStartMonth + 1) : 12);
+  const canBatchAdd = !isClosed && maxCount > 0;
 
-  const startMonthBlockHtml = hasExistingPayments ? '' : `<div class="inline-underline-field custom-select-group ${isClosed ? 'disabled' : ''}">
+  const startMonthOptionsHtml = Array.from({ length: 12 }, (_, idx) => {
+    const m = idx + 1;
+    return `<div class="elegant-option" data-value="${m}">${m} 月</div>`;
+  }).join('');
+
+  const startMonthFieldHtml = !hasAnyPayment
+    ? `<div class="inline-underline-field custom-select-group ${!canBatchAdd ? 'disabled' : ''}">
           <label>起始月份：</label>
           <div class="elegant-select" id="wrapper-start-month">
             <input type="hidden" id="payment-start-month" value="">
-            <div class="elegant-select-trigger ${isClosed ? 'disabled' : ''}" id="trigger-start-month">
+            <div class="elegant-select-trigger ${!canBatchAdd ? 'disabled' : ''}" id="trigger-start-month">
               <span id="text-start-month"></span>
               <span class="elegant-select-arrow">▾</span>
             </div>
             <div class="elegant-select-options hidden" id="options-start-month">
-              ${Array.from({ length: 12 }, (_, i) => `<div class="elegant-option" data-value="${i + 1}">${i + 1}</div>`).join('')}
+              ${startMonthOptionsHtml}
             </div>
           </div>
-        </div>`;
-
-  const yearOptionsHtml = Array.from($('year').options)
-    .map(opt => `<option value="${opt.value}" ${opt.value === currentDetailYear ? 'selected' : ''}>${opt.value} 年</option>`)
-    .join('');
-
-  const sortedPaymentsHtml = [...detailPayments]
-    .sort((a, b) => a.month - b.month)
-    .map(p => `<tr style="border-bottom: 1px solid #ecf0f6;">
-      <td style="padding:12px 16px;">${escapeHtml(p.month)} 月</td>
-      <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.date)}</td>
-      <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.settleDate || '')}</td>
-      <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.ledgerDate || '')}</td>
-      <td class="num-col" style="padding:12px 16px;">${p.amount}</td>
-    </tr>`)
-    .join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>';
+        </div>`
+    : `<input type="hidden" id="payment-start-month" value="${canBatchAdd ? autoNextStartMonth : ''}">`;
 
   const form = `
-    <div style="font-size: 15px; color: #122a55; font-weight: 700; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #c9d8eb; display: flex; align-items: center; gap: 6px;">
+    <div class="member-section-title">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a6b9c" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
       基本資料
     </div>
-    <div class="detail-grid" style="gap: 6px 8px; margin-bottom: 16px;">
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">受證年度</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${certYear}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">和氣名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${heqi}</div></div>
-      <div class="detail-grid-span-2" style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">組別名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${unitName}</div></div>
+    <div class="detail-grid member-info-grid">
+      <div class="member-info-card"><small>受證年度</small><div class="member-info-val">${certYear}</div></div>
+      <div class="member-info-card"><small>和氣名稱</small><div class="member-info-val">${heqi}</div></div>
+      <div class="detail-grid-span-2 member-info-card"><small>組別名稱</small><div class="member-info-val">${unitName}</div></div>
 
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">委員 (委員號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(r.member || '—')}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(r.name)}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(dharmaName)}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${isAlive}</div></div>
+      <div class="member-info-card"><small>委員 (委員號)</small><div class="member-info-val">${escapeHtml(r.member || '—')}</div></div>
+      <div class="member-info-card"><small>姓名</small><div class="member-info-val">${escapeHtml(r.name)}</div></div>
+      <div class="member-info-card"><small>法號</small><div class="member-info-val">${escapeHtml(dharmaName)}</div></div>
+      <div class="member-info-card"><small>存歿</small><div class="member-info-val">${isAlive}</div></div>
 
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶委員 (慈誠號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${r.charity || '—'}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${spouseName}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${spouseDharma}</div></div>
-      <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${spouseAlive}</div></div>
+      <div class="member-info-card"><small>配偶委員 (慈誠號)</small><div class="member-info-val">${escapeHtml(spouseId)}</div></div>
+      <div class="member-info-card"><small>配偶姓名</small><div class="member-info-val">${spouseName}</div></div>
+      <div class="member-info-card"><small>配偶法號</small><div class="member-info-val">${spouseDharma}</div></div>
+      <div class="member-info-card"><small>配偶存歿</small><div class="member-info-val">${spouseAlive}</div></div>
     </div>
 
     <div style="margin-bottom: 24px;">
@@ -434,47 +496,48 @@ function payment(id, detailYear) {
 
     <div class="bottom-split-grid">
       <div>
-        <div style="font-size: 15px; color: #122a55; font-weight: 700; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #c9d8eb; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div class="member-section-title has-toolbar">
           <div style="display: flex; align-items: center; gap: 6px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a4291" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-            繳款明細
+            ${currentDetailYear} 年繳款明細
           </div>
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <label for="detail-year-select" style="font-size: 14px; color: #3d5176; font-weight: 600;">年度：</label>
-            <select id="detail-year-select" class="page-select" style="margin-right: 0; font-weight: 600; color: #14264b;">
-              ${yearOptionsHtml}
-            </select>
-          </div>
+
         </div>
         <div class="table-scroll" style="margin:0; border-radius:6px; overflow-x:auto;">
-          <table class="detail-table" style="min-width:0; width:100%;">
-            <thead style="background: #eaf1fa;">
+          <table class="detail-table member-payments-table">
+            <thead>
               <tr>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">繳款月份</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">作業日</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">結帳日</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">列帳日</th>
-                <th class="num-col" style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:right; border-bottom:1px solid #d9e3f1;">金額</th>
+                <th>繳款月份</th>
+                <th>作業日</th>
+                <th>結帳日</th>
+                <th>列帳日</th>
+                <th class="num-col">金額</th>
               </tr>
             </thead>
-            <tbody>${sortedPaymentsHtml}</tbody>
+            <tbody>${[...detailPayments].sort((a, b) => Number(b.month) - Number(a.month)).map(p => `<tr>
+              <td>${escapeHtml(p.month)} 月</td>
+              <td class="pay-date-cell">${escapeHtml(p.date)}</td>
+              <td class="pay-date-cell">${escapeHtml(p.settleDate || '')}</td>
+              <td class="pay-date-cell">${escapeHtml(p.ledgerDate || '')}</td>
+              <td class="num-col">${p.amount}</td>
+            </tr>`).join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>'}</tbody>
           </table>
         </div>
       </div>
 
       <div style="padding:6px 0; display:flex; flex-direction:column; gap:14px;">
-        ${startMonthBlockHtml}
+        ${startMonthFieldHtml}
 
-        <div class="inline-underline-field ${(isClosed || maxCount === 0) ? 'disabled' : ''}">
+        <div class="inline-underline-field ${!canBatchAdd ? 'disabled' : ''}">
           <label for="payment-count">次數：</label>
-          <input id="payment-count" type="number" min="${maxCount > 0 ? 1 : 0}" max="${maxCount}" step="1" value="" class="elegant-input" ${(isClosed || maxCount === 0) ? 'disabled' : ''}>
+          <input id="payment-count" type="number" min="${canBatchAdd ? 1 : 0}" max="${maxCount}" step="1" value="" class="elegant-input" ${!canBatchAdd ? 'disabled' : ''}>
         </div>
 
-        <div class="inline-underline-field custom-select-group ${(isClosed || maxCount === 0) ? 'disabled' : ''}">
+        <div class="inline-underline-field custom-select-group ${!canBatchAdd ? 'disabled' : ''}">
           <label>金額：</label>
           <div class="elegant-select" id="wrapper-amount">
             <input type="hidden" id="payment-amount" value="">
-            <div class="elegant-select-trigger ${(isClosed || maxCount === 0) ? 'disabled' : ''}" id="trigger-amount">
+            <div class="elegant-select-trigger ${!canBatchAdd ? 'disabled' : ''}" id="trigger-amount">
               <span id="text-amount"></span>
               <span class="elegant-select-arrow">▾</span>
             </div>
@@ -486,19 +549,18 @@ function payment(id, detailYear) {
         </div>
 
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
-          <button class="btn elegant-btn-add" id="savepay" ${(isClosed || maxCount === 0) ? 'disabled' : ''}>批次新增</button>
+          <button class="btn elegant-btn-add" id="savepay" ${!canBatchAdd ? 'disabled' : ''}>批次新增</button>
           <button class="btn elegant-btn-del" id="deletepay" ${isClosed ? 'disabled' : ''}>刪除</button>
         </div>
       </div>
     </div>
   `;
 
-  const isPaidFullYear = hasExistingPayments && maxCount === 0;
-  const hideSaveBtn = isClosed || isPaidFullYear;
+  const hideSaveBtn = isClosed;
   const saveBtnHtml = hideSaveBtn ? '' : '<button class="btn primary" id="modal-save" style="background:#25aae1; border-color:#25aae1;">儲存</button>';
 
   modal('收入管理 / 編輯收入明細 / 詳細', form, `
-    <button class="btn" id="history">下載歷史繳款紀錄</button>
+    <button class="btn" id="history">歷史繳款紀錄</button>
     <button class="btn" id="modal-leave">關閉</button>
     ${saveBtnHtml}
   `);
@@ -509,7 +571,7 @@ function payment(id, detailYear) {
     const saveBtn = $('modal-save');
     if (!ov || ov.classList.contains('hidden') || !saveBtn || saveBtn.disabled) return false;
     const curRemark = $('remark-input') ? $('remark-input').value.trim() : initialRemark;
-    const curStartMonth = $('payment-start-month') ? $('payment-start-month').value.trim() : '';
+    const curStartMonth = !hasAnyPayment && $('payment-start-month') ? $('payment-start-month').value.trim() : '';
     const curCount = $('payment-count') ? $('payment-count').value.trim() : '';
     const curAmount = $('payment-amount') ? $('payment-amount').value.trim() : '';
     return curRemark !== initialRemark || Boolean(curStartMonth) || Boolean(curCount) || Boolean(curAmount);
@@ -528,19 +590,102 @@ function payment(id, detailYear) {
   window.__searchIncomeRequestClose = requestCloseDetailModal;
   window.__searchIncomeIsModalDirty = isDetailModalDirty;
 
-  $('detail-year-select').onchange = e => payment(id, e.target.value);
   $('modal-leave').onclick = requestCloseDetailModal;
   if ($('modal-save')) {
     $('modal-save').onclick = () => {
-      if ($('remark-input')) r.remark = $('remark-input').value.trim();
+      if ($('remark-input')) {
+        const nextRemark = $('remark-input').value.trim();
+        if (nextRemark !== initialRemark) {
+          r.remark = nextRemark;
+          setHeqiStatusDirect(activeYear, heqi, '草稿中');
+        }
+      }
       toast('已儲存更新');
       hideModal();
       render();
     };
   }
-  $('savepay').onclick = () => { if (!isClosed) toast('批次新增功能目前為靜態展示'); };
-  $('deletepay').onclick = () => { if (!isClosed) toast('刪除功能目前為靜態展示'); };
-  $('history').onclick = () => toast('下載歷史繳款紀錄尚未串接後端');
+  $('savepay').onclick = () => {
+    if (!canBatchAdd) return;
+    const startM = hasAnyPayment
+      ? autoNextStartMonth
+      : parseInt($('payment-start-month') ? $('payment-start-month').value : '', 10);
+    if (!Number.isFinite(startM) || startM < 1 || startM > 12) {
+      window.CTA.alert('請先選擇起始月份！');
+      return;
+    }
+    const allowedMax = Math.max(1, 12 - startM + 1);
+    const cnt = parseInt($('payment-count') ? $('payment-count').value : '', 10);
+    const amt = Number($('payment-amount') ? $('payment-amount').value : 0);
+    if (!Number.isFinite(cnt) || cnt < 1 || cnt > allowedMax) {
+      window.CTA.alert(`請輸入有效的繳款次數（1 ~ ${allowedMax} 次）！`);
+      if ($('payment-count')) $('payment-count').focus();
+      return;
+    }
+    if (!amt) {
+      window.CTA.alert('請先選擇繳款金額（200 / 月 或 300 / 月）！');
+      return;
+    }
+    const todaySlash = window.CTA.getTodayDates().slash;
+    const targetList = detailRow ? detailRow.payments : r.payments;
+    const wasUnpaid = targetList.filter(p => !p.ledgerDate).length === 0;
+    let addedTotal = 0;
+    for (let i = 0; i < cnt; i++) {
+      const m = startM + i;
+      if (m > 12 || paidMonthsSet.has(m)) continue;
+      targetList.push({
+        month: m,
+        amount: amt,
+        date: todaySlash,
+        settleDate: '',
+        ledgerDate: ''
+      });
+      addedTotal += amt;
+    }
+    if (addedTotal > 0) {
+      adjustHeqiAmountDirect(activeYear, heqi, unit, addedTotal, wasUnpaid ? 1 : 0);
+      toast(`已批次新增 ${cnt} 筆繳款（共 ${money(addedTotal)} 元）`);
+    }
+    payment(id, activeYear, baseKey);
+    render();
+  };
+  $('deletepay').onclick = () => {
+    if (isClosed) return;
+    const targetList = detailRow ? detailRow.payments : r.payments;
+    let targetIdx = -1;
+    let maxUnpostedMonth = -1;
+    targetList.forEach((p, idx) => {
+      if (!p.ledgerDate && Number(p.month) >= maxUnpostedMonth) {
+        maxUnpostedMonth = Number(p.month);
+        targetIdx = idx;
+      }
+    });
+    if (targetIdx === -1) {
+      window.CTA.alert('目前無可刪除的未列帳繳款紀錄！');
+      return;
+    }
+    const removedMonth = targetList[targetIdx].month;
+    const removedAmt = Number(targetList[targetIdx].amount || 0);
+    targetList.splice(targetIdx, 1);
+    const nowUnpaid = targetList.filter(p => !p.ledgerDate).length === 0;
+    adjustHeqiAmountDirect(activeYear, heqi, unit, -removedAmt, nowUnpaid ? -1 : 0);
+    toast(`已刪除 ${removedMonth} 月未列帳繳款紀錄`);
+    payment(id, activeYear, baseKey);
+    render();
+  };
+  $('history').onclick = () => {
+    const curYear = getCurrentYear();
+    const qs = new URLSearchParams({
+      code: r.member || r.charity || '',
+      member: r.member || '',
+      charity: r.charity || '',
+      name: r.name || '',
+      startYear: curYear,
+      endYear: curYear,
+      auto: '1'
+    });
+    window.open(`historypayment.html?${qs.toString()}`, '_blank');
+  };
 
   const countInput = $('payment-count');
   const clampCount = () => {
@@ -564,7 +709,6 @@ function payment(id, detailYear) {
   setupCustomSelect('trigger-start-month', 'options-start-month', 'payment-start-month', 'text-start-month');
   setupCustomSelect('trigger-amount', 'options-amount', 'payment-amount', 'text-amount');
 
-  // 若無既有繳款資料、切換起始月份時，同步更新次數上限 (12 - 起始月份 + 1)
   const startMonthOptions = $('options-start-month');
   if (startMonthOptions && countInput) {
     startMonthOptions.querySelectorAll('.elegant-option').forEach(opt => {
@@ -588,8 +732,46 @@ const syncXieliWidth = window.CTA.bindSelectAutoWidth('xieli');
 $('search').onclick = () => {
   const heqi = $('heqi');
   const xieli = $('xieli');
-  let hasError = false;
+  const kwRaw = cleanTrim($('quick-search') ? $('quick-search').value : '');
+  if ($('quick-search')) $('quick-search').value = kwRaw;
 
+  heqi.classList.remove('highlight-error');
+  xieli.classList.remove('highlight-error');
+
+  // 若有輸入「快速搜尋」，則直接跨全部合心和氣／互愛協力搜尋，不強制要求下拉分類
+  if (kwRaw) {
+    withButtonLoading('search', () => {
+      dataReady.then(() => {
+        const y = getCurrentYear();
+        const kw = kwRaw.toLowerCase();
+        const matches = [];
+        Object.keys(records).forEach(k => {
+          const [ry, rh, rx, ru] = k.split('|');
+          if (ry !== y) return;
+          (records[k].rows || []).forEach(r => {
+            const hit =
+              String(r.name || '').toLowerCase().includes(kw) ||
+              String(r.member || '').toLowerCase().includes(kw) ||
+              String(r.charity || '').toLowerCase().includes(kw);
+            if (hit) {
+              matches.push({
+                ...r,
+                _setKey: k,
+                unitLabel: `${rh} - ${rx} (${ru})`
+              });
+            }
+          });
+        });
+        activeKey = `GLOBAL|${y}|${kwRaw}`;
+        filtered = matches;
+        currentPage = 1;
+        withTableLoading(render);
+      });
+    });
+    return;
+  }
+
+  let hasError = false;
   if (!heqi.value) { heqi.classList.add('highlight-error'); hasError = true; }
   if (!xieli.value) { xieli.classList.add('highlight-error'); hasError = true; }
   if (hasError) {
@@ -601,6 +783,7 @@ $('search').onclick = () => {
     dataReady.then(() => {
       activeKey = getKey();
       filtered = getSet().rows;
+      currentPage = 1;
       withTableLoading(render);
     });
   });
@@ -608,7 +791,6 @@ $('search').onclick = () => {
 
 $('reset').onclick = () => {
   withButtonLoading('reset', () => {
-    $('year').value = '2026';
     $('heqi').value = '';
     $('xieli').value = '';
     syncHeqiWidth();
@@ -616,6 +798,7 @@ $('reset').onclick = () => {
     $('heqi').classList.remove('highlight-error');
     $('xieli').classList.remove('highlight-error');
     document.querySelector('input[value="隊"]').checked = true;
+    if ($('quick-search')) $('quick-search').value = '';
     $('filter-paid-checkbox').checked = false;
     activeKey = '';
     filtered = [];
@@ -623,9 +806,34 @@ $('reset').onclick = () => {
   });
 };
 
+$('group-sheet').onclick = () => {
+  const heqiEl = $('heqi');
+  const heqiOptionsList = Array.from(heqiEl.options)
+    .map(opt => opt.value.trim())
+    .filter(Boolean);
+
+  dataReady.then(() => {
+    const year = getCurrentYear();
+    const selectedHeqi = heqiEl.value || heqiOptionsList[0] || '三民和氣二';
+    const unitVal = getUnit() || '隊';
+
+    try {
+      sessionStorage.setItem('cta_group_collection_sheet', JSON.stringify({
+        year,
+        heqi: selectedHeqi,
+        heqiOptions: heqiOptionsList,
+        unit: unitVal
+      }));
+    } catch (_) {}
+
+    const url = `group_collection_sheet.html?year=${encodeURIComponent(year)}&heqi=${encodeURIComponent(selectedHeqi)}&unit=${encodeURIComponent(unitVal)}`;
+    window.open(url, '_blank');
+  });
+};
+
 $('total').onclick = () => {
   const heqi = $('heqi');
-  const year = $('year').value;
+  const year = getCurrentYear();
   if (!heqi.value) {
     heqi.classList.add('highlight-error');
     heqi.focus();
@@ -679,8 +887,36 @@ $('total').onclick = () => {
         </div>
       `;
 
-      modal('和氣總金額', content, '<button class="btn" id="total-close">關閉</button>');
+      const heqiTotal = summary['隊'].total + summary['組'].total;
+      const heqiState = getTableState(year, heqiValue);
+      const canSubmitInTotal = (heqiState === '草稿中' || heqiState === '待修正') && heqiTotal > 0;
+      const totalFootHtml = canSubmitInTotal
+        ? '<button class="btn" id="total-close">關閉</button><button class="btn primary" id="total-submit">送審</button>'
+        : '<button class="btn" id="total-close">關閉</button>';
+
+      modal('和氣總金額', content, totalFootHtml);
       $('total-close').onclick = hideModal;
+
+      if ($('total-submit')) {
+        $('total-submit').onclick = () => {
+          const targetSets = getHeqiSets(year, heqiValue);
+          window.CTA.confirm(
+            `您確定送審「${escapeHtml(heqiValue)}」嗎？<br>送審後，表單將送往「待審核」。`,
+            { title: '確認送審', okClass: 'btn primary', okText: '確認送審' },
+            () => {
+              targetSets.forEach(s => { s.submitted = true; s.rejected = false; s.draft = false; });
+              setHeqiStatusDirect(year, heqiValue, '待審核');
+              hideModal();
+              toast(`已送審「${heqiValue}」`);
+              if (activeKey && !isGlobalSearch() && $('heqi').value === heqiValue) {
+                withTableLoading(render);
+              } else if (activeKey) {
+                render();
+              }
+            }
+          );
+        };
+      }
 
       document.querySelectorAll('.sub-link').forEach(link => {
         link.onclick = e => {
@@ -713,17 +949,38 @@ window.CTA.bindFormLeaveGuard({
 });
 
 $('submit').onclick = () => {
-  if (!activeKey || getTableState() !== '待修正') return;
-  const y = $('year').value;
+  const y = getCurrentYear();
   const h = $('heqi').value;
-  const heqiSets = getHeqiSets(y, h);
+  if (!h) {
+    $('heqi').classList.add('highlight-error');
+    $('heqi').focus();
+    return;
+  }
+  const master = getHeqiMaster(y, h);
+  if (master.status === '待審核') {
+    window.CTA.alert(`「${h}」目前已送審（待審核），無需重複送審！`);
+    return;
+  }
+  if (master.status === '已列帳') {
+    window.CTA.alert(`「${h}」已完成列帳！`);
+    return;
+  }
+  if (master.totalAmount <= 0) {
+    window.CTA.alert(`「${h}」目前無任何繳款金額（總額為 0），無法送審！`);
+    return;
+  }
 
+  const heqiSets = getHeqiSets(y, h);
   window.CTA.confirm(
     `您確定送審「${h}」嗎？<br>送審後，表單將送往「待審核」。`,
     { title: '確認送審', okClass: 'btn primary', okText: '確認送審' },
     () => {
-      heqiSets.forEach(s => { s.submitted = true; });
-      withTableLoading(render);
+      heqiSets.forEach(s => { s.submitted = true; s.rejected = false; s.draft = false; });
+      setHeqiStatusDirect(y, h, '待審核');
+      toast(`已送審「${h}」`);
+      if (activeKey && !isGlobalSearch()) {
+        withTableLoading(render);
+      }
     }
   );
 };
@@ -731,8 +988,13 @@ $('submit').onclick = () => {
 // 查詢條件異動監聽（統一不重複）
 $('heqi').addEventListener('change', e => {
   e.target.classList.remove('highlight-error');
+  const hVal = e.target.value;
+  const hState = hVal ? getTableState(getCurrentYear(), hVal) : '';
+  const canShowSubmit = Boolean(hVal) && hState !== '待審核' && hState !== '已列帳';
+  $('submit').disabled = !canShowSubmit;
+  $('submit').classList.toggle('hidden', !canShowSubmit);
   const xieli = $('xieli');
-  if (!xieli.value) {
+  if (!xieli.value && !cleanTrim($('quick-search') ? $('quick-search').value : '')) {
     xieli.classList.add('highlight-error');
     xieli.focus();
   }
@@ -742,13 +1004,17 @@ $('xieli').addEventListener('change', e => {
   e.target.classList.remove('highlight-error');
 });
 
-// $('year').addEventListener('change', ...); // 移除自動清空邏輯
+if ($('quick-search')) {
+  $('quick-search').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('search').click();
+    }
+  });
+}
 
 document.querySelectorAll('input[name="unit"]').forEach(radio => {
-  radio.onchange = () => {
-    // 移除自動清空與渲染，僅保留狀態變更。
-    // 使用者需點擊「搜尋」按鈕才會撈取資料
-  };
+  radio.onchange = () => {};
 });
 
 // 分頁與篩選監聽
@@ -788,11 +1054,100 @@ $('close').onclick = () => {
     hideModal();
   }
 };
-// 取消點擊灰色背景關閉彈窗： $('overlay').addEventListener('click', e => { if (e.target === $('overlay')) hideModal(); });
 
 document.addEventListener('click', () => {
   document.querySelectorAll('.elegant-select-options').forEach(el => el.classList.add('hidden'));
 });
+
+// ==========================================
+// 八、接收從「查詢收入明細」前往繳款之自動定位與開啟詳細彈窗
+// ==========================================
+(function initFromInquireGotoPay() {
+  const params = new URLSearchParams(window.location.search);
+  let payload = null;
+  try {
+    const raw = sessionStorage.getItem('cta_goto_edit_income_detail');
+    if (raw) {
+      payload = JSON.parse(raw);
+      sessionStorage.removeItem('cta_goto_edit_income_detail');
+    }
+  } catch (_) {}
+
+  if (!payload && params.get('openDetail') === '1') {
+    payload = {
+      year: params.get('year') || '2026',
+      heqi: params.get('heqi') || '',
+      xieli: params.get('xieli') || '',
+      unit: params.get('unit') || '隊',
+      member: params.get('member') || '',
+      charity: params.get('charity') || '',
+      name: params.get('name') || ''
+    };
+  }
+
+  if (!payload || !payload.heqi || !payload.xieli) return;
+
+  dataReady.then(() => {
+    const y = String(payload.year || '2026');
+    const h = String(payload.heqi || '').trim();
+    const x = String(payload.xieli || '').trim();
+    const u = (payload.unit === '組') ? '組' : '隊';
+
+    const ensureOption = (sel, val) => {
+      if (!val) return;
+      if (![...sel.options].some(o => o.value === val)) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        sel.appendChild(opt);
+      }
+      sel.value = val;
+    };
+
+    ensureOption($('heqi'), h);
+    ensureOption($('xieli'), x);
+    syncHeqiWidth();
+    syncXieliWidth();
+    $('heqi').classList.remove('highlight-error');
+    $('xieli').classList.remove('highlight-error');
+
+    const unitRadio = document.querySelector(`input[name="unit"][value="${u}"]`);
+    if (unitRadio) unitRadio.checked = true;
+
+    const targetKey = [y, h, x, u].join('|');
+    const set = getSet(targetKey);
+
+    const findMatch = (rows) => rows.find(row =>
+      (payload.member && row.member === payload.member && row.name === payload.name) ||
+      (payload.charity && row.charity === payload.charity && row.name === payload.name) ||
+      (payload.member && row.member === payload.member) ||
+      (payload.charity && row.charity === payload.charity) ||
+      (payload.name && row.name === payload.name)
+    );
+
+    let matchedRow = findMatch(set.rows);
+    if (!matchedRow && payload.memberRecord) {
+      const nextId = set.rows.reduce((mx, r) => Math.max(mx, Number(r.id) || 0), 0) + 1;
+      matchedRow = {
+        id: nextId,
+        year: y,
+        paid: Array.isArray(payload.memberRecord.payments) ? payload.memberRecord.payments.length : 0,
+        ...payload.memberRecord
+      };
+      set.rows.push(matchedRow);
+      set.rows = sortMembersByUnit(set.rows, u);
+    }
+
+    activeKey = targetKey;
+    filtered = set.rows;
+    currentPage = 1;
+    render();
+
+    if (matchedRow) {
+      payment(matchedRow.id, y, targetKey);
+    }
+  });
+})();
 
 render();
 })();

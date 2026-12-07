@@ -393,7 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
         $(startId).classList.add('highlight-error');
         $(endId).classList.add('highlight-error');
         $(startId).focus();
-        openAlertModal('起始日不可大於結束日！');
+        openAlertModal('起始日需早於或等於結束日，請重新選擇。');
         return;
       }
 
@@ -451,7 +451,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const thead = $('vendor-in-thead');
     if (!thead) return;
     thead.innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序號</th>
+      <th class="center" style="width: 68px;">序</th>
       ${buildSortableTh('入庫日期', 'date', vendorSortState)}
       ${buildSortableTh('入庫倉庫', 'warehouse', vendorSortState)}
       ${buildSortableTh('物品', 'goodsItem', vendorSortState)}
@@ -581,7 +581,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const thead = $('sign-in-thead');
     if (!thead) return;
     thead.innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序號</th>
+      <th class="center" style="width: 68px;">序</th>
       ${buildSortableTh('出庫日期', 'date', signInSortState)}
       ${buildSortableTh('出庫倉庫', 'outWarehouse', signInSortState)}
       ${buildSortableTh('物品', 'goodsItem', signInSortState)}
@@ -688,7 +688,7 @@ document.addEventListener("DOMContentLoaded", () => {
         $('signin-query-start-date').classList.add('highlight-error');
         $('signin-query-end-date').classList.add('highlight-error');
         $('signin-query-start-date').focus();
-        openAlertModal('起始日不可大於結束日！');
+        openAlertModal('起始日需早於或等於結束日，請重新選擇。');
         return;
       }
 
@@ -905,7 +905,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 updatedAtMs: outRegMovNow.ms
               });
               if (isToAreaWarehouse) {
-                // 出庫至下轄作業區倉庫（如：北 → 台北）：反映在下方「作業區庫存明細」，不混入上方中繼區倉庫明細
+                // 出庫至下轄作業區倉庫（如：北 → 台北）：反映在下方「作業區庫存明細」，不混入上方管理作業區倉庫明細
                 if (!Array.isArray(regItemBook.areaStocks)) regItemBook.areaStocks = [];
                 let areaRow = regItemBook.areaStocks.find(a => a.warehouse === rec.inWarehouse);
                 if (!areaRow) {
@@ -1136,7 +1136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const thead = $('transfer-out-thead');
     if (!thead) return;
     thead.innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序號</th>
+      <th class="center" style="width: 68px;">序</th>
       ${buildSortableTh('出庫日期', 'date', transferSortState)}
       ${buildSortableTh('出庫倉庫', 'outWarehouse', transferSortState)}
       ${buildSortableTh('入庫倉庫', 'inWarehouse', transferSortState)}
@@ -1309,7 +1309,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!thead) return;
     const canEditDiff = currentRole === 'hq';
     thead.innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序號</th>
+      <th class="center" style="width: 68px;">序</th>
       ${buildSortableTh('盤差日期', 'date', diffSortState)}
       ${buildSortableTh('倉庫', 'warehouse', diffSortState)}
       ${buildSortableTh('物品', 'goodsItem', diffSortState)}
@@ -1796,7 +1796,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (outWh === inWh) {
       inSel.classList.add('highlight-error');
-      openAlertModal('「入庫倉庫」不可與「出庫倉庫」相同！', () => inSel.focus());
+      openAlertModal('「入庫倉庫」與「出庫倉庫」需為不同倉庫，請重新選擇。', () => inSel.focus());
       return null;
     }
 
@@ -2537,7 +2537,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const syncQueryTableHeaders = () => {
     const showTransferCol = currentRole !== 'hq';
     $('stock-detail-thead').innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序號</th>
+      <th class="center" style="width: 68px;">序</th>
       ${buildSortableTh('日期', 'date', stockSortState)}
       ${buildSortableTh('倉庫', 'warehouse', stockSortState)}
       ${buildSortableTh('入庫數量', 'inQty', stockSortState, 'num-col')}
@@ -2552,7 +2552,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : buildSortableTh('倉庫', 'warehouse', regionalSortState);
 
     $('regional-detail-thead').innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序號</th>
+      <th class="center" style="width: 68px;">序</th>
       ${regionWarehouseTh}
       ${buildSortableTh('入庫數量', 'inQty', regionalSortState, 'num-col')}
       ${buildSortableTh('領用量', 'receiveQty', regionalSortState, 'num-col')}
@@ -2739,7 +2739,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('filter-start-date').classList.add('highlight-error');
       $('filter-end-date').classList.add('highlight-error');
       $('filter-start-date').focus();
-      openAlertModal('起始日不可大於結束日！');
+      openAlertModal('起始日需早於或等於結束日，請重新選擇。');
       return;
     }
 
@@ -2762,7 +2762,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       $('panel-regional-detail').classList.toggle('hidden', currentRole === 'area');
       if (currentRole === 'hq') {
-        $('accordion-region-title').textContent = '中繼倉庫庫存明細';
+        $('accordion-region-title').textContent = '管理作業區倉庫庫存明細';
       } else if (currentRole === 'region') {
         $('accordion-region-title').textContent = '作業區庫存明細';
       }
@@ -2851,7 +2851,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       if (currentRole === 'hq') {
-        // 固定顯示「北、中、南、東」四個中繼倉庫明細，並依查詢日期區間（startVal ~ endVal）動態彙整期間異動與截至結束日的結存量
+        // 固定顯示「北、中、南、東」四個管理作業區倉庫明細，並依查詢日期區間（startVal ~ endVal）動態彙整期間異動與截至結束日的結存量
         const regList = (regionalWarehouses.length > 0 ? regionalWarehouses : ['北', '中', '南', '東']);
         const mergedRegions = regList.map(rgName => {
           const baseRow = {
@@ -2865,7 +2865,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const regBook = regionalInventoryDatasets[rgName] && regionalInventoryDatasets[rgName][itemVal];
           const childAreas = areaWarehouses.filter(a => areaWarehouseRegions[a] === rgName);
 
-          // 期間領用量（receiveQty）：統計查詢區間內（startVal ~ endVal）該中繼區下轄所有作業區的實際領取數量
+          // 期間領用量（receiveQty）：統計查詢區間內（startVal ~ endVal）該管理作業區下轄所有作業區的實際領取數量
           const periodAreaReceived = childAreas.reduce((sum, areaName) => {
             const aBook = areaInventoryDatasets[areaName] && areaInventoryDatasets[areaName][itemVal];
             if (aBook && Array.isArray(aBook.movements)) {
@@ -2966,7 +2966,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rawQueriedRegional = [];
       }
 
-      // 查詢期間總庫存量 = 前期庫存量 + 當前倉庫存量 + 下轄倉庫明細合計（本會含中繼合計、中繼含作業區合計、作業區則無下轄）
+      // 查詢期間總庫存量 = 前期庫存量 + 當前倉庫存量 + 下轄倉庫明細合計（本會含管理作業區合計、管理作業區含作業區合計、作業區則無下轄）
       const grandTotalStock = Math.max(0, openingStock + currentWarehouseStock + subTableTotal);
 
       $('kpi-safety-stock').textContent = money(safetyStock);
@@ -3022,7 +3022,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const ROLE_OPTIONS = [
     { key: 'hq', label: '本會倉庫' },
-    { key: 'region', label: '中繼倉庫 (北、中、南、東)' },
+    { key: 'region', label: '管理作業區倉庫 (北、中、南、東)' },
     { key: 'area', label: '作業區倉庫' }
   ];
 
@@ -3148,602 +3148,12 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       regPanel.classList.remove('hidden');
       if (regTitle) {
-        regTitle.textContent = currentRole === 'region' ? '作業區庫存明細' : '中繼倉庫庫存明細';
+        regTitle.textContent = currentRole === 'region' ? '作業區庫存明細' : '管理作業區倉庫庫存明細';
       }
     }
 
     if (typeof diffFilter !== 'undefined') diffFilter.reset();
   };
-
-  $('btn-clear-all-inventory').addEventListener('click', () => {
-    openConfirmModal(
-      '確定要清空所有庫存與單據紀錄嗎？<br>清空後所有倉庫存量與入庫、出庫、簽收、盤差紀錄皆會歸零。',
-      { title: '清空庫存確認', okClass: 'btn btn-danger-solid', okText: '確定清空' },
-      () => {
-        inventoryDatasets = {};
-        regionalInventoryDatasets = {};
-        areaInventoryDatasets = {};
-        vendorInRecords = [];
-        signInRecords = [];
-        transferOutRecords = [];
-        diffRecords = [];
-
-        nextVendorRecordId = 1;
-        nextSignInRecordId = 1;
-        nextTransferRecordId = 1;
-        nextDiffRecordId = 1;
-        nextMovementId = 1;
-
-        if (editingVendorRecordId != null) exitVendorEditMode();
-        if (editingTransferRecordId != null) exitTransferEditMode();
-        if (editingDiffRecordId != null) exitDiffEditMode();
-
-    
-        if (vendorFilter) vendorFilter.reset();
-        if (signinFilter) signinFilter.reset();
-        if (transferFilter) transferFilter.reset();
-        if (typeof diffFilter !== 'undefined') diffFilter.reset();
-
-        const queryResetBtn = $('btn-reset');
-        if (queryResetBtn) queryResetBtn.click();
-
-            renderVendorInTable();
-        renderSignInTable();
-        renderTransferOutTable();
-        renderDiffTable();
-        updateTransferCurrentStockDisplay();
-
-        clearGoodsStateLocalStorage();
-        syncGoodsApi(GOODS_API_CONFIG.endpoints.clearAll, 'POST', { action: 'clearAll' });
-        toast('已清空所有庫存與單據紀錄，並清除 localStorage。');
-      }
-    );
-  });
-
-  // ==================== 觀看範例：預設倉庫庫存總表（嚴格勾稽計算，含多日歷史明細與作業區期初） ====================
-  const buildDefaultSampleDataset = () => {
-    const shiftDaysHyphen = (offsetDays) => {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    };
-    const day0 = shiftDaysHyphen(0);   // 今天（例如 2026-11-27）
-    const day1 = shiftDaysHyphen(-1);  // 昨天（例如 2026-11-26）
-    const day2 = shiftDaysHyphen(-2);  // 前天（例如 2026-11-25）
-    const day3 = shiftDaysHyphen(-3);  // 3天前（例如 2026-11-24）
-    const todayHyphen = day0;
-    const sampleTs = `${todayHyphen} 09:00:00.000`;
-    const sampleMs = Date.now();
-
-    // 多日流水帳規劃（每一天、每一倉、每一筆單據皆嚴格勾稽）：
-    // 【飛天】
-    //   1. 本會倉庫：
-    //      - 花蓮本會：期初 80
-    //        * day3 (3天前)：廠商入庫 +30
-    //        * day2 (前天)：出庫至北 -10、出庫至南 -10
-    //        * day1 (昨天)：廠商入庫 +20、盤差 -1（包裝不完整有瑕疵）
-    //        * day0 (今天)：出庫至北 -15、出庫至南 -15
-    //        => 截至 day2 結存：80 + 30 - 20 = 90；截至 day1 結存：90 + 20 - 1 = 109；截至 day0 結存：109 - 30 = 79
-    //      - 內湖倉儲：期初 60
-    //        * day2 (前天)：廠商入庫 +35
-    //        * day1 (昨天)：出庫至中 -15
-    //        * day0 (今天)：出庫至東(待簽收, 未扣帳) -10
-    //        => 截至 day0 帳面結存：60 + 35 - 15 = 80（另有待簽收 10）
-    //   2. 中繼倉庫（北、中、南、東）：
-    //      - 北中繼：期初 90
-    //        * day2：花蓮本會入庫 +10、出庫至台北 -8
-    //        * day1：調貨至中 -6
-    //        * day0：花蓮本會入庫 +15、出庫至台北 -10
-    //        => 北中繼自身結存：day2 = 92，day1 = 86，day0 = 91
-    //      - 中中繼：期初 80
-    //        * day1：內湖倉儲入庫 +15、北調入 +6、出庫至台中 -10
-    //        * day0：出庫至台中 -8
-    //        => 中中繼自身結存：day2 = 80，day1 = 91，day0 = 83
-    //      - 南中繼：期初 85
-    //        * day2：花蓮本會入庫 +10、出庫至台南 -12
-    //        * day1：出庫至高雄 -8
-    //        * day0：花蓮本會入庫 +15、出庫至台南 -10
-    //        => 南中繼自身結存：day2 = 83，day1 = 75，day0 = 80
-    //      - 東中繼：期初 50
-    //        * day1：盤差 +2（到貨點收誤差）
-    //        * day0：內湖出庫 10 件待簽收（尚未入帳）
-    //        => 東中繼自身結存：day2 = 50，day1 = 52，day0 = 52
-    //   3. 作業區倉庫（皆設定期初庫存，並分佈在 day2 / day1 / day0）：
-    //      - 台北（北）：期初 20；day2 北撥入 +8、聯誼領取 -2；day0 北撥入 +10、聯誼領取 -3 => day2=26, day1=26, day0=33
-    //      - 台中（中）：期初 18；day1 中撥入 +10、聯誼領取 -2；day0 中撥入 +8、聯誼領取 -2 => day2=18, day1=26, day0=32
-    //      - 台南（南）：期初 25；day2 南撥入 +12、聯誼領取 -3；day0 南撥入 +10、聯誼領取 -4 => day2=34, day1=34, day0=40
-    //      - 高雄（南）：期初 15；day1 南撥入 +8、聯誼領取 -2 => day2=15, day1=21, day0=21
-    //      - (大林)嘉義（南）：期初 10 => 維持 10（南區下轄作業區合計：day2=59, day1=65, day0=71）
-
-    const sampleVendorIn = [
-      { id: 1, movementId: 101, date: day3, warehouse: '花蓮本會', goodsItem: '飛天', inQty: 30, operator: window.CTA.getOperatorName(), createdAtStr: `${day3} 09:00:00.000`, createdAtMs: sampleMs - 259200000, updatedAtStr: `${day3} 09:00:00.000`, updatedAtMs: sampleMs - 259200000 },
-      { id: 2, movementId: 102, date: day2, warehouse: '內湖倉儲', goodsItem: '飛天', inQty: 35, operator: window.CTA.getOperatorName(), createdAtStr: `${day2} 09:30:00.000`, createdAtMs: sampleMs - 172800000, updatedAtStr: `${day2} 09:30:00.000`, updatedAtMs: sampleMs - 172800000 },
-      { id: 3, movementId: 103, date: day1, warehouse: '花蓮本會', goodsItem: '飛天', inQty: 20, operator: window.CTA.getOperatorName(), createdAtStr: `${day1} 10:00:00.000`, createdAtMs: sampleMs - 86400000, updatedAtStr: `${day1} 10:00:00.000`, updatedAtMs: sampleMs - 86400000 },
-      { id: 4, movementId: 104, date: day1, warehouse: '三重國際倉儲', goodsItem: '生育禮盒', inQty: 25, operator: window.CTA.getOperatorName(), createdAtStr: `${day1} 11:00:00.000`, createdAtMs: sampleMs - 82800000, updatedAtStr: `${day1} 11:00:00.000`, updatedAtMs: sampleMs - 82800000 },
-      { id: 5, movementId: 105, date: day0, warehouse: '台中清水', goodsItem: '賀匾', inQty: 20, operator: window.CTA.getOperatorName(), createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 6, movementId: 106, date: day0, warehouse: '花蓮本會', goodsItem: '法船', inQty: 15, operator: window.CTA.getOperatorName(), createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-    ];
-
-    const sampleTransfers = [
-      { id: 1, signInId: 1, date: day2, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '北', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 10:00:00.000`, createdAtMs: sampleMs - 170000000, updatedAtStr: `${day2} 10:00:00.000`, updatedAtMs: sampleMs - 170000000 },
-      { id: 2, signInId: 2, date: day2, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '南', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 10:15:00.000`, createdAtMs: sampleMs - 169000000, updatedAtStr: `${day2} 10:15:00.000`, updatedAtMs: sampleMs - 169000000 },
-      { id: 3, signInId: 3, date: day2, mode: '出庫', outWarehouse: '北', inWarehouse: '台北', goodsItem: '飛天', outQty: 8, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 14:00:00.000`, createdAtMs: sampleMs - 155000000, updatedAtStr: `${day2} 14:00:00.000`, updatedAtMs: sampleMs - 155000000 },
-      { id: 4, signInId: 4, date: day2, mode: '出庫', outWarehouse: '南', inWarehouse: '台南', goodsItem: '飛天', outQty: 12, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day2} 14:30:00.000`, createdAtMs: sampleMs - 153000000, updatedAtStr: `${day2} 14:30:00.000`, updatedAtMs: sampleMs - 153000000 },
-      { id: 5, signInId: 5, date: day1, mode: '出庫', outWarehouse: '內湖倉儲', inWarehouse: '中', goodsItem: '飛天', outQty: 15, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 09:30:00.000`, createdAtMs: sampleMs - 85000000, updatedAtStr: `${day1} 09:30:00.000`, updatedAtMs: sampleMs - 85000000 },
-      { id: 6, signInId: 6, date: day1, mode: '調貨', outWarehouse: '北', inWarehouse: '中', goodsItem: '飛天', outQty: 6, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 11:20:00.000`, createdAtMs: sampleMs - 79000000, updatedAtStr: `${day1} 11:20:00.000`, updatedAtMs: sampleMs - 79000000 },
-      { id: 7, signInId: 7, date: day1, mode: '出庫', outWarehouse: '中', inWarehouse: '台中', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 15:00:00.000`, createdAtMs: sampleMs - 65000000, updatedAtStr: `${day1} 15:00:00.000`, updatedAtMs: sampleMs - 65000000 },
-      { id: 8, signInId: 8, date: day1, mode: '出庫', outWarehouse: '南', inWarehouse: '高雄', goodsItem: '飛天', outQty: 8, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 15:30:00.000`, createdAtMs: sampleMs - 63000000, updatedAtStr: `${day1} 15:30:00.000`, updatedAtMs: sampleMs - 63000000 },
-      { id: 9, signInId: 9, date: day0, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '北', goodsItem: '飛天', outQty: 15, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 10, signInId: 10, date: day0, mode: '出庫', outWarehouse: '花蓮本會', inWarehouse: '南', goodsItem: '飛天', outQty: 15, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 11, signInId: 11, date: day0, mode: '出庫', outWarehouse: '北', inWarehouse: '台北', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 12, signInId: 12, date: day0, mode: '出庫', outWarehouse: '中', inWarehouse: '台中', goodsItem: '飛天', outQty: 8, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 13, signInId: 13, date: day0, mode: '出庫', outWarehouse: '南', inWarehouse: '台南', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 14, signInId: 14, date: day0, mode: '出庫', outWarehouse: '內湖倉儲', inWarehouse: '東', goodsItem: '飛天', outQty: 10, operator: window.CTA.getOperatorName(), signed: false, returned: false, status: '待簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 15, signInId: 15, date: day1, mode: '出庫', outWarehouse: '三重國際倉儲', inWarehouse: '北', goodsItem: '生育禮盒', outQty: 12, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: `${day1} 14:00:00.000`, createdAtMs: sampleMs - 68000000, updatedAtStr: `${day1} 14:00:00.000`, updatedAtMs: sampleMs - 68000000 },
-      { id: 16, signInId: 16, date: day0, mode: '出庫', outWarehouse: '北', inWarehouse: '大安', goodsItem: '生育禮盒', outQty: 8, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-      { id: 17, signInId: 17, date: day0, mode: '出庫', outWarehouse: '台中清水', inWarehouse: '中', goodsItem: '賀匾', outQty: 10, operator: window.CTA.getOperatorName(), signed: true, returned: false, status: '已簽收', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-    ];
-
-    const sampleSignIns = sampleTransfers.map(t => ({
-      id: t.signInId,
-      transferId: t.id,
-      date: t.date,
-      outWarehouse: t.outWarehouse,
-      goodsItem: t.goodsItem,
-      outQty: t.outQty,
-      operator: t.operator,
-      inWarehouse: t.inWarehouse,
-      signed: t.signed,
-      returned: false,
-      status: t.status,
-      createdAtStr: t.createdAtStr,
-      createdAtMs: t.createdAtMs,
-      updatedAtStr: t.updatedAtStr,
-      updatedAtMs: t.updatedAtMs
-    }));
-
-    const sampleDiffs = [
-      { id: 1, movementId: 201, date: day1, warehouse: '花蓮本會', goodsItem: '飛天', diffQty: -1, diffReason: '包裝不完整有瑕疵', operator: window.CTA.getOperatorName(), createdAtStr: `${day1} 16:00:00.000`, createdAtMs: sampleMs - 60000000, updatedAtStr: `${day1} 16:00:00.000`, updatedAtMs: sampleMs - 60000000 },
-      { id: 2, movementId: 202, date: day1, warehouse: '東', goodsItem: '飛天', diffQty: 2, diffReason: '到貨點收誤差', operator: window.CTA.getOperatorName(), createdAtStr: `${day1} 16:10:00.000`, createdAtMs: sampleMs - 59000000, updatedAtStr: `${day1} 16:10:00.000`, updatedAtMs: sampleMs - 59000000 }
-    ];
-
-    const sampleInv = {
-      '花蓮本會': {
-        '飛天': {
-          safetyStock: 5,
-          openingStock: 80,
-          movements: [
-            { id: 101, date: day3, warehouse: '廠商', inQty: 30, outQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day3} 09:00:00.000`, createdAtMs: sampleMs - 259200000, updatedAtStr: `${day3} 09:00:00.000`, updatedAtMs: sampleMs - 259200000 },
-            { id: 111, date: day2, warehouse: '北', inQty: 0, outQty: 10, diffQty: 0, diffReason: '', createdAtStr: `${day2} 10:00:00.000`, createdAtMs: sampleMs - 170000000, updatedAtStr: `${day2} 10:00:00.000`, updatedAtMs: sampleMs - 170000000 },
-            { id: 112, date: day2, warehouse: '南', inQty: 0, outQty: 10, diffQty: 0, diffReason: '', createdAtStr: `${day2} 10:15:00.000`, createdAtMs: sampleMs - 169000000, updatedAtStr: `${day2} 10:15:00.000`, updatedAtMs: sampleMs - 169000000 },
-            { id: 103, date: day1, warehouse: '廠商', inQty: 20, outQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 10:00:00.000`, createdAtMs: sampleMs - 86400000, updatedAtStr: `${day1} 10:00:00.000`, updatedAtMs: sampleMs - 86400000 },
-            { id: 201, date: day1, warehouse: '花蓮本會', inQty: 0, outQty: 0, diffQty: -1, diffReason: '包裝不完整有瑕疵', createdAtStr: `${day1} 16:00:00.000`, createdAtMs: sampleMs - 60000000, updatedAtStr: `${day1} 16:00:00.000`, updatedAtMs: sampleMs - 60000000 },
-            { id: 113, date: day0, warehouse: '北', inQty: 0, outQty: 15, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-            { id: 114, date: day0, warehouse: '南', inQty: 0, outQty: 15, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ],
-          regionalStocks: []
-        },
-        '法船': {
-          safetyStock: 3,
-          openingStock: 50,
-          movements: [
-            { id: 106, date: day0, warehouse: '廠商', inQty: 15, outQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ],
-          regionalStocks: []
-        }
-      },
-      '內湖倉儲': {
-        '飛天': {
-          safetyStock: 5,
-          openingStock: 60,
-          movements: [
-            { id: 102, date: day2, warehouse: '廠商', inQty: 35, outQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 09:30:00.000`, createdAtMs: sampleMs - 172800000, updatedAtStr: `${day2} 09:30:00.000`, updatedAtMs: sampleMs - 172800000 },
-            { id: 115, date: day1, warehouse: '中', inQty: 0, outQty: 15, diffQty: 0, diffReason: '', createdAtStr: `${day1} 09:30:00.000`, createdAtMs: sampleMs - 85000000, updatedAtStr: `${day1} 09:30:00.000`, updatedAtMs: sampleMs - 85000000 }
-          ],
-          regionalStocks: []
-        }
-      },
-      '三重國際倉儲': {
-        '生育禮盒': {
-          safetyStock: 4,
-          openingStock: 60,
-          movements: [
-            { id: 104, date: day1, warehouse: '廠商', inQty: 25, outQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 11:00:00.000`, createdAtMs: sampleMs - 82800000, updatedAtStr: `${day1} 11:00:00.000`, updatedAtMs: sampleMs - 82800000 },
-            { id: 116, date: day1, warehouse: '北', inQty: 0, outQty: 12, diffQty: 0, diffReason: '', createdAtStr: `${day1} 14:00:00.000`, createdAtMs: sampleMs - 68000000, updatedAtStr: `${day1} 14:00:00.000`, updatedAtMs: sampleMs - 68000000 }
-          ],
-          regionalStocks: []
-        }
-      },
-      '台中清水': {
-        '賀匾': {
-          safetyStock: 4,
-          openingStock: 55,
-          movements: [
-            { id: 105, date: day0, warehouse: '廠商', inQty: 20, outQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-            { id: 117, date: day0, warehouse: '中', inQty: 0, outQty: 10, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ],
-          regionalStocks: []
-        }
-      }
-    };
-
-    const sampleRegionalInv = {
-      '北': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 90,
-          movements: [
-            { id: 121, date: day2, warehouse: '花蓮本會', inQty: 10, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 10:00:00.000`, createdAtMs: sampleMs - 170000000, updatedAtStr: `${day2} 10:00:00.000`, updatedAtMs: sampleMs - 170000000 },
-            { id: 122, date: day2, warehouse: '台北', inQty: 0, outQty: 8, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 14:00:00.000`, createdAtMs: sampleMs - 155000000, updatedAtStr: `${day2} 14:00:00.000`, updatedAtMs: sampleMs - 155000000 },
-            { id: 123, date: day1, warehouse: '中', inQty: 0, outQty: 0, transferQty: -6, diffQty: 0, diffReason: '', createdAtStr: `${day1} 11:20:00.000`, createdAtMs: sampleMs - 79000000, updatedAtStr: `${day1} 11:20:00.000`, updatedAtMs: sampleMs - 79000000 },
-            { id: 124, date: day0, warehouse: '花蓮本會', inQty: 15, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-            { id: 125, date: day0, warehouse: '台北', inQty: 0, outQty: 10, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ],
-          areaStocks: []
-        },
-        '生育禮盒': {
-          safetyStock: 2,
-          openingStock: 45,
-          movements: [
-            { id: 126, date: day1, warehouse: '三重國際倉儲', inQty: 12, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 14:00:00.000`, createdAtMs: sampleMs - 68000000, updatedAtStr: `${day1} 14:00:00.000`, updatedAtMs: sampleMs - 68000000 },
-            { id: 127, date: day0, warehouse: '大安', inQty: 0, outQty: 8, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ],
-          areaStocks: []
-        },
-        '賀匾': { safetyStock: 2, openingStock: 35, movements: [], areaStocks: [] },
-        '法船': { safetyStock: 1, openingStock: 30, movements: [], areaStocks: [] }
-      },
-      '中': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 80,
-          movements: [
-            { id: 128, date: day1, warehouse: '內湖倉儲', inQty: 15, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 09:30:00.000`, createdAtMs: sampleMs - 85000000, updatedAtStr: `${day1} 09:30:00.000`, updatedAtMs: sampleMs - 85000000 },
-            { id: 129, date: day1, warehouse: '北', inQty: 0, outQty: 0, transferQty: 6, diffQty: 0, diffReason: '', createdAtStr: `${day1} 11:20:00.000`, createdAtMs: sampleMs - 79000000, updatedAtStr: `${day1} 11:20:00.000`, updatedAtMs: sampleMs - 79000000 },
-            { id: 130, date: day1, warehouse: '台中', inQty: 0, outQty: 10, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 15:00:00.000`, createdAtMs: sampleMs - 65000000, updatedAtStr: `${day1} 15:00:00.000`, updatedAtMs: sampleMs - 65000000 },
-            { id: 131, date: day0, warehouse: '台中', inQty: 0, outQty: 8, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ],
-          areaStocks: []
-        },
-        '生育禮盒': { safetyStock: 2, openingStock: 40, movements: [], areaStocks: [] },
-        '賀匾': {
-          safetyStock: 2,
-          openingStock: 40,
-          movements: [
-            { id: 132, date: day0, warehouse: '台中清水', inQty: 10, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ],
-          areaStocks: []
-        },
-        '法船': { safetyStock: 1, openingStock: 30, movements: [], areaStocks: [] }
-      },
-      '南': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 85,
-          movements: [
-            { id: 133, date: day2, warehouse: '花蓮本會', inQty: 10, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 10:15:00.000`, createdAtMs: sampleMs - 169000000, updatedAtStr: `${day2} 10:15:00.000`, updatedAtMs: sampleMs - 169000000 },
-            { id: 134, date: day2, warehouse: '台南', inQty: 0, outQty: 12, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 14:30:00.000`, createdAtMs: sampleMs - 153000000, updatedAtStr: `${day2} 14:30:00.000`, updatedAtMs: sampleMs - 153000000 },
-            { id: 135, date: day1, warehouse: '高雄', inQty: 0, outQty: 8, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 15:30:00.000`, createdAtMs: sampleMs - 63000000, updatedAtStr: `${day1} 15:30:00.000`, updatedAtMs: sampleMs - 63000000 },
-            { id: 136, date: day0, warehouse: '花蓮本會', inQty: 15, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-            { id: 137, date: day0, warehouse: '台南', inQty: 0, outQty: 10, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ],
-          areaStocks: []
-        },
-        '生育禮盒': { safetyStock: 2, openingStock: 45, movements: [], areaStocks: [] },
-        '賀匾': { safetyStock: 2, openingStock: 35, movements: [], areaStocks: [] },
-        '法船': { safetyStock: 1, openingStock: 30, movements: [], areaStocks: [] }
-      },
-      '東': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 50,
-          movements: [
-            { id: 202, date: day1, warehouse: '東', inQty: 0, outQty: 0, transferQty: 0, diffQty: 2, diffReason: '到貨點收誤差', createdAtStr: `${day1} 16:10:00.000`, createdAtMs: sampleMs - 59000000, updatedAtStr: `${day1} 16:10:00.000`, updatedAtMs: sampleMs - 59000000 }
-          ],
-          areaStocks: []
-        },
-        '生育禮盒': { safetyStock: 1, openingStock: 30, movements: [], areaStocks: [] },
-        '賀匾': { safetyStock: 1, openingStock: 25, movements: [], areaStocks: [] },
-        '法船': { safetyStock: 1, openingStock: 20, movements: [], areaStocks: [] }
-      }
-    };
-
-    const sampleAreaInv = {
-      '台北': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 20,
-          movements: [
-            { id: 141, date: day2, warehouse: '北', inQty: 8, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 14:00:00.000`, createdAtMs: sampleMs - 155000000, updatedAtStr: `${day2} 14:00:00.000`, updatedAtMs: sampleMs - 155000000 },
-            { id: 142, date: day2, warehouse: '聯誼領取', inQty: 0, outQty: 2, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 16:00:00.000`, createdAtMs: sampleMs - 148000000, updatedAtStr: `${day2} 16:00:00.000`, updatedAtMs: sampleMs - 148000000 },
-            { id: 143, date: day0, warehouse: '北', inQty: 10, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-            { id: 144, date: day0, warehouse: '聯誼領取', inQty: 0, outQty: 3, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ]
-        }
-      },
-      '大安': {
-        '生育禮盒': {
-          safetyStock: 2,
-          openingStock: 12,
-          movements: [
-            { id: 145, date: day0, warehouse: '北', inQty: 8, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-            { id: 146, date: day0, warehouse: '聯誼領取', inQty: 0, outQty: 2, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ]
-        }
-      },
-      '台中': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 18,
-          movements: [
-            { id: 147, date: day1, warehouse: '中', inQty: 10, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 15:00:00.000`, createdAtMs: sampleMs - 65000000, updatedAtStr: `${day1} 15:00:00.000`, updatedAtMs: sampleMs - 65000000 },
-            { id: 148, date: day1, warehouse: '聯誼領取', inQty: 0, outQty: 2, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 16:30:00.000`, createdAtMs: sampleMs - 58000000, updatedAtStr: `${day1} 16:30:00.000`, updatedAtMs: sampleMs - 58000000 },
-            { id: 149, date: day0, warehouse: '中', inQty: 8, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-            { id: 150, date: day0, warehouse: '聯誼領取', inQty: 0, outQty: 2, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ]
-        }
-      },
-      '(大林)嘉義': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 10,
-          movements: []
-        }
-      },
-      '台南': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 25,
-          movements: [
-            { id: 151, date: day2, warehouse: '南', inQty: 12, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 14:30:00.000`, createdAtMs: sampleMs - 153000000, updatedAtStr: `${day2} 14:30:00.000`, updatedAtMs: sampleMs - 153000000 },
-            { id: 152, date: day2, warehouse: '聯誼領取', inQty: 0, outQty: 3, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day2} 16:15:00.000`, createdAtMs: sampleMs - 147000000, updatedAtStr: `${day2} 16:15:00.000`, updatedAtMs: sampleMs - 147000000 },
-            { id: 153, date: day0, warehouse: '南', inQty: 10, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs },
-            { id: 154, date: day0, warehouse: '聯誼領取', inQty: 0, outQty: 4, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: sampleTs, createdAtMs: sampleMs, updatedAtStr: sampleTs, updatedAtMs: sampleMs }
-          ]
-        }
-      },
-      '高雄': {
-        '飛天': {
-          safetyStock: 2,
-          openingStock: 15,
-          movements: [
-            { id: 155, date: day1, warehouse: '南', inQty: 8, outQty: 0, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 15:30:00.000`, createdAtMs: sampleMs - 63000000, updatedAtStr: `${day1} 15:30:00.000`, updatedAtMs: sampleMs - 63000000 },
-            { id: 156, date: day1, warehouse: '聯誼領取', inQty: 0, outQty: 2, transferQty: 0, diffQty: 0, diffReason: '', createdAtStr: `${day1} 17:00:00.000`, createdAtMs: sampleMs - 55000000, updatedAtStr: `${day1} 17:00:00.000`, updatedAtMs: sampleMs - 55000000 }
-          ]
-        }
-      }
-    };
-
-    return {
-      todayHyphen,
-      dateRangeText: `${day3} ～ ${day0}`,
-      inventoryDatasets: sampleInv,
-      regionalInventoryDatasets: sampleRegionalInv,
-      areaInventoryDatasets: sampleAreaInv,
-      vendorInRecords: sampleVendorIn,
-      signInRecords: sampleSignIns,
-      transferOutRecords: sampleTransfers,
-      diffRecords: sampleDiffs
-    };
-  };
-
-  const renderSampleInventoryModal = () => {
-    const sample = buildDefaultSampleDataset();
-    const hqList = warehouses.length > 0 ? warehouses : ['花蓮本會', '內湖倉儲', '三重國際倉儲', '台中清水'];
-    const regList = regionalWarehouses.length > 0 ? regionalWarehouses : ['北', '中', '南', '東'];
-    const areaList = ['台北', '大安', '台中', '(大林)嘉義', '台南', '高雄'];
-    const items = goodsItems.length > 0 ? goodsItems : ['飛天', '生育禮盒', '賀匾', '法船'];
-
-    const hqRows = [];
-    hqList.forEach(wh => {
-      items.forEach(it => {
-        const rec = sample.inventoryDatasets[wh] && sample.inventoryDatasets[wh][it];
-        if (!rec) return;
-        const opening = Number(rec.openingStock || 0);
-        const sums = (rec.movements || []).reduce((acc, m) => {
-          acc.inQty += Number(m.inQty || 0);
-          acc.outQty += Number(m.outQty || 0);
-          acc.diffQty += Number(m.diffQty || 0);
-          return acc;
-        }, { inQty: 0, outQty: 0, diffQty: 0 });
-        const pendingOut = sample.transferOutRecords.reduce((s, t) => (!t.signed && t.outWarehouse === wh && t.goodsItem === it ? s + Number(t.outQty || 0) : s), 0);
-        const stockQty = opening + sums.inQty - sums.outQty + sums.diffQty;
-        hqRows.push({ warehouse: wh, item: it, opening, ...sums, pendingOut, stockQty });
-      });
-    });
-
-    const regRows = [];
-    regList.forEach(rg => {
-      items.forEach(it => {
-        const rec = sample.regionalInventoryDatasets[rg] && sample.regionalInventoryDatasets[rg][it];
-        if (!rec) return;
-        const opening = Number(rec.openingStock || 0);
-        const sums = (rec.movements || []).reduce((acc, m) => {
-          acc.inQty += Number(m.inQty || 0);
-          acc.transferQty += Number(m.transferQty || 0);
-          acc.diffQty += Number(m.diffQty || 0);
-          return acc;
-        }, { inQty: 0, transferQty: 0, diffQty: 0 });
-        const outToArea = sample.transferOutRecords.reduce((s, t) => (t.signed && t.outWarehouse === rg && t.goodsItem === it && areaWarehouses.includes(t.inWarehouse) ? s + Number(t.outQty || 0) : s), 0);
-        const stockQty = opening + sums.inQty + sums.transferQty - outToArea + sums.diffQty;
-        regRows.push({ warehouse: rg, item: it, opening, ...sums, outToArea, stockQty });
-      });
-    });
-
-    const areaRows = [];
-    areaList.forEach(ar => {
-      items.forEach(it => {
-        const rec = sample.areaInventoryDatasets[ar] && sample.areaInventoryDatasets[ar][it];
-        if (!rec) return;
-        const opening = Number(rec.openingStock || 0);
-        const sums = (rec.movements || []).reduce((acc, m) => {
-          acc.inQty += Number(m.inQty || 0);
-          acc.receiveQty += Number(m.outQty || 0);
-          return acc;
-        }, { inQty: 0, receiveQty: 0 });
-        const stockQty = opening + sums.inQty - sums.receiveQty;
-        areaRows.push({ region: areaWarehouseRegions[ar] || '', warehouse: ar, item: it, opening, ...sums, stockQty });
-      });
-    });
-
-    const feitianHqTotal = hqRows.filter(r => r.item === '飛天').reduce((s, r) => s + r.stockQty, 0);
-    const feitianRegTotal = regRows.filter(r => r.item === '飛天').reduce((s, r) => s + r.stockQty, 0);
-    const feitianAreaTotal = areaRows.filter(r => r.item === '飛天').reduce((s, r) => s + r.stockQty, 0);
-
-    const bodyEl = $('sample-inventory-modal-body');
-    bodyEl.innerHTML = `
-      <div style="background: #eef5ff; border: 1px solid #c9ddf8; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; color: #14264b; font-size: 14px; line-height: 1.65;">
-        <strong>多日範例帳務說明（涵蓋日期區間：${sample.dateRangeText}）：</strong><br>
-        • 範例資料已包含 <strong>近 4 天</strong>（前 3 天、前 2 天、昨天、今天）的入庫、出庫、調貨、領用與盤差流水帳，且 <strong>作業區倉庫皆設有期初庫存</strong>。<br>
-        • 查詢任意「起始日 ～ 結束日」時，上下兩張明細表的入庫、領用、調貨、盤差皆會依日期區間即時重算，「前期庫存量」與「查詢期間總庫存量」亦同步連動。<br>
-        • 以「<strong>飛天</strong>」截至 ${sample.todayHyphen} 為例：本會現存 <strong>${feitianHqTotal}</strong> ＋ 中繼現存 <strong>${feitianRegTotal}</strong> ＋ 作業區現存 <strong>${feitianAreaTotal}</strong> ＝ 全系統總庫存 <strong>${feitianHqTotal + feitianRegTotal + feitianAreaTotal}</strong> 件。
-      </div>
-
-      <h3 style="margin: 0 0 10px; font-size: 16px; color: #14264b;">一、本會倉庫庫存預設表（截至 ${sample.todayHyphen}）</h3>
-      <div class="table-scroll" style="margin-bottom: 20px; background: #fff;">
-        <table class="detail-table" style="min-width: 780px;">
-          <thead>
-            <tr>
-              <th>倉庫</th>
-              <th>物品</th>
-              <th class="num-col">期初庫存</th>
-              <th class="num-col">廠商入庫</th>
-              <th class="num-col">已簽收出庫</th>
-              <th class="num-col">盤差</th>
-              <th class="num-col">待簽收(未扣帳)</th>
-              <th class="num-col">當前庫存量</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${hqRows.map(r => `
-              <tr>
-                <td>${r.warehouse}</td>
-                <td>${r.item}</td>
-                <td class="num-col">${money(r.opening)}</td>
-                <td class="num-col">${money(r.inQty)}</td>
-                <td class="num-col">${money(r.outQty)}</td>
-                <td class="num-col">${r.diffQty > 0 ? '+' + money(r.diffQty) : money(r.diffQty)}</td>
-                <td class="num-col" style="color: #d97706;">${money(r.pendingOut)}</td>
-                <td class="num-col" style="font-weight: 700; color: #0869ed;">${money(r.stockQty)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-
-      <h3 style="margin: 0 0 10px; font-size: 16px; color: #14264b;">二、中繼倉庫庫存預設表（北、中、南、東，截至 ${sample.todayHyphen}）</h3>
-      <div class="table-scroll" style="margin-bottom: 20px; background: #fff;">
-        <table class="detail-table" style="min-width: 780px;">
-          <thead>
-            <tr>
-              <th>中繼倉庫</th>
-              <th>物品</th>
-              <th class="num-col">期初庫存</th>
-              <th class="num-col">本會入庫</th>
-              <th class="num-col">區間調貨</th>
-              <th class="num-col">撥出作業區</th>
-              <th class="num-col">盤差</th>
-              <th class="num-col">當前庫存量</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${regRows.map(r => `
-              <tr>
-                <td>${r.warehouse}</td>
-                <td>${r.item}</td>
-                <td class="num-col">${money(r.opening)}</td>
-                <td class="num-col">${money(r.inQty)}</td>
-                <td class="num-col">${r.transferQty > 0 ? '+' + money(r.transferQty) : money(r.transferQty)}</td>
-                <td class="num-col">${money(r.outToArea)}</td>
-                <td class="num-col">${r.diffQty > 0 ? '+' + money(r.diffQty) : money(r.diffQty)}</td>
-                <td class="num-col" style="font-weight: 700; color: #0869ed;">${money(r.stockQty)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-
-      <h3 style="margin: 0 0 10px; font-size: 16px; color: #14264b;">三、作業區倉庫庫存預設表（含期初庫存，截至 ${sample.todayHyphen}）</h3>
-      <div class="table-scroll" style="background: #fff;">
-        <table class="detail-table" style="min-width: 680px;">
-          <thead>
-            <tr>
-              <th>所屬中繼</th>
-              <th>作業區倉庫</th>
-              <th>物品</th>
-              <th class="num-col">期初庫存</th>
-              <th class="num-col">中繼撥入</th>
-              <th class="num-col">聯誼領用量</th>
-              <th class="num-col">當前庫存量</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${areaRows.map(r => `
-              <tr>
-                <td>${r.region}</td>
-                <td>${r.warehouse}</td>
-                <td>${r.item}</td>
-                <td class="num-col">${money(r.opening)}</td>
-                <td class="num-col">${money(r.inQty)}</td>
-                <td class="num-col">${money(r.receiveQty)}</td>
-                <td class="num-col" style="font-weight: 700; color: #0869ed;">${money(r.stockQty)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-
-    $('sample-inventory-modal').classList.remove('hidden');
-  };
-
-  const closeSampleInventoryModal = () => {
-    $('sample-inventory-modal').classList.add('hidden');
-  };
-
-  $('btn-view-sample').addEventListener('click', async () => {
-    await dataReady;
-    renderSampleInventoryModal();
-  });
-  $('close-sample-modal').addEventListener('click', closeSampleInventoryModal);
-  $('btn-sample-modal-close').addEventListener('click', closeSampleInventoryModal);
-  window.CTA.registerModalEsc('sample-inventory-modal', closeSampleInventoryModal);
-
-  $('btn-load-sample-data').addEventListener('click', () => {
-    clearGoodsStateLocalStorage();
-    const sample = buildDefaultSampleDataset();
-    inventoryDatasets = sample.inventoryDatasets;
-    regionalInventoryDatasets = sample.regionalInventoryDatasets;
-    areaInventoryDatasets = sample.areaInventoryDatasets;
-    vendorInRecords = sample.vendorInRecords;
-    signInRecords = sample.signInRecords;
-    transferOutRecords = sample.transferOutRecords;
-    diffRecords = sample.diffRecords;
-
-    nextVendorRecordId = vendorInRecords.length + 1;
-    nextSignInRecordId = signInRecords.length + 1;
-    nextTransferRecordId = transferOutRecords.length + 1;
-    nextDiffRecordId = diffRecords.length + 1;
-    nextMovementId = 300;
-
-    saveGoodsStateToLocalStorage();
-    closeSampleInventoryModal();
-
-    if (!currentRole) {
-      currentRole = 'hq';
-      roleCombo.setValue('本會倉庫');
-      applyRoleUI();
-      saveGoodsManageSessionUI();
-    } else {
-      renderVendorInTable();
-      renderSignInTable();
-      renderTransferOutTable();
-      renderDiffTable();
-      updateTransferCurrentStockDisplay();
-    }
-    toast('已清除舊快取並套用預設範例庫存資料，可直接進行查詢與單據操作。');
-  });
 
   const roleCombo = window.CTA.createComboSelect({
     inputId: 'simulated-role',
@@ -3850,7 +3260,54 @@ document.addEventListener("DOMContentLoaded", () => {
       regionalInventoryDatasets = json.regionalInventoryDatasets;
     }
     if (json.areaInventoryDatasets && typeof json.areaInventoryDatasets === 'object') {
+      const legacyHeqiMap = {
+        '台北': '大同和氣二',
+        '大安': '大安和氣一',
+        '中和': '中和和氣一',
+        '中山': '中山和氣一',
+        '萬華': '萬華和氣一',
+        '信義': '信義和氣一',
+        '蘆洲': '蘆洲和氣一',
+        '台中': '北屯和氣二',
+        '彰化': '彰化市和氣一',
+        '南投': '草屯和氣一',
+        '苗栗': '苗栗和氣一',
+        '雲林': '斗六和氣一',
+        '台南': '仁德和氣',
+        '高雄': '三民和氣二',
+        '屏東': '屏東和氣一',
+        '(大林)嘉義': '大林和氣',
+        '嘉義': '嘉義和氣一',
+        '花蓮': '花蓮和氣一',
+        '玉里': '玉里和氣',
+        '台東': '台東和氣一',
+        '宜蘭': '宜蘭和氣一',
+        '澎湖': '澎湖和氣',
+        '金門': '金門和氣',
+        '職志': '花蓮和氣一'
+      };
+      let migratedLegacyReceive = false;
+      Object.entries(json.areaInventoryDatasets).forEach(([areaKey, itemsObj]) => {
+        if (!itemsObj || typeof itemsObj !== 'object') return;
+        Object.values(itemsObj).forEach(book => {
+          if (!book || !Array.isArray(book.movements)) return;
+          book.movements.forEach(m => {
+            if (m && m.warehouse === '聯誼領取') {
+              m.warehouse = legacyHeqiMap[areaKey] || areaKey;
+              migratedLegacyReceive = true;
+            }
+          });
+        });
+      });
       areaInventoryDatasets = json.areaInventoryDatasets;
+      if (migratedLegacyReceive) {
+        try {
+          window.CTA.safeSetStorage(GOODS_MANAGE_STORAGE_KEY, {
+            ...json,
+            areaInventoryDatasets
+          });
+        } catch (_) {}
+      }
     }
     if (Array.isArray(json.vendorInRecords)) {
       vendorInRecords = json.vendorInRecords.map(r => ({ ...r }));
@@ -3975,9 +3432,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!loadedJson) {
       try {
-        const fallbackRes = await fetch(GOODS_API_CONFIG.fallbackJsonUrl, { cache: 'no-store' });
-        if (fallbackRes && fallbackRes.ok) {
-          loadedJson = await fallbackRes.json();
+        const [sharedJson, manageJson] = await Promise.all([
+          window.CTA.fetchJson('json/shared_master.json'),
+          window.CTA.fetchJson('json/goods_manage_data.json')
+        ]);
+        if (sharedJson || manageJson) {
+          const s = sharedJson || {};
+          const m = manageJson || {};
+          loadedJson = Object.assign({}, m, {
+            warehouses: Array.isArray(m.warehouses) ? m.warehouses : (s.hqWarehouses || []),
+            regionalWarehouses: Array.isArray(m.regionalWarehouses) ? m.regionalWarehouses : (s.regionalWarehouses || []),
+            goodsItems: Array.isArray(m.goodsItems) ? m.goodsItems : (s.goodsItems || [])
+          });
         }
       } catch (err) {
         console.error('讀取初始資料失敗：', err);

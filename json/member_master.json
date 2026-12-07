@@ -1,7 +1,7 @@
 {
   "version": "V234",
   "description": "慈濟收入與支出管理系統｜唯一法親基本資料主檔表（供聯誼金委員號／慈誠號查詢及測試比對使用）",
-  "totalCount": 184,
+  "totalCount": 201,
   "members": [
     {
       "memberId": "M001",
@@ -749,7 +749,7 @@
     },
     {
       "memberId": "M063",
-      "name": "慈濟人一",
+      "name": "慈濟人1",
       "dharmaName": "慈一",
       "unitType": "組",
       "member": "00234",
@@ -761,7 +761,7 @@
     },
     {
       "memberId": "M064",
-      "name": "慈濟人二",
+      "name": "慈濟人2",
       "dharmaName": "慈二",
       "unitType": "組",
       "member": "02271",
@@ -953,7 +953,7 @@
     },
     {
       "memberId": "M080",
-      "name": "慈濟人",
+      "name": "慈濟人3",
       "dharmaName": "—",
       "unitType": "組",
       "member": "02291",
@@ -965,7 +965,7 @@
     },
     {
       "memberId": "M081",
-      "name": "慈濟人",
+      "name": "慈濟人4",
       "dharmaName": "—",
       "unitType": "組",
       "member": "02912",
@@ -977,7 +977,7 @@
     },
     {
       "memberId": "M082",
-      "name": "慈濟人",
+      "name": "慈濟人5",
       "dharmaName": "—",
       "unitType": "組",
       "member": "03826",
@@ -989,7 +989,7 @@
     },
     {
       "memberId": "M083",
-      "name": "慈濟人",
+      "name": "慈濟人6",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04338",
@@ -1001,7 +1001,7 @@
     },
     {
       "memberId": "M084",
-      "name": "慈濟人",
+      "name": "慈濟人7",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04363",
@@ -1013,7 +1013,7 @@
     },
     {
       "memberId": "M085",
-      "name": "慈濟人",
+      "name": "慈濟人8",
       "dharmaName": "—",
       "unitType": "組",
       "member": "08495",
@@ -1025,27 +1025,27 @@
     },
     {
       "memberId": "M086",
-      "name": "慈濟人",
+      "name": "慈濟人9",
       "dharmaName": "—",
       "unitType": "組",
       "member": "08544",
       "charity": "10343",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
-      "note": "雙編號同修（組）"
+      "spouseName": "慈濟人10",
+      "note": "夫妻同修（輸入 08544 或 10343 列出雙筆選擇）"
     },
     {
       "memberId": "M087",
-      "name": "慈濟人",
+      "name": "慈濟人10",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "08544",
       "charity": "10343",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
-      "note": "雙編號同修（隊）"
+      "spouseName": "慈濟人9",
+      "note": "夫妻同修（輸入 08544 或 10343 列出雙筆選擇）"
     },
     {
       "memberId": "M088",
@@ -1289,7 +1289,7 @@
     },
     {
       "memberId": "M108",
-      "name": "慈濟人",
+      "name": "慈濟人11",
       "dharmaName": "本馨",
       "unitType": "隊",
       "member": "",
@@ -1301,31 +1301,31 @@
     },
     {
       "memberId": "M109",
-      "name": "慈濟人",
+      "name": "慈濟人12",
       "dharmaName": "—",
       "unitType": "組",
       "member": "13064",
       "charity": "03748",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
-      "note": "雙編號同修（組）"
+      "spouseName": "慈濟人13",
+      "note": "夫妻同修（輸入 13064 或 03748 列出雙筆選擇）"
     },
     {
       "memberId": "M110",
-      "name": "慈濟人",
+      "name": "慈濟人13",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "13064",
       "charity": "03748",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
-      "note": "雙編號同修（隊）"
+      "spouseName": "慈濟人12",
+      "note": "夫妻同修（輸入 13064 或 03748 列出雙筆選擇）"
     },
     {
       "memberId": "M111",
-      "name": "慈濟人",
+      "name": "慈濟人14",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1337,31 +1337,31 @@
     },
     {
       "memberId": "M112",
-      "name": "慈濟人",
+      "name": "慈濟人15",
       "dharmaName": "—",
       "unitType": "組",
       "member": "16717",
       "charity": "06818",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
-      "note": "雙編號同修（組）"
+      "spouseName": "慈濟人16",
+      "note": "夫妻同修（輸入 16717 或 06818 列出雙筆選擇）"
     },
     {
       "memberId": "M113",
-      "name": "慈濟人",
+      "name": "慈濟人16",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "16717",
       "charity": "06818",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
-      "note": "雙編號同修（隊）"
+      "spouseName": "慈濟人15",
+      "note": "夫妻同修（輸入 16717 或 06818 列出雙筆選擇）"
     },
     {
       "memberId": "M114",
-      "name": "慈濟人",
+      "name": "慈濟人17",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1373,31 +1373,31 @@
     },
     {
       "memberId": "M115",
-      "name": "慈濟人",
+      "name": "慈濟人18",
       "dharmaName": "—",
       "unitType": "組",
       "member": "14287",
       "charity": "10344",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
-      "note": "雙編號同修（組）"
+      "spouseName": "慈濟人19",
+      "note": "夫妻同修（輸入 14287 或 10344 列出雙筆選擇）"
     },
     {
       "memberId": "M116",
-      "name": "慈濟人",
+      "name": "慈濟人19",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "14287",
       "charity": "10344",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
-      "note": "雙編號同修（隊）"
+      "spouseName": "慈濟人18",
+      "note": "夫妻同修（輸入 14287 或 10344 列出雙筆選擇）"
     },
     {
       "memberId": "M117",
-      "name": "慈濟人",
+      "name": "慈濟人20",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1409,7 +1409,7 @@
     },
     {
       "memberId": "M118",
-      "name": "慈濟人",
+      "name": "慈濟人21",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1661,7 +1661,7 @@
     },
     {
       "memberId": "M139",
-      "name": "慈濟人",
+      "name": "慈濟人22",
       "dharmaName": "—",
       "unitType": "組",
       "member": "03824",
@@ -1673,7 +1673,7 @@
     },
     {
       "memberId": "M140",
-      "name": "慈濟人",
+      "name": "慈濟人23",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04280",
@@ -1685,7 +1685,7 @@
     },
     {
       "memberId": "M141",
-      "name": "慈濟人",
+      "name": "慈濟人24",
       "dharmaName": "—",
       "unitType": "組",
       "member": "10794",
@@ -1697,7 +1697,7 @@
     },
     {
       "memberId": "M142",
-      "name": "慈濟人",
+      "name": "慈濟人25",
       "dharmaName": "—",
       "unitType": "組",
       "member": "10956",
@@ -1709,7 +1709,7 @@
     },
     {
       "memberId": "M143",
-      "name": "慈濟人",
+      "name": "慈濟人26",
       "dharmaName": "—",
       "unitType": "組",
       "member": "13062",
@@ -1721,7 +1721,7 @@
     },
     {
       "memberId": "M144",
-      "name": "慈濟人",
+      "name": "慈濟人27",
       "dharmaName": "—",
       "unitType": "組",
       "member": "13063",
@@ -1733,7 +1733,7 @@
     },
     {
       "memberId": "M145",
-      "name": "慈濟人",
+      "name": "慈濟人28",
       "dharmaName": "—",
       "unitType": "組",
       "member": "14285",
@@ -1745,7 +1745,7 @@
     },
     {
       "memberId": "M146",
-      "name": "慈濟人",
+      "name": "慈濟人29",
       "dharmaName": "—",
       "unitType": "組",
       "member": "14286",
@@ -1757,7 +1757,7 @@
     },
     {
       "memberId": "M147",
-      "name": "慈濟人",
+      "name": "慈濟人30",
       "dharmaName": "—",
       "unitType": "組",
       "member": "14289",
@@ -2210,6 +2210,210 @@
       "teamName": "協力二",
       "spouseName": "",
       "note": "編輯收入測試人員"
+    },
+    {
+      "memberId": "M185",
+      "name": "李1",
+      "dharmaName": "濟明",
+      "unitType": "隊",
+      "member": "05412",
+      "charity": "03125",
+      "heqi": "三民和氣一",
+      "teamName": "協力一",
+      "spouseName": "王2",
+      "note": "夫妻同修"
+    },
+    {
+      "memberId": "M186",
+      "name": "王2",
+      "dharmaName": "慈慧",
+      "unitType": "組",
+      "member": "05412",
+      "charity": "03125",
+      "heqi": "三民和氣一",
+      "teamName": "協力一",
+      "spouseName": "李1",
+      "note": "夫妻同修"
+    },
+    {
+      "memberId": "M187",
+      "name": "陳5",
+      "dharmaName": "濟宏",
+      "unitType": "隊",
+      "member": "08912",
+      "charity": "04218",
+      "heqi": "三民和氣一",
+      "teamName": "協力一",
+      "spouseName": "林7",
+      "note": "夫妻同修"
+    },
+    {
+      "memberId": "M188",
+      "name": "林7",
+      "dharmaName": "慈芬",
+      "unitType": "組",
+      "member": "08912",
+      "charity": "04218",
+      "heqi": "三民和氣一",
+      "teamName": "協力一",
+      "spouseName": "陳5",
+      "note": "夫妻同修"
+    },
+    {
+      "memberId": "M189",
+      "name": "黃6",
+      "dharmaName": "濟誠",
+      "unitType": "隊",
+      "member": "",
+      "charity": "05890",
+      "heqi": "三民和氣一",
+      "teamName": "協力一",
+      "spouseName": "",
+      "note": "單一慈誠"
+    },
+    {
+      "memberId": "M190",
+      "name": "張6",
+      "dharmaName": "濟安",
+      "unitType": "隊",
+      "member": "",
+      "charity": "07341",
+      "heqi": "三民和氣一",
+      "teamName": "協力一",
+      "spouseName": "",
+      "note": "單一慈誠"
+    },
+    {
+      "memberId": "M191",
+      "name": "吳4",
+      "dharmaName": "慈貞",
+      "unitType": "組",
+      "member": "11205",
+      "charity": "",
+      "heqi": "三民和氣一",
+      "teamName": "協力一",
+      "spouseName": "",
+      "note": "單一委員"
+    },
+    {
+      "memberId": "M192",
+      "name": "蔡5",
+      "dharmaName": "慈華",
+      "unitType": "組",
+      "member": "13488",
+      "charity": "",
+      "heqi": "三民和氣一",
+      "teamName": "協力一",
+      "spouseName": "",
+      "note": "單一委員"
+    },
+    {
+      "memberId": "M193",
+      "name": "鄭2",
+      "dharmaName": "濟德",
+      "unitType": "隊",
+      "member": "",
+      "charity": "06120",
+      "heqi": "三民和氣一",
+      "teamName": "協力二",
+      "spouseName": "",
+      "note": "單一慈誠"
+    },
+    {
+      "memberId": "M194",
+      "name": "郭2",
+      "dharmaName": "濟仁",
+      "unitType": "隊",
+      "member": "",
+      "charity": "09455",
+      "heqi": "三民和氣一",
+      "teamName": "協力二",
+      "spouseName": "",
+      "note": "單一慈誠"
+    },
+    {
+      "memberId": "M195",
+      "name": "蘇3",
+      "dharmaName": "濟智",
+      "unitType": "隊",
+      "member": "",
+      "charity": "12890",
+      "heqi": "三民和氣一",
+      "teamName": "協力二",
+      "spouseName": "",
+      "note": "單一慈誠"
+    },
+    {
+      "memberId": "M196",
+      "name": "許3",
+      "dharmaName": "慈宣",
+      "unitType": "組",
+      "member": "09814",
+      "charity": "",
+      "heqi": "三民和氣一",
+      "teamName": "協力二",
+      "spouseName": "",
+      "note": "單一委員"
+    },
+    {
+      "memberId": "M197",
+      "name": "周3",
+      "dharmaName": "慈敏",
+      "unitType": "組",
+      "member": "14520",
+      "charity": "",
+      "heqi": "三民和氣一",
+      "teamName": "協力二",
+      "spouseName": "",
+      "note": "單一委員"
+    },
+    {
+      "memberId": "M198",
+      "name": "徐2",
+      "dharmaName": "慈柔",
+      "unitType": "組",
+      "member": "16902",
+      "charity": "",
+      "heqi": "三民和氣一",
+      "teamName": "協力二",
+      "spouseName": "",
+      "note": "單一委員"
+    },
+    {
+      "memberId": "M199",
+      "name": "慈濟人23",
+      "dharmaName": "濟明",
+      "unitType": "隊",
+      "member": "",
+      "charity": "04125",
+      "heqi": "三民和氣二",
+      "teamName": "協力一",
+      "spouseName": "",
+      "note": "資料異動範例（往生）"
+    },
+    {
+      "memberId": "M200",
+      "name": "慈濟人30",
+      "dharmaName": "慈安",
+      "unitType": "組",
+      "member": "01982",
+      "charity": "",
+      "heqi": "三民和氣二",
+      "teamName": "協力一",
+      "spouseName": "",
+      "note": "資料異動範例（往生）"
+    },
+    {
+      "memberId": "M201",
+      "name": "慈濟人22",
+      "dharmaName": "濟宏",
+      "unitType": "隊",
+      "member": "",
+      "charity": "11890",
+      "heqi": "三民和氣二",
+      "teamName": "協力一",
+      "spouseName": "",
+      "note": "資料異動範例（轉出）"
     }
   ]
 }

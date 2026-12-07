@@ -98,121 +98,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const groupName = parts[0] || '';
     const groupCode = parts[1] || '';
 
-    $('detail-modal-title').textContent = `支出管理 / 活動、聯誼金匯款作業 / ${record.type}明細（${escapeHtml(record.name)}）`;
-
-    const isActivity = record.type === '活動金';
-    const itemsRowsHtml = (record.items || []).map(it => `
-      <tr>
-        <td>${escapeHtml(it.name)}</td>
-        <td class="num-col">${money(it.amount)}</td>
-      </tr>
-    `).join('') || `<tr><td colspan="2" class="empty">無品項細項資料</td></tr>`;
-
-    const specificHtml = isActivity
-      ? `
-        <div class="claim-grid-4">
-          <div class="claim-field">
-            <label>組別名稱</label>
-            <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>組別代碼</label>
-            <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>活動別</label>
-            <input type="text" class="claim-control" value="${record.activityName || record.name || ''}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>活動日期</label>
-            <input type="text" class="claim-control" value="${record.activityDate || record.applyDate || ''}" readonly>
-          </div>
-        </div>
-        <div class="table-scroll">
-          <table class="detail-table" id="claim-items-table">
-            <thead>
-              <tr>
-                <th>品項名稱</th>
-                <th class="num-col">金額</th>
-              </tr>
-            </thead>
-            <tbody>${itemsRowsHtml}</tbody>
-          </table>
-        </div>
-      `
-      : `
-        <div class="fellowship-lookup-row">
-          <div class="claim-field">
-            <label>委員號</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.member || '—')}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>慈誠號</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.charity || '—')}" readonly>
-          </div>
-        </div>
-        <div class="claim-grid-6" style="margin-bottom: 0;">
-          <div class="claim-field">
-            <label>姓名</label>
-            <input type="text" class="claim-control" value="${record.personName || record.name || ''}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>法號</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.dharmaName || '—')}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>組別名稱</label>
-            <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>組別代碼</label>
-            <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>項目</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.fellowshipItem || '—')}" readonly>
-          </div>
-          <div class="claim-field">
-            <label>與申請人關係</label>
-            <input type="text" class="claim-control" value="${escapeHtml(record.relation || '—')}" readonly>
-          </div>
-        </div>
-      `;
-
-    const safeRemark = String(record.remark || '').split('"').join('&quot;');
-    $('detail-modal-body').innerHTML = `
-      <div class="claim-grid-6">
-        <div class="claim-field">
-          <label>作業日期</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.processDate || '')}" readonly>
-        </div>
-        <div class="claim-field">
-          <label>填表人</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.creator || window.CTA.getOperatorName())}" readonly>
-        </div>
-        <div class="claim-field">
-          <label>目前狀態</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.status || '待匯款')}" readonly>
-        </div>
-        <div class="claim-field">
-          <label>申請日</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.applyDate || '')}" readonly>
-        </div>
-        <div class="claim-field">
-          <label>金額</label>
-          <input type="text" class="claim-control num-col" value="${money(record.amount)}" readonly>
-        </div>
-        <div class="claim-field">
-          <label>單據 / 張</label>
-          <input type="text" class="claim-control" value="${record.receiptCount != null ? record.receiptCount : 0}" readonly>
-        </div>
-      </div>
-      <div class="claim-field" style="margin-bottom: 18px;">
-        <label>備註</label>
-        <input type="text" class="claim-control" value="${safeRemark || '無備註內容'}" readonly>
-      </div>
-      ${specificHtml}
-    `;
+    $('detail-modal-title').textContent = `支出管理 / 活動、聯誼金匯款作業 / ${record.type}明細（${record.name}）`;
+    $('detail-modal-body').innerHTML = window.CTA.buildExpenseDetailHtml(record, {
+      groupName,
+      groupCode,
+      defaultStatus: '待匯款'
+    });
 
     $('detail-remit-date').value = $('remit-date').value || '';
     $('detail-remit-date').classList.remove('highlight-error');

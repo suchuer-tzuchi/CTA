@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>收入管理｜和氣收入總表</title>
+<link rel="stylesheet" href="css/style.css?v=636">
+<link rel="icon" href="images/logo.png" type="image/png">
+<style>
+  .heqi-preview-panel {
+    margin-top: 15px;
+    padding: 20px 21px;
+    background: #ffffff;
+  }
+  .heqi-sheet-wrap {
+    width: 100%;
+    background: #ffffff;
+    padding: 4px 2px 12px;
+  }
+  .heqi-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .heqi-header-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    background: #f4f8fd;
+    border: 1px solid #d4e2f4;
+    border-radius: 8px;
+  }
+  .heqi-header-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 16px;
+    color: #3d5176;
+  }
+  .heqi-main-title {
+    font-size: 16px;
+    font-weight: 400;
+    margin: 0;
+    color: #3d5176;
+  }
+  .heqi-title-sep {
+    color: #cbd5e1;
+    font-weight: 400;
+  }
+  .heqi-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    color: #14264b;
+  }
+  .heqi-header-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 13px;
+    font-size: 14px;
+    color: #5c6b7d;
+    margin-left: auto;
+  }
+  .heqi-header-right strong {
+    color: #122a55;
+    font-weight: 700;
+  }
+  .heqi-header-right .heqi-total-amt {
+    color: #0869ed;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .heqi-header-right .pill {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 5px 12px;
+  }
+
+  .heqi-detail-groups-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .heqi-detail-group-box {
+    width: 100%;
+    background: #ffffff;
+  }
+  .heqi-group-subbanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 9px 14px;
+    margin-bottom: 8px;
+    background: #f1f5fb;
+    border: 1px solid #cbd9ee;
+    border-radius: 6px;
+  }
+  .heqi-group-subbanner-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #122a55;
+  }
+  .heqi-group-subbanner-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 14px;
+    color: #475569;
+  }
+  .heqi-group-subbanner-stats strong {
+    color: #122a55;
+    font-weight: 700;
+  }
+  .heqi-group-subbanner-stats .heqi-total-amt {
+    color: #0869ed;
+  }
+  /* 明細表樣式 */
+  table.heqi-detail-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    border: 1.5px solid #1e293b;
+    font-size: 15px;
+  }
+  table.heqi-detail-table th,
+  table.heqi-detail-table td {
+    border: 1px solid #334155;
+    padding: 7px 12px;
+    line-height: 1.4;
+    color: #0d1729;
+  }
+  table.heqi-detail-table th {
+    background: #eaf1fa;
+    color: #122a55;
+    font-weight: 700;
+    text-align: center;
+    height: 44px;
+  }
+  table.heqi-detail-table tbody tr:nth-child(even),
+  table.heqi-detail-table tbody tr:hover {
+    background: #ffffff;
+  }
+  html body table.heqi-detail-table tr.heqi-group-header-row td {
+    background: #f1f5fb;
+    font-weight: 700;
+    color: #122a55;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  html body table.heqi-detail-table tr.heqi-grand-footer-row td {
+    background: #f4f8fd;
+    font-weight: 700;
+    color: #14264b;
+    border-top: 1.5px solid #1e293b;
+    padding: 10px 12px;
+  }
+  .heqi-id-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 統計表樣式 */
+  table.heqi-summary-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    border: 1.5px solid #1e293b;
+    font-size: 15px;
+  }
+  table.heqi-summary-table th,
+  table.heqi-summary-table td {
+    border: 1px solid #334155;
+    padding: 8px 12px;
+    line-height: 1.4;
+    color: #0d1729;
+    height: 40px;
+  }
+  table.heqi-summary-table th {
+    background: #eaf1fa;
+    color: #122a55;
+    font-weight: 700;
+    text-align: center;
+    height: 44px;
+  }
+  table.heqi-summary-table tbody tr:nth-child(even),
+  table.heqi-summary-table tbody tr:hover {
+    background: #ffffff;
+  }
+  html body table.heqi-summary-table tr.heqi-total-row td {
+    background: #f4f8fd;
+    font-weight: 700;
+    color: #14264b;
+    border-top: 1.5px solid #1e293b;
+  }
+
+  .heqi-filter-paid-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #14264b;
+    cursor: pointer;
+    user-select: none;
+    margin: 0;
+  }
+  .heqi-filter-paid-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #0869ed;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .c { text-align: center; }
+  .l { text-align: left; }
+  .r { text-align: right; font-variant-numeric: tabular-nums; }
+
+
+  @media (max-width: 700px) {
+    .heqi-preview-panel {
+      padding: 13px;
+    }
+    .heqi-header-banner {
+      padding: 12px 14px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .heqi-header-left {
+      gap: 6px 10px;
+      font-size: 14px;
+      width: 100%;
+    }
+    .heqi-title {
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .heqi-header-right {
+      margin-left: 0;
+      width: 100%;
+      font-size: 14px;
+      gap: 6px 10px;
+    }
+    .heqi-header-banner > .pill {
+      align-self: flex-start;
+    }
+  }
+
+  @page { size: A4 portrait; margin: 10mm; }
+  @media print {
+    html, html body { background: #ffffff; }
+    html body .top-navbar,
+    html body .crumb,
+    html body .filters,
+    html body .footer,
+    html body .no-print,
+    html body .overlay { display: none; }
+    html body .page {
+      max-width: none;
+      padding: 0 2px;
+      margin: 0;
+      min-height: 0;
+      box-sizing: border-box;
+    }
+    html body .heqi-preview-panel {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      border: 0;
+      box-shadow: none;
+    }
+    html body .heqi-sheet-wrap,
+    html body .heqi-table-scroll {
+      padding: 0;
+      overflow: visible;
+    }
+    html body .heqi-header-banner {
+      width: 100%;
+      margin: 0 0 10px 0;
+      box-sizing: border-box;
+      padding: 10px 14px;
+      background: #f4f8fd;
+      border: 1px solid #d4e2f4;
+      border-radius: 6px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    html body .heqi-header-right {
+      font-size: 12px;
+    }
+    html body .heqi-header-right .heqi-total-amt {
+      font-size: 12px;
+    }
+    html body .heqi-header-right .pill {
+      font-size: 12px;
+      padding: 3px 9px;
+    }
+    html body .heqi-detail-groups-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    html body .heqi-detail-group-box {
+      width: 100%;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    html body .heqi-group-subbanner {
+      width: 100%;
+      margin: 0 0 6px 0;
+      box-sizing: border-box;
+      padding: 7px 12px;
+      background: #f1f5fb;
+      border: 1px solid #cbd9ee;
+      border-radius: 5px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    html body .heqi-group-subbanner-title {
+      font-size: 13px;
+    }
+    html body .heqi-group-subbanner-stats {
+      font-size: 12px;
+    }
+    html body table.heqi-detail-table,
+    html body table.heqi-summary-table {
+      width: 100%;
+      min-width: 0;
+      margin-left: 0;
+      margin-right: 0;
+      box-sizing: border-box;
+      table-layout: auto;
+      border: 1px solid #333333;
+      font-size: 12px;
+    }
+    html body table.heqi-detail-table th,
+    html body table.heqi-summary-table th {
+      font-size: 12px;
+      padding: 6px 6px;
+      height: auto;
+      white-space: normal;
+      word-break: break-word;
+      border: 1px solid #333333;
+      background: #eaf1fa;
+      color: #122a55;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    html body table.heqi-detail-table td,
+    html body table.heqi-summary-table td {
+      font-size: 12px;
+      padding: 5px 8px;
+      height: auto;
+      white-space: normal;
+      word-break: break-word;
+      border: 1px solid #333333;
+      color: #000000;
+    }
+    html body table.heqi-detail-table tr.heqi-group-header-row td {
+      background: #f1f5fb;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    html body table.heqi-detail-table tr.heqi-grand-footer-row td,
+    html body table.heqi-summary-table tr.heqi-total-row td {
+      background: #f4f8fd;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <nav class="crumb" id="page-crumb">
+    <span class="home-icon">
+      <svg class="ico" aria-hidden="true"><use href="#ico-file-text"></use></svg>
+    </span>
+    <span class="sep">│</span>
+    <span>收入管理</span>
+    <span class="sep">/</span>
+    <span>報表查詢</span>
+    <span class="sep">/</span>
+    <strong id="crumb-current">和氣收入總表</strong>
+  </nav>
+
+  <section class="panel filters" aria-label="和氣收入總表篩選與匯出條件">
+    <div class="field year">
+      <label for="heqi-year-select">結帳年度 <b>*</b></label>
+      <select id="heqi-year-select" class="select-120">
+        <option value="2026" selected>2026</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="heqi-quarter-select">結帳日 (季) <b>*</b></label>
+      <select id="heqi-quarter-select">
+        <option value="" selected disabled>請選擇</option>
+      </select>
+    </div>
+
+    <div class="field heqi">
+      <label for="heqi-heqi-select">和氣組別 <b>*</b></label>
+      <select id="heqi-heqi-select">
+        <option value="" selected disabled>請選擇</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="heqi-unit-select">組 / 隊</label>
+      <select id="heqi-unit-select" class="select-120">
+        <option value="全部" selected>全部</option>
+        <option value="隊">隊</option>
+        <option value="組">組</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="heqi-report-type-select">種類</label>
+      <select id="heqi-report-type-select" class="select-120">
+        <option value="summary" selected>統計</option>
+        <option value="detail">明細</option>
+      </select>
+    </div>
+
+    <div class="search-actions u-s-6ec01bee">
+      <button type="button" class="btn primary" id="btn-heqi-query"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>查詢</button>
+      <button type="button" class="btn" id="btn-heqi-reset"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
+    </div>
+
+    <div class="search-actions u-s-dc310e06 hidden" id="heqi-export-actions">
+      <button type="button" class="btn primary" id="btn-heqi-print">列印 / 下載 PDF</button>
+    </div>
+  </section>
+
+  <section class="panel heqi-preview-panel hidden" id="heqi-preview-panel" aria-label="和氣收入總表預覽">
+    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
+    <div class="heqi-sheet-wrap" id="heqi-sheet-container"></div>
+  </section>
+</main>
+
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/heqi_income_report.js?v=636"></script>
+</body>
+</html>

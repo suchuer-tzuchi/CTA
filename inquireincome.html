@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>收入管理｜查詢收入明細</title>
-<link rel="stylesheet" href="css/style.css?v=453">
+<title>收入管理｜列帳查詢</title>
+<link rel="stylesheet" href="css/style.css?v=636">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -19,13 +19,13 @@
     <span class="sep">│</span>
     <span>收入管理</span>
     <span class="sep">/</span>
-    <strong>查詢收入明細</strong>
+    <strong>列帳查詢</strong>
   </nav>
 
   <section class="panel filters" aria-label="查詢條件">
     <div class="field">
       <label for="filter-year">年份 <b>*</b></label>
-      <select id="filter-year">
+      <select id="filter-year" class="select-120">
         <option value="2026" selected>2026</option>
         <option value="2025">2025</option>
         <option value="2024">2024</option>
@@ -74,6 +74,7 @@
         <table id="unit-summary-table">
           <thead>
             <tr>
+              <th class="center u-s-902c6d16">序</th>
               <th>組別</th>
               <th>互愛協力</th>
               <th class="center">總人數</th>
@@ -82,7 +83,7 @@
             </tr>
           </thead>
           <tbody id="unit-summary-tbody">
-            <tr><td colspan="5" class="empty">請選擇條件搜尋</td></tr>
+            <tr><td colspan="6" class="empty">請選擇條件搜尋</td></tr>
           </tbody>
         </table>
       </div>
@@ -123,8 +124,8 @@
         <table class="detail-table u-s-36cc07ac" id="member-list-table">
           <thead class="u-s-1e33dbd0">
             <tr>
-              <th class="center u-s-97bceab5">序號</th>
-              <th>名字</th>
+              <th class="center u-s-97bceab5">序</th>
+              <th>姓名</th>
               <th>委員號</th>
               <th>慈誠號</th>
               <th class="center">繳交次數</th>
@@ -150,14 +151,16 @@
       <button type="button" class="x" id="close-member-detail">&times;</button>
     </div>
     <div class="modal-body u-s-1d8e0d15" id="member-detail-body"></div>
-    <div class="u-s-443cb7b2">
+    <div class="u-s-443cb7b2" style="gap: 10px;">
+      <button type="button" class="btn" id="btn-member-history">歷史繳款紀錄</button>
       <button type="button" class="btn" id="btn-member-detail-ok">關閉</button>
+      <button type="button" class="btn primary hidden" id="btn-member-go-pay">前往繳款</button>
     </div>
   </div>
 </div>
 
-<script src="js/navbar.js?v=453"></script>
-<script src="js/common.js?v=453"></script>
-<script src="js/inquireincome.js?v=453"></script>
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/inquireincome.js?v=636"></script>
 </body>
 </html>

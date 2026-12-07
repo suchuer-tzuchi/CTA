@@ -1,10 +1,4 @@
 {
-  "goodsItemOptions": [
-    "生育禮盒",
-    "飛天",
-    "賀匾",
-    "法船"
-  ],
   "inquireDatasets": {
     "仁德和氣 ETE05": [
       {
@@ -42,7 +36,7 @@
         "processDate": "2026/04/04",
         "creator": "陳7",
         "member": "04102",
-        "charity": "",
+        "charity": "00898",
         "relation": "子女",
         "marriageDate": "2026/03/28",
         "groomName": "林7",

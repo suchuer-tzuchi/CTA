@@ -25,25 +25,26 @@ document.addEventListener("DOMContentLoaded", function() {
         <li class="menu-node">
           <a class="menu-link has-dropdown" href="#"><span>收入管理</span><span class="mobile-arrow">▾</span></a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="searchincome.html">編輯收入明細</a></li>
-            <li><a class="dropdown-item" href="reviewincome.html">審核收入明細</a></li>
-            <li><a class="dropdown-item" href="incomelistpage.html">收入列帳</a></li>
-            <li><a class="dropdown-item" href="inquireincome.html">查詢收入明細</a></li>
+            <li><a class="dropdown-item" href="searchincome.html">繳款作業</a></li>
+            <li><a class="dropdown-item" href="reviewincome.html">審核作業</a></li>
+            <li><a class="dropdown-item" href="incomelistpage.html">列帳作業</a></li>
+            <li><a class="dropdown-item" href="inquireincome.html">列帳查詢</a></li>
+            <li class="dropdown-divider"></li>
             <li class="has-submenu">
-              <a class="dropdown-item" href="#">報表 <span class="sub-arrow">▶</span></a>
+              <a class="dropdown-item" href="#">報表查詢 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
-                <li><a class="dropdown-item" href="#">A01 委員聯誼金協力組收款表</a></li>
-                <li><a class="dropdown-item" href="#">A02 慈誠聯誼金協力隊收款表</a></li>
-                <li><a class="dropdown-item" href="#">A03 和氣收入總表</a></li>
+                <li><a class="dropdown-item" href="historypayment.html">歷史繳款紀錄</a></li>
+                <li><a class="dropdown-item" href="group_collection_sheet.html">聯誼金收款表</a></li>
+                <li><a class="dropdown-item" href="heqi_income_report.html">和氣收入總表</a></li>
                 <li><a class="dropdown-item" href="#">D01 和氣收入統計總表</a></li>
-                <li><a class="dropdown-item" href="#">A04 合心收入彙總表</a></li>
+                <li><a class="dropdown-item" href="hexin_income_report.html">合心收入彙總表</a></li>
                 <li><a class="dropdown-item" href="#">D04 合心收入統計總表</a></li>
               </ul>
             </li>
             <li class="has-submenu">
-              <a class="dropdown-item" href="#">收入檔案下載 <span class="sub-arrow">▶</span></a>
+              <a class="dropdown-item" href="#">下載 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
-                <li><a class="dropdown-item" href="#">聯誼金收入收據</a></li>
+                <li><a class="dropdown-item" href="#">聯誼金收據單</a></li>
               </ul>
             </li>
           </ul>
@@ -51,14 +52,23 @@ document.addEventListener("DOMContentLoaded", function() {
         <li class="menu-node">
           <a class="menu-link has-dropdown" href="#"><span>支出管理</span><span class="mobile-arrow">▾</span></a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="applicationexpenses.html">申請 / 編輯活動、聯誼金</a></li>
-            <li><a class="dropdown-item" href="reviewexpenses.html">活動、聯誼金審核作業</a></li>
-            <li><a class="dropdown-item" href="remitexpenses.html">活動、聯誼金匯款作業</a></li>
-            <li><a class="dropdown-item" href="inquireexpenses.html">活動、聯誼金支出查詢</a></li>
-            <li class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="applicationgoods.html">申請 / 編輯聯誼物資</a></li>
-            <li><a class="dropdown-item" href="goodsreceive.html">聯誼物資領取作業</a></li>
-            <li><a class="dropdown-item" href="inquiregoods.html">聯誼物資支出查詢</a></li>
+            <li class="has-submenu">
+              <a class="dropdown-item" href="#">活動、聯誼金 <span class="sub-arrow">▶</span></a>
+              <ul class="submenu">
+                <li><a class="dropdown-item" href="applicationexpenses.html">申請編輯</a></li>
+                <li><a class="dropdown-item" href="reviewexpenses.html">審核作業</a></li>
+                <li><a class="dropdown-item" href="remitexpenses.html">匯款作業</a></li>
+                <li><a class="dropdown-item" href="inquireexpenses.html">支出查詢</a></li>
+              </ul>
+            </li>
+            <li class="has-submenu">
+              <a class="dropdown-item" href="#">聯誼物資 <span class="sub-arrow">▶</span></a>
+              <ul class="submenu">
+                <li><a class="dropdown-item" href="applicationgoods.html">申請編輯</a></li>
+                <li><a class="dropdown-item" href="goodsreceive.html">領取作業</a></li>
+                <li><a class="dropdown-item" href="inquiregoods.html">領取查詢</a></li>
+              </ul>
+            </li>
             <li class="dropdown-divider"></li>
             <li class="has-submenu">
               <a class="dropdown-item" href="#">報表 <span class="sub-arrow">▶</span></a>
@@ -77,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function() {
               </ul>
             </li>
             <li class="has-submenu">
-              <a class="dropdown-item" href="#">支出檔案下載 <span class="sub-arrow">▶</span></a>
+              <a class="dropdown-item" href="#">下載 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
                 <li><a class="dropdown-item" href="#">活動金請領單</a></li>
                 <li><a class="dropdown-item" href="#">聯誼金請領單</a></li>
@@ -89,15 +99,19 @@ document.addEventListener("DOMContentLoaded", function() {
         <li class="menu-node">
           <a class="menu-link has-dropdown" href="#"><span>庫存管理</span><span class="mobile-arrow">▾</span></a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="goodsmanage.html">物資庫存管理</a></li>
-            <li><a class="dropdown-item" href="#">物資檔案下載</a></li>
+            <li><a class="dropdown-item" href="goodsmanage.html">庫存作業</a></li>
+            <li class="dropdown-divider"></li>
+            <li class="has-submenu">
+              <a class="dropdown-item" href="#">下載 <span class="sub-arrow">▶</span></a>
+              <ul class="submenu">
+                <li><a class="dropdown-item" href="#">聯誼物資表單</a></li>
+              </ul>
+            </li>
           </ul>
         </li>
         <li class="menu-node">
-          <a class="menu-link has-dropdown" href="#"><span>系統設定</span><span class="mobile-arrow">▾</span></a>
+          <a class="menu-link has-dropdown" href="#"><span>業務設定</span><span class="mobile-arrow">▾</span></a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="rolepermission.html">角色權限設定</a></li>
-            <li><a class="dropdown-item" href="remitbank.html">匯款帳戶設定</a></li>
             <li class="has-submenu">
               <a class="dropdown-item" href="#">組隊設定 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
@@ -113,6 +127,21 @@ document.addEventListener("DOMContentLoaded", function() {
                 <li><a class="dropdown-item" href="goodsstock.html">安全庫存量設定</a></li>
               </ul>
             </li>
+            <li class="has-submenu">
+              <a class="dropdown-item" href="#">資料異動 <span class="sub-arrow">▶</span></a>
+              <ul class="submenu">
+                <li><a class="dropdown-item" href="memberchanges.html">申請編輯</a></li>
+                <li><a class="dropdown-item" href="memberchanges_review.html">異動作業</a></li>
+                <li><a class="dropdown-item" href="memberchanges_inquire.html">異動查詢</a></li>
+              </ul>
+            </li>
+            <li><a class="dropdown-item" href="remitbank.html">匯款帳戶設定</a></li>
+          </ul>
+        </li>
+        <li class="menu-node">
+          <a class="menu-link has-dropdown" href="#"><span>系統設定</span><span class="mobile-arrow">▾</span></a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="rolepermission.html">角色權限設定</a></li>
           </ul>
         </li>
         <li class="menu-node">
@@ -122,7 +151,7 @@ document.addEventListener("DOMContentLoaded", function() {
     </div>
     <div class="nav-right">
       <span class="nav-user-greeting" style="margin-right: 12px; font-weight: 600; color: #14264b;">張1，您好</span>
-      版本號：1.0.4
+      版本號：1.2.5
     </div>
   </div>
 </header>`;

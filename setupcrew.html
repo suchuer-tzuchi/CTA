@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>系統設定｜人員設定</title>
-<link rel="stylesheet" href="css/style.css?v=453">
+<title>業務設定｜人員設定</title>
+<link rel="stylesheet" href="css/style.css?v=636">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -20,16 +20,12 @@
         <svg class="ico" aria-hidden="true"><use href="#ico-users"></use></svg>
       </span>
       <span class="sep">│</span>
-      <span>系統設定</span>
+      <span>業務設定</span>
       <span class="sep">/</span>
       <span>組隊設定</span>
       <span class="sep">/</span>
       <strong id="crumb-current">人員設定</strong>
     </nav>
-    <div class="search-actions u-s-dc310e06">
-      <button type="button" class="btn danger" id="btn-clear-all-sample">清空名單</button>
-      <button type="button" class="btn primary" id="btn-view-sample">觀看範例</button>
-    </div>
   </div>
 
   <section class="panel filters" aria-label="人員查詢條件">
@@ -75,12 +71,13 @@
               <tr>
                 <th class="center u-s-3cc93563"><input type="checkbox" class="submit-row-checkbox" id="check-all-left" title="全選 / 取消全選" aria-label="全選未分配組隊"></th>
                 <th class="u-s-93d2018e"></th>
+                <th class="center u-s-f7882570">序</th>
                 <th class="u-s-d6f5926c">代碼</th>
                 <th>名稱</th>
               </tr>
             </thead>
             <tbody id="left-team-tbody">
-              <tr><td colspan="4" class="empty">資料載入中...</td></tr>
+              <tr><td colspan="5" class="empty">資料載入中...</td></tr>
             </tbody>
           </table>
         </div>
@@ -114,13 +111,14 @@
               <tr>
                 <th class="center u-s-3cc93563"><input type="checkbox" class="submit-row-checkbox" id="check-all-right" title="全選 / 取消全選" aria-label="全選已歸屬組隊"></th>
                 <th class="u-s-93d2018e"></th>
+                <th class="center u-s-f7882570">序</th>
                 <th class="u-s-c2eb63d9">代碼</th>
                 <th>名稱</th>
                 <th class="center u-s-4b7c9bba">刪除</th>
               </tr>
             </thead>
             <tbody id="right-team-tbody">
-              <tr><td colspan="5" class="empty">資料載入中...</td></tr>
+              <tr><td colspan="6" class="empty">資料載入中...</td></tr>
             </tbody>
           </table>
         </div>
@@ -137,23 +135,10 @@
   </section>
 </main>
 
-<div class="overlay hidden u-s-9d308759" id="sample-data-modal">
-  <div class="modal u-s-9036a277">
-    <div class="modal-head u-s-38cdfb3a">
-      <h2 id="sample-modal-title" class="u-s-c11b4007">預設範例總表</h2>
-      <button type="button" class="x" id="close-sample-modal" aria-label="關閉">&times;</button>
-    </div>
-    <div class="modal-body u-s-9b0e7faf" id="sample-data-modal-body"></div>
-    <div class="modal-foot u-s-50c1ec10">
-      <button type="button" class="btn primary" id="btn-load-sample-data">套用此範例資料至系統</button>
-      <button type="button" class="btn" id="btn-sample-modal-close">關閉</button>
-    </div>
-  </div>
-</div>
 
-<script src="js/navbar.js?v=453"></script>
-<script src="js/common.js?v=453"></script>
-<script src="js/setupcrew.js?v=453"></script>
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/setupcrew.js?v=636"></script>
 
 </body>
 </html>

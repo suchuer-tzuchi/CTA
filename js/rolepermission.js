@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const { $, cleanTrim, escapeHtml, escapeAttr, toast, alert: openAlertModal, confirm: openConfirmModal } = window.CTA;
 
-  const ROLE_STORAGE_KEY = 'cta_role_permissions_v3';
+  const ROLE_STORAGE_KEY = 'cta_role_permissions_v1';
   const ALL_ACTION_KEYS = ['view', 'create', 'edit', 'delete', 'approve', 'remit', 'ledger', 'export'];
   const ACTION_LABELS = {
     view: '檢視',

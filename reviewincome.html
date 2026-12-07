@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>收入管理｜審核收入明細</title>
-<link rel="stylesheet" href="css/style.css?v=453">
+<title>收入管理｜審核作業</title>
+<link rel="stylesheet" href="css/style.css?v=636">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -19,21 +19,19 @@
     <span class="sep">│</span>
     <span>收入管理</span>
     <span class="sep">/</span>
-    <strong>審核收入明細</strong>
+    <strong>審核作業</strong>
   </nav>
 
   <section class="panel filters" aria-label="查詢條件">
     <div class="field">
-      <label for="filter-year">年份 <b>*</b></label>
-      <select id="filter-year">
-        <option value="2026">2026</option>
-        <option value="2025">2025</option>
-        <option value="2024">2024</option>
+      <label for="current-year-display">年份</label>
+      <select id="current-year-display" class="select-120" disabled>
+        <option value="2026" selected>2026</option>
       </select>
     </div>
     <div class="field">
       <label for="filter-status">狀態 <b>*</b></label>
-      <select id="filter-status">
+      <select id="filter-status" class="select-120">
         <option value="all" selected>全部</option>
         <option value="pending">待審核</option>
         <option value="approved">待列帳</option>
@@ -51,6 +49,7 @@
       <table class="detail-table" id="master-table">
         <thead>
           <tr>
+            <th class="center u-s-902c6d16">序</th>
             <th>和氣單位</th>
             <th class="center">狀態</th>
             <th class="center">更新時間 ▾</th>
@@ -122,6 +121,7 @@
         <table class="detail-table">
           <thead>
             <tr>
+              <th class="center u-s-f7882570">序</th>
               <th>互愛協力名稱</th>
               <th class="num-col">繳交人數</th>
               <th class="num-col">總人數</th>
@@ -131,6 +131,7 @@
           </thead>
           <tbody id="tbody-group" class="hidden">
             <tr class="has-payment hidden">
+              <td class="center">1</td>
               <td>互愛一 協力一 (組)</td>
               <td class="num-col">0</td>
               <td class="num-col">29</td>
@@ -138,20 +139,24 @@
               <td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
+              <td class="center">2</td>
               <td>互愛一 協力二 (組)</td><td class="num-col">0</td><td class="num-col">29</td><td class="num-col u-s-d1692205">NT$ 0</td><td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
+              <td class="center">3</td>
               <td>互愛一 協力四 (組)</td><td class="num-col">0</td><td class="num-col">23</td><td class="num-col u-s-d1692205">NT$ 0</td><td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
+              <td class="center">4</td>
               <td>互愛二 協力一 (組)</td><td class="num-col">0</td><td class="num-col">23</td><td class="num-col u-s-d1692205">NT$ 0</td><td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="empty-row hidden">
-              <td colspan="5" class="empty">查無符合條件的資料</td>
+              <td colspan="6" class="empty">查無符合條件的資料</td>
             </tr>
           </tbody>
           <tbody id="tbody-team">
             <tr class="has-payment">
+              <td class="center">1</td>
               <td>互愛一 協力一 (隊)</td>
               <td class="num-col">1</td>
               <td class="num-col">29</td>
@@ -159,6 +164,7 @@
               <td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
+              <td class="center">2</td>
               <td>互愛一 協力二 (隊)</td>
               <td class="num-col">0</td>
               <td class="num-col">17</td>
@@ -166,22 +172,47 @@
               <td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
-              <td>互愛一 協力三 (隊)</td><td class="num-col">0</td><td class="num-col">21</td><td class="num-col u-s-d1692205">NT$ 0</td><td class="center"><button type="button" class="btn primary small">詳細</button></td>
+              <td class="center">3</td>
+              <td>互愛一 協力三 (隊)</td>
+              <td class="num-col">0</td>
+              <td class="num-col">21</td>
+              <td class="num-col u-s-d1692205">NT$ 0</td>
+              <td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
-              <td>互愛一 協力四 (隊)</td><td class="num-col">0</td><td class="num-col">18</td><td class="num-col u-s-d1692205">NT$ 0</td><td class="center"><button type="button" class="btn primary small">詳細</button></td>
+              <td class="center">4</td>
+              <td>互愛一 協力四 (隊)</td>
+              <td class="num-col">0</td>
+              <td class="num-col">18</td>
+              <td class="num-col u-s-d1692205">NT$ 0</td>
+              <td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
-              <td>互愛二 協力一 (隊)</td><td class="num-col">0</td><td class="num-col">24</td><td class="num-col u-s-d1692205">NT$ 0</td><td class="center"><button type="button" class="btn primary small">詳細</button></td>
+              <td class="center">5</td>
+              <td>互愛二 協力一 (隊)</td>
+              <td class="num-col">0</td>
+              <td class="num-col">24</td>
+              <td class="num-col u-s-d1692205">NT$ 0</td>
+              <td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
-              <td>互愛三 協力一 (隊)</td><td class="num-col">0</td><td class="num-col">19</td><td class="num-col u-s-d1692205">NT$ 0</td><td class="center"><button type="button" class="btn primary small">詳細</button></td>
+              <td class="center">6</td>
+              <td>互愛三 協力一 (隊)</td>
+              <td class="num-col">0</td>
+              <td class="num-col">19</td>
+              <td class="num-col u-s-d1692205">NT$ 0</td>
+              <td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="no-payment hidden">
-              <td>互愛三 協力二 (隊)</td><td class="num-col">0</td><td class="num-col">18</td><td class="num-col u-s-d1692205">NT$ 0</td><td class="center"><button type="button" class="btn primary small">詳細</button></td>
+              <td class="center">7</td>
+              <td>互愛三 協力二 (隊)</td>
+              <td class="num-col">0</td>
+              <td class="num-col">18</td>
+              <td class="num-col u-s-d1692205">NT$ 0</td>
+              <td class="center"><button type="button" class="btn primary small">詳細</button></td>
             </tr>
             <tr class="empty-row hidden">
-              <td colspan="5" class="empty">查無符合條件的資料</td>
+              <td colspan="6" class="empty">查無符合條件的資料</td>
             </tr>
           </tbody>
         </table>
@@ -215,7 +246,7 @@
     </div>
     <div class="kpi-row u-s-1904dac7">
       <div class="u-s-d005a2eb">
-        <div class="kpi-item">繳交 / 總人數：<strong id="unit-detail-people">1 / 29</strong></div>
+        <div class="kpi-item">繳交人數 / 總人數：<strong id="unit-detail-people">1 / 29</strong></div>
         <span class="u-s-b55f138e">│</span>
         <div class="kpi-item total">本次金額：<strong id="unit-detail-amount">NT$ 300</strong></div>
       </div>
@@ -230,8 +261,8 @@
         <table class="detail-table">
           <thead>
             <tr>
-              <th class="center u-s-f7882570">序號</th>
-              <th>名字</th>
+              <th class="center u-s-f7882570">序</th>
+              <th>姓名</th>
               <th>委員號</th>
               <th>慈誠號</th>
               <th class="center">已繳次數</th>
@@ -253,7 +284,7 @@
 <div class="overlay hidden u-s-2dcc728d" id="member-detail-modal">
   <div class="modal u-s-18485fd4">
     <div class="modal-head u-s-38cdfb3a">
-      <h2 id="member-detail-title" class="u-s-c11b4007">2026 年度｜三民和氣二 - 互愛一 協力一 (組)｜慈濟人</h2>
+      <h2 id="member-detail-title" class="u-s-c11b4007">2026 年度｜三民和氣二 - 互愛一 協力一 (組)｜慈濟人1</h2>
       <button type="button" class="x" id="close-member-detail">&times;</button>
     </div>
     <div class="modal-body u-s-d527848c" id="member-detail-body"></div>
@@ -263,8 +294,8 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=453"></script>
-<script src="js/common.js?v=453"></script>
-<script src="js/reviewincome.js?v=453"></script>
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/reviewincome.js?v=636"></script>
 </body>
 </html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>業務設定｜資料異動｜異動查詢</title>
+<link rel="stylesheet" href="css/style.css?v=636">
+<link rel="icon" href="images/logo.png" type="image/png">
+</head>
+<body>
+
+<main class="page">
+  <nav class="crumb" id="page-crumb">
+    <span class="home-icon">
+      <svg class="ico" aria-hidden="true"><use href="#ico-file-search"></use></svg>
+    </span>
+    <span class="sep">│</span>
+    <span>業務設定</span>
+    <span class="sep">/</span>
+    <span>資料異動</span>
+    <span class="sep">/</span>
+    <strong id="crumb-current">異動查詢</strong>
+  </nav>
+
+  <section class="panel filters" aria-label="已核可異動查詢條件">
+    <div class="field">
+      <label for="filter-year">年度</label>
+      <select id="filter-year" class="select-120">
+        <option value="全部">全部</option>
+        <option value="2026" selected>2026</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-heqi">合心和氣</label>
+      <div class="combo-select-wrap group-select-auto" id="heqi-combo-wrap">
+        <input type="text" id="filter-heqi" class="filter-input" autocomplete="off" value="全部" placeholder="全部" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="heqi-combo-menu">
+        <button type="button" class="combo-clear-btn hidden" id="btn-clear-heqi" title="清除合心和氣" aria-label="清除合心和氣">&times;</button>
+        <button type="button" class="combo-arrow-btn" id="btn-toggle-heqi" title="展開合心和氣選單" aria-label="展開合心和氣選單">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="combo-dropdown-menu hidden" id="heqi-combo-menu" role="listbox"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="filter-unit">單位</label>
+      <select id="filter-unit" class="select-120">
+        <option value="全部" selected>全部</option>
+        <option value="隊">隊</option>
+        <option value="組">組</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-type">異動類別</label>
+      <select id="filter-type" class="select-120">
+        <option value="全部" selected>全部</option>
+        <option value="新加入">新加入</option>
+        <option value="轉入">轉入</option>
+        <option value="轉出">轉出</option>
+        <option value="往生">往生</option>
+        <option value="其他">其他</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-keyword">快速搜尋</label>
+      <input type="text" id="filter-keyword" class="filter-input" style="width: 265px;" placeholder="姓名 / 委員號 / 慈誠號 / 說明">
+    </div>
+
+    <div class="search-actions u-s-6ec01bee">
+      <button type="button" class="btn primary" id="btn-search"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>查詢</button>
+      <button type="button" class="btn" id="btn-reset"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
+    </div>
+  </section>
+
+  <section class="panel table-panel u-s-8ecca844 hidden" id="inquire-result-panel" aria-label="已核可資料異動查詢結果">
+    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
+
+    <div class="u-s-78a50b30">
+      <div class="u-s-6b70e610">
+        正式異動紀錄：<span id="inq-count-display" class="u-s-4fe49d50">0</span> 筆
+        <span style="margin:0 8px; color:#cbd5e1;">│</span>
+        <span id="inq-people-year-label">2026</span> 年度異動人數：<span id="inq-people-count-display" class="u-s-4fe49d50" style="color:#0869ed;">0</span> 人
+        <span style="margin-left:10px; font-size:13px; color:#64748b; font-weight:400;">（僅顯示已核可寫入資料庫之紀錄，跨單位轉移成對顯示「轉出」與「轉入」）</span>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="detail-table" id="inq-mc-table">
+        <thead>
+          <tr>
+            <th class="center u-s-f7882570">序</th>
+            <th class="center" style="width:104px;">生效日期</th>
+            <th class="center" style="width:84px;">異動類別</th>
+            <th style="width:236px;">合心和氣 - 互愛協力</th>
+            <th style="width:236px;">對應轉出 / 轉入單位</th>
+            <th style="width:88px;">姓名</th>
+            <th style="width:82px;">委員號</th>
+            <th style="width:82px;">慈誠號</th>
+            <th>異動說明</th>
+          </tr>
+        </thead>
+        <tbody id="inq-mc-tbody">
+          <tr><td colspan="9" class="empty">請選擇條件搜尋</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination hidden" id="pagination">
+      <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
+        <option value="20" selected>20 筆 / 頁</option>
+        <option value="50">50 筆 / 頁</option>
+        <option value="100">100 筆 / 頁</option>
+      </select>
+      <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
+      <div id="page-numbers" class="u-s-3e22b634"></div>
+      <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
+      <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+    </div>
+  </section>
+</main>
+
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/memberchanges_workflow.js?v=636"></script>
+<script src="js/memberchanges_inquire.js?v=636"></script>
+</body>
+</html>

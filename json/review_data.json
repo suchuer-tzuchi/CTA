@@ -57,7 +57,7 @@
       "year": "2026",
       "name": "宜蘭",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -70,7 +70,7 @@
       "year": "2026",
       "name": "宜蘭和氣二",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -96,7 +96,7 @@
       "year": "2025",
       "name": "大里和氣一",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -109,7 +109,7 @@
       "year": "2025",
       "name": "南花蓮和氣",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -122,7 +122,7 @@
       "year": "2025",
       "name": "大里和氣二",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -135,7 +135,7 @@
       "year": "2025",
       "name": "宜蘭",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -148,7 +148,7 @@
       "year": "2025",
       "name": "宜蘭和氣二",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -161,7 +161,7 @@
       "year": "2024",
       "name": "三民和氣二",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -174,7 +174,7 @@
       "year": "2024",
       "name": "大里和氣一",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -187,7 +187,7 @@
       "year": "2024",
       "name": "南花蓮和氣",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -200,7 +200,7 @@
       "year": "2024",
       "name": "大里和氣二",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -213,7 +213,7 @@
       "year": "2024",
       "name": "宜蘭",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -226,7 +226,7 @@
       "year": "2024",
       "name": "宜蘭和氣二",
       "status": "draft",
-      "statusText": "未編輯",
+      "statusText": "草稿中",
       "date": "",
       "updatedAtStr": "",
       "people": 0,
@@ -244,7 +244,7 @@
           "amount": 1000,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人31",
               "member": "11204",
               "charity": "04120",
               "times": 3,
@@ -252,7 +252,7 @@
               "date": "2026/11/10"
             },
             {
-              "name": "慈濟人",
+              "name": "慈濟人32",
               "member": "11589",
               "charity": "04318",
               "times": 2,
@@ -267,7 +267,7 @@
           "amount": 1500,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人33",
               "member": "12031",
               "charity": "05112",
               "times": 5,
@@ -284,7 +284,7 @@
           "amount": 2000,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人34",
               "member": "03115",
               "charity": "",
               "times": 5,
@@ -292,7 +292,7 @@
               "date": "2026/11/10"
             },
             {
-              "name": "慈濟人",
+              "name": "慈濟人35",
               "member": "03482",
               "charity": "",
               "times": 5,
@@ -311,7 +311,7 @@
           "amount": 2800,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人36",
               "member": "14102",
               "charity": "06110",
               "times": 5,
@@ -319,7 +319,7 @@
               "date": "2026/11/08"
             },
             {
-              "name": "慈濟人",
+              "name": "慈濟人37",
               "member": "14290",
               "charity": "06245",
               "times": 5,
@@ -327,7 +327,7 @@
               "date": "2026/11/08"
             },
             {
-              "name": "慈濟人",
+              "name": "慈濟人38",
               "member": "14511",
               "charity": "06389",
               "times": 4,
@@ -342,7 +342,7 @@
           "amount": 2000,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人39",
               "member": "15023",
               "charity": "07014",
               "times": 5,
@@ -350,7 +350,7 @@
               "date": "2026/11/08"
             },
             {
-              "name": "慈濟人",
+              "name": "慈濟人40",
               "member": "15388",
               "charity": "07192",
               "times": 5,
@@ -367,7 +367,7 @@
           "amount": 4000,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人41",
               "member": "04120",
               "charity": "",
               "times": 5,
@@ -375,7 +375,7 @@
               "date": "2026/11/08"
             },
             {
-              "name": "慈濟人",
+              "name": "慈濟人42",
               "member": "04519",
               "charity": "",
               "times": 5,
@@ -383,7 +383,7 @@
               "date": "2026/11/08"
             },
             {
-              "name": "慈濟人",
+              "name": "慈濟人43",
               "member": "04877",
               "charity": "",
               "times": 5,
@@ -402,7 +402,7 @@
           "amount": 1200,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人44",
               "member": "17205",
               "charity": "08114",
               "times": 3,
@@ -410,7 +410,7 @@
               "date": "2026/11/09"
             },
             {
-              "name": "慈濟人",
+              "name": "慈濟人45",
               "member": "17490",
               "charity": "08302",
               "times": 3,
@@ -430,7 +430,7 @@
           "amount": 1000,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人11",
               "member": "",
               "charity": "02410",
               "times": 5,
@@ -447,7 +447,7 @@
           "amount": 300,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人2",
               "member": "02271",
               "charity": "",
               "times": 1,
@@ -462,7 +462,7 @@
           "amount": 200,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人22",
               "member": "03824",
               "charity": "",
               "times": 1,
@@ -481,7 +481,7 @@
           "amount": 600,
           "members": [
             {
-              "name": "慈濟人",
+              "name": "慈濟人10",
               "member": "08544",
               "charity": "10343",
               "times": 3,

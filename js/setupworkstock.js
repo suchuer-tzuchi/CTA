@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const { $, cleanTrim, escapeAttr, toast, alert: openAlertModal, confirm: openConfirmModal } = window.CTA;
 
-  const SETUP_WORKSTOCK_STORAGE_KEY = 'cta_setupworkstock_state_v2';
+  const SETUP_WORKSTOCK_STORAGE_KEY = 'cta_setupworkstock_state_v1';
 
   let relayWarehouses = [];            // ['北', '中', '南', '東']
   let areaWarehousesByRelay = {};      // { '南': ['(大林)嘉義', '台南', '高雄', '屏東'], ... }
@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleBtnId: 'btn-toggle-relay',
     getOptions: () => relayWarehouses,
     beforeOpen: () => dataReady,
-    emptyText: '無相符中繼倉庫',
+    emptyText: '無相符管理作業區倉庫',
     onSelect: (val) => {
       syncRelayComboWidth(val);
       const allowedAreas = Array.isArray(areaWarehousesByRelay[val]) ? areaWarehousesByRelay[val] : [];
@@ -135,19 +135,19 @@ document.addEventListener("DOMContentLoaded", () => {
         areaWhCombo.setValue('');
         syncAreaWhComboWidth('');
       }
-      areaWhInput.placeholder = '請選擇作業區倉庫';
+      areaWhInput.placeholder = '請選擇';
       areaWhInput.classList.remove('highlight-error');
     },
     onInput: (val) => {
       syncRelayComboWidth(val);
       const matched = window.CTA.resolveOptionKey(cleanTrim(val), relayWarehouses);
-      areaWhInput.placeholder = matched ? '請選擇作業區倉庫' : '請先選擇中繼倉庫';
+      areaWhInput.placeholder = '請選擇';
     },
     onClear: () => {
       syncRelayComboWidth('');
       areaWhCombo.setValue('');
       syncAreaWhComboWidth('');
-      areaWhInput.placeholder = '請先選擇中繼倉庫';
+      areaWhInput.placeholder = '請選擇';
     },
     onEnter: () => {
       if (!cleanTrim(areaWhInput.value)) {
@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleBtnId: 'btn-toggle-area-wh',
     getOptions: () => getAvailableAreaWarehouses(),
     beforeOpen: () => dataReady,
-    emptyText: '請先選擇中繼倉庫',
+    emptyText: '請先選擇管理作業區倉庫',
     onSelect: (val) => {
       syncAreaWhComboWidth(val);
       if (!cleanTrim(relayInput.value)) {
@@ -260,14 +260,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!rawRelay) {
       relayInput.classList.add('highlight-error');
-      openAlertModal('請先選擇或輸入「中繼倉庫」！', () => relayInput.focus());
+      openAlertModal('請先選擇或輸入「管理作業區倉庫」！', () => relayInput.focus());
       return;
     }
 
     const matchedRelay = window.CTA.resolveOptionKey(rawRelay, relayWarehouses);
     if (!matchedRelay) {
       relayInput.classList.add('highlight-error');
-      openAlertModal(`查無中繼倉庫「${rawRelay}」，請從下拉選單選擇有效的中繼倉庫！`, () => relayInput.focus());
+      openAlertModal(`查無管理作業區倉庫「${rawRelay}」，請從下拉選單選擇有效的管理作業區倉庫！`, () => relayInput.focus());
       return;
     }
 
@@ -284,7 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const matchedAreaWh = window.CTA.resolveOptionKey(rawAreaWh, candidateAreas);
     if (!matchedAreaWh) {
       areaWhInput.classList.add('highlight-error');
-      openAlertModal(`中繼倉庫「${matchedRelay}」下查無作業區倉庫「${rawAreaWh}」，請從下拉選單選擇有效的作業區倉庫！`, () => areaWhInput.focus());
+      openAlertModal(`管理作業區倉庫「${matchedRelay}」下查無作業區倉庫「${rawAreaWh}」，請從下拉選單選擇有效的作業區倉庫！`, () => areaWhInput.focus());
       return;
     }
 
@@ -323,7 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
       areaWhCombo.setValue('');
       syncAreaWhComboWidth('');
       areaWhCombo.close();
-      areaWhInput.placeholder = '請先選擇中繼倉庫';
+      areaWhInput.placeholder = '請選擇';
       relayInput.classList.remove('highlight-error');
       areaWhInput.classList.remove('highlight-error');
       activeRelay = '';

@@ -1,12 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
   const { $, toast , escapeHtml } = window.CTA;
+  const { sortMembersByUnit } = window.CTA;
   const money = n => 'NT$ ' + window.CTA.money(n);
+  const getCurrentYear = () => String(new Date().getFullYear());
   
-  const toTimestampMs = (dateStr) => {
-    if (!dateStr) return 0;
-    const parsed = Date.parse(dateStr.split('/').join('-'));
-    return Number.isNaN(parsed) ? 0 : parsed;
-  };
+  const toTimestampMs = window.CTA.parseTimestampMs;
 
   let heqiData = [];
   let unitOverridesMap = {};
@@ -14,12 +12,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const syncGroupSpouseCharity = (memberObj, teamMembers = []) => {
     if (!memberObj || memberObj.charity) return;
     const sp = String(memberObj.spouseId || '').trim();
-    if (sp && sp.includes('/')) {
-      const charityPart = sp.split('/')[1].trim();
-      if (charityPart && charityPart !== '—') {
-        memberObj.charity = charityPart;
-        return;
-      }
+    const charityPart = sp.includes('/')
+      ? sp.split('/').map(s => s.trim()).find(s => s && s !== '—') || ''
+      : (sp !== '—' ? sp : '');
+    if (charityPart) {
+      memberObj.charity = charityPart;
+      return;
     }
     if (memberObj.member && Array.isArray(teamMembers)) {
       const matched = teamMembers.find(t => t.member === memberObj.member && t.charity);
@@ -42,10 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const y = String(entry.year || '2026');
       const key = `${y}|${entry.heqi}|${entry.xieli}|${entry.unit}`;
       const rows = Array.isArray(entry.rows) ? entry.rows : [];
-      if (entry.unit === '組') {
-        const teamRows = teamByYearHeqi[`${y}|${entry.heqi}`] || [];
-        rows.forEach(r => syncGroupSpouseCharity(r, teamRows));
-      }
+
       unitRecordsMap[key] = rows;
     });
   };
@@ -77,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const visibleData = (Array.isArray(data) ? data : []).filter(r => r.status !== 'draft');
     if (visibleData.length === 0) {
       currentMasterRecords = [];
-      tbody.innerHTML = `<tr><td colspan="8" class="empty">查無符合條件的資料</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" class="empty">查無符合條件的資料</td></tr>`;
       pager.render(0, 1, 1);
       return;
     }
@@ -100,8 +95,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const pageData = visibleData.slice(startIndex, startIndex + itemsPerPage);
     pager.render(visibleData.length, totalPages, currentPage);
 
-    tbody.innerHTML = pageData.map(r => `
+    tbody.innerHTML = pageData.map((r, idx) => `
       <tr>
+        <td class="center">${startIndex + idx + 1}</td>
         <td>${escapeHtml(r.name)}</td>
         <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.statusText)}">${escapeHtml(r.statusText)}</span></td>
         <td class="center" style="color: #556477;">${r.date || '<span class="blank">—</span>'}</td>
@@ -124,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // 初始渲染 (預設不載入資料，需等待選擇)
-  $('master-tbody').innerHTML = `<tr><td colspan="8" class="empty">請選擇條件搜尋</td></tr>`;
+  $('master-tbody').innerHTML = `<tr><td colspan="9" class="empty">請選擇條件搜尋</td></tr>`;
 
   reviewDataReady.then(() => {
     // 若從編輯頁點擊「待審核」導轉過來，同步最新送審資訊並自動依網址參數撈出對應狀態資料
@@ -146,17 +142,12 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
 
     const urlParams = new URLSearchParams(window.location.search);
-    const paramYear = urlParams.get('year');
     const paramStatus = urlParams.get('status');
-
-    if (paramYear && Array.from($('filter-year').options).some(o => o.value === paramYear)) {
-      $('filter-year').value = paramYear;
-    }
 
     if (paramStatus && Array.from($('filter-status').options).some(o => o.value === paramStatus)) {
       $('filter-status').value = paramStatus;
       $('filter-status').classList.remove('highlight-error');
-      const yearFilter = $('filter-year').value;
+      const yearFilter = getCurrentYear();
       let initialFiltered = heqiData.filter(d => d.year === yearFilter && d.status !== 'draft');
       if (paramStatus !== 'all') {
         initialFiltered = initialFiltered.filter(d => d.status === paramStatus);
@@ -179,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $('table-loading').classList.remove('hidden');
     setTimeout(() => {
       const statusFilter = statusSelect.value;
-      const yearFilter = $('filter-year').value;
+      const yearFilter = getCurrentYear();
       let filtered = heqiData.filter(d => d.year === yearFilter && d.status !== 'draft');
       if(statusFilter && statusFilter !== 'all') {
         filtered = filtered.filter(d => d.status === statusFilter);
@@ -197,7 +188,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 清除功能
   $('btn-reset').addEventListener('click', () => {
-    $('filter-year').value = '2026';
     $('filter-status').value = 'all';
     $('filter-status').classList.remove('highlight-error');
     if (window.location.search && window.history && window.history.replaceState) {
@@ -208,7 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentMasterRecords = [];
     pager.setPage(1);
     pager.render(0, 1, 1);
-    $('master-tbody').innerHTML = `<tr><td colspan="8" class="empty">請選擇條件搜尋</td></tr>`;
+    $('master-tbody').innerHTML = `<tr><td colspan="9" class="empty">請選擇條件搜尋</td></tr>`;
   });
 
   // ========== 審核彈窗邏輯 ==========
@@ -236,6 +226,10 @@ document.addEventListener("DOMContentLoaded", () => {
       tbl.querySelectorAll('.has-payment').forEach(row => {
         row.classList.remove('hidden');
       });
+      let seq = 1;
+      tbl.querySelectorAll('tr:not(.empty-row):not(.hidden)').forEach(row => {
+        if (row.cells[0]) row.cells[0].textContent = String(seq++);
+      });
       const emptyRow = tbl.querySelector('.empty-row');
       if (emptyRow) {
         const visibleDataRows = tbl.querySelectorAll('tr:not(.empty-row):not(.hidden)').length;
@@ -247,21 +241,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const setRowState = (row, count, amount, members = []) => {
     if (!row) return;
-    row.cells[1].textContent = String(count);
-    row.cells[3].textContent = money(amount);
+    row.cells[2].textContent = String(count);
+    row.cells[4].textContent = money(amount);
     row.dataset.members = JSON.stringify(members);
     if (amount > 0) {
       row.classList.remove('no-payment');
       row.classList.add('has-payment');
-      row.cells[3].style.color = 'var(--blue)';
+      row.cells[4].style.color = 'var(--blue)';
     } else {
       row.classList.remove('has-payment');
       row.classList.add('no-payment');
-      row.cells[3].style.color = '#6a7994';
+      row.cells[4].style.color = '#6a7994';
     }
   };
-
-  const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list, unitType);
 
   const parseUnitLabel = (label) => {
     const unitPattern = new RegExp('^(.+?)\\s*\\(([隊組])\\)$');
@@ -284,7 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const currentAmt = unposted.reduce((s, p) => s + Number(p.amount || 0), 0);
         return {
           id: r.id || (idx + 1),
-          name: r.name || '慈濟人',
+          name: r.name || `慈濟人${idx + 1}`,
           member: r.member || '',
           charity: r.charity || '',
           paid: paidCount,
@@ -293,7 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
           certYear: r.certYear || (r.charity === '02410' ? '1997' : '2010'),
           dharmaName: r.dharmaName || (r.charity === '02410' ? '本馨' : '—'),
           alive: r.alive || '存',
-          spouseId: r.spouseId || '— / —',
+          spouseId: r.spouseId || '—',
           spouseName: r.spouseName || '—',
           spouseDharma: r.spouseDharma || '—',
           spouseAlive: r.spouseAlive || '—',
@@ -320,7 +312,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }));
       list.push({
         id: i + 1,
-        name: ov.name || '慈濟人',
+        name: ov.name || `慈濟人${i + 1}`,
         member: ov.member || '',
         charity: ov.charity || '',
         paid: 0,
@@ -329,7 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
         certYear: '2010',
         dharmaName: '—',
         alive: '存',
-        spouseId: '— / —',
+        spouseId: '—',
         spouseName: '—',
         spouseDharma: '—',
         spouseAlive: '—',
@@ -343,7 +335,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const codeStr = String(baseCode + seq).padStart(5, '0');
       list.push({
         id: seq,
-        name: seq <= 9 ? '慈濟人' : `測試人員${seq}`,
+        name: `慈濟人${seq}`,
         member: unit === '組' ? codeStr : '',
         charity: unit === '隊' ? codeStr : '',
         paid: 0,
@@ -352,7 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
         certYear: '2010',
         dharmaName: '—',
         alive: '存',
-        spouseId: '— / —',
+        spouseId: '—',
         spouseName: '—',
         spouseDharma: '—',
         spouseAlive: '—',
@@ -364,71 +356,13 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const openMemberDetailModal = (member, ctx) => {
-    $('member-detail-title').textContent = `${ctx.year} 年度｜${ctx.heqiName} - ${ctx.unitLabel}（${escapeHtml(member.name)}）`;
-    const payments = Array.isArray(member.payments) ? member.payments : [];
-    const sortedPaymentsHtml = [...payments]
-      .sort((a, b) => Number(a.month) - Number(b.month))
-      .map(p => `<tr style="border-bottom: 1px solid #ecf0f6;">
-        <td style="padding:12px 16px;">${p.month} 月</td>
-        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.date || '')}</td>
-        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.settleDate || '')}</td>
-        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.ledgerDate || '')}</td>
-        <td class="num-col" style="padding:12px 16px;">${money(p.amount)}</td>
-      </tr>`)
-      .join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>';
-
-    const safeRemark = (member.remark || '').split('"').join('&quot;');
-    $('member-detail-body').innerHTML = `
-      <div style="font-size: 15px; color: #122a55; font-weight: 700; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #c9d8eb; display: flex; align-items: center; gap: 6px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a6b9c" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        基本資料
-      </div>
-      <div class="detail-grid" style="gap: 6px 8px; margin-bottom: 16px;">
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">年度</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${ctx.year}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">受證年度</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.certYear || '2010'}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">和氣名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${ctx.heqiName}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">組別名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${ctx.unitLabel}</div></div>
-
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">委員 (委員號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.member || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.name)}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.dharmaName || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.alive || '存'}</div></div>
-
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶委員 (慈誠號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.charity || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.spouseName || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${escapeHtml(member.spouseDharma || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:14px;">${member.spouseAlive || '—'}</div></div>
-      </div>
-
-      <div style="margin-bottom: 18px;">
-        <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
-        <input type="text" class="remark-input" disabled placeholder="無備註內容" value="${safeRemark}">
-      </div>
-
-      <div>
-        <div style="font-size: 15px; color: #122a55; font-weight: 700; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #c9d8eb; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a4291" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-            繳款明細
-          </div>
-          <span style="font-size: 13px; color: #556477; font-weight: 500;">已繳 ${member.paid} 次 ／ 本次繳交 ${member.times} 次</span>
-        </div>
-        <div class="table-scroll" style="margin:0; border-radius:6px; overflow-x:auto;">
-          <table class="detail-table">
-            <thead style="background: #eaf1fa;">
-              <tr>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">繳款月份</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">作業日</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">結帳日</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">列帳日</th>
-                <th class="num-col" style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:right; border-bottom:1px solid #d9e3f1;">金額</th>
-              </tr>
-            </thead>
-            <tbody>${sortedPaymentsHtml}</tbody>
-          </table>
-        </div>
-      </div>
-    `;
+    $('member-detail-title').textContent = `${ctx.year} 年度｜${ctx.heqiName} - ${ctx.unitLabel}（${member.name}）`;
+    $('member-detail-body').innerHTML = window.CTA.buildMemberDetailHtml(member, {
+      year: ctx.year,
+      heqiName: ctx.heqiName,
+      unitLabel: ctx.unitLabel,
+      subheaderHtml: `<span style="font-size: 13px; color: #556477; font-weight: 500;">已繳 ${member.paid} 次 ／ 本次繳交 ${member.times} 次</span>`
+    });
     $('member-detail-modal').classList.remove('hidden');
   };
 
@@ -445,7 +379,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const tbody = $('unit-detail-tbody');
 
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="8" class="empty">查無符合條件的資料</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" class="empty">查無符合條件的資料</td></tr>`;
       return;
     }
 
@@ -481,12 +415,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const openUnitDetailModal = (row) => {
     const item = heqiData.find(d => d.id === currentReviewId);
-    const year = item ? item.year : $('filter-year').value;
+    const year = item ? item.year : getCurrentYear();
     const heqiName = item ? item.name : '';
-    const unitLabel = row.cells[0].textContent.trim();
-    const paidCount = row.cells[1].textContent.trim();
-    const totalCount = row.cells[2].textContent.trim();
-    const amtText = row.cells[3].textContent.trim();
+    const unitLabel = row.cells[1].textContent.trim();
+    const paidCount = row.cells[2].textContent.trim();
+    const totalCount = row.cells[3].textContent.trim();
+    const amtText = row.cells[4].textContent.trim();
     const paidOverrides = JSON.parse(row.dataset.members || '[]');
 
     currentUnitContext = { year, heqiName, unitLabel };
@@ -517,7 +451,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const openReviewModal = (dataset) => {
     currentReviewId = parseInt(dataset.id, 10);
     const item = heqiData.find(d => d.id === currentReviewId);
-    const modalYear = item ? item.year : $('filter-year').value;
+    const modalYear = item ? item.year : getCurrentYear();
     $('modal-title').textContent = `${modalYear} 年度｜${dataset.name} - 收入明細審核`;
     
     const badge = $('modal-status-badge');
@@ -626,23 +560,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 取得現在時間：顯示用 (YYYY/MM/DD HH:mm) 與排序記錄用（精確至毫秒）
-  let lastRecordedMs = 0;
   const getNowRecord = () => {
-    heqiData.forEach(h => {
-      if (h && typeof h.updatedAt === 'number' && h.updatedAt > lastRecordedMs) {
-        lastRecordedMs = h.updatedAt;
-      }
-    });
-    const d = new Date();
-    const rawMs = d.getTime();
-    const updatedAt = rawMs <= lastRecordedMs ? lastRecordedMs + 1 : rawMs;
-    lastRecordedMs = updatedAt;
-    const precise = new Date(updatedAt);
-    const pad = (n, len = 2) => String(n).padStart(len, '0');
-    const display = `${precise.getFullYear()}/${pad(precise.getMonth()+1)}/${pad(precise.getDate())} ${pad(precise.getHours())}:${pad(precise.getMinutes())}`;
-    const fullMs = `${display}:${pad(precise.getSeconds())}.${pad(precise.getMilliseconds(), 3)}`;
-    return { display, fullMs, updatedAt };
+    window.CTA.syncRecordedFloorMs(heqiData);
+    const rec = window.CTA.getNowMsRecord();
+    return { display: rec.display, fullMs: rec.fullMs, updatedAt: rec.ms };
   };
 
   window.CTA.registerModalEsc('review-modal', closeReviewModal);
@@ -692,7 +613,7 @@ document.addEventListener("DOMContentLoaded", () => {
         item.updatedAt = nowRec.updatedAt;
         item.remark = remarkVal || `${item.date} 已由王4退回修正。`;
 
-        toast('已將該筆明細退回給建立者。');
+        toast('已將該筆明細退回修正。');
         closeReviewModal();
         $('btn-search').click();
       }

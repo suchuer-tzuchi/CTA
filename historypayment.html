@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>收入管理｜歷史繳款紀錄</title>
+<link rel="stylesheet" href="css/style.css?v=636">
+<link rel="icon" href="images/logo.png" type="image/png">
+<style>
+  .hp-year-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hp-year-range select {
+    min-width: 120px;
+  }
+  .hp-year-sep {
+    color: #64748b;
+    font-weight: 700;
+  }
+  .hp-member-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    background: #f4f8fd;
+    border: 1px solid #d4e2f4;
+    border-radius: 8px;
+  }
+  .hp-member-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 16px;
+    color: #3d5176;
+    width: 100%;
+  }
+  .hp-member-info strong {
+    color: #14264b;
+    font-weight: 700;
+  }
+  .hp-unit-kpi-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .hp-kpi-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .hp-kpi-group .pill {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 5px 12px;
+  }
+  #hp-table {
+    min-width: 0;
+    width: 100%;
+  }
+  @page { size: A4 portrait; margin: 10mm; }
+  @media print {
+    html, html body { background: #ffffff; }
+    html body .top-navbar,
+    html body .crumb,
+    html body .filters,
+    html body .footer,
+    html body .pagination,
+    html body #btn-print-history { display: none; }
+    html body .page { padding: 0 2px; max-width: none; margin: 0; min-height: 0; box-sizing: border-box; }
+    html body .panel { box-shadow: none; border: 0; padding: 0; margin: 0; }
+    html body .hp-member-banner {
+      width: 100%;
+      margin: 0 0 10px 0;
+      box-sizing: border-box;
+      padding: 10px 14px;
+      border-radius: 6px;
+    }
+    html body .hp-member-info {
+      font-size: 14px;
+    }
+    html body .hp-kpi-group .pill {
+      font-size: 12px;
+      padding: 3px 9px;
+    }
+    html body .table-scroll { border: 0; border-radius: 0; overflow: visible; }
+    html body table#hp-table {
+      width: 100%;
+      min-width: 0;
+      margin-left: 0;
+      margin-right: 0;
+      box-sizing: border-box;
+      border-collapse: collapse;
+      border: 1px solid #333333;
+      font-size: 12px;
+    }
+    html body table#hp-table th {
+      font-size: 12px;
+      padding: 6px 8px;
+      height: auto;
+      border: 1px solid #333333;
+      background: #eaf1fa;
+      color: #122a55;
+    }
+    html body table#hp-table td {
+      font-size: 12px;
+      padding: 5px 8px;
+      height: auto;
+      border: 1px solid #333333;
+      color: #000000;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <nav class="crumb">
+    <span class="home-icon"><svg class="ico" aria-hidden="true"><use href="#ico-file-text"></use></svg></span>
+    <span class="sep">│</span>
+    <span>收入管理</span>
+    <span class="sep">/</span>
+    <span>報表查詢</span>
+    <span class="sep">/</span>
+    <strong>歷史繳款紀錄</strong>
+  </nav>
+
+  <section class="panel filters" aria-label="查詢條件">
+    <div class="field">
+      <label for="hp-start-year">年份區間 <b>*</b></label>
+      <div class="hp-year-range">
+        <select id="hp-start-year" aria-label="起始年份">
+          <option value="2026" selected>2026 年</option>
+          <option value="2025">2025 年</option>
+          <option value="2024">2024 年</option>
+        </select>
+        <span class="hp-year-sep">～</span>
+        <select id="hp-end-year" aria-label="結束年份">
+          <option value="2026" selected>2026 年</option>
+          <option value="2025">2025 年</option>
+          <option value="2024">2024 年</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="hp-code-input">委員號 / 慈誠號 <b>*</b></label>
+      <input type="text" id="hp-code-input" class="filter-input" style="width: 220px;" autocomplete="off" placeholder="請輸入編號">
+    </div>
+
+    <div class="search-actions u-s-6ec01bee">
+      <button type="button" class="btn primary" id="btn-hp-search"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>查詢</button>
+      <button type="button" class="btn" id="btn-hp-reset"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
+    </div>
+
+    <div class="search-actions u-s-dc310e06 hidden" id="hp-export-actions">
+      <button type="button" class="btn primary" id="btn-print-history">列印 / 下載 PDF</button>
+    </div>
+  </section>
+
+  <section class="panel table-panel u-s-8ecca844">
+    <div id="hp-loading" class="block-loading hidden"><div class="spinner"></div></div>
+
+    <div id="hp-empty-state" class="empty">請選擇年份區間並輸入「委員號 / 慈誠號」進行查詢</div>
+
+    <div id="hp-result-area" class="hidden">
+      <div class="hp-member-banner">
+        <div class="hp-member-info">
+          <span>委員號：<strong id="hp-info-member">—</strong></span>
+          <span>慈誠號：<strong id="hp-info-charity">—</strong></span>
+          <span>委員 / 慈誠姓名：<strong id="hp-info-name">—</strong></span>
+          <span class="hp-unit-kpi-row">
+            <span>所屬組別：<strong id="hp-info-unit">—</strong></span>
+            <span class="hp-kpi-group">
+              <span class="pill new-apply" id="hp-total-count-pill">繳費次數：0</span>
+              <span class="pill success" id="hp-total-amount-pill">合計金額：NT$ 0</span>
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="detail-table" id="hp-table">
+          <thead>
+            <tr>
+              <th class="center" style="width: 68px;">序</th>
+              <th>作業日</th>
+              <th class="center" style="width: 110px;">月</th>
+              <th>結帳日</th>
+              <th>列帳日</th>
+              <th class="num-col">金額</th>
+            </tr>
+          </thead>
+          <tbody id="hp-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination hidden" id="pagination">
+        <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
+          <option value="10" selected>10 筆 / 頁</option>
+          <option value="20">20 筆 / 頁</option>
+          <option value="50">50 筆 / 頁</option>
+          <option value="100">100 筆 / 頁</option>
+        </select>
+        <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
+        <div id="page-numbers" class="u-s-3e22b634"></div>
+        <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
+        <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay hidden u-s-9d308759" id="person-select-modal">
+  <div class="modal dialog-modal-wide">
+    <div class="modal-head dialog-head">
+      <h2>請選擇人員</h2>
+      <button type="button" class="x" id="close-person-select" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body">
+      <div class="table-scroll u-s-82188cc8">
+        <table class="detail-table u-s-19e29170" id="person-select-table">
+          <thead class="u-s-3a83bfbc">
+            <tr>
+              <th class="u-s-9723bc16">姓名</th>
+              <th class="u-s-9723bc16">法號</th>
+              <th class="u-s-9723bc16">委員號</th>
+              <th class="u-s-9723bc16">慈誠號</th>
+              <th class="u-s-9723bc16">組隊名</th>
+              <th class="center u-s-376af63c">選用</th>
+            </tr>
+          </thead>
+          <tbody id="person-select-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot dialog-foot">
+      <button type="button" class="btn" id="btn-person-select-leave">離開</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/historypayment.js?v=636"></script>
+</body>
+</html>

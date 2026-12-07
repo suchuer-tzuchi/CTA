@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const { $, cleanTrim, money, escapeAttr , escapeHtml } = window.CTA;
+  const { sortMembersByUnit } = window.CTA;
   const formatXieliLabel = (u) => {
     if (!u) return '';
     const unitType = u.unitType || '隊';
@@ -101,33 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
           teamByYearHeqi[yh].push(...(Array.isArray(u.members) ? u.members : []));
         }
       });
-      inquireData.forEach(u => {
-        if (u.unitType === '組' && Array.isArray(u.members)) {
-          const teamMembers = teamByYearHeqi[`${String(u.year || '2026')}|${escapeHtml(u.heqi || '')}`] || [];
-          u.members.forEach(m => {
-            if (!m.charity) {
-              const sp = String(m.spouseId || '').trim();
-              if (sp && sp.includes('/')) {
-                const charityPart = sp.split('/')[1].trim();
-                if (charityPart && charityPart !== '—') {
-                  m.charity = charityPart;
-                }
-              }
-              if (!m.charity && m.member) {
-                const matched = teamMembers.find(t => t.member === m.member && t.charity);
-                if (matched) m.charity = matched.charity;
-              }
-            }
-            // 確保 1夫1妻 雙向編號一致（若隊的先生慈誠號對應到本位太太，則先生的委員號亦對齊太太委員號）
-            if (m.member && m.charity) {
-              const husband = teamMembers.find(t => t.charity === m.charity);
-              if (husband && husband.member !== m.member) {
-                husband.member = m.member;
-              }
-            }
-          });
-        }
-      });
+
       buildComboOptions();
     })
     .catch(err => {
@@ -144,8 +119,6 @@ document.addEventListener("DOMContentLoaded", () => {
   $('btn-member-detail-ok').addEventListener('click', closeMemberDetail);
   window.CTA.registerModalEsc('member-detail-modal', closeMemberDetail);
 
-  const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list, unitType);
-
   const calcMemberStats = (m) => {
     const payments = Array.isArray(m.payments) ? m.payments : [];
     const times = payments.length;
@@ -158,69 +131,79 @@ document.addEventListener("DOMContentLoaded", () => {
     $('member-detail-title').textContent = `${unitObj.year} 年度｜${formatFullUnitTitle(unitObj)}（${escapeHtml(member.name)}）`;
 
     const payments = Array.isArray(member.payments) ? member.payments : [];
-    const sortedPaymentsHtml = [...payments]
-      .sort((a, b) => Number(a.month) - Number(b.month))
-      .map(p => `<tr style="border-bottom: 1px solid #ecf0f6;">
-        <td style="padding:12px 16px;">${p.month} 月</td>
-        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.date || '')}</td>
-        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.settleDate || '')}</td>
-        <td style="padding:12px 16px; color:#3d5176;">${escapeHtml(p.ledgerDate || '')}</td>
-        <td class="num-col" style="padding:12px 16px;">${money(p.amount)}</td>
-      </tr>`)
-      .join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>';
-
-    const safeRemark = (member.remark || '').split('"').join('&quot;');
-    $('member-detail-body').innerHTML = `
-      <div style="font-size: 15px; color: #122a55; font-weight: 700; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #c9d8eb; display: flex; align-items: center; gap: 6px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a6b9c" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        基本資料
-      </div>
-      <div class="detail-grid" style="gap: 6px 8px; margin-bottom: 16px;">
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">年度</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${unitObj.year}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">受證年度</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${member.certYear || '2010'}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">組別名稱</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${unitObj.heqi || ''}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">互愛協力</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${formatXieliLabel(unitObj)}</div></div>
-
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">委員 (委員號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${escapeHtml(member.member || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${escapeHtml(member.name)}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${escapeHtml(member.dharmaName || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${member.alive || '存'}</div></div>
-
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶委員 (慈誠號)</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${escapeHtml(member.charity || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶姓名</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${escapeHtml(member.spouseName || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶法號</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${escapeHtml(member.spouseDharma || '—')}</div></div>
-        <div style="background:#eaf1fa; border:1px solid #c9d8eb; padding:5px 8px; border-radius:4px;"><small style="color:#122a55; font-size:14px; font-weight:700; display:block; margin-bottom:2px;">配偶存歿</small><div style="background:#ffffff; border: 1px solid #d9e3f1; padding:3px 6px; border-radius:3px; font-size:15px;">${member.spouseAlive || '—'}</div></div>
-      </div>
-
-      <div style="margin-bottom: 18px;">
-        <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
-        <input type="text" class="remark-input" disabled placeholder="無備註內容" value="${safeRemark}">
-      </div>
-
-      <div>
-        <div style="font-size: 15px; color: #122a55; font-weight: 700; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #c9d8eb; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a4291" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-            繳款明細
-          </div>
-          <span style="font-size: 14px; color: #556477; font-weight: 500;">繳交 ${stats.times} 次 ／ 合計 NT$ ${money(stats.totalAmount)}</span>
-        </div>
-        <div class="table-scroll" style="margin:0; border-radius:6px; overflow-x:auto;">
-          <table class="detail-table">
-            <thead style="background: #eaf1fa;">
-              <tr>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">繳款月份</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">作業日</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">結帳日</th>
-                <th style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:left; border-bottom:1px solid #d9e3f1;">列帳日</th>
-                <th class="num-col" style="padding:12px 16px; font-size:14px; color:#122a55; font-weight:700; text-align:right; border-bottom:1px solid #d9e3f1;">金額</th>
-              </tr>
-            </thead>
-            <tbody>${sortedPaymentsHtml}</tbody>
-          </table>
-        </div>
-      </div>
-    `;
+    $('member-detail-body').innerHTML = window.CTA.buildMemberDetailHtml(member, {
+      year: unitObj.year,
+      heqiName: unitObj.heqi || '',
+      unitLabel: formatXieliLabel(unitObj),
+      heqiFieldLabel: '組別名稱',
+      unitFieldLabel: '互愛協力',
+      subheaderHtml: `<span style="font-size: 14px; color: #556477; font-weight: 500;">繳交 ${stats.times} 次 ／ 合計 NT$ ${money(stats.totalAmount)}</span>`
+    });
+    const paidMonthsCount = new Set(payments.map(p => Number(p.month)).filter(m => m >= 1 && m <= 12)).size;
+    const historyBtn = $('btn-member-history');
+    if (historyBtn) {
+      historyBtn.onclick = () => {
+        const qs = new URLSearchParams({
+          code: member.member || member.charity || '',
+          member: String(member.member || '').trim(),
+          charity: String(member.charity || '').trim(),
+          name: String(member.name || '').trim(),
+          startYear: String(unitObj.year || $('filter-year').value || new Date().getFullYear()),
+          endYear: String(unitObj.year || $('filter-year').value || new Date().getFullYear()),
+          auto: '1'
+        });
+        window.open(`historypayment.html?${qs.toString()}`, '_blank');
+      };
+    }
+    const goPayBtn = $('btn-member-go-pay');
+    if (goPayBtn) {
+      if (paidMonthsCount < 12) {
+        goPayBtn.classList.remove('hidden');
+        goPayBtn.onclick = () => {
+          const cleanXieli = formatXieliLabel(unitObj).replace(/\s*\((?:隊|組)\)\s*$/, '').trim();
+          const payload = {
+            year: String(unitObj.year || $('filter-year').value || '2026'),
+            heqi: String(unitObj.heqi || '').trim(),
+            xieli: cleanXieli,
+            unit: String(unitObj.unitType || '隊').trim(),
+            member: String(member.member || '').trim(),
+            charity: String(member.charity || '').trim(),
+            name: String(member.name || '').trim(),
+            memberRecord: {
+              name: member.name || '',
+              member: member.member || '',
+              charity: member.charity || '',
+              certYear: member.certYear || '',
+              dharmaName: member.dharmaName || '',
+              alive: member.alive || '存',
+              spouseId: member.spouseId || member.charity || '—',
+              spouseName: member.spouseName || '—',
+              spouseDharma: member.spouseDharma || '—',
+              spouseAlive: member.spouseAlive || '—',
+              remark: member.remark || '',
+              payments: Array.isArray(member.payments) ? member.payments : []
+            }
+          };
+          try {
+            sessionStorage.setItem('cta_goto_edit_income_detail', JSON.stringify(payload));
+          } catch (_) {}
+          const qs = new URLSearchParams({
+            year: payload.year,
+            heqi: payload.heqi,
+            xieli: payload.xieli,
+            unit: payload.unit,
+            member: payload.member,
+            charity: payload.charity,
+            name: payload.name,
+            openDetail: '1'
+          });
+          window.location.href = `searchincome.html?${qs.toString()}`;
+        };
+      } else {
+        goPayBtn.classList.add('hidden');
+        goPayBtn.onclick = null;
+      }
+    }
     $('member-detail-modal').classList.remove('hidden');
   };
 
@@ -307,7 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (filteredUnits.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="empty">查無符合條件的資料</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="empty">查無符合條件的資料</td></tr>`;
       pager.render(0, 1, 1);
       return;
     }
@@ -326,6 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       return `
         <tr>
+          <td class="center">${startIndex + idx + 1}</td>
           <td>${escapeHtml(u.heqi || '')}</td>
           <td>${escapeHtml(formatXieliLabel(u))}</td>
           <td class="center">${totalPeople}</td>
@@ -445,6 +429,6 @@ document.addEventListener("DOMContentLoaded", () => {
     buildComboOptions();
     $('unit-count-pill').textContent = '查詢結果，0 筆';
     $('unit-total-pill').style.display = 'none';
-    $('unit-summary-tbody').innerHTML = '<tr><td colspan="5" class="empty">請選擇條件搜尋</td></tr>';
+    $('unit-summary-tbody').innerHTML = '<tr><td colspan="6" class="empty">請選擇條件搜尋</td></tr>';
   });
 });

@@ -131,13 +131,24 @@ document.addEventListener("DOMContentLoaded", () => {
       return {
         ok: false,
         available: Math.max(0, available),
-        message: `「${areaName}（${parentRegion || '所屬'}中繼倉）- ${itemName}」目前剩餘庫存量為 ${Math.max(0, available)} 件，庫存不足無法領取！`
+        message: `「${areaName}（${parentRegion || '所屬'}管理作業區倉）- ${itemName}」目前剩餘庫存量為 ${Math.max(0, available)} 件，庫存不足無法領取！`
       };
     }
     return { ok: true, available };
   };
 
-  const syncReceiveDeductionToInventory = async (areaName, itemName, qty = 1, nowRec) => {
+  const extractHeqiGroupName = (unitLabel, fallbackArea) => {
+    const raw = cleanTrim(unitLabel || '');
+    if (raw) {
+      const firstPart = raw.split('/')[0].trim();
+      const m = firstPart.match(/^(.+?和氣(?:[一二三四五六七八九十\d]+)?)/);
+      if (m && m[1]) return m[1].trim();
+      if (firstPart) return firstPart;
+    }
+    return cleanTrim(fallbackArea || '') || '聯誼領取';
+  };
+
+  const syncReceiveDeductionToInventory = async (areaName, itemName, qty = 1, nowRec, heqiGroupName = '') => {
     const check = await checkItemAvailableForArea(areaName, itemName, qty);
     if (!check.ok) return check;
 
@@ -172,10 +183,11 @@ document.addEventListener("DOMContentLoaded", () => {
     state.counters.nextMovementId = movId + 1;
 
     if (!Array.isArray(areaItemBook.movements)) areaItemBook.movements = [];
+    const recordedWarehouse = cleanTrim(heqiGroupName) || areaName || '聯誼領取';
     areaItemBook.movements.push({
       id: movId,
       date: nowRec.hyphen,
-      warehouse: '聯誼領取',
+      warehouse: recordedWarehouse,
       inQty: 0,
       outQty: qty,
       transferQty: 0,
@@ -362,10 +374,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const itemName = activeReceiveRecord.goodsItem;
       const targetArea = activeAreaKey;
 
-      const syncRes = await syncReceiveDeductionToInventory(targetArea, itemName, 1, nowRec);
+      const heqiGroupName = extractHeqiGroupName(activeReceiveRecord.unitLabel, targetArea);
+      const syncRes = await syncReceiveDeductionToInventory(targetArea, itemName, 1, nowRec, heqiGroupName);
       if (!syncRes.ok) {
         closeReceiveModal();
-        openAlertModal(syncRes.message || '目前中繼倉庫庫存不足，無法領取！');
+        openAlertModal(syncRes.message || '目前管理作業區倉庫庫存不足，無法領取！');
         return;
       }
 
@@ -392,7 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
       saveReceiveToStorage();
       closeReceiveModal();
       renderTable(getPendingReceiveList(activeAreaKey));
-      toast(`已完成「${personName}」的「${itemName}」領取作業，並同步更新申請／查詢狀態與中繼倉庫存。`);
+      toast(`已完成「${personName}」的「${itemName}」領取作業，並同步更新申請／查詢狀態與管理作業區倉庫存。`);
     } finally {
       isConfirmingReceive = false;
     }

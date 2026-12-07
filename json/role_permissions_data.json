@@ -202,6 +202,16 @@
           "remit": true,
           "ledger": true,
           "export": true
+        },
+        "memberchanges": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
         }
       }
     },
@@ -423,6 +433,16 @@
           "remit": false,
           "ledger": false,
           "export": false
+        },
+        "memberchanges": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
         }
       }
     }
@@ -549,6 +569,23 @@
         {
           "key": "goodsmanage",
           "name": "物資庫存管理",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete",
+            "approve",
+            "export"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleName": "業務設定",
+      "pages": [
+        {
+          "key": "memberchanges",
+          "name": "資料異動（申請編輯 / 異動作業 / 異動查詢）",
           "actions": [
             "view",
             "create",

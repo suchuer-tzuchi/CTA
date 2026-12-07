@@ -6,26 +6,27 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>收入管理｜編輯收入明細</title>
-<link rel="stylesheet" href="css/style.css?v=453">
+<title>收入管理｜繳款作業</title>
+<link rel="stylesheet" href="css/style.css?v=636">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
 
 <main class="page">
-  <nav class="crumb"><span class="home-icon"><svg class="ico " aria-hidden="true"><use href="#ico-edit"></use></svg></span><span class="sep">│</span><span>收入管理</span><span class="sep">/</span><strong>編輯收入明細</strong></nav>
+  <nav class="crumb"><span class="home-icon"><svg class="ico " aria-hidden="true"><use href="#ico-edit"></use></svg></span><span class="sep">│</span><span>收入管理</span><span class="sep">/</span><strong>繳款作業</strong></nav>
   <section class="panel filters" aria-label="查詢條件">
-    <div class="field year"><label for="year">年份 <b>*</b></label><select id="year"><option>2026</option><option>2025</option><option>2024</option></select></div>
-    <div class="field heqi"><label for="heqi">合心和氣 <b>*</b></label><select id="heqi" required><option value="" selected disabled>請選擇</option><option>三民和氣二</option><option>三民和氣一</option></select></div>
-    <div class="field xieli"><label for="xieli">互愛協力 <b>*</b></label><select id="xieli" required><option value="" selected disabled>請選擇</option><option>互愛一 協力一</option><option>互愛一 協力二</option></select></div>
+    <div class="field year"><label for="current-year-display">年份</label><select id="current-year-display" class="select-120" disabled><option value="2026" selected>2026</option></select></div>
+    <div class="field heqi"><label for="heqi">合心和氣</label><select id="heqi" required><option value="" selected disabled>請選擇</option><option>三民和氣二</option><option>三民和氣一</option></select></div>
+    <div class="field xieli"><label for="xieli">互愛協力</label><select id="xieli" required><option value="" selected disabled>請選擇</option><option>互愛一 協力一</option><option>互愛一 協力二</option></select></div>
     <div class="choice u-s-2ec04d6e"><label><input type="radio" name="unit" value="隊" checked>隊</label><label><input type="radio" name="unit" value="組">組</label></div>
-    <div class="search-actions"><button type="button" class="btn primary" id="search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button><button type="button" class="btn" id="reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button><button type="button" class="btn" id="total"><svg class="ico " aria-hidden="true"><use href="#ico-calculator"></use></svg>和氣總金額</button></div>
+    <div class="field"><label for="quick-search">快速搜尋</label><input type="text" id="quick-search" class="filter-input u-s-91cadad1" placeholder="姓名 / 委員號 / 慈誠號"></div>
+    <div class="search-actions"><button type="button" class="btn primary" id="search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button><button type="button" class="btn" id="reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button><button type="button" class="btn" id="total"><svg class="ico " aria-hidden="true"><use href="#ico-calculator"></use></svg>和氣總金額</button></div><div class="search-actions u-s-dc310e06"><button type="button" class="btn btn-shortcut" id="group-sheet"><svg class="ico " aria-hidden="true"><use href="#ico-file-text"></use></svg>聯誼金收款表</button></div>
   </section>
   <section class="panel status hidden" id="income-status" aria-label="收入狀態">
     <div class="status-left">
       <span class="doc-icon"><svg class="ico " aria-hidden="true"><use href="#ico-file-text"></use></svg></span>
       <strong id="section-title">2026 年度｜三民和氣二 - 互愛一 協力一 (隊)</strong>
-      <a href="#" class="pill u-s-8354e9b3" id="status-label">未編輯</a>
+      <span class="pill remit-wait" id="status-label">草稿中</span>
       
     </div>
     <div class="status-right u-s-01f06161">
@@ -35,7 +36,7 @@
       <div class="u-s-cb534740">
         <span class="u-s-d032365a">
           <span class="u-s-d858c2c6">│</span>
-          本次繳交 / 總人數：<strong id="paid-count" class="u-s-27a87e9b">0 / 9</strong>
+          本次繳交人數 / 總人數：<strong id="paid-count" class="u-s-27a87e9b">0 / 9</strong>
         </span>
         <span class="u-s-d032365a">
           <span class="u-s-d858c2c6">│</span>
@@ -49,7 +50,6 @@
     <div class="table-scroll"><table id="income-table"><thead><tr id="headers"></tr></thead><tbody id="tbody"></tbody></table></div>
     <div class="pagination hidden" id="pagination">
       <select id="per-page-select" class="page-select">
-        <option value="10">10 筆 / 頁</option>
         <option value="20" selected>20 筆 / 頁</option>
         <option value="50">50 筆 / 頁</option>
         <option value="100">100 筆 / 頁</option>
@@ -65,7 +65,7 @@
   <div class="footer"><button class="btn" id="leave">返回首頁</button><button class="btn primary hidden" id="submit">送審</button></div>
 </main>
 <div class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal"><div class="modal-head"><h2 id="modal-title">繳款明細</h2><button type="button" class="x" id="close" aria-label="關閉">×</button></div><div class="modal-body" id="modal-content"></div><div class="modal-foot" id="modal-foot"></div></div></div>
-<script src="js/navbar.js?v=453"></script>
-<script src="js/common.js?v=453"></script>
-<script src="js/searchincome.js?v=453"></script>
+<script src="js/navbar.js?v=636"></script>
+<script src="js/common.js?v=636"></script>
+<script src="js/searchincome.js?v=636"></script>
 </body></html>

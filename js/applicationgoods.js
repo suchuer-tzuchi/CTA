@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (masterData && Array.isArray(masterData.members)) {
       memberDirectory = masterData.members.map(m => ({
         memberId: m.memberId || '',
-        name: String(m.name || '慈濟人').trim(),
+        name: String(m.name || '慈濟人1').trim(),
         member: String(m.member || '').trim(),
         charity: String(m.charity || '').trim(),
         dharmaName: String(m.dharmaName || '—').trim() || '—',
@@ -218,13 +218,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $('goods-name').value = person.name || '';
     $('goods-dharma').value = person.dharmaName || '—';
     selectedGoodsTeamName = person.teamName || '';
-    if (person.unitType === '組') {
-      selectedGoodsMember = person.member || '';
-      selectedGoodsCharity = '';
-    } else {
-      selectedGoodsMember = person.member || '';
-      selectedGoodsCharity = person.charity || '';
-    }
+    selectedGoodsMember = person.member || '';
+    selectedGoodsCharity = person.charity || '';
 
     const displayId = (searchedVal && (searchedVal === selectedGoodsMember || searchedVal === selectedGoodsCharity))
       ? searchedVal
@@ -396,11 +391,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (mode === 'add') {
       currentEditingId = null;
-      $('crumb-current').textContent = '申請 / 編輯聯誼物資 / 新增請領單';
+      window.CTA.setBreadcrumbSubPath('申請編輯', '新增請領單');
 
       $('form-process-date').value = todayHyphen;
       $('form-creator').value = window.CTA.getOperatorName();
-      $('form-status').value = '待領取';
+      $('form-status').value = '新申請';
       $('form-apply-date').value = todayHyphen;
       $('form-receipt-count').value = '';
       $('form-remark').value = '';
@@ -419,11 +414,11 @@ document.addEventListener("DOMContentLoaded", () => {
       $('claim-form-footer').appendChild($('btn-form-save'));
     } else if (record) {
       currentEditingId = record.id;
-      $('crumb-current').textContent = '申請 / 編輯聯誼物資 / 編輯請領單';
+      window.CTA.setBreadcrumbSubPath('申請編輯', '編輯請領單');
 
       $('form-process-date').value = toHyphenDate(record.processDate || todaySlash);
       $('form-creator').value = window.CTA.getOperatorName();
-      $('form-status').value = '待領取';
+      $('form-status').value = record.status || '待領取';
       $('form-apply-date').value = toHyphenDate(record.applyDate || '');
       $('form-receipt-count').value = record.receiptCount != null ? record.receiptCount : 1;
       $('form-remark').value = record.remark || '';
@@ -455,7 +450,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clearGoodsFormState();
     $('form-view').classList.add('hidden');
     $('list-view').classList.remove('hidden');
-    $('crumb-current').textContent = '申請 / 編輯聯誼物資';
+    window.CTA.setBreadcrumbSubPath('申請編輯');
     if (activeHeqiKey) {
       renderTable(getFilteredGoodsList(activeHeqiKey));
     }
