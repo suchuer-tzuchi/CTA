@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { $, money, escapeHtml, fetchJson, alert: openAlertModal, bindSelectAutoWidth } = window.CTA;
+  const { $, money, escapeHtml, fetchJson, alert: openAlertModal, bindSelectAutoWidth, mergeIncomeDatasets, buildHeqiMappings: buildSharedHeqiMappings } = window.CTA;
   const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
 
   let allDatasetList = [];
@@ -82,25 +82,7 @@
 
   // 建立和氣名稱 <-> 和氣代碼對照（支援 localStorage 中最新作業區設定與預設 JSON）
   const buildHeqiMappings = () => {
-    heqiToCodeMap = new Map([
-      ['三民和氣一', 'KHH01'],
-      ['三民和氣二', 'KHH02'],
-      ['永康和氣', 'ETE04'],
-      ['仁德和氣', 'ETE05']
-    ]);
-    codeToHeqiMap = new Map();
-
-    const allTeams = Array.isArray(sharedMaster.allTeams) ? sharedMaster.allTeams : [];
-    allTeams.forEach(t => {
-      if (t && t.code && t.name) {
-        heqiToCodeMap.set(String(t.name).trim(), String(t.code).trim());
-        codeToHeqiMap.set(String(t.code).trim(), String(t.name).trim());
-      }
-    });
-
-    heqiToCodeMap.forEach((code, name) => {
-      if (!codeToHeqiMap.has(code)) codeToHeqiMap.set(code, name);
-    });
+    ({ heqiToCodeMap, codeToHeqiMap } = buildSharedHeqiMappings(sharedMaster));
   };
 
   // 取得目前有效的作業區 -> 和氣代碼清單（優先讀取 localStorage 中已儲存的作業區設定）
@@ -481,12 +463,13 @@
   };
 
   const init = async () => {
-    const [dataRes, sharedRes, workRes] = await Promise.all([
+    const [dataRes, inquireRes, sharedRes, workRes] = await Promise.all([
       fetchJson('json/data.json'),
+      fetchJson('json/inquire_data.json'),
       fetchJson('json/shared_master.json'),
       fetchJson('json/setup_work_data.json')
     ]);
-    allDatasetList = Array.isArray(dataRes) ? dataRes : [];
+    allDatasetList = mergeIncomeDatasets(dataRes, inquireRes);
     sharedMaster = (sharedRes && typeof sharedRes === 'object') ? sharedRes : {};
     setupWorkData = (workRes && typeof workRes === 'object') ? workRes : {};
 
@@ -494,7 +477,7 @@
 
     if (typeof bindSelectAutoWidth === 'function') {
       syncYearWidth = bindSelectAutoWidth('hexin-year-select', { minWidth: 120, extraPadding: 48 });
-      syncQuarterWidth = bindSelectAutoWidth('hexin-quarter-select', { minWidth: 165, extraPadding: 64 });
+      syncQuarterWidth = bindSelectAutoWidth('hexin-quarter-select', { minWidth: 195, extraPadding: 84 });
       syncAreaWidth = bindSelectAutoWidth('hexin-area-select', { minWidth: 135, extraPadding: 48 });
       syncRegionWidth = bindSelectAutoWidth('hexin-region-select', { minWidth: 135, extraPadding: 48 });
       syncUnitWidth = bindSelectAutoWidth('hexin-unit-select', { minWidth: 120, extraPadding: 48 });

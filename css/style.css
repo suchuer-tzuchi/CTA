@@ -99,7 +99,7 @@ tbody tr:hover{background:#e8f1ff}
 @keyframes spin{to{transform:rotate(360deg)}}
 .block-loading{position:absolute;inset:0;background:rgba(255,255,255,.7);z-index:10;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);border-radius:11px}
 .spinner{width:40px;height:40px;border:4px solid #d9e3f1;border-top-color:#0869ed;border-radius:50%;animation:spin 0.8s linear infinite}
-@media(max-width:1150px){.year,.heqi,.xieli{width:auto}.choice{margin-left:0;margin-right:5px}}
+@media(max-width:1150px){.choice{margin-left:0;margin-right:5px}}
 @media(max-width:700px){.page{padding:0 12px 28px}.crumb{font-size:14px;gap:8px}.filters{padding:18px;gap:14px}.field.year,.field.heqi,.field.xieli{width:100%}.choice{width:100%;margin:2px 0}.search-actions{width:100%; flex-wrap:wrap}.search-actions .btn{flex:1 1 auto; min-width:80px; padding:0 12px; font-size:15px}.status{padding:15px; flex-direction:column; align-items:flex-start; gap:12px; font-size:14px}.status-right{width:100%; white-space:normal; font-size:14px}.status-right i{margin:0 6px}.table-panel{padding:13px}.pagination{flex-wrap:wrap}.detail-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.detail-grid{grid-template-columns:1fr} .detail-grid-span-2{grid-column:1/-1}}
 .svg-sprite{position:absolute;width:0;height:0;overflow:hidden}
@@ -429,8 +429,7 @@ a.status-badge.remit-wait:hover {
   align-items: start;
 }
 @media(max-width: 850px) {
-  .bottom-split-grid > div { min-width: 0; }
-.bottom-split-grid {
+  .bottom-split-grid {
     grid-template-columns: 1fr;
   }
 }

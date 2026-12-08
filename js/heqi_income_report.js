@@ -654,7 +654,7 @@
 
     if (typeof bindSelectAutoWidth === 'function') {
       syncYearWidth = bindSelectAutoWidth('heqi-year-select', { minWidth: 120, extraPadding: 48 });
-      syncQuarterWidth = bindSelectAutoWidth('heqi-quarter-select', { minWidth: 165, extraPadding: 64 });
+      syncQuarterWidth = bindSelectAutoWidth('heqi-quarter-select', { minWidth: 195, extraPadding: 84 });
       syncHeqiWidth = bindSelectAutoWidth('heqi-heqi-select', { minWidth: 185, extraPadding: 52 });
       syncUnitWidth = bindSelectAutoWidth('heqi-unit-select', { minWidth: 120, extraPadding: 48 });
       syncTypeWidth = bindSelectAutoWidth('heqi-report-type-select', { minWidth: 120, extraPadding: 48 });

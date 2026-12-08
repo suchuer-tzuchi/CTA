@@ -2687,6 +2687,76 @@
     return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}${pad2(d.getHours())}${pad2(d.getMinutes())}`;
   };
 
+  const normalizeXieliName = (val) => String(val || '').trim().replace(/\s*\((?:隊|組)\)\s*$/, '');
+
+  const mergeIncomeDatasets = (primaryList, inquireList) => {
+    const result = [];
+    const primaryHeqiUnitSet = new Set();
+
+    const makeHeqiUnitKey = (year, heqi, unit) =>
+      `${String(year || '2026').trim()}|${String(heqi || '').trim()}|${String(unit || '組').trim() === '隊' ? '隊' : '組'}`;
+
+    (Array.isArray(primaryList) ? primaryList : []).forEach(ds => {
+      if (!ds || typeof ds !== 'object') return;
+      const unit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
+      const cloned = {
+        ...ds,
+        unit,
+        rows: Array.isArray(ds.rows) ? ds.rows.map(r => ({
+          ...r,
+          payments: Array.isArray(r.payments) ? r.payments.map(p => ({ ...p })) : []
+        })) : []
+      };
+      primaryHeqiUnitSet.add(makeHeqiUnitKey(cloned.year, cloned.heqi, unit));
+      result.push(cloned);
+    });
+
+    (Array.isArray(inquireList) ? inquireList : []).forEach(ds => {
+      if (!ds || typeof ds !== 'object') return;
+      const unit = String(ds.unitType || ds.unit || '組').trim() === '隊' ? '隊' : '組';
+      const huKey = makeHeqiUnitKey(ds.year, ds.heqi, unit);
+      if (primaryHeqiUnitSet.has(huKey)) return;
+
+      const members = Array.isArray(ds.members) ? ds.members : (Array.isArray(ds.rows) ? ds.rows : []);
+      result.push({
+        year: String(ds.year || '2026'),
+        heqi: String(ds.heqi || '').trim(),
+        xieli: normalizeXieliName(ds.xieli),
+        unit,
+        rows: members.map(r => ({
+          ...r,
+          payments: Array.isArray(r.payments) ? r.payments.map(p => ({ ...p })) : []
+        }))
+      });
+    });
+
+    return result;
+  };
+
+  const buildHeqiMappings = (sharedMaster = {}) => {
+    const heqiToCodeMap = new Map([
+      ['三民和氣一', 'KHH01'],
+      ['三民和氣二', 'KHH02'],
+      ['永康和氣', 'ETE04'],
+      ['仁德和氣', 'ETE05']
+    ]);
+    const codeToHeqiMap = new Map();
+
+    const allTeams = Array.isArray(sharedMaster && sharedMaster.allTeams) ? sharedMaster.allTeams : [];
+    allTeams.forEach(t => {
+      if (t && t.code && t.name) {
+        heqiToCodeMap.set(String(t.name).trim(), String(t.code).trim());
+        codeToHeqiMap.set(String(t.code).trim(), String(t.name).trim());
+      }
+    });
+
+    heqiToCodeMap.forEach((code, name) => {
+      if (!codeToHeqiMap.has(code)) codeToHeqiMap.set(code, name);
+    });
+
+    return { heqiToCodeMap, codeToHeqiMap };
+  };
+
   window.CTA = Object.assign(window.CTA || {}, {
     setBreadcrumbSubPath,
     buildExpenseDetailHtml, buildMemberDetailHtml,
@@ -2708,6 +2778,7 @@
     openPersonSelectModal, closePersonSelectModal, lookupMemberByCode,
     sortByApplyDateDesc,
     clearAllCtaStorage, resetAndApplyAllSiteDefaults,
-    compareIdAsc, sortMembersByUnit, bindShuttleDropZone, getExportTimestamp
+    compareIdAsc, sortMembersByUnit, bindShuttleDropZone, getExportTimestamp,
+    normalizeXieliName, mergeIncomeDatasets, buildHeqiMappings
   });
 })();

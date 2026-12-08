@@ -1,3 +1,28 @@
+// 全站統一 checkbox 尺寸為小型（17px × 17px）
+(function() {
+  if (typeof document !== 'undefined' && !document.getElementById('cta-unified-checkbox-style')) {
+    const st = document.createElement('style');
+    st.id = 'cta-unified-checkbox-style';
+    st.textContent = [
+      'html body input[type="checkbox"],',
+      'html body .choice input[type="checkbox"],',
+      'html body .modal input[type="checkbox"],',
+      'html body .detail-table input[type="checkbox"],',
+      'html body .submit-row-checkbox,',
+      'html body .submit-check-all-label input[type="checkbox"] {',
+      '  width: 17px !important;',
+      '  height: 17px !important;',
+      '  min-width: 17px !important;',
+      '  min-height: 17px !important;',
+      '  accent-color: #0869ed;',
+      '  cursor: pointer;',
+      '  vertical-align: middle;',
+      '}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }
+})();
+
 // 自動載入頂部導覽列與圖示 SVG
 document.addEventListener("DOMContentLoaded", function() {
   const headerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true"><symbol id="ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></symbol><symbol id="ico-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></symbol>
@@ -31,19 +56,19 @@ document.addEventListener("DOMContentLoaded", function() {
             <li><a class="dropdown-item" href="inquireincome.html">列帳查詢</a></li>
             <li class="dropdown-divider"></li>
             <li class="has-submenu">
-              <a class="dropdown-item" href="#">報表查詢 <span class="sub-arrow">▶</span></a>
+              <a class="dropdown-item" href="#">報表 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
                 <li><a class="dropdown-item" href="historypayment.html">歷史繳款紀錄</a></li>
-                <li><a class="dropdown-item" href="group_collection_sheet.html">聯誼金收款表</a></li>
-                <li><a class="dropdown-item" href="heqi_income_report.html">和氣收入總表</a></li>
-                <li><a class="dropdown-item" href="#">D01 和氣收入統計總表</a></li>
-                <li><a class="dropdown-item" href="hexin_income_report.html">合心收入彙總表</a></li>
-                <li><a class="dropdown-item" href="#">D04 合心收入統計總表</a></li>
+                <li><a class="dropdown-item" href="heqi_income_report.html">審核作業 &gt; 和氣收入總表</a></li>
+                <li><a class="dropdown-item" href="hexin_income_report.html">列帳作業 &gt; 合心收入彙總表</a></li>
+                <li><a class="dropdown-item" href="heqi_income_stat_report.html">列帳 &gt; 和氣收入統計總表</a></li>
+                <li><a class="dropdown-item" href="hexin_income_stat_report.html">列帳 &gt; 合心收入統計總表</a></li>
               </ul>
             </li>
             <li class="has-submenu">
               <a class="dropdown-item" href="#">下載 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
+                <li><a class="dropdown-item" href="group_collection_sheet.html">聯誼金收款表</a></li>
                 <li><a class="dropdown-item" href="#">聯誼金收據單</a></li>
               </ul>
             </li>
@@ -151,7 +176,7 @@ document.addEventListener("DOMContentLoaded", function() {
     </div>
     <div class="nav-right">
       <span class="nav-user-greeting" style="margin-right: 12px; font-weight: 600; color: #14264b;">張1，您好</span>
-      版本號：1.2.5
+      版本號：1.5.0
     </div>
   </div>
 </header>`;
@@ -215,11 +240,12 @@ document.addEventListener("DOMContentLoaded", function() {
       if (parentSub && parentSub.querySelector('.submenu') && window.innerWidth <= 850) {
         e.stopPropagation();
         const willOpen = !parentSub.classList.contains('open');
-        const siblingDropdown = parentSub.closest('.dropdown-menu');
-        if (siblingDropdown) {
-          siblingDropdown.querySelectorAll('.has-submenu').forEach(sub => {
-            if (sub !== parentSub) {
-              sub.classList.remove('open');
+        const siblingList = parentSub.parentElement;
+        if (siblingList) {
+          Array.from(siblingList.children).forEach(li => {
+            if (li !== parentSub && li.classList && li.classList.contains('has-submenu')) {
+              li.classList.remove('open');
+              li.querySelectorAll('.has-submenu.open').forEach(sub => sub.classList.remove('open'));
             }
           });
         }
@@ -287,4 +313,35 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     }, true);
   });
+
+  // 全站統一：「顯示本次繳款」預設打勾（包含審核作業明細彈窗開啟時與繳款作業查詢載入時）
+  const syncDefaultCheckedOnReveal = (containerId, checkboxId) => {
+    const container = document.getElementById(containerId);
+    const chk = document.getElementById(checkboxId);
+    if (!container || !chk) return;
+
+    let wasHidden = container.classList.contains('hidden');
+    const applyDefaultChecked = () => {
+      if (!chk.checked) {
+        chk.checked = true;
+        chk.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+
+    if (!wasHidden) {
+      setTimeout(applyDefaultChecked, 0);
+    }
+
+    const obs = new MutationObserver(() => {
+      const isHidden = container.classList.contains('hidden');
+      if (wasHidden && !isHidden) {
+        setTimeout(applyDefaultChecked, 0);
+      }
+      wasHidden = isHidden;
+    });
+    obs.observe(container, { attributes: true, attributeFilter: ['class'] });
+  };
+
+  syncDefaultCheckedOnReveal('unit-detail-modal', 'unit-filter-paid');
+  syncDefaultCheckedOnReveal('income-status', 'filter-paid-checkbox');
 });
