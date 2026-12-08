@@ -85,7 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const hintEl = $('role-dirty-hint');
     if (dirty) {
-      hintEl.textContent = '您已調整此群組的權限或人員名單，請點擊「儲存設定」生效。';
+      hintEl.textContent = '您已調整此群組的權限或人員名單，請點擊「儲存」生效。';
       hintEl.style.color = '#0869ed';
       hintEl.style.fontWeight = '600';
     } else {
@@ -802,7 +802,7 @@ document.addEventListener("DOMContentLoaded", () => {
     toast('已取消全部勾選');
   });
 
-  // 還原與儲存設定
+  // 還原與儲存
   $('btn-role-revert').addEventListener('click', () => {
     if (!isDirty()) return;
     openConfirmModal(
@@ -933,7 +933,7 @@ document.addEventListener("DOMContentLoaded", () => {
       closeRoleInfoModal();
       renderRoleList();
       renderRoleDetail();
-      toast('已更新群組資訊（請記得點擊「儲存設定」）');
+      toast('已更新群組資訊（請記得點擊「儲存」）');
     }
   });
 

@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>業務設定｜資料異動｜異動查詢</title>
-<link rel="stylesheet" href="css/style.css?v=661">
+<link rel="stylesheet" href="css/style.css?v=702">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -62,11 +62,8 @@
       <label for="filter-type">異動類別</label>
       <select id="filter-type" class="select-120">
         <option value="全部" selected>全部</option>
-        <option value="新加入">新加入</option>
-        <option value="轉入">轉入</option>
-        <option value="轉出">轉出</option>
-        <option value="往生">往生</option>
-        <option value="其他">其他</option>
+        <option value="組隊異動">組隊異動</option>
+        <option value="存歿異動">存歿異動</option>
       </select>
     </div>
 
@@ -81,7 +78,7 @@
     </div>
   </section>
 
-  <section class="panel table-panel u-s-8ecca844 hidden" id="inquire-result-panel" aria-label="已核可資料異動查詢結果">
+  <section class="panel table-panel u-s-8ecca844" id="inquire-result-panel" aria-label="已核可資料異動查詢結果">
     <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
     <div class="u-s-78a50b30">
@@ -98,7 +95,7 @@
         <thead>
           <tr>
             <th class="center u-s-f7882570">序</th>
-            <th class="center" style="width:104px;">生效日期</th>
+            <th class="center" style="width:104px;">審核日</th>
             <th class="center" style="width:84px;">異動類別</th>
             <th style="width:236px;">合心和氣 - 互愛協力</th>
             <th style="width:236px;">對應轉出 / 轉入單位</th>
@@ -116,7 +113,8 @@
 
     <div class="pagination hidden" id="pagination">
       <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
-        <option value="20" selected>20 筆 / 頁</option>
+        <option value="10" selected>10 筆 / 頁</option>
+        <option value="20">20 筆 / 頁</option>
         <option value="50">50 筆 / 頁</option>
         <option value="100">100 筆 / 頁</option>
       </select>
@@ -128,9 +126,9 @@
   </section>
 </main>
 
-<script src="js/navbar.js?v=661"></script>
-<script src="js/common.js?v=661"></script>
-<script src="js/memberchanges_workflow.js?v=661"></script>
-<script src="js/memberchanges_inquire.js?v=661"></script>
+<script src="js/navbar.js?v=702"></script>
+<script src="js/common.js?v=702"></script>
+<script src="js/memberchanges_workflow.js?v=702"></script>
+<script src="js/memberchanges_inquire.js?v=702"></script>
 </body>
 </html>

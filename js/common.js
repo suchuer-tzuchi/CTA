@@ -695,7 +695,7 @@
   };
 
 
-  const lookupMemberByCode = ({ inputEl, directory = [], onMatched, onClear }) => {
+  const lookupMemberByCode = ({ inputEl, directory = [], filterHeqi = '', onMatched, onClear }) => {
     if (!inputEl) return;
     const rawKw = cleanTrim(inputEl.value);
     const digitsOnly = rawKw.replace(/\D/g, '');
@@ -710,17 +710,29 @@
       return;
     }
 
-    const matches = directory.filter(d => {
+    const allMatches = directory.filter(d => {
       const m = String(d.member || '').trim();
       const c = String(d.charity || '').trim();
       const mPad = (m && /^\d+$/.test(m) && m.length < 5) ? m.padStart(5, '0') : m;
       const cPad = (c && /^\d+$/.test(c) && c.length < 5) ? c.padStart(5, '0') : c;
       return m === kw || c === kw || mPad === kw || cPad === kw;
     });
-    if (matches.length === 0) {
+    if (allMatches.length === 0) {
       if (typeof onClear === 'function') onClear();
       inputEl.classList.add('highlight-error');
       alertModal('查無此委員號 / 慈誠號資料，請確認編號是否正確！');
+      return;
+    }
+
+    const expectedHeqi = cleanTrim(filterHeqi);
+    const matches = expectedHeqi
+      ? allMatches.filter(d => cleanTrim(d.heqi) === expectedHeqi)
+      : allMatches;
+
+    if (matches.length === 0) {
+      if (typeof onClear === 'function') onClear();
+      inputEl.classList.add('highlight-error');
+      alertModal('查無此委員號 / 慈誠號資料，請確認編號是否正確！', () => inputEl.focus());
       return;
     }
 
@@ -2781,4 +2793,65 @@
     compareIdAsc, sortMembersByUnit, bindShuttleDropZone, getExportTimestamp,
     normalizeXieliName, mergeIncomeDatasets, buildHeqiMappings
   });
+
+  // ==================== 全站統一共用主檔（和氣代碼 + 最新人員名冊連動） ====================
+  const HEQI_CODE_DEFAULT_MAP = {
+    '仁德和氣': 'ETE05',
+    '三民和氣一': 'HTE01',
+    '三民和氣二': 'HTE02',
+    '三峽和氣': 'NTN65',
+    '大里和氣一': 'NTN66',
+    '永康和氣': 'ETE06'
+  };
+
+  window.CTA.getHeqiCode = (heqiName, sharedMaster = null) => {
+    const h = cleanTrim(heqiName);
+    if (!h) return '';
+    if (sharedMaster && sharedMaster.heqiCodeMap && sharedMaster.heqiCodeMap[h]) {
+      return sharedMaster.heqiCodeMap[h];
+    }
+    if (sharedMaster && Array.isArray(sharedMaster.allTeams)) {
+      const found = sharedMaster.allTeams.find(t => cleanTrim(t.name) === h && cleanTrim(t.code));
+      if (found) return cleanTrim(found.code);
+    }
+    return HEQI_CODE_DEFAULT_MAP[h] || 'ETE05';
+  };
+
+  // 取得最新人員主檔（優先讀取資料異動核可後的 localStorage 最新組別與存歿狀態，否則讀取 member_master.json）
+  window.CTA.loadUnifiedMemberDirectory = async () => {
+    const [masterData, sharedMaster] = await Promise.all([
+      window.CTA.fetchJson('json/member_master.json'),
+      window.CTA.fetchJson('json/shared_master.json')
+    ]);
+    let rawMembers = (masterData && Array.isArray(masterData.members)) ? masterData.members : [];
+    try {
+      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v1');
+      if (wfRaw) {
+        const parsed = JSON.parse(wfRaw);
+        if (parsed && Array.isArray(parsed.dbMembers) && parsed.dbMembers.length > 0) {
+          rawMembers = parsed.dbMembers;
+        }
+      }
+    } catch (_) {}
+
+    return rawMembers.map(m => {
+      const heqi = cleanTrim(m.heqi);
+      const heqiCode = window.CTA.getHeqiCode(heqi, sharedMaster);
+      return {
+        memberId: m.memberId || '',
+        name: cleanTrim(m.name) || '慈濟人1',
+        member: cleanTrim(m.member),
+        charity: cleanTrim(m.charity),
+        dharmaName: cleanTrim(m.dharmaName) || '—',
+        alive: cleanTrim(m.alive) || '存',
+        heqi,
+        heqiCode,
+        heqiKey: heqi ? `${heqi} ${heqiCode}` : '',
+        teamName: cleanTrim(m.teamName) || '仁中協力',
+        unitType: cleanTrim(m.unitType) || (cleanTrim(m.charity) ? '隊' : '組'),
+        spouseName: cleanTrim(m.spouseName)
+      };
+    });
+  };
+
 })();

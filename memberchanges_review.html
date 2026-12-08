@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>業務設定｜資料異動｜異動作業</title>
-<link rel="stylesheet" href="css/style.css?v=661">
+<link rel="stylesheet" href="css/style.css?v=702">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -62,21 +62,18 @@
       <label for="filter-type">異動類別</label>
       <select id="filter-type" class="select-120">
         <option value="全部" selected>全部</option>
-        <option value="新加入">新加入</option>
-        <option value="轉入">轉入</option>
-        <option value="轉出">轉出</option>
-        <option value="往生">往生</option>
-        <option value="其他">其他</option>
+        <option value="組隊異動">組隊異動</option>
+        <option value="存歿異動">存歿異動</option>
       </select>
     </div>
 
     <div class="field">
       <label for="filter-status">審核狀態</label>
       <select id="filter-status" class="u-s-2e9962cd">
+        <option value="全部">全部</option>
         <option value="待審核" selected>待審核</option>
         <option value="已核可">已核可</option>
         <option value="待修正">已退回（待修正）</option>
-        <option value="全部">全部</option>
       </select>
     </div>
 
@@ -91,47 +88,34 @@
     </div>
   </section>
 
-  <section class="panel table-panel u-s-8ecca844 hidden" id="review-result-panel" aria-label="資料異動審核列表">
-    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
-
-    <div class="u-s-78a50b30">
-      <div class="u-s-6b70e610">
-        待處理／異動單據：<span id="review-count-display" class="u-s-4fe49d50">0</span> 筆
-        <span style="margin-left:10px; font-size:13px; color:#64748b; font-weight:400;">（核可後正式更新收款名冊資料庫，跨單位轉移將成對產生轉出與轉入紀錄）</span>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <button type="button" class="btn btn-reject" id="btn-batch-reject">✕ 不核可退回</button>
-        <button type="button" class="btn primary" id="btn-batch-approve">✓ 核可寫入資料庫</button>
-      </div>
-    </div>
-
+  <section class="panel table-panel u-s-8ecca844" id="review-result-panel" aria-label="資料異動審核列表">
     <div class="table-scroll">
       <table class="detail-table" id="review-mc-table">
         <thead>
-          <tr>
-            <th class="center u-s-f7882570">序</th>
-            <th class="center" style="width:104px;">申請日期</th>
-            <th class="center" style="width:104px;">生效日期</th>
-            <th class="center" style="width:84px;">異動類別</th>
-            <th style="width:280px;">異動單位明細（隊轉隊 / 組轉組）</th>
-            <th style="width:88px;">姓名</th>
-            <th style="width:82px;">委員號</th>
-            <th style="width:82px;">慈誠號</th>
-            <th>異動說明</th>
-            <th class="center" style="width:88px;">狀態</th>
-            <th class="center" style="width:74px;">詳細</th>
-            <th class="center u-s-5dfd085e"><label class="submit-check-all-label"><input type="checkbox" id="check-all-review" title="全選待審核項目" disabled><span>全選</span></label></th>
-          </tr>
-        </thead>
-        <tbody id="review-mc-tbody">
-          <tr><td colspan="12" class="empty">請選擇條件搜尋</td></tr>
-        </tbody>
+            <tr>
+              <th class="center u-s-902c6d16">序</th>
+              <th class="center" style="width:102px;">作業日</th>
+              <th class="center" style="width:102px;">異動日</th>
+              <th class="center" style="width:102px;">審核日</th>
+              <th class="center" style="width:84px;">異動類別</th>
+              <th style="width:88px;">姓名</th>
+              <th style="width:82px;">委員號</th>
+              <th style="width:82px;">慈誠號</th>
+              <th class="center" style="width:88px;">狀態</th>
+              <th class="center u-s-588c2dd8">詳細</th>
+              <th class="center u-s-5dfd085e"><label class="submit-check-all-label"><input type="checkbox" id="check-all-review" title="全選 / 取消全選" disabled><span>全選</span></label></th>
+            </tr>
+          </thead>
+          <tbody id="review-mc-tbody">
+            <tr><td colspan="11" class="empty">請選擇條件搜尋</td></tr>
+          </tbody>
       </table>
     </div>
 
     <div class="pagination hidden" id="pagination">
       <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
-        <option value="20" selected>20 筆 / 頁</option>
+        <option value="10" selected>10 筆 / 頁</option>
+        <option value="20">20 筆 / 頁</option>
         <option value="50">50 筆 / 頁</option>
         <option value="100">100 筆 / 頁</option>
       </select>
@@ -139,6 +123,13 @@
       <div id="page-numbers" class="u-s-3e22b634"></div>
       <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
       <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+    </div>
+
+    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
+
+    <div class="footer hidden u-s-194b571d" id="list-footer">
+      <button type="button" class="btn btn-reject" id="btn-batch-reject">✕ 不核可</button>
+      <button type="button" class="btn primary" id="btn-batch-approve">✓ 核可</button>
     </div>
   </section>
 </main>
@@ -157,15 +148,15 @@
         <input type="text" id="modal-reject-reason" class="claim-control" placeholder="若不核可退回，請填寫退回原因...">
       </div>
       <button type="button" class="btn" id="btn-detail-close">關閉</button>
-      <button type="button" class="btn btn-reject" id="btn-detail-reject">✕ 不核可退回</button>
-      <button type="button" class="btn primary" id="btn-detail-approve">✓ 核可寫入資料庫</button>
+      <button type="button" class="btn btn-reject" id="btn-detail-reject">✕ 不核可</button>
+      <button type="button" class="btn primary" id="btn-detail-approve">✓ 核可</button>
     </div>
   </div>
 </div>
 
-<script src="js/navbar.js?v=661"></script>
-<script src="js/common.js?v=661"></script>
-<script src="js/memberchanges_workflow.js?v=661"></script>
-<script src="js/memberchanges_review.js?v=661"></script>
+<script src="js/navbar.js?v=702"></script>
+<script src="js/common.js?v=702"></script>
+<script src="js/memberchanges_workflow.js?v=702"></script>
+<script src="js/memberchanges_review.js?v=702"></script>
 </body>
 </html>

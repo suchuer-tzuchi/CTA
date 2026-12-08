@@ -12,20 +12,20 @@ document.addEventListener("DOMContentLoaded", () => {
   let filteredRecords = [];
   let hasQueried = false;
   let selectedRecordId = null;
-  let selectedSubmitIds = new Set();
   let matchedPerson = null;
   let editorInitialSnapshot = '';
 
-  const isTransferType = (t) => t === '轉出' || t === '轉入';
+  const isTeamTransferCategory = (t) => WF.getChangeCategory(t) === '組隊異動';
 
-  const getSelectedChangeType = () => {
+  const getSelectedChangeCategory = () => {
     const checked = document.querySelector('input[name="form-mc-type"]:checked');
-    return checked ? checked.value : '新加入';
+    return checked ? checked.value : '組隊異動';
   };
 
-  const setSelectedChangeType = (val) => {
-    const radio = document.querySelector(`input[name="form-mc-type"][value="${val}"]`) ||
-                  document.querySelector('input[name="form-mc-type"][value="新加入"]');
+  const setSelectedChangeCategory = (val) => {
+    const cat = WF.getChangeCategory(val);
+    const radio = document.querySelector(`input[name="form-mc-type"][value="${cat}"]`) ||
+                  document.querySelector('input[name="form-mc-type"][value="組隊異動"]');
     if (radio) radio.checked = true;
   };
 
@@ -55,39 +55,6 @@ document.addEventListener("DOMContentLoaded", () => {
     onChange: () => renderTable()
   });
 
-  const syncCheckAllState = () => {
-    const checkAll = $('check-all-submit');
-    const submitBtn = $('btn-submit-apps');
-    const boxes = Array.from(document.querySelectorAll('#mc-tbody .submit-row-checkbox:not(:disabled)'));
-    if (checkAll) {
-      if (boxes.length === 0) {
-        checkAll.disabled = true;
-        checkAll.checked = false;
-        checkAll.indeterminate = false;
-      } else {
-        checkAll.disabled = false;
-        const checkedCount = boxes.filter(cb => cb.checked).length;
-        checkAll.checked = checkedCount === boxes.length;
-        checkAll.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
-      }
-    }
-    if (submitBtn) {
-      const hasAnySubmittable = hasQueried && filteredRecords.some(r => r.status === '新申請' || r.status === '待修正');
-      submitBtn.classList.toggle('hidden', !hasAnySubmittable);
-    }
-  };
-
-  $('check-all-submit').addEventListener('change', (e) => {
-    const isChecked = e.target.checked;
-    document.querySelectorAll('#mc-tbody .submit-row-checkbox:not(:disabled)').forEach(cb => {
-      cb.checked = isChecked;
-      const id = Number(cb.dataset.id);
-      if (isChecked) selectedSubmitIds.add(id);
-      else selectedSubmitIds.delete(id);
-    });
-    syncCheckAllState();
-  });
-
   const sortRecordsDesc = (list) => {
     return [...list].sort((a, b) => {
       const ta = String(a.applyDate || a.effectiveDate || '').replace(/-/g, '/');
@@ -115,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!allHeqi.includes(heqiKw)) return false;
         }
         if (unitVal !== '全部' && String(r.unit) !== unitVal) return false;
-        if (typeVal !== '全部' && String(r.changeType) !== typeVal) return false;
+        if (typeVal !== '全部' && WF.getChangeCategory(r.changeType) !== typeVal) return false;
         if (statusVal !== '全部' && String(r.status) !== statusVal) return false;
         if (kw) {
           const hay = `${r.name || ''} ${r.code || ''} ${r.member || ''} ${r.charity || ''} ${r.detail || ''}`.toLowerCase();
@@ -158,7 +125,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $('filter-keyword').value = '';
     hasQueried = false;
     filteredRecords = [];
-    selectedSubmitIds.clear();
     pager.setPage(1);
     renderTable();
   });
@@ -180,17 +146,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const renderTable = () => {
     const tbody = $('mc-tbody');
     if (!hasQueried) {
-      tbody.innerHTML = '<tr><td colspan="11" class="empty">請選擇條件搜尋</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" class="empty">請選擇條件搜尋</td></tr>';
       pager.render(0, 1, 1);
-      syncCheckAllState();
       return;
     }
 
     const list = Array.isArray(filteredRecords) ? filteredRecords : [];
     if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="11" class="empty">查無符合條件的異動申請紀錄</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" class="empty">查無符合條件的異動申請紀錄</td></tr>';
       pager.render(0, 1, 1);
-      syncCheckAllState();
       return;
     }
 
@@ -202,26 +166,25 @@ document.addEventListener("DOMContentLoaded", () => {
     pager.render(list.length, totalPages, currentPage);
 
     tbody.innerHTML = pageData.map((row, idx) => {
-      const canSubmit = row.status === '新申請' || row.status === '待修正';
-      if (!canSubmit) selectedSubmitIds.delete(row.id);
-      const isChecked = canSubmit && selectedSubmitIds.has(row.id);
+      const canEdit = row.status === '待修正' || row.status === '新申請';
       const badgeCls = WF.getBadgeClass(row.status);
-      const btnText = canSubmit ? '編輯' : '檢視';
-      const btnCls = canSubmit ? 'btn primary small btn-edit-mc' : 'btn small btn-edit-mc';
+      const btnText = canEdit ? '編輯' : '檢視';
+      const btnCls = canEdit ? 'btn primary small btn-edit-mc' : 'btn small btn-edit-mc';
 
+      const changeDateStr = row.requestedDate || row.effectiveDate || row.applyDate || '';
+      const reviewDateStr = row.reviewDate || '';
       return `
         <tr data-id="${row.id}">
           <td class="center">${startIndex + idx + 1}</td>
           <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.applyDate || '—')}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.effectiveDate || '—')}</td>
+          <td class="center" style="font-variant-numeric: tabular-nums;">${changeDateStr ? escapeHtml(changeDateStr) : '<span class="blank">—</span>'}</td>
+          <td class="center" style="font-variant-numeric: tabular-nums;">${reviewDateStr ? escapeHtml(reviewDateStr) : '<span class="blank">—</span>'}</td>
           <td class="center">${WF.getChangeTypeBadgeHtml(row.changeType)}</td>
-          <td>${escapeHtml(formatRowUnitDisplay(row))}</td>
           <td style="font-weight: 600; color: #14264b;">${escapeHtml(row.name)}</td>
           <td>${row.member ? escapeHtml(row.member) : '<span class="blank">—</span>'}</td>
           <td>${row.charity ? escapeHtml(row.charity) : '<span class="blank">—</span>'}</td>
           <td class="center"><span class="status-badge ${badgeCls}">${escapeHtml(row.status)}</span></td>
           <td class="center"><button type="button" class="${btnCls}" data-id="${row.id}">${btnText}</button></td>
-          <td class="center"><input type="checkbox" class="submit-row-checkbox" data-id="${row.id}" ${isChecked ? 'checked' : ''} ${canSubmit ? '' : 'disabled title="已送審或已核可"'}></td>
         </tr>
       `;
     }).join('');
@@ -233,89 +196,110 @@ document.addEventListener("DOMContentLoaded", () => {
         if (target) openFormForRecord(target);
       });
     });
-
-    tbody.querySelectorAll('.submit-row-checkbox').forEach(cb => {
-      cb.addEventListener('change', (e) => {
-        const id = Number(e.currentTarget.dataset.id);
-        if (e.currentTarget.checked) selectedSubmitIds.add(id);
-        else selectedSubmitIds.delete(id);
-        syncCheckAllState();
-      });
-    });
-
-    syncCheckAllState();
   };
 
-  // ==================== 批次送審 ====================
-  $('btn-submit-apps').addEventListener('click', () => {
-    const submittable = filteredRecords.filter(r => r.status === '新申請' || r.status === '待修正');
-    if (submittable.length === 0) {
-      openAlertModal('目前列表中無可送審的異動申請單！');
+  // ==================== 隊轉隊、組轉組（性別單位限制）兩欄連動下拉邏輯 ====================
+  const populateTargetXieliOptions = (unitType, targetHeqi, excludeKey = '', selectedXieli = '', isReadOnly = false) => {
+    const xieliSel = $('form-mc-to-xieli');
+    if (!xieliSel) return;
+    if (!unitType || !wfState || !targetHeqi) {
+      xieliSel.innerHTML = '<option value="" selected disabled>請選擇</option>';
+      xieliSel.disabled = true;
       return;
     }
-    const checkedItems = submittable.filter(r => selectedSubmitIds.has(r.id));
-    if (checkedItems.length === 0) {
-      openAlertModal('請先勾選要送審的異動申請單！');
-      return;
-    }
-    openConfirmModal(
-      `確定要送審已勾選的 <strong>${checkedItems.length}</strong> 筆資料異動申請單嗎？<br>送審後將進入「異動作業」待審核。`,
-      { title: '確認送審', okClass: 'btn primary', okText: '確認送審' },
-      () => {
-        const today = getTodayDates().slash;
-        checkedItems.forEach(item => {
-          item.status = '待審核';
-          item.applyDate = item.applyDate || today;
-          selectedSubmitIds.delete(item.id);
-        });
-        WF.saveWorkflowState(wfState);
-        applyFilters(false);
-        toast(`已送審 ${checkedItems.length} 筆異動申請單`);
-      }
-    );
-  });
+    const matchingXieli = wfState.unitCatalog
+      .filter(u => u.unit === unitType && u.heqi === targetHeqi && u.key !== excludeKey)
+      .map(u => u.xieli);
+    const uniqueXieli = Array.from(new Set(matchingXieli));
+    xieliSel.disabled = isReadOnly;
+    xieliSel.innerHTML = `<option value="" ${selectedXieli ? '' : 'selected'} disabled>請選擇</option>` +
+      uniqueXieli.map(x => `<option value="${escapeAttr(x)}" ${x === selectedXieli ? 'selected' : ''}>${escapeHtml(x)} (${escapeHtml(unitType)})</option>`).join('');
+  };
 
-  // ==================== 隊轉隊、組轉組（性別單位限制）連動邏輯 ====================
-  const populateCounterpartUnitOptions = (unitType, excludeKey = '', selectedKey = '') => {
-    const sel = $('form-mc-counterpart-unit');
-    if (!sel) return;
+  const populateCounterpartUnitOptions = (unitType, excludeKey = '', selectedKey = '', isReadOnly = false) => {
+    const heqiSel = $('form-mc-to-heqi');
+    const xieliSel = $('form-mc-to-xieli');
+    if (!heqiSel || !xieliSel) return;
     if (!unitType || !wfState) {
-      sel.innerHTML = '<option value="" selected disabled>請先查詢人員後選擇對應單位</option>';
+      heqiSel.innerHTML = '<option value="" selected disabled>請選擇</option>';
+      xieliSel.innerHTML = '<option value="" selected disabled>請選擇</option>';
+      xieliSel.disabled = true;
       return;
     }
-    const genderText = unitType === '隊' ? '男眾・隊轉隊' : '女眾・組轉組';
     const matchingUnits = wfState.unitCatalog.filter(u => u.unit === unitType && u.key !== excludeKey);
-    sel.innerHTML = `<option value="" ${selectedKey ? '' : 'selected'} disabled>請選擇目標「${unitType}」（${genderText}）</option>` +
-      matchingUnits.map(u => `<option value="${escapeAttr(u.key)}" ${u.key === selectedKey ? 'selected' : ''}>${escapeHtml(u.label)}</option>`).join('');
+    const heqiList = Array.from(new Set(matchingUnits.map(u => u.heqi)));
+    const [selH = '', selX = ''] = selectedKey ? selectedKey.split('|') : ['', ''];
+
+    heqiSel.innerHTML = `<option value="" ${selH ? '' : 'selected'} disabled>請選擇</option>` +
+      heqiList.map(h => `<option value="${escapeAttr(h)}" ${h === selH ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('');
+
+    populateTargetXieliOptions(unitType, selH, excludeKey, selX, isReadOnly);
   };
 
-  const syncFormTypeLayout = (selectedCounterpartKey = '') => {
-    const cType = getSelectedChangeType();
-    const cpGroup = $('counterpart-unit-group');
-    const cpLabel = $('counterpart-unit-label');
+  const formatAliveLabel = (rawVal) => {
+    const v = cleanTrim(rawVal);
+    if (!v) return '';
+    return v === '歿' ? '往生' : '健在';
+  };
+
+  const syncAliveTargetOptions = (currentAlive, preferredTarget = '') => {
+    const aliveSel = $('form-mc-alive-status');
+    if (!aliveSel) return;
+    const cur = cleanTrim(currentAlive);
+    if (cur === '歿') {
+      aliveSel.innerHTML = '<option value="存" selected>健在</option>';
+      aliveSel.value = '存';
+    } else if (cur === '存') {
+      aliveSel.innerHTML = '<option value="歿" selected>往生</option>';
+      aliveSel.value = '歿';
+    } else {
+      const val = preferredTarget === '存' ? '存' : '歿';
+      aliveSel.innerHTML = `
+        <option value="歿" ${val === '歿' ? 'selected' : ''}>往生</option>
+        <option value="存" ${val === '存' ? 'selected' : ''}>健在</option>
+      `;
+      aliveSel.value = val;
+    }
+  };
+
+  const syncFormTypeLayout = (selectedCounterpartKey = '', isReadOnly = false) => {
+    const category = getSelectedChangeCategory();
+    const cpHeqiField = $('cp-heqi-field');
+    const cpXieliField = $('cp-xieli-field');
+    const curAliveField = $('current-alive-field');
+    const aliveStatusField = $('alive-status-field');
     const curLabel = $('current-unit-label');
 
-    if (isTransferType(cType)) {
-      cpGroup.classList.remove('hidden');
-      if (cType === '轉出') {
-        curLabel.textContent = '轉出（原屬）合心和氣 - 互愛協力';
-        cpLabel.innerHTML = '轉入（目標）合心和氣 - 互愛協力 <b>*</b>';
-      } else {
-        curLabel.textContent = '轉入（本單位）合心和氣 - 互愛協力';
-        cpLabel.innerHTML = '轉出（原屬）合心和氣 - 互愛協力 <b>*</b>';
-      }
+    if (category === '組隊異動') {
+      if (cpHeqiField) cpHeqiField.classList.remove('hidden');
+      if (cpXieliField) cpXieliField.classList.remove('hidden');
+      if (curAliveField) curAliveField.classList.add('hidden');
+      if (aliveStatusField) aliveStatusField.classList.add('hidden');
+      curLabel.textContent = '轉出（原屬）合心和氣 - 互愛協力';
       const unitType = matchedPerson ? matchedPerson.unitType : '';
       const curKey = matchedPerson ? `${matchedPerson.heqi}|${matchedPerson.xieli}|${matchedPerson.unitType}` : '';
-      populateCounterpartUnitOptions(unitType, curKey, selectedCounterpartKey);
+      populateCounterpartUnitOptions(unitType, curKey, selectedCounterpartKey, isReadOnly);
     } else {
-      cpGroup.classList.add('hidden');
+      if (cpHeqiField) cpHeqiField.classList.add('hidden');
+      if (cpXieliField) cpXieliField.classList.add('hidden');
+      if (curAliveField) curAliveField.classList.remove('hidden');
+      if (aliveStatusField) aliveStatusField.classList.remove('hidden');
       curLabel.textContent = '所屬合心和氣 - 互愛協力';
     }
   };
 
+  $('form-mc-to-heqi').addEventListener('change', () => {
+    $('form-mc-to-heqi').classList.remove('highlight-error');
+    $('form-mc-to-xieli').classList.remove('highlight-error');
+    const unitType = matchedPerson ? matchedPerson.unitType : '';
+    const curKey = matchedPerson ? `${matchedPerson.heqi}|${matchedPerson.xieli}|${matchedPerson.unitType}` : '';
+    populateTargetXieliOptions(unitType, $('form-mc-to-heqi').value, curKey, '', false);
+  });
+
   document.querySelectorAll('input[name="form-mc-type"]').forEach(radio => {
     radio.addEventListener('change', () => {
-      $('form-mc-counterpart-unit').classList.remove('highlight-error');
+      $('form-mc-to-heqi').classList.remove('highlight-error');
+      $('form-mc-to-xieli').classList.remove('highlight-error');
       syncFormTypeLayout('');
     });
   });
@@ -338,18 +322,20 @@ document.addEventListener("DOMContentLoaded", () => {
     $('form-mc-code').value = displayCode;
     $('form-mc-name').value = person.name || '';
     $('form-mc-dharma').value = person.dharmaName || '—';
-    $('form-mc-unit').value = unitType === '隊' ? '隊（男眾・僅限轉隊）' : '組（女眾・僅限轉組）';
+    if ($('form-mc-current-alive')) $('form-mc-current-alive').value = formatAliveLabel(person.alive || '存');
+    syncAliveTargetOptions(person.alive || '存');
     $('form-mc-current-unit').value = WF.formatUnitFull(person.heqi, person.xieli, unitType);
 
     syncFormTypeLayout('');
-    toast(`已查詢帶入：${person.name}（${WF.formatUnitFull(person.heqi, person.xieli, unitType)}）`);
+    toast(`已查詢帶入：${person.name}`);
   };
 
   const clearAutoFilledFields = () => {
     matchedPerson = null;
     $('form-mc-name').value = '';
     $('form-mc-dharma').value = '';
-    $('form-mc-unit').value = '';
+    if ($('form-mc-current-alive')) $('form-mc-current-alive').value = '';
+    syncAliveTargetOptions('');
     $('form-mc-current-unit').value = '';
     populateCounterpartUnitOptions('', '', '');
   };
@@ -398,7 +384,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clearAutoFilledFields();
   });
 
-  ['form-mc-year', 'form-mc-counterpart-unit', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
+  ['form-mc-to-heqi', 'form-mc-to-xieli', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
     const el = $(fid);
     if (el) {
       el.addEventListener('input', () => el.classList.remove('highlight-error'));
@@ -419,7 +405,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const setFormReadOnlyState = (isReadOnly) => {
     document.querySelectorAll('input[name="form-mc-type"]').forEach(r => { r.disabled = isReadOnly; });
-    ['form-mc-year', 'form-mc-code', 'form-mc-counterpart-unit', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
+    if ($('label-mc-team')) $('label-mc-team').classList.toggle('is-disabled', isReadOnly);
+    if ($('label-mc-alive')) $('label-mc-alive').classList.toggle('is-disabled', isReadOnly);
+    ['form-mc-code', 'form-mc-to-heqi', 'form-mc-to-xieli', 'form-mc-alive-status', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
       const el = $(fid);
       if (el) el.disabled = isReadOnly;
     });
@@ -431,11 +419,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const getEditorSnapshot = () => {
     if ($('form-view-container').classList.contains('hidden')) return '';
     return JSON.stringify({
-      type: getSelectedChangeType(),
-      year: $('form-mc-year').value,
+      type: getSelectedChangeCategory(),
       code: cleanTrim($('form-mc-code').value),
       name: cleanTrim($('form-mc-name').value),
-      cpUnit: $('form-mc-counterpart-unit').value,
+      cpHeqi: $('form-mc-to-heqi').value,
+      cpXieli: $('form-mc-to-xieli').value,
+      aliveStatus: $('form-mc-alive-status') ? $('form-mc-alive-status').value : '歿',
       time: $('form-mc-time').value,
       detail: cleanTrim($('form-mc-detail').value)
     });
@@ -453,12 +442,11 @@ document.addEventListener("DOMContentLoaded", () => {
     window.CTA.setBreadcrumbSubPath('申請編輯', '新增異動單');
 
     setFormReadOnlyState(false);
-    setSelectedChangeType('新加入');
+    setSelectedChangeCategory('組隊異動'); syncAliveTargetOptions('');
     $('form-mc-apply-date').value = getTodayDates().hyphen;
     $('form-mc-creator').value = getOperatorName();
     $('form-mc-status').value = '新申請';
     $('form-mc-time').value = getTodayDates().hyphen;
-    $('form-mc-year').value = '2026';
     $('form-mc-detail').value = '';
     $('form-mc-code').value = '';
     clearAutoFilledFields();
@@ -466,9 +454,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $('reject-reason-banner').classList.add('hidden');
     $('btn-delete-mc').classList.add('hidden');
-    $('btn-save-mc').textContent = '確認送出';
+    $('btn-save-mc').textContent = '送審';
 
-    ['form-mc-code', 'form-mc-counterpart-unit', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
+    ['form-mc-code', 'form-mc-to-heqi', 'form-mc-to-xieli', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
       $(fid).classList.remove('highlight-error');
     });
 
@@ -485,17 +473,17 @@ document.addEventListener("DOMContentLoaded", () => {
     $('form-view-container').classList.remove('hidden');
     window.CTA.setBreadcrumbSubPath('申請編輯', isEditable ? '編輯異動單' : '檢視異動單');
 
-    setSelectedChangeType(rec.changeType || '新加入');
+    setSelectedChangeCategory(rec.changeType || '組隊異動');
+    syncAliveTargetOptions(rec.prevAlive || '', rec.aliveStatus || (rec.changeType === '存' ? '存' : '歿'));
     $('form-mc-apply-date').value = toHyphenDate(rec.applyDate || getTodayDates().hyphen);
     $('form-mc-creator').value = rec.applicant || getOperatorName();
-    $('form-mc-status').value = rec.status || '新申請';
-    $('form-mc-time').value = toHyphenDate(rec.effectiveDate || '');
-    $('form-mc-year').value = rec.year || '2026';
+    $('form-mc-status').value = rec.status || '待審核';
+    $('form-mc-time').value = toHyphenDate(rec.requestedDate || rec.effectiveDate || '');
     $('form-mc-detail').value = rec.detail || '';
     $('form-mc-code').value = rec.code || rec.member || rec.charity || '';
     $('form-mc-name').value = rec.name || '';
     $('form-mc-dharma').value = rec.dharmaName || '—';
-    $('form-mc-unit').value = rec.unit === '隊' ? '隊（男眾・僅限轉隊）' : '組（女眾・僅限轉組）';
+    if ($('form-mc-current-alive')) $('form-mc-current-alive').value = formatAliveLabel(rec.prevAlive || '存');
 
     const curH = rec.changeType === '轉入' ? (rec.toHeqi || rec.heqi) : (rec.fromHeqi || rec.heqi);
     const curX = rec.changeType === '轉入' ? (rec.toXieli || rec.xieli) : (rec.fromXieli || rec.xieli);
@@ -515,7 +503,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cpH = rec.changeType === '轉入' ? rec.fromHeqi : rec.toHeqi;
     const cpX = rec.changeType === '轉入' ? rec.fromXieli : rec.toXieli;
     const cpKey = (cpH && cpX) ? `${cpH}|${cpX}|${rec.unit}` : '';
-    syncFormTypeLayout(cpKey);
+    syncFormTypeLayout(cpKey, !isEditable);
 
     const rejBanner = $('reject-reason-banner');
     if (rec.status === '待修正' && rec.rejectReason) {
@@ -527,9 +515,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     setFormReadOnlyState(!isEditable);
     $('btn-delete-mc').classList.toggle('hidden', !isEditable);
-    $('btn-save-mc').textContent = '儲存修改';
+    $('btn-save-mc').textContent = '送審';
 
-    ['form-mc-code', 'form-mc-counterpart-unit', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
+    ['form-mc-code', 'form-mc-to-heqi', 'form-mc-to-xieli', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
       $(fid).classList.remove('highlight-error');
     });
 
@@ -541,11 +529,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $('btn-leave-mc').addEventListener('click', () => {
     if (isEditorDirty()) {
-      openConfirmModal(
-        '你的資料尚未儲存，確定要離開嗎？',
-        { title: '離開確認', okClass: 'btn primary', okText: '確定' },
-        () => showListView()
-      );
+      openConfirmModal('你的資料尚未儲存，確定要離開嗎？', '確定', () => showListView());
     } else {
       showListView();
     }
@@ -559,24 +543,28 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     openConfirmModal(
-      `確定要刪除「<strong>【${escapeAttr(target.changeType)}】${escapeAttr(target.effectiveDate)} － ${escapeAttr(target.name)}</strong>」這筆異動申請單嗎？`,
-      { title: '刪除確認', okClass: 'btn btn-danger-solid', okText: '刪除' },
+      '確定刪除異動單嗎？',
+      '確認',
       () => {
         wfState.applications = wfState.applications.filter(r => r.id !== selectedRecordId);
-        selectedSubmitIds.delete(selectedRecordId);
         WF.saveWorkflowState(wfState);
-        toast('已刪除該筆異動申請單');
+        toast('已成功刪除異動單。');
         showListView();
       }
     );
   });
 
   $('btn-save-mc').addEventListener('click', () => {
-    const cType = getSelectedChangeType();
-    const yearVal = $('form-mc-year').value;
-    const codeVal = cleanTrim($('form-mc-code').value);
-    const cpKey = $('form-mc-counterpart-unit').value;
+    const category = getSelectedChangeCategory();
+    const isTeamCat = category === '組隊異動';
+    const aliveStatusVal = $('form-mc-alive-status') ? ($('form-mc-alive-status').value || '歿') : '歿';
+    const cType = isTeamCat ? '轉出' : (aliveStatusVal === '存' ? '存' : '往生');
     const timeRaw = $('form-mc-time').value;
+    const yearVal = (timeRaw && timeRaw.slice(0, 4)) || String(new Date().getFullYear());
+    const codeVal = cleanTrim($('form-mc-code').value);
+    const cpHeqi = $('form-mc-to-heqi').value;
+    const cpXieli = $('form-mc-to-xieli').value;
+    const cpKey = (cpHeqi && cpXieli && matchedPerson) ? `${cpHeqi}|${cpXieli}|${matchedPerson.unitType}` : '';
     const detailVal = cleanTrim($('form-mc-detail').value);
 
     let firstInvalid = null;
@@ -592,18 +580,17 @@ document.addEventListener("DOMContentLoaded", () => {
       $('form-mc-code').classList.add('highlight-error');
       firstInvalid = firstInvalid || $('form-mc-code');
     }
-    if (isTransferType(cType) && !cpKey) {
-      $('form-mc-counterpart-unit').classList.add('highlight-error');
-      firstInvalid = firstInvalid || $('form-mc-counterpart-unit');
+    if (isTeamCat && !cpHeqi) {
+      $('form-mc-to-heqi').classList.add('highlight-error');
+      firstInvalid = firstInvalid || $('form-mc-to-heqi');
+    }
+    if (isTeamCat && cpHeqi && !cpXieli) {
+      $('form-mc-to-xieli').classList.add('highlight-error');
+      firstInvalid = firstInvalid || $('form-mc-to-xieli');
     }
 
     if (firstInvalid) {
-      const msg = (!codeVal || !matchedPerson)
-        ? '請先輸入「委員號」或「慈誠號」並點擊「查詢」帶入法親資料！'
-        : (isTransferType(cType) && !cpKey)
-          ? `請選擇對應的${cType === '轉出' ? '轉入' : '轉出'}單位（必須同為「${matchedPerson.unitType}」）！`
-          : '請完整填寫必填欄位（生效日期、異動說明）！';
-      openAlertModal(msg, () => firstInvalid.focus());
+      openAlertModal('欄位填寫不完整！', () => firstInvalid.focus());
       return;
     }
 
@@ -611,104 +598,92 @@ document.addEventListener("DOMContentLoaded", () => {
     const unit = matchedPerson.unitType;
     let fromHeqi = '', fromXieli = '', toHeqi = '', toXieli = '', mainHeqi = matchedPerson.heqi, mainXieli = matchedPerson.xieli;
 
-    if (isTransferType(cType)) {
+    if (isTeamCat) {
       const [cpH, cpX, cpU] = cpKey.split('|');
       if (cpU !== unit) {
-        openAlertModal(`單位性別限制錯誤：僅允許「${unit}轉${unit}」！`);
+        openAlertModal('轉入單位錯誤！');
         return;
       }
-      if (cType === '轉出') {
-        fromHeqi = matchedPerson.heqi;
-        fromXieli = matchedPerson.xieli;
-        toHeqi = cpH;
-        toXieli = cpX;
-        mainHeqi = fromHeqi;
-        mainXieli = fromXieli;
-      } else {
-        fromHeqi = cpH;
-        fromXieli = cpX;
-        toHeqi = matchedPerson.heqi;
-        toXieli = matchedPerson.xieli;
-        mainHeqi = toHeqi;
-        mainXieli = toXieli;
-      }
-    } else if (cType === '新加入') {
-      toHeqi = matchedPerson.heqi;
-      toXieli = matchedPerson.xieli;
+      fromHeqi = matchedPerson.heqi;
+      fromXieli = matchedPerson.xieli;
+      toHeqi = cpH;
+      toXieli = cpX;
+      mainHeqi = fromHeqi;
+      mainXieli = fromXieli;
     }
 
     const isCreate = selectedRecordId == null;
-    const summaryUnit = isTransferType(cType)
-      ? `${WF.formatUnitFull(fromHeqi, fromXieli, unit)} → ${WF.formatUnitFull(toHeqi, toXieli, unit)}`
-      : WF.formatUnitFull(mainHeqi, mainXieli, unit);
+    const today = getTodayDates().slash;
 
-    openConfirmModal(
-      `確定要${isCreate ? '新增' : '儲存'}「<strong>【${escapeAttr(cType)}】${escapeAttr(matchedPerson.name)}</strong>」（${escapeAttr(summaryUnit)}）嗎？`,
-      { title: '儲存確認', okClass: 'btn primary', okText: '確定' },
-      () => {
-        const today = getTodayDates().slash;
-        if (isCreate) {
-          const nextId = wfState.applications.reduce((m, r) => Math.max(m, Number(r.id || 0)), 9100) + 1;
-          const newRec = {
-            id: nextId,
-            year: yearVal,
-            changeType: cType,
-            unit,
-            heqi: mainHeqi,
-            xieli: mainXieli,
-            fromHeqi,
-            fromXieli,
-            toHeqi,
-            toXieli,
-            effectiveDate: slashDate,
-            applyDate: today,
-            reviewDate: '',
-            name: matchedPerson.name,
-            dharmaName: matchedPerson.dharmaName || '—',
-            code: codeVal,
-            member: matchedPerson.member || '',
-            charity: matchedPerson.charity || '',
-            detail: detailVal,
-            status: '新申請',
-            applicant: getOperatorName(),
-            reviewer: '',
-            rejectReason: ''
-          };
-          wfState.applications.unshift(newRec);
-          WF.saveWorkflowState(wfState);
-          hasQueried = true;
-          toast('已建立異動申請單（新申請），可於列表勾選送審');
-          showListView();
-        } else {
-          const target = wfState.applications.find(r => r.id === selectedRecordId);
-          if (!target) {
-            showListView();
-            return;
-          }
-          Object.assign(target, {
-            year: yearVal,
-            changeType: cType,
-            unit,
-            heqi: mainHeqi,
-            xieli: mainXieli,
-            fromHeqi,
-            fromXieli,
-            toHeqi,
-            toXieli,
-            effectiveDate: slashDate,
-            name: matchedPerson.name,
-            dharmaName: matchedPerson.dharmaName || '—',
-            code: codeVal,
-            member: matchedPerson.member || '',
-            charity: matchedPerson.charity || '',
-            detail: detailVal
-          });
-          WF.saveWorkflowState(wfState);
-          toast('已儲存異動申請單修改');
-          showListView();
-        }
+    if (isCreate) {
+      const nextId = wfState.applications.reduce((m, r) => Math.max(m, Number(r.id || 0)), 9100) + 1;
+      const newRec = {
+        id: nextId,
+        year: yearVal,
+        changeCategory: category,
+        changeType: cType,
+        aliveStatus: isTeamCat ? '' : aliveStatusVal,
+        prevAlive: matchedPerson.alive || '存',
+        unit,
+        heqi: mainHeqi,
+        xieli: mainXieli,
+        fromHeqi,
+        fromXieli,
+        toHeqi,
+        toXieli,
+        requestedDate: slashDate,
+        effectiveDate: '',
+        applyDate: today,
+        reviewDate: '',
+        name: matchedPerson.name,
+        dharmaName: matchedPerson.dharmaName || '—',
+        code: codeVal,
+        member: matchedPerson.member || '',
+        charity: matchedPerson.charity || '',
+        detail: detailVal,
+        status: '待審核',
+        applicant: getOperatorName(),
+        reviewer: '',
+        rejectReason: ''
+      };
+      wfState.applications.unshift(newRec);
+      WF.saveWorkflowState(wfState);
+      hasQueried = true;
+      toast('已成功送出異動單。');
+      showListView();
+    } else {
+      const target = wfState.applications.find(r => r.id === selectedRecordId);
+      if (!target) {
+        showListView();
+        return;
       }
-    );
+      Object.assign(target, {
+        year: yearVal,
+        changeCategory: category,
+        changeType: cType,
+        aliveStatus: isTeamCat ? '' : aliveStatusVal,
+        unit,
+        heqi: mainHeqi,
+        xieli: mainXieli,
+        fromHeqi,
+        fromXieli,
+        toHeqi,
+        toXieli,
+        requestedDate: slashDate,
+        effectiveDate: target.status === '已核可' ? slashDate : '',
+        name: matchedPerson.name,
+        dharmaName: matchedPerson.dharmaName || '—',
+        code: codeVal,
+        member: matchedPerson.member || '',
+        charity: matchedPerson.charity || '',
+        detail: detailVal,
+        status: target.status === '已核可' ? '已核可' : '待審核',
+        rejectReason: ''
+      });
+      WF.saveWorkflowState(wfState);
+      toast('已成功儲存異動單。');
+      showListView();
+    }
   });
 
   window.CTA.bindFormLeaveGuard({ isActive: () => isEditorDirty() });

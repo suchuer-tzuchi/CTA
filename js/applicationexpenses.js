@@ -20,8 +20,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dataReady = Promise.all([
     window.CTA.loadExpensesWorkflowState(),
-    window.CTA.fetchJson('json/member_master.json')
-  ]).then(([expData, masterData]) => {
+    window.CTA.loadUnifiedMemberDirectory()
+  ]).then(([expData, unifiedMembers]) => {
     if (expData && typeof expData === 'object') {
       expenseDatasets = expData.expenseDatasets && typeof expData.expenseDatasets === 'object' ? expData.expenseDatasets : {};
       heqiOptions = Object.keys(expenseDatasets);
@@ -29,19 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.CTA.syncRecordedFloorMs(Object.values(expenseDatasets).flat());
       }
     }
-    if (masterData && Array.isArray(masterData.members)) {
-      memberDirectory = masterData.members.map(m => ({
-        memberId: m.memberId || '',
-        name: String(m.name || '慈濟人1').trim(),
-        member: String(m.member || '').trim(),
-        charity: String(m.charity || '').trim(),
-        dharmaName: String(m.dharmaName || '—').trim() || '—',
-        heqi: String(m.heqi || '').trim(),
-        teamName: String(m.teamName || '仁中協力').trim(),
-        unitType: String(m.unitType || '').trim(),
-        spouseName: String(m.spouseName || '').trim()
-      }));
-    }
+    memberDirectory = Array.isArray(unifiedMembers) ? unifiedMembers : [];
   });
 
   let activeHeqiKey = '';
@@ -338,12 +326,14 @@ document.addEventListener("DOMContentLoaded", () => {
     toast(`已查詢帶入：${person.name}`);
   };
 
-  // 聯誼金：依整合後的「委員號 / 慈誠號」欄位查詢（符合多筆時自動跳出「請選擇人員」彈窗）
+  // 聯誼金：依整合後的「委員號 / 慈誠號」欄位查詢（僅限同和氣組別人員，非同組隊自動阻擋）
   const lookupFellowshipMember = async () => {
     await dataReady;
+    const expectedHeqi = cleanTrim($('fellowship-group-name').value);
     window.CTA.lookupMemberByCode({
       inputEl: $('fellowship-lookup-id'),
       directory: memberDirectory,
+      filterHeqi: expectedHeqi,
       onMatched: applySelectedFellowshipMember,
       onClear: () => {
         $('fellowship-name').value = '';
@@ -475,11 +465,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       syncCategoryFields();
 
-      $('btn-form-save').textContent = '確認送出';
+      $('btn-form-save').textContent = '送出';
       $('btn-form-delete').classList.add('hidden');
-      // 順序：離開、確認送出
-      $('claim-form-footer').appendChild($('btn-form-leave'));
+      // 順序：送出、離開
       $('claim-form-footer').appendChild($('btn-form-save'));
+      $('claim-form-footer').appendChild($('btn-form-leave'));
     } else if (record) {
       currentEditingId = record.id;
       window.CTA.setBreadcrumbSubPath('申請編輯', '編輯請領單');

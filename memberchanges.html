@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>業務設定｜資料異動｜申請編輯</title>
-<link rel="stylesheet" href="css/style.css?v=661">
+<link rel="stylesheet" href="css/style.css?v=702">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -64,11 +64,8 @@
         <label for="filter-type">異動類別</label>
         <select id="filter-type" class="select-120">
           <option value="全部" selected>全部</option>
-          <option value="新加入">新加入</option>
-          <option value="轉入">轉入</option>
-          <option value="轉出">轉出</option>
-          <option value="往生">往生</option>
-          <option value="其他">其他</option>
+          <option value="組隊異動">組隊異動</option>
+          <option value="存歿異動">存歿異動</option>
         </select>
       </div>
 
@@ -76,7 +73,6 @@
         <label for="filter-status">申請狀態</label>
         <select id="filter-status" class="select-120">
           <option value="全部" selected>全部</option>
-          <option value="新申請">新申請</option>
           <option value="待審核">待審核</option>
           <option value="待修正">待修正</option>
           <option value="已核可">已核可</option>
@@ -102,20 +98,19 @@
           <thead>
             <tr>
               <th class="center u-s-f7882570">序</th>
-              <th class="center" style="width:104px;">申請日期</th>
-              <th class="center" style="width:104px;">生效日期</th>
-              <th class="center" style="width:88px;">異動類別</th>
-              <th style="width:280px;">合心和氣 - 互愛協力</th>
-              <th style="width:94px;">姓名</th>
-              <th style="width:88px;">委員號</th>
-              <th style="width:88px;">慈誠號</th>
-              <th class="center" style="width:92px;">狀態</th>
-              <th class="center" style="width:76px;">編輯</th>
-              <th class="center u-s-5dfd085e"><label class="submit-check-all-label"><input type="checkbox" id="check-all-submit" title="全選可送審項目" disabled><span>全選</span></label></th>
+              <th class="center" style="width:102px;">作業日</th>
+              <th class="center" style="width:102px;">異動日</th>
+              <th class="center" style="width:102px;">審核日</th>
+              <th class="center" style="width:86px;">異動類別</th>
+              <th style="width:90px;">姓名</th>
+              <th style="width:86px;">委員號</th>
+              <th style="width:86px;">慈誠號</th>
+              <th class="center" style="width:90px;">狀態</th>
+              <th class="center" style="width:74px;">編輯</th>
             </tr>
           </thead>
           <tbody id="mc-tbody">
-            <tr><td colspan="11" class="empty">請選擇條件搜尋</td></tr>
+            <tr><td colspan="10" class="empty">請選擇條件搜尋</td></tr>
           </tbody>
         </table>
       </div>
@@ -125,6 +120,7 @@
           <option value="10" selected>10 筆 / 頁</option>
           <option value="20">20 筆 / 頁</option>
           <option value="50">50 筆 / 頁</option>
+          <option value="100">100 筆 / 頁</option>
         </select>
         <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
         <div id="page-numbers" class="u-s-3e22b634"></div>
@@ -133,7 +129,6 @@
       </div>
 
       <div class="footer u-s-194b571d">
-        <button type="button" class="btn primary hidden" id="btn-submit-apps">送審異動單</button>
         <button type="button" class="btn" id="btn-switch-create-top">新增異動單</button>
       </div>
     </section>
@@ -145,22 +140,19 @@
       <strong>退回原因：</strong><span id="reject-reason-text"></span>
     </div>
 
-    <!-- 第一列：異動類別（同圖一「類別：」單選列） -->
+    <!-- 第一列：異動類別（同聯誼金請領單上方類別列樣式） -->
     <div class="claim-category-bar">
-      <span class="claim-category-label">異動類別 <b>*</b>：</span>
+      <span class="claim-category-label">異動類別：</span>
       <div class="choice claim-category-choice u-s-8a6cbcdf" id="mc-type-radios">
-        <label><input type="radio" name="form-mc-type" value="新加入" checked>新加入</label>
-        <label><input type="radio" name="form-mc-type" value="轉出">轉出（跨單位轉出）</label>
-        <label><input type="radio" name="form-mc-type" value="轉入">轉入（跨單位轉入）</label>
-        <label><input type="radio" name="form-mc-type" value="往生">往生</label>
-        <label><input type="radio" name="form-mc-type" value="其他">其他</label>
+        <label id="label-mc-team"><input type="radio" name="form-mc-type" value="組隊異動" checked>組隊異動</label>
+        <label id="label-mc-alive"><input type="radio" name="form-mc-type" value="存歿異動">存歿異動</label>
       </div>
     </div>
 
-    <!-- 第二列：5 欄表頭（申請日期 / 填表人 / 目前狀態 / 生效日期 / 年度） -->
-    <div class="claim-grid-5">
+    <!-- 第二列：4 欄基本表頭（申請日期 / 填表人 / 目前狀態 / 預計異動日期 *） -->
+    <div class="claim-grid-4">
       <div class="claim-field">
-        <label for="form-mc-apply-date">申請日期</label>
+        <label for="form-mc-apply-date">作業日期</label>
         <input type="text" id="form-mc-apply-date" class="claim-control" readonly>
       </div>
 
@@ -175,33 +167,24 @@
       </div>
 
       <div class="claim-field">
-        <label for="form-mc-time">生效／異動日期 <b>*</b></label>
+        <label for="form-mc-time">異動日期 <b>*</b></label>
         <input type="date" id="form-mc-time" class="claim-control">
       </div>
-
-      <div class="claim-field">
-        <label for="form-mc-year">年度 <b>*</b></label>
-        <select id="form-mc-year" class="claim-control">
-          <option value="2026" selected>2026</option>
-          <option value="2025">2025</option>
-          <option value="2024">2024</option>
-        </select>
-      </div>
     </div>
 
-    <!-- 第三列：異動說明與備註（全寬文字框） -->
+    <!-- 第三列：備註（全寬文字框，同聯誼金請領單位置） -->
     <div class="claim-field u-s-96ff2721">
-      <label for="form-mc-detail">異動說明與備註 <b>*</b></label>
-      <input type="text" id="form-mc-detail" class="claim-control" placeholder="請輸入異動說明或注意事項...">
+      <label for="form-mc-detail">備註 <b>*</b></label>
+      <input type="text" id="form-mc-detail" class="claim-control" placeholder="請輸入備註...">
     </div>
 
-    <!-- 第四列：橘色提示橫幅（同圖一） -->
-    <div class="fellowship-notice-bar" id="fellowship-lookup-notice">
-      <span class="fellowship-notice-icon">!</span>
+    <!-- 第四列：全寬橘色提示橫幅（同聯誼金請領單） -->
+    <div class="fellowship-notice-bar" id="fellowship-lookup-notice" role="status">
+      <span class="fellowship-notice-icon" aria-hidden="true">!</span>
       <span>請輸入「委員號」或「慈誠號」再按查詢，感恩。</span>
     </div>
 
-    <!-- 第五列：委員號 / 慈誠號 + 查詢按鈕 -->
+    <!-- 第五列：委員號 / 慈誠號 * + 查詢按鈕 -->
     <div class="fellowship-lookup-row">
       <div class="claim-field">
         <label for="form-mc-code">委員號 / 慈誠號 <b>*</b></label>
@@ -210,8 +193,8 @@
       <button type="button" class="btn primary u-s-71ad6788" id="btn-mc-lookup">查詢</button>
     </div>
 
-    <!-- 第六列：法親基本資料與所屬單位（5 欄水平排列） -->
-    <div class="claim-grid-5" style="margin-bottom: 18px;">
+    <!-- 第六列：查詢帶入法親基本資料 + 異動目標欄位（同聯誼金請領單 6 欄格子排列） -->
+    <div class="claim-grid-6 u-s-1015cafb">
       <div class="claim-field">
         <label for="form-mc-name">姓名</label>
         <input type="text" id="form-mc-name" class="claim-control" readonly placeholder="查詢後自動帶入">
@@ -222,37 +205,46 @@
         <input type="text" id="form-mc-dharma" class="claim-control" readonly placeholder="查詢後自動帶入">
       </div>
 
-      <div class="claim-field">
-        <label for="form-mc-unit">性別單位（同單位限制）</label>
-        <input type="text" id="form-mc-unit" class="claim-control" readonly placeholder="查詢後自動帶入">
-      </div>
-
       <div class="claim-field" style="grid-column: span 2;">
         <label id="current-unit-label" for="form-mc-current-unit">所屬合心和氣 - 互愛協力</label>
         <input type="text" id="form-mc-current-unit" class="claim-control" readonly placeholder="查詢後自動帶入">
       </div>
-    </div>
 
-    <!-- 第七列（僅「轉出 / 轉入」顯示）：對應目標合心和氣 - 互愛協力（強制隊轉隊、組轉組） -->
-    <div class="claim-grid-5 hidden" id="counterpart-unit-group" style="margin-bottom: 18px;">
-      <div class="claim-field" style="grid-column: span 3;">
-        <label id="counterpart-unit-label" for="form-mc-counterpart-unit">轉入（目標）合心和氣 - 互愛協力 <b>*</b></label>
-        <select id="form-mc-counterpart-unit" class="claim-control">
-          <option value="" selected disabled>請先查詢人員後選擇對應單位</option>
+      <!-- 組隊異動顯示（2 欄：轉入合心和氣 *、轉入互愛協力 *） -->
+      <div class="claim-field" id="cp-heqi-field">
+        <label for="form-mc-to-heqi">轉入合心和氣 <b>*</b></label>
+        <select id="form-mc-to-heqi" class="claim-control">
+          <option value="" selected disabled>請選擇</option>
         </select>
       </div>
-      <div class="claim-field" style="grid-column: span 2; justify-content: flex-end;">
-        <div id="gender-rule-hint" style="font-size:13px; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; padding:9px 12px; border-radius:6px;">
-          ※ 隊（男眾）僅能轉隊、組（女眾）僅能轉組，核可後自動成對產生轉出與轉入紀錄。
-        </div>
+
+      <div class="claim-field" id="cp-xieli-field">
+        <label for="form-mc-to-xieli">轉入互愛協力 <b>*</b></label>
+        <select id="form-mc-to-xieli" class="claim-control" disabled>
+          <option value="" selected disabled>請選擇</option>
+        </select>
+      </div>
+
+      <!-- 存歿異動顯示（2 欄：目前狀態唯讀、異動後狀態 *） -->
+      <div class="claim-field hidden" id="current-alive-field">
+        <label for="form-mc-current-alive">目前狀態（健在 / 往生）</label>
+        <input type="text" id="form-mc-current-alive" class="claim-control" readonly placeholder="查詢後自動帶入">
+      </div>
+
+      <div class="claim-field hidden" id="alive-status-field">
+        <label for="form-mc-alive-status">異動後狀態 <b>*</b></label>
+        <select id="form-mc-alive-status" class="claim-control">
+          <option value="歿" selected>往生</option>
+          <option value="存">健在</option>
+        </select>
       </div>
     </div>
 
-    <!-- 底部操作列（右對齊：刪除 / 離開 / 確認送出） -->
-    <div class="claim-form-footer">
-      <button type="button" class="btn btn-danger-solid hidden" id="btn-delete-mc">刪除</button>
+    <!-- 底部操作列（統一順序：送審 -> 離開 -> 刪除） -->
+    <div class="claim-form-footer" id="mc-form-footer">
+      <button type="button" class="btn primary" id="btn-save-mc">送審</button>
       <button type="button" class="btn" id="btn-leave-mc">離開</button>
-      <button type="button" class="btn primary" id="btn-save-mc">確認送出</button>
+      <button type="button" class="btn btn-danger-solid hidden" id="btn-delete-mc">刪除</button>
     </div>
   </section>
 </main>
@@ -287,9 +279,9 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=661"></script>
-<script src="js/common.js?v=661"></script>
-<script src="js/memberchanges_workflow.js?v=661"></script>
-<script src="js/memberchanges.js?v=661"></script>
+<script src="js/navbar.js?v=702"></script>
+<script src="js/common.js?v=702"></script>
+<script src="js/memberchanges_workflow.js?v=702"></script>
+<script src="js/memberchanges.js?v=702"></script>
 </body>
 </html>

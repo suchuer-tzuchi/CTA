@@ -42,8 +42,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const syncCheckAllState = () => {
     const checkAll = $('check-all-review');
-    if (!checkAll) return;
+    const listFooter = $('list-footer');
     const boxes = Array.from(document.querySelectorAll('#review-mc-tbody .submit-row-checkbox:not(:disabled)'));
+    const hasReviewable = hasQueried && filteredRecords.some(r => r.status === '待審核');
+    if (listFooter) {
+      listFooter.classList.toggle('hidden', !hasReviewable);
+    }
+    if (!checkAll) return;
     if (boxes.length === 0) {
       checkAll.disabled = true;
       checkAll.checked = false;
@@ -78,8 +83,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const applyFilters = (withSpinner = false) => {
     hasQueried = true;
-    const resPanel = $('review-result-panel');
-    if (resPanel) resPanel.classList.remove('hidden');
 
     const run = () => {
       const yearVal = $('filter-year').value;
@@ -99,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!allHeqi.includes(heqiKw)) return false;
         }
         if (unitVal !== '全部' && String(r.unit) !== unitVal) return false;
-        if (typeVal !== '全部' && String(r.changeType) !== typeVal) return false;
+        if (typeVal !== '全部' && WF.getChangeCategory(r.changeType) !== typeVal) return false;
         if (statusVal !== '全部' && String(r.status) !== statusVal) return false;
         if (kw) {
           const hay = `${r.name || ''} ${r.code || ''} ${r.member || ''} ${r.charity || ''} ${r.detail || ''}`.toLowerCase();
@@ -144,26 +147,22 @@ document.addEventListener("DOMContentLoaded", () => {
     filteredRecords = [];
     selectedIds.clear();
     pager.setPage(1);
-    const resPanel = $('review-result-panel');
-    if (resPanel) resPanel.classList.add('hidden');
     renderTable();
   });
 
   const renderTable = () => {
     const tbody = $('review-mc-tbody');
     if (!hasQueried) {
-      $('review-count-display').textContent = '0';
-      tbody.innerHTML = '<tr><td colspan="12" class="empty">請選擇條件搜尋</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" class="empty">請選擇條件搜尋</td></tr>';
       pager.render(0, 1, 1);
       syncCheckAllState();
       return;
     }
 
     const list = Array.isArray(filteredRecords) ? filteredRecords : [];
-    $('review-count-display').textContent = String(list.length);
 
     if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="12" class="empty">查無符合條件的異動單據</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" class="empty">查無符合條件的異動單據</td></tr>';
       pager.render(0, 1, 1);
       syncCheckAllState();
       return;
@@ -181,17 +180,18 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!canReview) selectedIds.delete(row.id);
       const isChecked = canReview && selectedIds.has(row.id);
       const badgeCls = WF.getBadgeClass(row.status);
+      const changeDateStr = row.requestedDate || row.effectiveDate || row.applyDate || '';
+      const reviewDateStr = row.reviewDate || '';
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
           <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.applyDate || '—')}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.effectiveDate || '—')}</td>
+          <td class="center" style="font-variant-numeric: tabular-nums;">${changeDateStr ? escapeHtml(changeDateStr) : '<span class="blank">—</span>'}</td>
+          <td class="center" style="font-variant-numeric: tabular-nums;">${reviewDateStr ? escapeHtml(reviewDateStr) : '<span class="blank">—</span>'}</td>
           <td class="center">${WF.getChangeTypeBadgeHtml(row.changeType)}</td>
-          <td>${escapeHtml(formatUnitMovement(row))}</td>
           <td style="font-weight: 600; color: #14264b;">${escapeHtml(row.name)}</td>
           <td>${row.member ? escapeHtml(row.member) : '<span class="blank">—</span>'}</td>
           <td>${row.charity ? escapeHtml(row.charity) : '<span class="blank">—</span>'}</td>
-          <td>${escapeHtml(row.detail || '')}</td>
           <td class="center"><span class="status-badge ${badgeCls}">${escapeHtml(row.status)}</span></td>
           <td class="center"><button type="button" class="btn primary small btn-detail" data-id="${row.id}">詳細</button></td>
           <td class="center"><input type="checkbox" class="submit-row-checkbox" data-id="${row.id}" ${isChecked ? 'checked' : ''} ${canReview ? '' : 'disabled'}></td>
@@ -270,8 +270,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <input type="text" class="claim-control" value="${escapeAttr(rec.status)}" readonly>
         </div>
         <div class="claim-field">
-          <label>生效日期</label>
-          <input type="text" class="claim-control" value="${escapeAttr(rec.effectiveDate)}" readonly>
+          <label>異動日期</label>
+          <input type="text" class="claim-control" value="${escapeAttr(rec.requestedDate || rec.effectiveDate || rec.applyDate || '—')}" readonly>
         </div>
       </div>
       <div class="claim-grid-4">
@@ -299,7 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <input type="text" class="claim-control" value="${escapeAttr(rec.applicant || '蘇2')}" readonly>
         </div>
         <div class="claim-field">
-          <label>申請日期</label>
+          <label>作業日期</label>
           <input type="text" class="claim-control" value="${escapeAttr(rec.applyDate || '—')}" readonly>
         </div>
         <div class="claim-field">
@@ -327,21 +327,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const processReviewAction = (targetItems, isApprove, customRejectReason = '') => {
     if (!targetItems || targetItems.length === 0) {
-      openAlertModal('請先勾選要審核的異動申請單！');
+      openAlertModal('請先勾選要審核的項目！');
       return;
     }
 
     const count = targetItems.length;
     const msg = isApprove
-      ? `確定要核可這 <strong>${count}</strong> 筆資料異動申請嗎？<br>核可後將<strong>正式寫入名冊資料庫</strong>（跨單位轉移將成對顯示轉出與轉入）。`
-      : `確定要退回這 <strong>${count}</strong> 筆資料異動申請嗎？<br>退回後狀態將轉為「待修正」並交由申請窗口修改。`;
+      ? `確定要核可已勾選的 ${count} 筆異動單嗎？`
+      : `確定要不核可已勾選的 ${count} 筆異動單嗎？`;
 
     openConfirmModal(
       msg,
       {
-        title: isApprove ? '確認核可寫入資料庫' : '確認退回修正',
         okClass: isApprove ? 'btn primary' : 'btn btn-reject',
-        okText: isApprove ? '✓ 核可寫入' : '✕ 退回修正'
+        okText: '確定'
       },
       () => {
         const today = getTodayDates().slash;
@@ -351,11 +350,13 @@ document.addEventListener("DOMContentLoaded", () => {
           item.reviewDate = today;
           if (isApprove) {
             item.status = '已核可';
+            item.effectiveDate = today;
+            item.year = today.slice(0, 4) || item.year;
             item.rejectReason = '';
             WF.applyApprovedChangeToDatabase(wfState, item);
           } else {
             item.status = '待修正';
-            item.rejectReason = customRejectReason || '資料內容需補充修正，請確認後重新送審。';
+            item.rejectReason = customRejectReason || '資料需修正，請確認後重新送審。';
           }
           selectedIds.delete(item.id);
         });
@@ -364,8 +365,8 @@ document.addEventListener("DOMContentLoaded", () => {
         closeDetailModal();
         applyFilters(false);
         toast(isApprove
-          ? `已核可 ${count} 筆異動單，並正式更新至名冊資料庫`
-          : `已退回 ${count} 筆異動單（狀態轉為待修正）`);
+          ? `已核可 ${count} 筆異動單。`
+          : `已退回 ${count} 筆異動單。`);
       }
     );
   };
@@ -377,7 +378,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $('btn-batch-reject').addEventListener('click', () => {
     const targets = filteredRecords.filter(r => r.status === '待審核' && selectedIds.has(r.id));
-    processReviewAction(targets, false, '資料需修正，請確認單位與生效日期後重送。');
+    processReviewAction(targets, false, '資料需修正，請確認單位與異動說明後重送。');
   });
 
   $('btn-detail-approve').addEventListener('click', () => {
@@ -393,7 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const reason = cleanTrim($('modal-reject-reason').value);
     if (!reason) {
       $('modal-reject-reason').classList.add('highlight-error');
-      openAlertModal('不核可退回時，請填寫「退回原因」！', () => $('modal-reject-reason').focus());
+      openAlertModal('請填寫退回原因！', () => $('modal-reject-reason').focus());
       return;
     }
     processReviewAction([rec], false, reason);

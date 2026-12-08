@@ -176,7 +176,7 @@ document.addEventListener("DOMContentLoaded", function() {
     </div>
     <div class="nav-right">
       <span class="nav-user-greeting" style="margin-right: 12px; font-weight: 600; color: #14264b;">張1，您好</span>
-      版本號：1.5.0
+      版本號：1.5.4
     </div>
   </div>
 </header>`;

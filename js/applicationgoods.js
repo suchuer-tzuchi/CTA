@@ -24,8 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dataReady = Promise.all([
     window.CTA.loadGoodsWorkflowState(),
-    window.CTA.fetchJson('json/member_master.json')
-  ]).then(([gData, masterData]) => {
+    window.CTA.loadUnifiedMemberDirectory()
+  ]).then(([gData, unifiedMembers]) => {
     if (gData && typeof gData === 'object') {
       goodsDatasets = gData.goodsDatasets && typeof gData.goodsDatasets === 'object' ? gData.goodsDatasets : {};
       heqiOptions = Object.keys(goodsDatasets);
@@ -33,19 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.CTA.syncRecordedFloorMs(Object.values(goodsDatasets).flat());
       }
     }
-    if (masterData && Array.isArray(masterData.members)) {
-      memberDirectory = masterData.members.map(m => ({
-        memberId: m.memberId || '',
-        name: String(m.name || '慈濟人1').trim(),
-        member: String(m.member || '').trim(),
-        charity: String(m.charity || '').trim(),
-        dharmaName: String(m.dharmaName || '—').trim() || '—',
-        heqi: String(m.heqi || '').trim(),
-        teamName: String(m.teamName || '仁中協力').trim(),
-        unitType: String(m.unitType || '').trim(),
-        spouseName: String(m.spouseName || '').trim()
-      }));
-    }
+    memberDirectory = Array.isArray(unifiedMembers) ? unifiedMembers : [];
   });
 
   let activeHeqiKey = '';
@@ -80,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentGoodsRecords.length === 0) {
       tbody.innerHTML = `<tr><td colspan="9" class="empty">查無符合條件的資料</td></tr>`;
-      listFooter.classList.toggle('hidden', !activeHeqiKey);
+      listFooter.classList.remove('hidden');
       pager.render(0, 1, 1);
       return;
     }
@@ -201,7 +189,6 @@ document.addEventListener("DOMContentLoaded", () => {
     currentGoodsRecords = [];
     pager.setPage(1);
     pager.render(0, 1, 1);
-    $('list-footer').classList.add('hidden');
     $('goods-tbody').innerHTML = `<tr><td colspan="9" class="empty">請選擇條件搜尋</td></tr>`;
   });
 
@@ -230,9 +217,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const lookupGoodsMember = async () => {
     await dataReady;
+    const expectedHeqi = cleanTrim($('goods-group-name').value);
     window.CTA.lookupMemberByCode({
       inputEl: $('goods-lookup-id'),
       directory: memberDirectory,
+      filterHeqi: expectedHeqi,
       onMatched: applySelectedGoodsMember,
       onClear: () => {
         $('goods-name').value = '';
@@ -326,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <input type="date" id="goods-move-date" class="claim-control" value="${moveDate}">
           </div>
           <div class="claim-field" style="grid-column: span 3;">
-            <label>布幔 / 賀詞 <b>*</b></label>
+            <label>布幔 / 賀詞</label>
             <div class="choice" style="margin: 0; height: 40px;">
               <label><input type="radio" name="goods-plaque-type" value="懿德" ${plaque === '懿德' ? 'checked' : ''}>懿德</label>
               <label><input type="radio" name="goods-plaque-type" value="慈誠" ${plaque === '慈誠' ? 'checked' : ''}>慈誠</label>
@@ -408,10 +397,10 @@ document.addEventListener("DOMContentLoaded", () => {
       $('goods-item').value = '';
       renderDynamicItemFields('', null);
 
-      $('btn-form-save').textContent = '確認送出';
+      $('btn-form-save').textContent = '送出';
       $('btn-form-delete').classList.add('hidden');
-      $('claim-form-footer').appendChild($('btn-form-leave'));
       $('claim-form-footer').appendChild($('btn-form-save'));
+      $('claim-form-footer').appendChild($('btn-form-leave'));
     } else if (record) {
       currentEditingId = record.id;
       window.CTA.setBreadcrumbSubPath('申請編輯', '編輯請領單');

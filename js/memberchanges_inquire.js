@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (yearVal !== '全部' && String(r.year) !== yearVal) return false;
         if (heqiKw && !String(r.displayHeqi || '').toLowerCase().includes(heqiKw)) return false;
         if (unitVal !== '全部' && String(r.unit) !== unitVal) return false;
-        if (typeVal !== '全部' && String(r.displayType) !== typeVal) return false;
+        if (typeVal !== '全部' && WF.getChangeCategory(r.displayType) !== typeVal) return false;
         if (kw) {
           const hay = `${r.name || ''} ${r.code || ''} ${r.member || ''} ${r.charity || ''} ${r.displayDetail || ''}`.toLowerCase();
           if (!hay.includes(kw)) return false;

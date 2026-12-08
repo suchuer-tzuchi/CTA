@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>系統設定｜角色權限設定</title>
-<link rel="stylesheet" href="css/style.css?v=661">
+<link rel="stylesheet" href="css/style.css?v=702">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -159,7 +159,8 @@
         <!-- 指派人員分頁控制列 -->
         <div class="pagination hidden" id="members-pagination">
           <select id="members-per-page-select" class="page-select" aria-label="每頁顯示人數">
-            <option value="20" selected>20 人 / 頁</option>
+            <option value="10" selected>10 人 / 頁</option>
+            <option value="20">20 人 / 頁</option>
             <option value="50">50 人 / 頁</option>
             <option value="100">100 人 / 頁</option>
             <option value="200">200 人 / 頁</option>
@@ -176,7 +177,7 @@
         <div id="role-dirty-hint" class="u-s-41aec17c">目前尚未有未儲存的變更（展示預覽模式，尚未連動全站選單鎖定）</div>
         <div class="u-s-b512c985">
           <button type="button" class="btn" id="btn-role-revert" disabled>還原變更</button>
-          <button type="button" class="btn primary u-s-50835b62" id="btn-role-save" disabled>儲存設定</button>
+          <button type="button" class="btn primary u-s-50835b62" id="btn-role-save" disabled>儲存</button>
         </div>
       </div>
     </section>
@@ -262,9 +263,9 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=661"></script>
-<script src="js/common.js?v=661"></script>
-<script src="js/rolepermission.js?v=661"></script>
+<script src="js/navbar.js?v=702"></script>
+<script src="js/common.js?v=702"></script>
+<script src="js/rolepermission.js?v=702"></script>
 
 </body>
 </html>

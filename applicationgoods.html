@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>支出管理｜聯誼物資｜申請編輯</title>
-<link rel="stylesheet" href="css/style.css?v=661">
+<link rel="stylesheet" href="css/style.css?v=702">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -92,7 +92,7 @@
 
       <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
-      <div class="footer hidden u-s-194b571d" id="list-footer">
+      <div class="footer u-s-194b571d" id="list-footer">
         <button type="button" class="btn" id="btn-add-form">新增請領單</button>
       </div>
     </section>
@@ -143,7 +143,7 @@
 
         <div class="fellowship-lookup-row">
           <div class="claim-field">
-            <label for="goods-lookup-id">委員號 / 慈誠號</label>
+            <label for="goods-lookup-id">委員號 / 慈誠號 <b>*</b></label>
             <input type="text" id="goods-lookup-id" class="claim-control" placeholder="請輸入編號">
           </div>
           <button type="button" class="btn primary u-s-71ad6788" id="btn-lookup-member">查詢</button>
@@ -182,8 +182,8 @@
       </div>
 
       <div class="claim-form-footer" id="claim-form-footer">
-        <button type="button" class="btn" id="btn-form-leave">離開</button>
         <button type="button" class="btn primary" id="btn-form-save">儲存</button>
+        <button type="button" class="btn" id="btn-form-leave">離開</button>
         <button type="button" class="btn btn-danger-solid hidden" id="btn-form-delete">刪除</button>
       </div>
     </section>
@@ -219,10 +219,10 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=661"></script>
-<script src="js/common.js?v=661"></script>
+<script src="js/navbar.js?v=702"></script>
+<script src="js/common.js?v=702"></script>
 
-<script src="js/applicationgoods.js?v=661"></script>
+<script src="js/applicationgoods.js?v=702"></script>
 
 </body>
 </html>

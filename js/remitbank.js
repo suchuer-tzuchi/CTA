@@ -625,7 +625,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if ($('bank-split-layout')) $('bank-split-layout').classList.remove('is-single-col');
     $('editor-mode-title').textContent = '新增匯款帳戶';
     $('editor-mode-badge').classList.add('hidden');
-    $('btn-save-bank').textContent = '確認送出';
+    $('btn-save-bank').textContent = '送出';
     $('btn-delete-bank').classList.add('hidden');
     $('btn-leave-bank').textContent = '清除';
 
