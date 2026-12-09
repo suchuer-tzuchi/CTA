@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let itemSpecificHtml = '';
     if (record.goodsItem === '生育禮盒') {
       itemSpecificHtml = `
-        <div class="claim-grid-4" style="margin-bottom: 0;">
+        <div class="claim-grid-4 u-s-1015cafb" style="margin-bottom: 0;">
           <div class="claim-field">
             <label>與申請人關係</label>
             <input type="text" class="claim-control" value="${escapeHtml(record.relation || '—')}" readonly>
@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     } else if (record.goodsItem === '飛天') {
       itemSpecificHtml = `
-        <div class="claim-grid-4" style="margin-bottom: 0;">
+        <div class="claim-grid-4 u-s-1015cafb" style="margin-bottom: 0;">
           <div class="claim-field">
             <label>與申請人關係</label>
             <input type="text" class="claim-control" value="${escapeHtml(record.relation || '—')}" readonly>
@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (record.goodsItem === '賀匾') {
       const plaque = record.plaqueType || '懿德';
       itemSpecificHtml = `
-        <div class="claim-grid-4">
+        <div class="claim-grid-4 u-s-1015cafb" style="margin-bottom: 16px;">
           <div class="claim-field">
             <label>新居落成日</label>
             <input type="text" class="claim-control" value="${escapeHtml(record.moveDate || '—')}" readonly>
@@ -97,9 +97,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="claim-field" style="grid-column: span 3;">
             <label>布幔 / 賀詞</label>
             <div class="choice" style="margin: 0; height: 40px;">
-              <label><input type="radio" disabled ${plaque === '懿德' ? 'checked' : ''}>懿德</label>
-              <label><input type="radio" disabled ${plaque === '慈誠' ? 'checked' : ''}>慈誠</label>
-              <label><input type="radio" disabled ${plaque === '慈誠懿德' ? 'checked' : ''}>慈誠懿德</label>
+              <label class="is-disabled"><input type="radio" disabled ${plaque === '懿德' ? 'checked' : ''}>懿德</label>
+              <label class="is-disabled"><input type="radio" disabled ${plaque === '慈誠' ? 'checked' : ''}>慈誠</label>
+              <label class="is-disabled"><input type="radio" disabled ${plaque === '慈誠懿德' ? 'checked' : ''}>慈誠懿德</label>
             </div>
           </div>
         </div>
@@ -122,14 +122,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const safeRemark = escapeAttr(record.remark || '');
     $('detail-modal-body').innerHTML = `
+      <div class="claim-category-bar">
+        <span class="claim-category-label">類別：</span>
+        <div class="choice claim-category-choice u-s-8a6cbcdf">
+          <label class="is-disabled"><input type="radio" checked disabled>聯誼金物資</label>
+        </div>
+      </div>
       <div class="claim-grid-5">
         <div class="claim-field">
-          <label>組別名稱</label>
-          <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
-        </div>
-        <div class="claim-field">
-          <label>組別代碼</label>
-          <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
+          <label>作業日期</label>
+          <input type="text" class="claim-control" value="${escapeHtml(record.processDate || '—')}" readonly>
         </div>
         <div class="claim-field">
           <label>填表人</label>
@@ -140,12 +142,6 @@ document.addEventListener("DOMContentLoaded", () => {
           <input type="text" class="claim-control" value="${escapeHtml(record.status || '待領取')}" readonly>
         </div>
         <div class="claim-field">
-          <label>作業日期</label>
-          <input type="text" class="claim-control" value="${escapeHtml(record.processDate || '—')}" readonly>
-        </div>
-      </div>
-      <div class="claim-grid-4">
-        <div class="claim-field">
           <label>申請日</label>
           <input type="text" class="claim-control" value="${escapeHtml(record.applyDate || '—')}" readonly>
         </div>
@@ -153,18 +149,12 @@ document.addEventListener("DOMContentLoaded", () => {
           <label>單據 / 張</label>
           <input type="text" class="claim-control" value="${record.receiptCount != null ? record.receiptCount : 0}" readonly>
         </div>
-        <div class="claim-field" style="grid-column: span 2;">
-          <label>類別</label>
-          <div class="choice" style="margin: 0; height: 40px;">
-            <label><input type="radio" checked disabled>聯誼金物資</label>
-          </div>
-        </div>
       </div>
-      <div class="claim-field" style="margin-bottom: 18px;">
+      <div class="claim-field u-s-96ff2721" style="margin-bottom: 18px;">
         <label>備註</label>
         <input type="text" class="claim-control" value="${safeRemark || '無備註內容'}" readonly>
       </div>
-      <div class="claim-grid-5" style="${itemSpecificHtml ? '' : 'margin-bottom: 0;'}">
+      <div class="fellowship-lookup-row">
         <div class="claim-field">
           <label>委員號</label>
           <input type="text" class="claim-control" value="${escapeHtml(record.member || '—')}" readonly>
@@ -173,6 +163,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <label>慈誠號</label>
           <input type="text" class="claim-control" value="${escapeHtml(record.charity || '—')}" readonly>
         </div>
+      </div>
+      <div class="claim-grid-5" style="${itemSpecificHtml ? '' : 'margin-bottom: 0;'}">
         <div class="claim-field">
           <label>姓名</label>
           <input type="text" class="claim-control" value="${escapeHtml(record.name || '—')}" readonly>
@@ -180,6 +172,14 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="claim-field">
           <label>法號</label>
           <input type="text" class="claim-control" value="${escapeHtml(record.dharmaName || '—')}" readonly>
+        </div>
+        <div class="claim-field">
+          <label>組別名稱</label>
+          <input type="text" class="claim-control" value="${escapeAttr(groupName)}" readonly>
+        </div>
+        <div class="claim-field">
+          <label>組別代碼</label>
+          <input type="text" class="claim-control" value="${escapeAttr(groupCode)}" readonly>
         </div>
         <div class="claim-field">
           <label>項目</label>

@@ -413,9 +413,9 @@
     const panel = $('hexin-stat-preview-panel');
     const exportBox = $('hexin-stat-export-actions');
     const container = $('hexin-stat-sheet-container');
-    if (panel) panel.classList.add('hidden');
+    if (panel) panel.classList.remove('hidden');
     if (exportBox) exportBox.classList.add('hidden');
-    if (container) container.innerHTML = '';
+    if (container) container.innerHTML = '<div class="empty">請選擇結帳年度、結帳日 (季) 與作業區條件進行查詢</div>';
     document.title = '收入管理｜合心收入統計總表';
   };
 

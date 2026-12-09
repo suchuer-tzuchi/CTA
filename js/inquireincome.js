@@ -135,8 +135,8 @@ document.addEventListener("DOMContentLoaded", () => {
       year: unitObj.year,
       heqiName: unitObj.heqi || '',
       unitLabel: formatXieliLabel(unitObj),
-      heqiFieldLabel: '組別名稱',
-      unitFieldLabel: '互愛協力',
+      heqiFieldLabel: '和氣名稱',
+      unitFieldLabel: '組別名稱',
       subheaderHtml: `<span style="font-size: 14px; color: #556477; font-weight: 500;">繳交 ${stats.times} 次 ／ 合計 NT$ ${money(stats.totalAmount)}</span>`
     });
     const paidMonthsCount = new Set(payments.map(p => Number(p.month)).filter(m => m >= 1 && m <= 12)).size;

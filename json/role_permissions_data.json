@@ -585,7 +585,7 @@
       "pages": [
         {
           "key": "memberchanges",
-          "name": "資料異動（申請編輯 / 異動作業 / 異動查詢）",
+          "name": "資料異動（異動申請 / 異動作業）",
           "actions": [
             "view",
             "create",

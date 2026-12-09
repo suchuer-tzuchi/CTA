@@ -527,9 +527,9 @@
     const panel = $('heqi-preview-panel');
     const exportBox = $('heqi-export-actions');
     const container = $('heqi-sheet-container');
-    if (panel) panel.classList.add('hidden');
+    if (panel) panel.classList.remove('hidden');
     if (exportBox) exportBox.classList.add('hidden');
-    if (container) container.innerHTML = '';
+    if (container) container.innerHTML = '<div class="empty">請選擇結帳年度、結帳日 (季) 與和氣組別進行查詢</div>';
     document.title = '收入管理｜和氣收入總表';
   };
 
@@ -708,7 +708,7 @@
 
   $('heqi-heqi-select').addEventListener('change', (e) => {
     e.target.classList.remove('highlight-error');
-    syncFilterOptions(true);
+    syncHeqiWidth();
   });
 
   $('heqi-unit-select').addEventListener('change', () => {

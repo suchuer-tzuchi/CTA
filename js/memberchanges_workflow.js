@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'cta_member_changes_workflow_v1';
+  const STORAGE_KEY = 'cta_member_changes_workflow_v3';
   const LEGACY_KEY = 'cta_member_changes_v1';
   const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
 
@@ -21,6 +21,7 @@
 
   const getChangeCategory = (type) => {
     const t = cleanTrim(type);
+    if (t === '其他異動' || t === '其他') return '其他異動';
     if (t === '存歿異動' || t === '往生' || t === '存' || t === '歿') return '存歿異動';
     return '組隊異動';
   };
@@ -31,6 +32,7 @@
     if (t === '轉出' || t === '組隊異動') return '<span class="status-badge remit-wait">轉出</span>';
     if (t === '存' || t === '健在') return '<span class="status-badge approved">健在</span>';
     if (t === '往生' || t === '歿' || t === '存歿異動') return '<span class="status-badge draft">往生</span>';
+    if (t === '其他異動' || t === '其他') return '<span class="status-badge pending">其他異動</span>';
     return `<span class="status-badge revise">${escapeHtml(t || '組隊異動')}</span>`;
   };
 
@@ -158,80 +160,13 @@
     return dir;
   };
 
-  const seedInitialApplications = (baseDatasets, directory) => {
-    const apps = [];
-    let autoId = 2000;
-
-    // Seed approved historical records from data.json changeLogs (deduplicating paired transfer logs by id)
-    const seenSeedIds = new Set();
-    (baseDatasets || []).forEach(ds => {
-      const logs = Array.isArray(ds.changeLogs) ? ds.changeLogs : [];
-      logs.forEach(log => {
-        const logIdNum = Number(log.id);
-        if (logIdNum && seenSeedIds.has(logIdNum)) return;
-        if (logIdNum) seenSeedIds.add(logIdNum);
-        const rawCode = cleanTrim(log.code);
-        const name = cleanTrim(log.name);
-        const unit = cleanTrim(ds.unit) || '隊';
-        const heqi = cleanTrim(ds.heqi);
-        const xieli = cleanTrim(ds.xieli);
-        const matched = directory.find(m =>
-          (rawCode && (m.member === rawCode || m.charity === rawCode) && (!name || m.name === name)) ||
-          (name && m.name === name && m.unitType === unit)
-        );
-        const memberNo = matched ? matched.member : (unit === '組' ? rawCode : '');
-        const charityNo = matched ? matched.charity : (unit === '隊' ? rawCode : '');
-        const cType = (() => {
-          const st = cleanTrim(log.status) || '';
-          return st === '資料警示' ? '其他' : (st === '新增' ? '新加入' : st);
-        })();
-        if (!cType || cType === '新加入') return;
-
-        // For 轉入 / 轉出 seed records, populate counterpart unit (same unitType: 隊轉隊 / 組轉組)
-        let fromHeqi = heqi, fromXieli = xieli, toHeqi = heqi, toXieli = xieli;
-        if (cType === '轉入') {
-          fromHeqi = heqi === '三民和氣二' ? '三民和氣一' : '永康和氣';
-          fromXieli = fromHeqi === '三民和氣一' ? '互愛一 協力一' : '大灣互愛 東灣協力';
-        } else if (cType === '轉出') {
-          toHeqi = '三民和氣一';
-          toXieli = '互愛一 協力一';
-        }
-        const mainH = cType === '轉出' ? toHeqi : toHeqi;
-        const mainX = cType === '轉出' ? toXieli : toXieli;
-
-        apps.push({
-          id: Number(log.id) || autoId++,
-          year: String(ds.year || '2026'),
-          changeType: cType,
-          unit,
-          heqi,
-          xieli,
-          fromHeqi,
-          fromXieli,
-          toHeqi,
-          toXieli,
-          effectiveDate: toSlashDate(log.time || '2026/01/15'),
-          applyDate: toSlashDate(log.time || '2026/01/15'),
-          reviewDate: toSlashDate(log.time || '2026/01/16'),
-          name,
-          dharmaName: matched ? matched.dharmaName : '—',
-          code: rawCode || memberNo || charityNo,
-          member: memberNo,
-          charity: charityNo,
-          detail: cleanTrim(log.detail),
-          status: '已核可',
-          applicant: '蘇2',
-          reviewer: '王4',
-          rejectReason: ''
-        });
-      });
-    });
-
-    // Add realistic pending / draft / revise sample applications so 申請編輯 & 異動作業 have immediate test cases
-    apps.unshift(
+  const seedInitialApplications = () => {
+    return [
+      // ==================== 待審核 / 待修正（作業日 = 填表日；申請日 = 想要異動日；審核日 = 管理員審核日） ====================
       {
         id: 9101,
         year: '2026',
+        changeCategory: '組隊異動',
         changeType: '轉出',
         unit: '隊',
         heqi: '三民和氣二',
@@ -240,16 +175,16 @@
         fromXieli: '互愛一 協力一',
         toHeqi: '三民和氣一',
         toXieli: '互愛一 協力二',
-        requestedDate: '2026/12/01',
-        effectiveDate: '',
         applyDate: '2026/12/01',
+        requestedDate: '2026/12/15',
+        effectiveDate: '',
         reviewDate: '',
         name: '慈濟人16',
         dharmaName: '—',
         code: '06818',
         member: '16717',
         charity: '06818',
-        detail: '因工作調動申請由 三民和氣二 - 互愛一 協力一 (隊) 轉出至 三民和氣一 - 互愛一 協力二 (隊)',
+        detail: '因工作調動',
         status: '待審核',
         applicant: '蘇2',
         reviewer: '',
@@ -258,6 +193,7 @@
       {
         id: 9102,
         year: '2026',
+        changeCategory: '組隊異動',
         changeType: '轉出',
         unit: '組',
         heqi: '三民和氣一',
@@ -266,16 +202,16 @@
         fromXieli: '互愛一 協力一',
         toHeqi: '三民和氣二',
         toXieli: '互愛一 協力一',
-        requestedDate: '2026/12/02',
-        effectiveDate: '',
         applyDate: '2026/12/02',
+        requestedDate: '2026/12/20',
+        effectiveDate: '',
         reviewDate: '',
         name: '王2',
         dharmaName: '慈慧',
         code: '05412',
         member: '05412',
-        charity: '03125',
-        detail: '隨同修申請由 三民和氣一 - 互愛一 協力一 (組) 轉出至 三民和氣二 - 互愛一 協力一 (組)，待對方確認轉入',
+        charity: '24343',
+        detail: '隨同修轉入',
         status: '待審核',
         applicant: '蘇2',
         reviewer: '',
@@ -284,6 +220,7 @@
       {
         id: 9103,
         year: '2026',
+        changeCategory: '組隊異動',
         changeType: '轉出',
         unit: '隊',
         heqi: '三民和氣二',
@@ -292,24 +229,135 @@
         fromXieli: '互愛一 協力一',
         toHeqi: '仁德和氣',
         toXieli: '仁愛互愛 一甲協力',
-        requestedDate: '2026/12/03',
-        effectiveDate: '',
         applyDate: '2026/12/03',
-        reviewDate: '2026/12/04',
-        name: '慈濟人23',
-        dharmaName: '濟明',
-        code: '04125',
+        requestedDate: '2026/12/10',
+        effectiveDate: '',
+        reviewDate: '',
+        rejectTime: '2026/12/05 14:30',
+        name: '慈濟人17',
+        dharmaName: '—',
+        code: '06889',
         member: '',
-        charity: '04125',
-        detail: '申請由 三民和氣二 - 互愛一 協力一 (隊) 轉出至 仁德和氣 - 仁愛互愛 一甲協力 (隊)',
+        charity: '06889',
+        detail: '因職務調整申請轉組',
         status: '待修正',
         applicant: '蘇2',
         reviewer: '王4',
         rejectReason: '轉入協力組別有誤，請確認為「仁愛互愛 仁中協力」後重新送審。'
-      }
-    );
+      },
 
-    return apps;
+      // ==================== 已核可（作業日 / 申請日 / 審核日 明確錯開，真正異動日以「申請日」為準） ====================
+      {
+        id: 3049,
+        year: '2026',
+        changeCategory: '存歿異動',
+        changeType: '往生',
+        aliveStatus: '歿',
+        prevAlive: '存',
+        unit: '組',
+        heqi: '三民和氣二',
+        xieli: '互愛一 協力一',
+        fromHeqi: '三民和氣二',
+        fromXieli: '互愛一 協力一',
+        toHeqi: '',
+        toXieli: '',
+        applyDate: '2026/07/10',
+        requestedDate: '2026/07/12',
+        effectiveDate: '2026/07/12',
+        reviewDate: '2026/07/15',
+        name: '慈濟人30',
+        dharmaName: '慈安',
+        code: '01982',
+        member: '01982',
+        charity: '',
+        detail: '已於 2026/07/12 往生，自 8 月起停止收款',
+        status: '已核可',
+        applicant: '蘇2',
+        reviewer: '王4',
+        rejectReason: ''
+      },
+      {
+        id: 7274,
+        year: '2026',
+        changeCategory: '組隊異動',
+        changeType: '轉出',
+        unit: '隊',
+        heqi: '三民和氣二',
+        xieli: '互愛一 協力一',
+        fromHeqi: '三民和氣二',
+        fromXieli: '互愛一 協力一',
+        toHeqi: '三民和氣一',
+        toXieli: '互愛一 協力一',
+        applyDate: '2026/05/05',
+        requestedDate: '2026/05/08',
+        effectiveDate: '2026/05/08',
+        reviewDate: '2026/05/11',
+        name: '慈濟人22',
+        dharmaName: '濟宏',
+        code: '11890',
+        member: '',
+        charity: '11890',
+        detail: '因戶籍遷移',
+        status: '已核可',
+        applicant: '蘇2',
+        reviewer: '王4',
+        rejectReason: ''
+      },
+      {
+        id: 4101,
+        year: '2026',
+        changeCategory: '組隊異動',
+        changeType: '轉出',
+        unit: '隊',
+        heqi: '永康和氣',
+        xieli: '大灣互愛 東灣協力',
+        fromHeqi: '永康和氣',
+        fromXieli: '大灣互愛 東灣協力',
+        toHeqi: '三民和氣一',
+        toXieli: '互愛一 協力一',
+        applyDate: '2026/04/10',
+        requestedDate: '2026/04/12',
+        effectiveDate: '2026/04/12',
+        reviewDate: '2026/04/15',
+        name: '李1',
+        dharmaName: '濟明',
+        code: '24343',
+        member: '05412',
+        charity: '24343',
+        detail: '夫妻同修',
+        status: '已核可',
+        applicant: '蘇2',
+        reviewer: '王4',
+        rejectReason: ''
+      },
+      {
+        id: 8509,
+        year: '2026',
+        changeCategory: '組隊異動',
+        changeType: '轉出',
+        unit: '組',
+        heqi: '三民和氣一',
+        xieli: '互愛一 協力一',
+        fromHeqi: '三民和氣一',
+        fromXieli: '互愛一 協力一',
+        toHeqi: '三民和氣二',
+        toXieli: '互愛一 協力一',
+        applyDate: '2026/03/08',
+        requestedDate: '2026/03/10',
+        effectiveDate: '2026/03/10',
+        reviewDate: '2026/03/13',
+        name: '慈濟人8',
+        dharmaName: '—',
+        code: '08495',
+        member: '08495',
+        charity: '',
+        detail: '因工作調動',
+        status: '已核可',
+        applicant: '蘇2',
+        reviewer: '王4',
+        rejectReason: ''
+      }
+    ];
   };
 
   // Expand an approved transfer record into paired (轉出 + 轉入) rows for 異動查詢 & 聯誼金收款表
@@ -336,7 +384,7 @@
             displayHeqi: outH,
             displayXieli: outX,
             counterpartUnit: inUnitStr,
-            displayDetail: app.detailOut || `${prefixNote}由 ${outUnitStr} 轉出至 ${inUnitStr}`
+            displayDetail: app.detailOut || `${prefixNote}轉出至 ${inUnitStr}`
           });
         }
         if (inH) {
@@ -347,7 +395,7 @@
             displayHeqi: inH,
             displayXieli: inX,
             counterpartUnit: outUnitStr,
-            displayDetail: app.detailIn || `${prefixNote}自 ${outUnitStr} 轉入 ${inUnitStr}`
+            displayDetail: app.detailIn || `${prefixNote}自 ${outUnitStr} 轉入`
           });
         }
       } else {
@@ -375,7 +423,7 @@
       xieli: r.displayXieli,
       unit: r.unit,
       status: r.displayType,
-      time: r.effectiveDate,
+      time: r.requestedDate || r.effectiveDate,
       name: r.name,
       code: r.code || r.member || r.charity,
       member: r.member,
@@ -423,11 +471,13 @@
       const fromDs = findOrCreateDataset(app.fromHeqi, app.fromXieli, unit);
       const toDs = findOrCreateDataset(app.toHeqi, app.toXieli, unit);
 
-      // 審核通過後，原申請單本身直接由「轉出」更新為「轉入」（不額外新增重複紀錄）
-      if (cType === '轉出' && app.toHeqi && app.toXieli) {
-        app.changeType = '轉入';
-        app.heqi = cleanTrim(app.toHeqi);
-        app.xieli = cleanTrim(app.toXieli);
+      // 原申請單本身一律維持「轉出」（僅在檢視表單與聯誼金收款表／異動查詢的「轉入」列顯示轉入）
+      if (cType === '轉入') {
+        app.changeType = '轉出';
+      }
+      if (app.fromHeqi && app.fromXieli) {
+        app.heqi = cleanTrim(app.fromHeqi);
+        app.xieli = cleanTrim(app.fromXieli);
       }
       let movedRow = null;
       const idx = fromDs.rows.findIndex(matchPersonRow);
@@ -487,10 +537,34 @@
     } else if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
       const nextAlive = cleanTrim(app.aliveStatus) || (cType === '存' ? '存' : '歿');
       const targetDs = findOrCreateDataset(app.heqi, app.xieli, unit);
-      const row = targetDs.rows.find(matchPersonRow);
-      if (row) {
-        row.alive = nextAlive;
-        row.remark = app.detail || (nextAlive === '歿' ? `已於 ${app.effectiveDate} 往生` : `存歿狀態更新為「存」`);
+      const idx = targetDs.rows.findIndex(matchPersonRow);
+      if (nextAlive === '歿') {
+        if (idx !== -1) {
+          targetDs.rows.splice(idx, 1);
+        }
+      } else {
+        if (idx !== -1) {
+          targetDs.rows[idx].alive = '存';
+          targetDs.rows[idx].remark = app.detail || '存歿狀態更新為「存」';
+        } else {
+          const nextId = targetDs.rows.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
+          targetDs.rows.push({
+            id: nextId,
+            name: app.name,
+            member: app.member || '',
+            charity: app.charity || '',
+            paid: 0,
+            certYear: '2010',
+            dharmaName: app.dharmaName || '—',
+            alive: '存',
+            spouseId: '—',
+            spouseName: '—',
+            spouseDharma: '—',
+            spouseAlive: '—',
+            payments: [],
+            year
+          });
+        }
       }
       state.dbMembers.forEach(m => {
         if (m.name === app.name && m.unitType === unit &&
@@ -531,16 +605,34 @@
     if (stored) {
       stored.applications = stored.applications.filter(a => a && !a.autoGenerated);
       stored.applications.forEach(a => {
-        if (a && a.status === '新申請') a.status = '待審核';
+        if (!a) return;
+        if (a.status === '新申請') a.status = '待審核';
+        if (a.status === '待修正') {
+          if (!a.rejectTime && a.reviewDate) a.rejectTime = a.reviewDate;
+          a.reviewDate = '';
+        }
+        if (a.changeType === '轉入') {
+          a.changeType = '轉出';
+          if (a.fromHeqi && a.fromXieli) {
+            a.heqi = cleanTrim(a.fromHeqi);
+            a.xieli = cleanTrim(a.fromXieli);
+          }
+        }
+      });
+      const cleanedDbDatasets = Array.isArray(stored.dbDatasets) ? stored.dbDatasets : JSON.parse(JSON.stringify(baseDatasets));
+      cleanedDbDatasets.forEach(ds => {
+        if (Array.isArray(ds.rows)) {
+          ds.rows = ds.rows.filter(r => cleanTrim(r && r.alive) !== '歿');
+        }
       });
       cachedState = {
         applications: stored.applications,
-        dbDatasets: Array.isArray(stored.dbDatasets) ? stored.dbDatasets : JSON.parse(JSON.stringify(baseDatasets)),
+        dbDatasets: cleanedDbDatasets,
         dbMembers: Array.isArray(stored.dbMembers) ? stored.dbMembers : directory,
         unitCatalog
       };
     } else {
-      const initialApps = seedInitialApplications(baseDatasets, directory);
+      const initialApps = seedInitialApplications();
       cachedState = {
         applications: initialApps,
         dbDatasets: JSON.parse(JSON.stringify(baseDatasets)),
@@ -565,6 +657,12 @@
     });
     syncApprovedToLegacyCollectionSheet(state.applications);
   };
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY) {
+      cachedState = null;
+    }
+  });
 
   window.CTA.MemberChangesWorkflow = {
     STORAGE_KEY,

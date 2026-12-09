@@ -436,8 +436,8 @@
     wrapEl.style.width = `${measureControlTextWidth(cleaned, inputEl, { minWidth, extraPadding })}px`;
   };
 
-  const bindSelectAutoWidth = (selectId, { minWidth = 185, extraPadding = 56 } = {}) => {
-    const sel = $(selectId);
+  const bindSelectAutoWidth = (selectId, { minWidth = 185, extraPadding = 80 } = {}) => {
+    const sel = typeof selectId === 'string' ? $(selectId) : selectId;
     if (!sel) return () => {};
     sel.style.maxWidth = '100%';
     sel.style.transition = 'width 0.15s ease';
@@ -745,22 +745,10 @@
     if (typeof onMatched === 'function') onMatched(matches[0], kw);
   };
 
-  // ==================== 八、依申請日與毫秒時間戳排序（最新在最上方） ====================
-  const sortByApplyDateDesc = (list) => {
+  // ==================== 八、依作業日與毫秒時間戳排序（最新在最上方） ====================
+  const sortByProcessDateDesc = (list) => {
     if (!Array.isArray(list)) return [];
     return [...list].sort((a, b) => {
-      const da = String((a && a.applyDate) || '').trim().replace(/-/g, '/');
-      const db = String((b && b.applyDate) || '').trim().replace(/-/g, '/');
-      if (da !== db) {
-        if (!da) return 1;
-        if (!db) return -1;
-        return db.localeCompare(da);
-      }
-      const ta = getRecordTimeMs(a);
-      const tb = getRecordTimeMs(b);
-      if (ta !== tb) {
-        return tb - ta;
-      }
       const pa = String((a && a.processDate) || '').trim().replace(/-/g, '/');
       const pb = String((b && b.processDate) || '').trim().replace(/-/g, '/');
       if (pa !== pb) {
@@ -768,9 +756,22 @@
         if (!pb) return -1;
         return pb.localeCompare(pa);
       }
+      const ta = getRecordTimeMs(a);
+      const tb = getRecordTimeMs(b);
+      if (ta !== tb) {
+        return tb - ta;
+      }
+      const da = String((a && a.applyDate) || '').trim().replace(/-/g, '/');
+      const db = String((b && b.applyDate) || '').trim().replace(/-/g, '/');
+      if (da !== db) {
+        if (!da) return 1;
+        if (!db) return -1;
+        return db.localeCompare(da);
+      }
       return Number((b && b.id) || 0) - Number((a && a.id) || 0);
     });
   };
+  const sortByApplyDateDesc = sortByProcessDateDesc;
 
   // 自動同步所有帶有 .group-select-auto 的下拉欄位寬度與清除鈕狀態（涵蓋 setupwork.js / goodsmanage.js 等獨立實作選單邏輯的頁面）
   const initAllGroupSelectAutoWidth = () => {
@@ -2458,12 +2459,13 @@
   } = {}) => {
     if (!record) return '';
     const isActivity = record.type === '活動金';
-    const itemsRowsHtml = (record.items || []).map(it => `
+    const itemsRowsHtml = (record.items || []).map((it, idx) => `
       <tr>
+        <td class="center">${idx + 1}</td>
         <td>${escapeHtml(it.name)}</td>
         <td class="num-col">${money(it.amount)}</td>
       </tr>
-    `).join('') || `<tr><td colspan="2" class="empty">無品項細項資料</td></tr>`;
+    `).join('') || `<tr><td colspan="3" class="empty">無品項細項資料</td></tr>`;
 
     const specificHtml = isActivity
       ? `
@@ -2489,6 +2491,7 @@
           <table class="detail-table" id="claim-items-table">
             <thead>
               <tr>
+                <th class="center u-s-f7882570">序</th>
                 <th>品項名稱</th>
                 <th class="num-col">金額</th>
               </tr>
@@ -2508,7 +2511,7 @@
             <input type="text" class="claim-control" value="${escapeAttr(record.charity || '—')}" readonly>
           </div>
         </div>
-        <div class="claim-grid-6" style="margin-bottom: 0;">
+        <div class="claim-grid-6 u-s-1015cafb" style="margin-bottom: 0;">
           <div class="claim-field">
             <label>姓名</label>
             <input type="text" class="claim-control" value="${escapeAttr(record.personName || record.name || '')}" readonly>
@@ -2538,6 +2541,13 @@
 
     const safeRemark = escapeAttr(record.remark || '');
     return `
+      <div class="claim-category-bar">
+        <span class="claim-category-label">支出類別：</span>
+        <div class="choice claim-category-choice u-s-8a6cbcdf">
+          <label class="is-disabled"><input type="radio" name="detail-claim-category-${escapeAttr(String(record.id || '0'))}" value="活動金" ${isActivity ? 'checked' : ''} disabled>活動金</label>
+          <label class="is-disabled"><input type="radio" name="detail-claim-category-${escapeAttr(String(record.id || '0'))}" value="聯誼金" ${!isActivity ? 'checked' : ''} disabled>聯誼金</label>
+        </div>
+      </div>
       <div class="claim-grid-6">
         <div class="claim-field">
           <label>作業日期</label>
@@ -2564,12 +2574,12 @@
           <input type="text" class="claim-control" value="${record.receiptCount != null ? record.receiptCount : 0}" readonly>
         </div>
       </div>
-      ${extraTopGridHtml}
-      <div class="claim-field" style="margin-bottom: 18px;">
+      <div class="claim-field u-s-96ff2721" style="margin-bottom: 18px;">
         <label>備註</label>
         <input type="text" class="claim-control" value="${safeRemark || '無備註內容'}" readonly>
       </div>
       ${specificHtml}
+      ${extraTopGridHtml}
     `;
   };
 
@@ -2605,10 +2615,9 @@
         基本資料
       </div>
       <div class="detail-grid member-info-grid">
-        <div class="member-info-card"><small>年度</small><div class="member-info-val">${escapeHtml(year)}</div></div>
         <div class="member-info-card"><small>受證年度</small><div class="member-info-val">${escapeHtml((member && member.certYear) || '2010')}</div></div>
         <div class="member-info-card"><small>${escapeHtml(heqiFieldLabel)}</small><div class="member-info-val">${escapeHtml(heqiName)}</div></div>
-        <div class="member-info-card"><small>${escapeHtml(unitFieldLabel)}</small><div class="member-info-val">${escapeHtml(unitLabel)}</div></div>
+        <div class="detail-grid-span-2 member-info-card"><small>${escapeHtml(unitFieldLabel)}</small><div class="member-info-val">${escapeHtml(unitLabel)}</div></div>
 
         <div class="member-info-card"><small>委員 (委員號)</small><div class="member-info-val">${escapeHtml((member && member.member) || '—')}</div></div>
         <div class="member-info-card"><small>姓名</small><div class="member-info-val">${escapeHtml((member && member.name) || '—')}</div></div>
@@ -2630,7 +2639,7 @@
         <div class="member-section-title has-toolbar">
           <div style="display: flex; align-items: center; gap: 6px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a4291" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-            繳款明細
+            ${escapeHtml(year)} 年繳款明細
           </div>
           ${subheaderHtml}
         </div>
@@ -2769,6 +2778,38 @@
     return { heqiToCodeMap, codeToHeqiMap };
   };
 
+  const autoInitFilterSelectWidths = () => {
+    document.querySelectorAll('.filters select').forEach(sel => {
+      if (sel.dataset.autoWidthBound === '1') return;
+      sel.dataset.autoWidthBound = '1';
+      const minW = 128;
+      const sync = bindSelectAutoWidth(sel.id || sel, { minWidth: minW, extraPadding: 80 });
+      sel._syncAutoWidth = sync;
+      // Also observe programmatic .value changes via reset/query buttons without firing fake 'change' events
+      const formPanel = sel.closest('.filters');
+      if (formPanel) {
+        formPanel.querySelectorAll('button').forEach(btn => {
+          if (!btn.dataset.syncSelectBound) {
+            btn.dataset.syncSelectBound = '1';
+            btn.addEventListener('click', () => {
+              setTimeout(() => {
+                formPanel.querySelectorAll('select').forEach(s => {
+                  if (typeof s._syncAutoWidth === 'function') s._syncAutoWidth();
+                });
+              }, 0);
+            });
+          }
+        });
+      }
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', autoInitFilterSelectWidths);
+  } else {
+    autoInitFilterSelectWidths();
+  }
+
   window.CTA = Object.assign(window.CTA || {}, {
     setBreadcrumbSubPath,
     buildExpenseDetailHtml, buildMemberDetailHtml,
@@ -2788,6 +2829,7 @@
     resolveOptionKey, measureControlTextWidth, syncComboAutoWidth, bindSelectAutoWidth, createComboSelect,
     bindFormLeaveGuard,
     openPersonSelectModal, closePersonSelectModal, lookupMemberByCode,
+    sortByProcessDateDesc,
     sortByApplyDateDesc,
     clearAllCtaStorage, resetAndApplyAllSiteDefaults,
     compareIdAsc, sortMembersByUnit, bindShuttleDropZone, getExportTimestamp,

@@ -64,7 +64,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $('detail-modal-title').textContent = `支出管理 / 活動、聯誼金支出查詢 / ${record.type}明細（${record.name}）`;
     const extraTopGridHtml = `
-      <div class="claim-grid-4">
+      <div class="claim-grid-4" style="margin-top: 16px; margin-bottom: 0;">
+        <div class="claim-field">
+          <label>年度</label>
+          <input type="text" class="claim-control" value="${escapeAttr(record.year || '2026')}" readonly>
+        </div>
         <div class="claim-field">
           <label>匯款日</label>
           <input type="text" class="claim-control" value="${escapeAttr(record.remitDate || '—')}" readonly>
@@ -72,14 +76,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="claim-field">
           <label>列帳日</label>
           <input type="text" class="claim-control" value="${escapeAttr(record.ledgerDate || '—')}" readonly>
-        </div>
-        <div class="claim-field">
-          <label>支出類別</label>
-          <input type="text" class="claim-control" value="${escapeAttr(record.type || '—')}" readonly>
-        </div>
-        <div class="claim-field">
-          <label>年度</label>
-          <input type="text" class="claim-control" value="${escapeAttr(record.year || '2026')}" readonly>
         </div>
       </div>
     `;

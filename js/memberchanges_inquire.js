@@ -89,8 +89,8 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       filteredRows = [...matched].sort((a, b) => {
-        const ta = String(a.effectiveDate || '').replace(/-/g, '/');
-        const tb = String(b.effectiveDate || '').replace(/-/g, '/');
+        const ta = String(a.requestedDate || a.effectiveDate || '').replace(/-/g, '/');
+        const tb = String(b.requestedDate || b.effectiveDate || '').replace(/-/g, '/');
         if (ta !== tb) return tb.localeCompare(ta);
         return String(b.displayId).localeCompare(String(a.displayId));
       });
@@ -164,11 +164,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.effectiveDate)}</td>
+          <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.requestedDate || row.effectiveDate || '—')}</td>
           <td class="center">${WF.getChangeTypeBadgeHtml(row.displayType)}</td>
           <td>${escapeHtml(unitStr)}</td>
           <td>${row.counterpartUnit && row.counterpartUnit !== '—' ? escapeHtml(row.counterpartUnit) : '<span class="blank">—</span>'}</td>
-          <td style="font-weight: 600; color: #14264b;">${escapeHtml(row.name)}</td>
+          <td style="font-weight: 600; color: #14264b;">${row.name ? escapeHtml(row.name) : '<span class="blank">—</span>'}</td>
           <td>${row.member ? escapeHtml(row.member) : '<span class="blank">—</span>'}</td>
           <td>${row.charity ? escapeHtml(row.charity) : '<span class="blank">—</span>'}</td>
           <td>${escapeHtml(row.displayDetail || '')}</td>

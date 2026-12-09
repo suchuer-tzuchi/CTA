@@ -32,7 +32,7 @@
     const uStr = String(unit || '隊').trim();
 
     try {
-      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v1');
+      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v3');
       if (wfRaw) {
         const wfParsed = JSON.parse(wfRaw);
         if (wfParsed && Array.isArray(wfParsed.applications)) {
@@ -58,19 +58,19 @@
               if (outH === hStr && (!xStr || outX === xStr)) {
                 matched.push({
                   status: '轉出',
-                  time: app.effectiveDate || '',
+                  time: app.requestedDate || app.effectiveDate || '',
                   name: app.name || '',
                   code: codeVal,
-                  detail: app.detailOut || `${prefixNote}由 ${outUnitLabel} 轉出至 ${inUnitLabel}`
+                  detail: app.detailOut || `${prefixNote}轉出至 ${inUnitLabel}`
                 });
               }
               if (inH === hStr && (!xStr || inX === xStr)) {
                 matched.push({
                   status: '轉入',
-                  time: app.effectiveDate || '',
+                  time: app.requestedDate || app.effectiveDate || '',
                   name: app.name || '',
                   code: codeVal,
-                  detail: app.detailIn || `${prefixNote}自 ${outUnitLabel} 轉入 ${inUnitLabel}`
+                  detail: app.detailIn || `${prefixNote}自 ${outUnitLabel} 轉入`
                 });
               }
             } else {
@@ -79,7 +79,7 @@
               if (appH === hStr && (!xStr || appX === xStr)) {
                 matched.push({
                   status: cType,
-                  time: app.effectiveDate || '',
+                  time: app.requestedDate || app.effectiveDate || '',
                   name: app.name || '',
                   code: codeVal,
                   detail: app.detail || ''
@@ -142,7 +142,7 @@
         xieli: item.xieli,
         unit: targetUnit,
         title: formatSheetTitle(item.year || year, item.heqi, item.xieli, targetUnit),
-        rows: sortRowsByUnit(item.rows, targetUnit),
+        rows: sortRowsByUnit((Array.isArray(item.rows) ? item.rows : []).filter(r => String(r && r.alive || '').trim() !== '歿'), targetUnit),
         changeLogs: managedLogs !== null ? managedLogs : (Array.isArray(item.changeLogs) ? item.changeLogs : [])
       };
     });
@@ -351,8 +351,9 @@
                 const code = esc(log.code || '');
                 const detail = esc(log.detail || '');
                 const codePart = code ? `（編號：${code}）` : '';
-                const detailPart = detail ? `，${detail}` : '';
-                return `<li><strong>【${status}】</strong>${time} － ${name}${codePart}${detailPart}</li>`;
+                const subjectPart = name ? `${name}${codePart}` : '';
+                const bodyPart = subjectPart && detail ? `${subjectPart}，${detail}` : (subjectPart || detail);
+                return `<li><strong>【${status}】</strong>${time}${bodyPart ? ` － ${bodyPart}` : ''}</li>`;
               }).join('')}</ul>`
             : `<div class="sheet-notes-empty">本單位近期無新加入、轉入、轉出、往生或其他資料異動事項。</div>`;
           return `
@@ -381,7 +382,20 @@
     document.title = '收入管理｜聯誼金收款表';
   };
 
+  const syncLatestDbDatasets = () => {
+    try {
+      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v3');
+      if (wfRaw) {
+        const wfParsed = JSON.parse(wfRaw);
+        if (wfParsed && Array.isArray(wfParsed.dbDatasets) && wfParsed.dbDatasets.length > 0) {
+          allDatasetList = wfParsed.dbDatasets;
+        }
+      }
+    } catch (_) {}
+  };
+
   const renderSheets = () => {
+    syncLatestDbDatasets();
     const { year, heqi, unit } = baseContext;
     const panel = document.getElementById('gcs-preview-panel');
     const exportBox = document.getElementById('export-actions');
@@ -442,15 +456,12 @@
       ]);
       const list = res && res.ok ? await res.json() : [];
       allDatasetList = Array.isArray(list) ? list : [];
-      try {
-        const wfRaw = localStorage.getItem('cta_member_changes_workflow_v1');
-        if (wfRaw) {
-          const wfParsed = JSON.parse(wfRaw);
-          if (wfParsed && Array.isArray(wfParsed.dbDatasets) && wfParsed.dbDatasets.length > 0) {
-            allDatasetList = wfParsed.dbDatasets;
-          }
+      if (window.CTA && window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.loadWorkflowState === 'function') {
+        const wfState = await window.CTA.MemberChangesWorkflow.loadWorkflowState();
+        if (wfState && Array.isArray(wfState.dbDatasets) && wfState.dbDatasets.length > 0) {
+          allDatasetList = wfState.dbDatasets;
         }
-      } catch (_) {}
+      }
       const mmData = mmRes && mmRes.ok ? await mmRes.json() : {};
       memberMasterList = Array.isArray(mmData.members) ? mmData.members : [];
     } catch (_) {
@@ -586,6 +597,23 @@
   });
 
 
+
+  const refreshIfActive = () => {
+    syncLatestDbDatasets();
+    if (baseContext.heqi && baseContext.unit && renderedSheets.length > 0) {
+      renderSheets();
+    }
+  };
+
+  window.addEventListener('storage', (e) => {
+    if (!e.key || e.key === 'cta_member_changes_workflow_v3' || e.key === 'cta_member_changes_v1') {
+      refreshIfActive();
+    }
+  });
+  window.addEventListener('focus', refreshIfActive);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshIfActive();
+  });
 
   init();
 })();

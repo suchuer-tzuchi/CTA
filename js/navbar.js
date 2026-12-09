@@ -59,10 +59,10 @@ document.addEventListener("DOMContentLoaded", function() {
               <a class="dropdown-item" href="#">報表 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
                 <li><a class="dropdown-item" href="historypayment.html">歷史繳款紀錄</a></li>
-                <li><a class="dropdown-item" href="heqi_income_report.html">審核作業 &gt; 和氣收入總表</a></li>
-                <li><a class="dropdown-item" href="hexin_income_report.html">列帳作業 &gt; 合心收入彙總表</a></li>
-                <li><a class="dropdown-item" href="heqi_income_stat_report.html">列帳 &gt; 和氣收入統計總表</a></li>
-                <li><a class="dropdown-item" href="hexin_income_stat_report.html">列帳 &gt; 合心收入統計總表</a></li>
+                <li><a class="dropdown-item" href="heqi_income_report.html">和氣收入總表【審核作業】</a></li>
+                <li><a class="dropdown-item" href="hexin_income_report.html">合心收入彙總表【列帳作業】</a></li>
+                <li><a class="dropdown-item" href="heqi_income_stat_report.html">和氣收入統計總表</a></li>
+                <li><a class="dropdown-item" href="hexin_income_stat_report.html">合心收入統計總表</a></li>
               </ul>
             </li>
             <li class="has-submenu">
@@ -155,9 +155,8 @@ document.addEventListener("DOMContentLoaded", function() {
             <li class="has-submenu">
               <a class="dropdown-item" href="#">資料異動 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
-                <li><a class="dropdown-item" href="memberchanges.html">申請編輯</a></li>
+                <li><a class="dropdown-item" href="memberchanges.html">異動申請</a></li>
                 <li><a class="dropdown-item" href="memberchanges_review.html">異動作業</a></li>
-                <li><a class="dropdown-item" href="memberchanges_inquire.html">異動查詢</a></li>
               </ul>
             </li>
             <li><a class="dropdown-item" href="remitbank.html">匯款帳戶設定</a></li>

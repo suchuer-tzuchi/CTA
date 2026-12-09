@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>業務設定｜資料異動｜異動作業</title>
-<link rel="stylesheet" href="css/style.css?v=702">
+<link rel="stylesheet" href="css/style.css?v=736">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -38,42 +38,11 @@
     </div>
 
     <div class="field">
-      <label for="filter-heqi">合心和氣</label>
-      <div class="combo-select-wrap group-select-auto" id="heqi-combo-wrap">
-        <input type="text" id="filter-heqi" class="filter-input" autocomplete="off" value="全部" placeholder="全部" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="heqi-combo-menu">
-        <button type="button" class="combo-clear-btn hidden" id="btn-clear-heqi" title="清除合心和氣" aria-label="清除合心和氣">&times;</button>
-        <button type="button" class="combo-arrow-btn" id="btn-toggle-heqi" title="展開合心和氣選單" aria-label="展開合心和氣選單">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </button>
-        <div class="combo-dropdown-menu hidden" id="heqi-combo-menu" role="listbox"></div>
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="filter-unit">單位</label>
-      <select id="filter-unit" class="select-120">
-        <option value="全部" selected>全部</option>
-        <option value="隊">隊</option>
-        <option value="組">組</option>
-      </select>
-    </div>
-
-    <div class="field">
       <label for="filter-type">異動類別</label>
       <select id="filter-type" class="select-120">
         <option value="全部" selected>全部</option>
         <option value="組隊異動">組隊異動</option>
         <option value="存歿異動">存歿異動</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="filter-status">審核狀態</label>
-      <select id="filter-status" class="u-s-2e9962cd">
-        <option value="全部">全部</option>
-        <option value="待審核" selected>待審核</option>
-        <option value="已核可">已核可</option>
-        <option value="待修正">已退回（待修正）</option>
       </select>
     </div>
 
@@ -94,11 +63,11 @@
         <thead>
             <tr>
               <th class="center u-s-902c6d16">序</th>
-              <th class="center" style="width:102px;">作業日</th>
-              <th class="center" style="width:102px;">異動日</th>
-              <th class="center" style="width:102px;">審核日</th>
-              <th class="center" style="width:84px;">異動類別</th>
               <th style="width:88px;">姓名</th>
+              <th class="center" style="width:84px;">異動類別</th>
+              <th class="center" style="width:102px;">申請日</th>
+              <th class="center" style="width:102px;">作業日</th>
+              <th class="center" style="width:102px;">審核日</th>
               <th style="width:82px;">委員號</th>
               <th style="width:82px;">慈誠號</th>
               <th class="center" style="width:88px;">狀態</th>
@@ -144,8 +113,8 @@
     <div class="modal-body" id="detail-modal-body"></div>
     <div class="modal-foot" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <div id="reject-input-wrap" style="flex:1; min-width:220px; display:flex; align-items:center; gap:8px;">
-        <label for="modal-reject-reason" style="font-size:14px; font-weight:600; color:#3d5176; white-space:nowrap;">審核備註 / 退回原因：</label>
-        <input type="text" id="modal-reject-reason" class="claim-control" placeholder="若不核可退回，請填寫退回原因...">
+        <label for="modal-reject-reason" style="font-size:14px; font-weight:600; color:#3d5176; white-space:nowrap;">不核可說明：</label>
+        <input type="text" id="modal-reject-reason" class="claim-control" placeholder="若不核可退回，請填寫不核可說明...">
       </div>
       <button type="button" class="btn" id="btn-detail-close">關閉</button>
       <button type="button" class="btn btn-reject" id="btn-detail-reject">✕ 不核可</button>
@@ -154,9 +123,9 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=702"></script>
-<script src="js/common.js?v=702"></script>
-<script src="js/memberchanges_workflow.js?v=702"></script>
-<script src="js/memberchanges_review.js?v=702"></script>
+<script src="js/navbar.js?v=736"></script>
+<script src="js/common.js?v=736"></script>
+<script src="js/memberchanges_workflow.js?v=736"></script>
+<script src="js/memberchanges_review.js?v=736"></script>
 </body>
 </html>
