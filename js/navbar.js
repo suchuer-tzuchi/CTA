@@ -272,14 +272,8 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     return false;
   };
-  const cleanTrimGlobal = (str) => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+|[\s\u3000\u00A0\u200B-\u200D\uFEFF]+$/g, '');
-  const stripLeadingGlobal = (str) => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+/, '');
-  if (!window.CTA) {
-    window.CTA = {
-      cleanTrim: cleanTrimGlobal,
-      money: (n) => Number(n || 0).toLocaleString('zh-TW')
-    };
-  }
+  const cleanTrimGlobal = (str) => (window.CTA && window.CTA.cleanTrim) ? window.CTA.cleanTrim(str) : String(str || '').trim();
+  const stripLeadingGlobal = (str) => (window.CTA && window.CTA.stripLeadingSpace) ? window.CTA.stripLeadingSpace(str) : String(str || '').replace(/^\s+/, '');
 
   document.addEventListener('paste', (e) => {
     const el = e.target;

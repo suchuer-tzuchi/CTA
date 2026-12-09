@@ -2810,7 +2810,211 @@
     autoInitFilterSelectWidths();
   }
 
+  // ==================== 十七、四大收入報表共用邏輯 (ReportHelper) ====================
+  const REPORT_QUARTER_ORDER = ['Q1', 'Q2', 'Q3', 'Q4'];
+  const REPORT_QUARTER_META = {
+    Q1: { label: '第一季 03/31', quarterLabel: '第一季', suffix: '03-31', quarterNum: 1, months: [1, 2, 3] },
+    Q2: { label: '第二季 06/30', quarterLabel: '第二季', suffix: '06-30', quarterNum: 2, months: [4, 5, 6] },
+    Q3: { label: '第三季 09/30', quarterLabel: '第三季', suffix: '09-30', quarterNum: 3, months: [7, 8, 9] },
+    Q4: { label: '第四季 12/31', quarterLabel: '第四季', suffix: '12-31', quarterNum: 4, months: [10, 11, 12] }
+  };
+
+  const getCurrentQuarterKey = () => {
+    const m = new Date().getMonth() + 1;
+    if (m <= 3) return 'Q1';
+    if (m <= 6) return 'Q2';
+    if (m <= 9) return 'Q3';
+    return 'Q4';
+  };
+
+  const pickNearestQuarterKey = (availableQuarters) => {
+    if (!Array.isArray(availableQuarters) || availableQuarters.length === 0) return '';
+    const curKey = getCurrentQuarterKey();
+    if (availableQuarters.includes(curKey)) return curKey;
+    const curIdx = REPORT_QUARTER_ORDER.indexOf(curKey);
+    let best = availableQuarters[0];
+    let bestDiff = 99;
+    availableQuarters.forEach(q => {
+      const diff = Math.abs(REPORT_QUARTER_ORDER.indexOf(q) - curIdx);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = q;
+      }
+    });
+    return best;
+  };
+
+  const formatSettleDateTitle = (year, quarterKey) => {
+    const y = String(year || '2026').trim();
+    const meta = REPORT_QUARTER_META[quarterKey] || REPORT_QUARTER_META.Q4;
+    return `${y}年 ${meta.quarterLabel}`;
+  };
+
+  const getPaymentsInQuarter = (memberObj, quarterKey, listedOnly = false) => {
+    const meta = REPORT_QUARTER_META[quarterKey] || REPORT_QUARTER_META.Q4;
+    const allowedMonths = new Set(meta.months);
+    const payments = Array.isArray(memberObj && memberObj.payments) ? memberObj.payments : [];
+    return payments.filter(p => {
+      const m = Number(p.month || 0);
+      if (!allowedMonths.has(m) || Number(p.amount || 0) <= 0) return false;
+      return listedOnly ? Boolean(String(p.ledgerDate || '').trim()) : true;
+    });
+  };
+
+  const datasetHasPaidInQuarter = (ds, quarterKey) => {
+    const rows = Array.isArray(ds && ds.rows) ? ds.rows : [];
+    return rows.some(r => getPaymentsInQuarter(r, quarterKey).length > 0);
+  };
+
+  const formatRatio = (paid, total) => (
+    total > 0 ? `${((paid / total) * 100).toFixed(2)}%` : '0.00%'
+  );
+
+  const getEffectiveAreaAssignments = (setupWorkData = {}) => {
+    let assignments = (setupWorkData && setupWorkData.areaAssignments && typeof setupWorkData.areaAssignments === 'object')
+      ? JSON.parse(JSON.stringify(setupWorkData.areaAssignments))
+      : {};
+    try {
+      const raw = localStorage.getItem('cta_setupwork_state_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.areaAssignments && typeof parsed.areaAssignments === 'object') {
+          assignments = parsed.areaAssignments;
+        }
+      }
+    } catch (_) {}
+
+    if (!Array.isArray(assignments['高雄'])) assignments['高雄'] = [];
+    ['KHH01', 'KHH02'].forEach(c => {
+      if (!assignments['高雄'].includes(c)) assignments['高雄'].unshift(c);
+    });
+    if (!Array.isArray(assignments['台南'])) assignments['台南'] = [];
+    if (!assignments['台南'].includes('ETE04')) assignments['台南'].unshift('ETE04');
+
+    return assignments;
+  };
+
+  const populateScopeDropdowns = ({ areaSel, regSel, sharedMaster = {}, syncAreaWidth = () => {}, syncRegionWidth = () => {} }) => {
+    const areaByRelay = (sharedMaster && sharedMaster.areaWarehousesByRelay && typeof sharedMaster.areaWarehousesByRelay === 'object')
+      ? sharedMaster.areaWarehousesByRelay
+      : {
+          '北': ['台北', '大安', '蘆洲'],
+          '中': ['台中'],
+          '南': ['(大林)嘉義', '台南', '高雄', '屏東'],
+          '東': ['職志', '玉里', '花蓮', '宜蘭', '台東', '澎湖']
+        };
+    const regions = Array.isArray(sharedMaster.regionalWarehouses) && sharedMaster.regionalWarehouses.length > 0
+      ? sharedMaster.regionalWarehouses
+      : ['北', '中', '南', '東'];
+
+    const allAreas = [];
+    regions.forEach(rg => {
+      (areaByRelay[rg] || []).forEach(a => {
+        if (!allAreas.includes(a)) allAreas.push(a);
+      });
+    });
+
+    if (areaSel) {
+      areaSel.innerHTML = `<option value="" selected>請選擇</option>` +
+        allAreas.map(a => `<option value="${escapeAttr(a)}">${escapeAttr(a)}</option>`).join('');
+    }
+    if (regSel) {
+      regSel.innerHTML = `<option value="" selected>請選擇</option>` +
+        regions.map(r => `<option value="${escapeAttr(r)}">${escapeAttr(r)}</option>`).join('');
+    }
+    syncAreaWidth();
+    syncRegionWidth();
+  };
+
+  const syncQuarterDropdownOptions = ({ yearSel, quarterSel, allDatasetList = [], preserveSelection = true, syncQuarterWidth = () => {} }) => {
+    const year = yearSel.value.trim();
+    const prevQuarter = preserveSelection ? quarterSel.value.trim() : '';
+    const yearDatasets = allDatasetList.filter(ds => String(ds.year || '2026') === year);
+
+    let availableQuarters = REPORT_QUARTER_ORDER.filter(qKey =>
+      yearDatasets.some(ds => datasetHasPaidInQuarter(ds, qKey))
+    );
+    if (availableQuarters.length === 0) availableQuarters = [...REPORT_QUARTER_ORDER];
+
+    const validQuarter = (preserveSelection && availableQuarters.includes(prevQuarter))
+      ? prevQuarter
+      : pickNearestQuarterKey(availableQuarters);
+
+    quarterSel.innerHTML = `<option value="" ${validQuarter ? '' : 'selected'} disabled>請選擇</option>` +
+      availableQuarters.map(qKey => `<option value="${qKey}" ${qKey === validQuarter ? 'selected' : ''}>${REPORT_QUARTER_META[qKey].label}</option>`).join('');
+
+    syncQuarterWidth();
+  };
+
+  const syncHeqiReportFilterOptions = ({
+    yearSel, quarterSel, heqiSel, allDatasetList = [],
+    preserveSelection = true, syncQuarterWidth = () => {}, syncHeqiWidth = () => {}
+  }) => {
+    const strokeCol = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
+    const prevHeqi = preserveSelection ? heqiSel.value.trim() : '';
+    const heqiSet = new Set(['三民和氣二', '三民和氣一']);
+    allDatasetList.forEach(ds => {
+      if (ds.heqi) heqiSet.add(String(ds.heqi).trim());
+    });
+    const allHeqis = Array.from(heqiSet).sort((a, b) => strokeCol.compare(a, b));
+    const validHeqi = allHeqis.includes(prevHeqi) ? prevHeqi : '';
+
+    heqiSel.innerHTML = `<option value="" ${validHeqi ? '' : 'selected'} disabled>請選擇</option>` +
+      allHeqis.map(h => `<option value="${escapeAttr(h)}" ${h === validHeqi ? 'selected' : ''}>${escapeAttr(h)}</option>`).join('');
+
+    syncQuarterDropdownOptions({ yearSel, quarterSel, allDatasetList, preserveSelection, syncQuarterWidth });
+    syncHeqiWidth();
+  };
+
+  const resolveGroupedAreas = ({ area, region, sharedMaster = {}, setupWorkData = {}, codeToHeqiMap = new Map() }) => {
+    const strokeCol = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
+    const areaAssignments = getEffectiveAreaAssignments(setupWorkData);
+    const areaByRelay = (sharedMaster && sharedMaster.areaWarehousesByRelay) || {};
+
+    let targetAreas = [];
+    if (area) targetAreas = [area];
+    else if (region) targetAreas = Array.isArray(areaByRelay[region]) ? [...areaByRelay[region]] : [];
+
+    const groups = [];
+    const seenCodes = new Set();
+
+    targetAreas.forEach(aName => {
+      const codes = Array.isArray(areaAssignments[aName]) ? areaAssignments[aName] : [];
+      const heqis = [];
+      codes.forEach(code => {
+        const cleanCode = String(code || '').trim();
+        if (!cleanCode || seenCodes.has(cleanCode)) return;
+        seenCodes.add(cleanCode);
+        const heqiName = codeToHeqiMap.get(cleanCode) || cleanCode;
+        heqis.push({ code: cleanCode, name: heqiName });
+      });
+      if (heqis.length > 0) {
+        heqis.sort((a, b) => strokeCol.compare(a.code, b.code));
+        groups.push({ areaName: aName, heqis });
+      }
+    });
+
+    return groups;
+  };
+
+  const ReportHelper = {
+    QUARTER_ORDER: REPORT_QUARTER_ORDER,
+    QUARTER_META: REPORT_QUARTER_META,
+    getCurrentQuarterKey,
+    pickNearestQuarterKey,
+    formatSettleDateTitle,
+    getPaymentsInQuarter,
+    datasetHasPaidInQuarter,
+    formatRatio,
+    getEffectiveAreaAssignments,
+    populateScopeDropdowns,
+    syncQuarterDropdownOptions,
+    syncHeqiReportFilterOptions,
+    resolveGroupedAreas
+  };
+
   window.CTA = Object.assign(window.CTA || {}, {
+    ReportHelper,
     setBreadcrumbSubPath,
     buildExpenseDetailHtml, buildMemberDetailHtml,
     ASSET_VERSION, CONFIG, jsonUrl, fetchJson, resolveAreaByHeqi,
