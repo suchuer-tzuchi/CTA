@@ -14,45 +14,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let shuttleBox = null;
 
-  const saveStateToLocalStorage = () => {
-    try {
-      window.CTA.safeSetStorage(SETUP_WORKSTOCK_STORAGE_KEY, {
-        relayWarehouses,
-        areaWarehousesByRelay,
-        allTeams,
-        warehouseAssignments: savedWarehouseAssignments
-      });
-    } catch (err) {
-      console.error('儲存作業區倉庫設定失敗：', err);
-    }
-  };
+  const workstockStore = window.CTA.createDataStore({
+    storageKey: SETUP_WORKSTOCK_STORAGE_KEY,
+    jsonPaths: ['json/shared_master.json', 'json/setup_workstock_data.json'],
+    apiEndpoint: 'setup-workstock'
+  });
+
+  const saveStateToLocalStorage = () => workstockStore.save({
+    relayWarehouses,
+    areaWarehousesByRelay,
+    allTeams,
+    warehouseAssignments: savedWarehouseAssignments
+  });
 
   const loadInitialData = async () => {
-    let loaded = null;
-    try {
-      const raw = localStorage.getItem(SETUP_WORKSTOCK_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.relayWarehouses) && Array.isArray(parsed.allTeams)) {
-          loaded = parsed;
-        }
-      }
-    } catch (_) {}
-
-    if (!loaded) {
-      try {
-        const [sharedRes, res] = await Promise.all([
-          window.CTA.fetchJson('json/shared_master.json'),
-          window.CTA.fetchJson('json/setup_workstock_data.json')
-        ]);
-        const sharedJson = sharedRes || {};
-        const pageJson = res || {};
-        loaded = Object.assign({}, sharedJson, pageJson);
-      } catch (err) {
-        console.error('讀取 setup_workstock_data.json 失敗：', err);
-      }
-    }
-
+    const loaded = await workstockStore.load();
     if (loaded && typeof loaded === 'object') {
       relayWarehouses = Array.isArray(loaded.relayWarehouses) ? loaded.relayWarehouses : ['北', '中', '南', '東'];
       areaWarehousesByRelay = (loaded.areaWarehousesByRelay && typeof loaded.areaWarehousesByRelay === 'object')
@@ -63,7 +39,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ? loaded.warehouseAssignments
         : {};
     }
-
     activeRelay = '';
     activeWarehouse = '';
     if ($('shuttle-panel')) $('shuttle-panel').classList.add('hidden');
@@ -196,21 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return draftAssignedCodes.some(c => !savedSet.has(c));
   };
 
-  const syncDirtyStatusUI = () => {
-    const dirty = isWarehouseDirty();
-    const hintEl = $('dirty-status-hint');
-    const resetBtn = $('btn-reset-warehouse');
-    if (hintEl) {
-      hintEl.textContent = dirty
-        ? '您已調整組隊配置，請點擊「儲存」生效。'
-        : '目前尚未有未儲存的變更';
-      hintEl.style.color = dirty ? '#0869ed' : '#64748b';
-      hintEl.style.fontWeight = dirty ? '600' : '400';
-    }
-    if (resetBtn) {
-      resetBtn.disabled = !dirty;
-    }
-  };
+  const syncDirtyStatusUI = () => {};
 
   const loadWarehouseIntoDraft = (relayName, whName) => {
     if (!whName) {
@@ -244,7 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
     getAssignedCodes: () => draftAssignedCodes,
     setAssignedCodes: (next) => { draftAssignedCodes = next; },
     getExtraExcludedCodes: getClaimedByOtherWarehousesSet,
-    onAfterChange: syncDirtyStatusUI
+    dirtyUi: { isDirty: isWarehouseDirty, hintId: 'dirty-status-hint', resetBtnId: 'btn-reset-warehouse' }
   });
 
   const renderBothTables = () => shuttleBox.render();

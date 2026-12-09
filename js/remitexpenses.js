@@ -41,16 +41,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==================== 和氣組別 Combo-box ====================
   const heqiInput = $('filter-heqi');
-  const heqiCombo = window.CTA.createComboSelect({
-    inputId: 'filter-heqi',
-    autoWidth: true,
-    wrapId: 'heqi-combo-wrap',
-    menuId: 'heqi-combo-menu',
-    clearBtnId: 'btn-clear-heqi',
-    toggleBtnId: 'btn-toggle-heqi',
+  const heqiCombo = window.CTA.createHeqiFilterCombo({
     getOptions: () => heqiOptions,
     beforeOpen: () => dataReady,
-    emptyText: '無相符和氣組別',
     onEnter: () => executeSearch()
   });
 
@@ -64,32 +57,12 @@ document.addEventListener("DOMContentLoaded", () => {
     return approved.filter(item => item.type === categoryFilter);
   };
 
-  const syncCheckAllState = () => {
-    const checkAll = $('check-all-remit');
-    if (!checkAll) return;
-    const boxes = Array.from(document.querySelectorAll('#remit-expense-tbody .submit-row-checkbox'));
-    if (boxes.length === 0) {
-      checkAll.disabled = true;
-      checkAll.checked = false;
-      checkAll.indeterminate = false;
-      return;
-    }
-    checkAll.disabled = false;
-    const checkedCount = boxes.filter(cb => cb.checked).length;
-    checkAll.checked = checkedCount === boxes.length;
-    checkAll.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
-  };
-
-  $('check-all-remit').addEventListener('change', (e) => {
-    const isChecked = e.target.checked;
-    document.querySelectorAll('#remit-expense-tbody .submit-row-checkbox').forEach(cb => {
-      cb.checked = isChecked;
-      const id = Number(cb.dataset.id);
-      if (isChecked) selectedRemitIds.add(id);
-      else selectedRemitIds.delete(id);
-    });
-    syncCheckAllState();
+  const checkAllCtrl = window.CTA.createTableCheckAll({
+    tbodyId: 'remit-expense-tbody',
+    checkAllId: 'check-all-remit',
+    selectedSet: selectedRemitIds
   });
+  const syncCheckAllState = checkAllCtrl.sync;
 
   const openDetailModal = (record) => {
     if (!record) return;
@@ -138,12 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalAmt = currentRemitRecords.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     $('total-amount-display').textContent = money(totalAmt);
 
-    const itemsPerPage = pager.getPerPage();
-    const totalPages = Math.max(1, Math.ceil(currentRemitRecords.length / itemsPerPage));
-    const currentPage = Math.min(Math.max(1, pager.getPage()), totalPages);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const pageData = currentRemitRecords.slice(startIndex, startIndex + itemsPerPage);
-    pager.render(currentRemitRecords.length, totalPages, currentPage);
+    const { pageData, startIndex } = window.CTA.paginateList(currentRemitRecords, pager);
 
     tbody.innerHTML = pageData.map((item, idx) => {
       const isChecked = selectedRemitIds.has(item.id);
@@ -185,16 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    tbody.querySelectorAll('.submit-row-checkbox').forEach(cb => {
-      cb.addEventListener('change', (e) => {
-        const id = Number(e.currentTarget.dataset.id);
-        if (e.currentTarget.checked) selectedRemitIds.add(id);
-        else selectedRemitIds.delete(id);
-        syncCheckAllState();
-      });
-    });
-
-    syncCheckAllState();
+    checkAllCtrl.bindRows();
   };
 
   // ==================== 查詢 / 清除 / 退件 / 完成匯款 ====================

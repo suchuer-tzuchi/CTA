@@ -41,16 +41,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==================== 和氣組別 Combo-box ====================
   const heqiInput = $('filter-heqi');
-  const heqiCombo = window.CTA.createComboSelect({
-    inputId: 'filter-heqi',
-    autoWidth: true,
-    wrapId: 'heqi-combo-wrap',
-    menuId: 'heqi-combo-menu',
-    clearBtnId: 'btn-clear-heqi',
-    toggleBtnId: 'btn-toggle-heqi',
+  const heqiCombo = window.CTA.createHeqiFilterCombo({
     getOptions: () => heqiOptions,
     beforeOpen: () => dataReady,
-    emptyText: '無相符和氣組別',
     onEnter: () => executeSearch()
   });
 
@@ -64,32 +57,12 @@ document.addEventListener("DOMContentLoaded", () => {
     return pending.filter(item => item.type === categoryFilter);
   };
 
-  const syncCheckAllState = () => {
-    const checkAll = $('check-all-review');
-    if (!checkAll) return;
-    const boxes = Array.from(document.querySelectorAll('#review-expense-tbody .submit-row-checkbox'));
-    if (boxes.length === 0) {
-      checkAll.disabled = true;
-      checkAll.checked = false;
-      checkAll.indeterminate = false;
-      return;
-    }
-    checkAll.disabled = false;
-    const checkedCount = boxes.filter(cb => cb.checked).length;
-    checkAll.checked = checkedCount === boxes.length;
-    checkAll.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
-  };
-
-  $('check-all-review').addEventListener('change', (e) => {
-    const isChecked = e.target.checked;
-    document.querySelectorAll('#review-expense-tbody .submit-row-checkbox').forEach(cb => {
-      cb.checked = isChecked;
-      const id = Number(cb.dataset.id);
-      if (isChecked) selectedReviewIds.add(id);
-      else selectedReviewIds.delete(id);
-    });
-    syncCheckAllState();
+  const checkAllCtrl = window.CTA.createTableCheckAll({
+    tbodyId: 'review-expense-tbody',
+    checkAllId: 'check-all-review',
+    selectedSet: selectedReviewIds
   });
+  const syncCheckAllState = checkAllCtrl.sync;
 
   const openDetailModal = (record) => {
     if (!record) return;
@@ -130,12 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalAmt = currentReviewRecords.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     $('total-amount-display').textContent = money(totalAmt);
 
-    const itemsPerPage = pager.getPerPage();
-    const totalPages = Math.max(1, Math.ceil(currentReviewRecords.length / itemsPerPage));
-    const currentPage = Math.min(Math.max(1, pager.getPage()), totalPages);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const pageData = currentReviewRecords.slice(startIndex, startIndex + itemsPerPage);
-    pager.render(currentReviewRecords.length, totalPages, currentPage);
+    const { pageData, startIndex } = window.CTA.paginateList(currentReviewRecords, pager);
 
     tbody.innerHTML = pageData.map((item, idx) => {
       const isChecked = selectedReviewIds.has(item.id);
@@ -177,16 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    tbody.querySelectorAll('.submit-row-checkbox').forEach(cb => {
-      cb.addEventListener('change', (e) => {
-        const id = Number(e.currentTarget.dataset.id);
-        if (e.currentTarget.checked) selectedReviewIds.add(id);
-        else selectedReviewIds.delete(id);
-        syncCheckAllState();
-      });
-    });
-
-    syncCheckAllState();
+    checkAllCtrl.bindRows();
   };
 
   // ==================== 查詢 / 清除 / 核可 / 不核可 ====================

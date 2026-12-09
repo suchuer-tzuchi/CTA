@@ -11,44 +11,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let shuttleBox = null;
 
-  const saveStateToLocalStorage = () => {
-    try {
-      window.CTA.safeSetStorage(SETUP_WORK_STORAGE_KEY, {
-        workAreas,
-        allTeams,
-        areaAssignments: savedAreaAssignments
-      });
-    } catch (err) {
-      console.error('儲存作業區設定失敗：', err);
-    }
-  };
+  const workStore = window.CTA.createDataStore({
+    storageKey: SETUP_WORK_STORAGE_KEY,
+    jsonPaths: ['json/shared_master.json', 'json/setup_work_data.json'],
+    apiEndpoint: 'setup-work'
+  });
+
+  const saveStateToLocalStorage = () => workStore.save({ workAreas, allTeams, areaAssignments: savedAreaAssignments });
 
   const loadInitialData = async () => {
-    let loaded = null;
-    try {
-      const raw = localStorage.getItem(SETUP_WORK_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.workAreas) && Array.isArray(parsed.allTeams)) {
-          loaded = parsed;
-        }
-      }
-    } catch (_) {}
-
-    if (!loaded) {
-      try {
-        const [sharedRes, res] = await Promise.all([
-          window.CTA.fetchJson('json/shared_master.json'),
-          window.CTA.fetchJson('json/setup_work_data.json')
-        ]);
-        const sharedJson = sharedRes || {};
-        const pageJson = res || {};
-        loaded = Object.assign({}, sharedJson, pageJson);
-      } catch (err) {
-        console.error('讀取 setup_work_data.json 失敗：', err);
-      }
-    }
-
+    const loaded = await workStore.load();
     if (loaded && typeof loaded === 'object') {
       workAreas = Array.isArray(loaded.workAreas) ? loaded.workAreas : ['台北'];
       allTeams = Array.isArray(loaded.allTeams) ? loaded.allTeams : [];
@@ -56,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ? loaded.areaAssignments
         : {};
     }
-
     activeArea = '';
     if ($('shuttle-panel')) $('shuttle-panel').classList.add('hidden');
   };
@@ -108,21 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return draftAssignedCodes.some(c => !savedSet.has(c));
   };
 
-  const syncDirtyStatusUI = () => {
-    const dirty = isAreaDirty();
-    const hintEl = $('dirty-status-hint');
-    const resetBtn = $('btn-reset-area');
-    if (hintEl) {
-      hintEl.textContent = dirty
-        ? '您已調整組隊配置，請點擊「儲存」生效。'
-        : '目前尚未有未儲存的變更';
-      hintEl.style.color = dirty ? '#0869ed' : '#64748b';
-      hintEl.style.fontWeight = dirty ? '600' : '400';
-    }
-    if (resetBtn) {
-      resetBtn.disabled = !dirty;
-    }
-  };
+  const syncDirtyStatusUI = () => {};
 
   const loadAreaIntoDraft = (areaName) => {
     if (!areaName) {
@@ -154,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
     getAssignedCodes: () => draftAssignedCodes,
     setAssignedCodes: (next) => { draftAssignedCodes = next; },
     getExtraExcludedCodes: getClaimedByOtherAreasSet,
-    onAfterChange: syncDirtyStatusUI
+    dirtyUi: { isDirty: isAreaDirty, hintId: 'dirty-status-hint', resetBtnId: 'btn-reset-area' }
   });
 
   const renderBothTables = () => shuttleBox.render();

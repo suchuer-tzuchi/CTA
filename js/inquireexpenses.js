@@ -91,16 +91,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==================== 和氣組別 Combo-box 與分頁 ====================
   const heqiInput = $('filter-heqi');
-  const heqiCombo = window.CTA.createComboSelect({
-    inputId: 'filter-heqi',
-    autoWidth: true,
-    wrapId: 'heqi-combo-wrap',
-    menuId: 'heqi-combo-menu',
-    clearBtnId: 'btn-clear-heqi',
-    toggleBtnId: 'btn-toggle-heqi',
+  const heqiCombo = window.CTA.createHeqiFilterCombo({
     getOptions: () => heqiOptions,
     beforeOpen: () => dataReady,
-    emptyText: '無相符和氣組別',
     onSelect: clearEitherOrErrors,
     onInput: clearEitherOrErrors,
     onEnter: () => executeSearch()
@@ -134,12 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalAmt = currentRenderedRecords.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     $('total-amount-display').textContent = money(totalAmt);
 
-    const itemsPerPage = pager.getPerPage();
-    const totalPages = Math.max(1, Math.ceil(currentRenderedRecords.length / itemsPerPage));
-    const currentPage = Math.min(Math.max(1, pager.getPage()), totalPages);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const pageData = currentRenderedRecords.slice(startIndex, startIndex + itemsPerPage);
-    pager.render(currentRenderedRecords.length, totalPages, currentPage);
+    const { pageData, startIndex } = window.CTA.paginateList(currentRenderedRecords, pager);
 
     tbody.innerHTML = pageData.map((item, idx) => {
       const badgeClass = window.CTA.getStatusBadgeClass(item.status);

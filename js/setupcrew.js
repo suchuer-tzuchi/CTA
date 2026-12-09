@@ -11,53 +11,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let shuttleBox = null;
 
-  const saveStateToLocalStorage = () => {
-    try {
-      window.CTA.safeSetStorage(SETUP_CREW_STORAGE_KEY, {
-        crewAssignments: savedCrewAssignments
-      });
-    } catch (err) {
-      console.error('儲存人員設定失敗：', err);
-    }
-  };
+  const crewStore = window.CTA.createDataStore({
+    storageKey: SETUP_CREW_STORAGE_KEY,
+    jsonPaths: ['json/shared_master.json', 'json/setup_crew_data.json'],
+    apiEndpoint: 'setup-crew'
+  });
+
+  const saveStateToLocalStorage = () => crewStore.save({ crewAssignments: savedCrewAssignments });
 
   const loadInitialData = async () => {
-    let baseData = null;
-    try {
-      const [sharedRes, res] = await Promise.all([
-        window.CTA.fetchJson('json/shared_master.json'),
-        window.CTA.fetchJson('json/setup_crew_data.json')
-      ]);
-      const sharedJson = sharedRes || {};
-      const pageJson = res || {};
-      baseData = Object.assign({}, sharedJson, pageJson);
-    } catch (err) {
-      console.error('讀取 setup_crew_data.json 失敗：', err);
-    }
+    const [sharedRes, loaded] = await Promise.all([
+      window.CTA.fetchJson('json/shared_master.json'),
+      crewStore.load()
+    ]);
+    const baseData = Object.assign({}, sharedRes || {}, loaded || {});
+    ldapDirectory = window.CTA.mergeLdapDirectory(baseData.ldapDirectory);
+    allTeams = Array.isArray(baseData.allTeams) ? baseData.allTeams : [];
 
-    let cachedAssignments = null;
-    try {
-      const raw = localStorage.getItem(SETUP_CREW_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.crewAssignments && typeof parsed.crewAssignments === 'object') {
-          cachedAssignments = parsed.crewAssignments;
-          if ('allTeams' in parsed || 'ldapDirectory' in parsed) {
-            window.CTA.safeSetStorage(SETUP_CREW_STORAGE_KEY, { crewAssignments: cachedAssignments });
-          }
-        }
-      }
-    } catch (_) {}
-
-    if (baseData && typeof baseData === 'object') {
-      ldapDirectory = window.CTA.mergeLdapDirectory(baseData.ldapDirectory);
-      allTeams = Array.isArray(baseData.allTeams) ? baseData.allTeams : [];
-    }
-
-    const rawAssign = cachedAssignments !== null
-      ? cachedAssignments
-      : ((baseData && baseData.crewAssignments && typeof baseData.crewAssignments === 'object') ? baseData.crewAssignments : {});
-    savedCrewAssignments = { ...rawAssign };
+    savedCrewAssignments = (baseData.crewAssignments && typeof baseData.crewAssignments === 'object')
+      ? { ...baseData.crewAssignments }
+      : {};
     delete savedCrewAssignments.shih01;
     delete savedCrewAssignments.wang02;
 
@@ -105,21 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return draftAssignedCodes.some(c => !savedSet.has(c));
   };
 
-  const syncDirtyStatusUI = () => {
-    const dirty = isCrewDirty();
-    const hintEl = $('dirty-status-hint');
-    const resetBtn = $('btn-reset-crew');
-    if (hintEl) {
-      hintEl.textContent = dirty
-        ? '您已調整組隊配置，請點擊「儲存」生效。'
-        : '目前尚未有未儲存的變更';
-      hintEl.style.color = dirty ? '#0869ed' : '#64748b';
-      hintEl.style.fontWeight = dirty ? '600' : '400';
-    }
-    if (resetBtn) {
-      resetBtn.disabled = !dirty;
-    }
-  };
+  const syncDirtyStatusUI = () => {};
 
   const loadLdapIntoDraft = (ldap) => {
     if (!ldap) {
@@ -141,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
     getAllItems: () => allTeams,
     getAssignedCodes: () => draftAssignedCodes,
     setAssignedCodes: (next) => { draftAssignedCodes = next; },
-    onAfterChange: syncDirtyStatusUI
+    dirtyUi: { isDirty: isCrewDirty, hintId: 'dirty-status-hint', resetBtnId: 'btn-reset-crew' }
   });
 
   const renderBothTables = () => shuttleBox.render();

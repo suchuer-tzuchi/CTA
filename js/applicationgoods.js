@@ -44,13 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==================== 和氣組別 Combo-box 與分頁 ====================
   const heqiInput = $('filter-heqi');
-  const heqiCombo = window.CTA.createComboSelect({
-    inputId: 'filter-heqi',
-    autoWidth: true,
-    wrapId: 'heqi-combo-wrap',
-    menuId: 'heqi-combo-menu',
-    clearBtnId: 'btn-clear-heqi',
-    toggleBtnId: 'btn-toggle-heqi',
+  const heqiCombo = window.CTA.createHeqiFilterCombo({
     getOptions: () => heqiOptions,
     beforeOpen: () => dataReady,
     emptyText: '無相符組別，可直接按「搜尋」比對關鍵字',
@@ -75,12 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     listFooter.classList.remove('hidden');
 
-    const itemsPerPage = pager.getPerPage();
-    const totalPages = Math.max(1, Math.ceil(currentGoodsRecords.length / itemsPerPage));
-    const currentPage = Math.min(Math.max(1, pager.getPage()), totalPages);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const pageData = currentGoodsRecords.slice(startIndex, startIndex + itemsPerPage);
-    pager.render(currentGoodsRecords.length, totalPages, currentPage);
+    const { pageData, startIndex } = window.CTA.paginateList(currentGoodsRecords, pager);
 
     const resolvedArea = window.CTA.resolveAreaByHeqi(activeHeqiKey);
     tbody.innerHTML = pageData.map((item, idx) => {

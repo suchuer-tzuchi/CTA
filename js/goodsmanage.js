@@ -3370,47 +3370,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const syncGoodsApi = async (endpointPath, method = 'POST', payload = {}) => {
     const snapshot = buildGoodsStateSnapshot();
-    if (endpointPath === GOODS_API_CONFIG.endpoints.clearAll) {
-      clearGoodsStateLocalStorage();
-    } else {
-      saveGoodsStateToLocalStorage(snapshot);
-    }
-
-    if (!GOODS_API_CONFIG.enableApi) {
-      return { ok: true, mode: 'local-storage', data: snapshot };
-    }
-
-    const url = `${GOODS_API_CONFIG.baseUrl}${endpointPath}`;
-    const bodyObj = {
-      ...payload,
-      _snapshot: snapshot
-    };
-    try {
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyObj)
-      });
-      if (res && res.ok) {
-        const data = await res.json().catch(() => null);
-        if (data && typeof data === 'object') {
-          const nextState = data.state || data.data || (data.warehouses ? data : null);
-          if (nextState && applyGoodsStateFromPayload(nextState)) {
-            saveGoodsStateToLocalStorage();
-            populateSelectOptions();
-            renderVendorInTable();
-            renderSignInTable();
-            renderTransferOutTable();
-            renderDiffTable();
-            updateTransferCurrentStockDisplay();
-          }
-        }
-        return { ok: true, mode: 'api', data };
+    const result = await window.CTA.requestApiOrStorage({
+      endpoint: `${GOODS_API_CONFIG.baseUrl}${endpointPath}`,
+      method,
+      payload: { ...payload, _snapshot: snapshot },
+      saveLocal: () => {
+        if (endpointPath === GOODS_API_CONFIG.endpoints.clearAll) clearGoodsStateLocalStorage();
+        else saveGoodsStateToLocalStorage(snapshot);
+        return snapshot;
       }
-      return { ok: true, mode: 'local-storage', status: res ? res.status : 0 };
-    } catch (err) {
-      return { ok: true, mode: 'local-storage', error: err };
+    });
+    if (result.mode === 'api' && result.data && typeof result.data === 'object') {
+      const nextState = result.data.state || result.data.data || (result.data.warehouses ? result.data : null);
+      if (nextState && applyGoodsStateFromPayload(nextState)) {
+        saveGoodsStateToLocalStorage();
+        populateSelectOptions();
+        renderVendorInTable();
+        renderSignInTable();
+        renderTransferOutTable();
+        renderDiffTable();
+        updateTransferCurrentStockDisplay();
+      }
     }
+    return result;
   };
 
   // ==================== 資料載入（優先讀取 localStorage，無資料時載入初始 JSON） ====================

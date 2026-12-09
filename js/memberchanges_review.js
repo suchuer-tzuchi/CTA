@@ -18,37 +18,17 @@ document.addEventListener("DOMContentLoaded", () => {
     onChange: () => renderTable()
   });
 
-  const syncCheckAllState = () => {
-    const checkAll = $('check-all-review');
-    const listFooter = $('list-footer');
-    const boxes = Array.from(document.querySelectorAll('#review-mc-tbody .submit-row-checkbox:not(:disabled)'));
-    const hasReviewable = hasQueried && filteredRecords.some(r => r.status === '待審核');
-    if (listFooter) {
-      listFooter.classList.toggle('hidden', !hasReviewable);
-    }
-    if (!checkAll) return;
-    if (boxes.length === 0) {
-      checkAll.disabled = true;
-      checkAll.checked = false;
-      checkAll.indeterminate = false;
-      return;
-    }
-    checkAll.disabled = false;
-    const checkedCount = boxes.filter(cb => cb.checked).length;
-    checkAll.checked = checkedCount === boxes.length;
-    checkAll.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
-  };
-
-  $('check-all-review').addEventListener('change', (e) => {
-    const isChecked = e.target.checked;
-    document.querySelectorAll('#review-mc-tbody .submit-row-checkbox:not(:disabled)').forEach(cb => {
-      cb.checked = isChecked;
-      const id = Number(cb.dataset.id);
-      if (isChecked) selectedIds.add(id);
-      else selectedIds.delete(id);
-    });
-    syncCheckAllState();
+  const checkAllCtrl = window.CTA.createTableCheckAll({
+    tbodyId: 'review-mc-tbody',
+    checkAllId: 'check-all-review',
+    selectedSet: selectedIds
   });
+  const syncCheckAllState = () => {
+    const listFooter = $('list-footer');
+    const hasReviewable = hasQueried && filteredRecords.some(r => r.status === '待審核');
+    if (listFooter) listFooter.classList.toggle('hidden', !hasReviewable);
+    checkAllCtrl.sync();
+  };
 
   const formatUnitMovement = (row) => {
     if (row.changeType === '轉出' || row.changeType === '轉入') {
@@ -141,12 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const perPage = pager.getPerPage();
-    const totalPages = Math.max(1, Math.ceil(list.length / perPage));
-    const currentPage = Math.min(Math.max(1, pager.getPage()), totalPages);
-    const startIndex = (currentPage - 1) * perPage;
-    const pageData = list.slice(startIndex, startIndex + perPage);
-    pager.render(list.length, totalPages, currentPage);
+    const { pageData, startIndex } = window.CTA.paginateList(list, pager);
 
     tbody.innerHTML = pageData.map((row, idx) => {
       const canReview = row.status === '待審核';
@@ -180,15 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    tbody.querySelectorAll('.submit-row-checkbox').forEach(cb => {
-      cb.addEventListener('change', (e) => {
-        const id = Number(e.currentTarget.dataset.id);
-        if (e.currentTarget.checked) selectedIds.add(id);
-        else selectedIds.delete(id);
-        syncCheckAllState();
-      });
-    });
-
+    checkAllCtrl.bindRows();
     syncCheckAllState();
   };
 

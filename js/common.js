@@ -865,7 +865,8 @@
     getAssignedCodes,
     setAssignedCodes,
     getExtraExcludedCodes = null,
-    onAfterChange = null
+    onAfterChange = null,
+    dirtyUi = null
   }) => {
     let leftCheckedCodes = new Set();
     let rightCheckedCodes = new Set();
@@ -1002,6 +1003,19 @@
         selectedHintEl: $('right-selected-hint'),
         moveBtnEl: $('btn-move-left')
       });
+      if (dirtyUi && typeof dirtyUi.isDirty === 'function') {
+        const dirty = Boolean(dirtyUi.isDirty());
+        const hintEl = dirtyUi.hintId ? $(dirtyUi.hintId) : null;
+        const resetBtn = dirtyUi.resetBtnId ? $(dirtyUi.resetBtnId) : null;
+        if (hintEl) {
+          hintEl.textContent = dirty
+            ? (dirtyUi.dirtyText || '您已調整組隊配置，請點擊「儲存」生效。')
+            : (dirtyUi.cleanText || '目前尚未有未儲存的變更');
+          hintEl.style.color = dirty ? '#0869ed' : '#64748b';
+          hintEl.style.fontWeight = dirty ? '600' : '400';
+        }
+        if (resetBtn) resetBtn.disabled = !dirty;
+      }
       if (typeof onAfterChange === 'function') onAfterChange();
     };
 
@@ -3013,7 +3027,170 @@
     resolveGroupedAreas
   };
 
+  // ==================== 十八、全站統一資料存取與 API 轉接層 (DataStore) ====================
+  const requestApiOrStorage = async ({
+    endpoint = '',
+    method = 'POST',
+    payload = {},
+    saveLocal = null
+  }) => {
+    const localSnapshot = typeof saveLocal === 'function' ? saveLocal() : null;
+    if (!CONFIG.enableApi || !endpoint) {
+      return { ok: true, mode: 'local-storage', data: localSnapshot };
+    }
+    const baseUrl = String(CONFIG.apiBaseUrl || '/api').replace(/\/$/, '');
+    const url = endpoint.startsWith('http') || endpoint.startsWith('/') ? endpoint : `${baseUrl}/${endpoint}`;
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: method === 'GET' ? undefined : JSON.stringify(payload)
+      });
+      if (res && res.ok) {
+        const data = await res.json().catch(() => null);
+        return { ok: true, mode: 'api', data };
+      }
+      return { ok: false, mode: 'api', status: res ? res.status : 0, data: localSnapshot };
+    } catch (err) {
+      console.warn(`API [${url}] 連線失敗，已自動降級為本地暫存模式：`, err);
+      return { ok: true, mode: 'local-storage-fallback', data: localSnapshot, error: err };
+    }
+  };
+
+  const createDataStore = ({ storageKey, jsonPaths = [], apiEndpoint = '', normalize = (x) => x }) => {
+    const load = async (forceRemote = false) => {
+      if (!forceRemote && storageKey) {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return normalize(parsed);
+          }
+        } catch (_) {}
+      }
+
+      if (CONFIG.enableApi && apiEndpoint) {
+        const apiRes = await requestApiOrStorage({ endpoint: apiEndpoint, method: 'GET' });
+        if (apiRes.ok && apiRes.mode === 'api' && apiRes.data) {
+          const normalized = normalize(apiRes.data);
+          if (storageKey) safeSetStorage(storageKey, normalized);
+          return normalized;
+        }
+      }
+
+      const paths = Array.isArray(jsonPaths) ? jsonPaths : [jsonPaths];
+      const results = await Promise.all(paths.filter(Boolean).map(p => fetchJson(p)));
+      const merged = results.length === 1 ? results[0] : Object.assign({}, ...results.filter(Boolean));
+      const normalized = normalize(merged || {});
+      if (storageKey) safeSetStorage(storageKey, normalized);
+      return normalized;
+    };
+
+    const save = async (data, { endpoint = apiEndpoint, method = 'POST', payload = null } = {}) => {
+      return requestApiOrStorage({
+        endpoint,
+        method,
+        payload: payload || data,
+        saveLocal: () => {
+          if (storageKey) safeSetStorage(storageKey, data);
+          return data;
+        }
+      });
+    };
+
+    return { load, save };
+  };
+
+  // ==================== 十九、頁面樣板共用元件（分頁切片、和氣選單、全選同步） ====================
+  const paginateList = (list, pager) => {
+    const arr = Array.isArray(list) ? list : [];
+    const perPage = pager.getPerPage();
+    const totalPages = Math.max(1, Math.ceil(arr.length / perPage));
+    const currentPage = Math.min(Math.max(1, pager.getPage()), totalPages);
+    const startIndex = (currentPage - 1) * perPage;
+    const pageData = arr.slice(startIndex, startIndex + perPage);
+    pager.render(arr.length, totalPages, currentPage);
+    return { pageData, startIndex, currentPage, totalPages };
+  };
+
+  const createHeqiFilterCombo = ({
+    getOptions,
+    beforeOpen = null,
+    onEnter = null,
+    onSelect = null,
+    onInput = null,
+    emptyText = '無相符和氣組別'
+  }) => createComboSelect({
+    inputId: 'filter-heqi',
+    autoWidth: true,
+    wrapId: 'heqi-combo-wrap',
+    menuId: 'heqi-combo-menu',
+    clearBtnId: 'btn-clear-heqi',
+    toggleBtnId: 'btn-toggle-heqi',
+    getOptions,
+    beforeOpen,
+    emptyText,
+    onSelect,
+    onInput,
+    onEnter
+  });
+
+  const createTableCheckAll = ({
+    tbodyId,
+    checkAllId,
+    selectedSet,
+    checkboxSelector = '.submit-row-checkbox',
+    onAfterToggle = null
+  }) => {
+    const checkAll = $(checkAllId);
+    const sync = () => {
+      if (!checkAll) return;
+      const boxes = Array.from(document.querySelectorAll(`#${tbodyId} ${checkboxSelector}:not(:disabled)`));
+      if (boxes.length === 0) {
+        checkAll.disabled = true;
+        checkAll.checked = false;
+        checkAll.indeterminate = false;
+        return;
+      }
+      checkAll.disabled = false;
+      const checkedCount = boxes.filter(cb => cb.checked).length;
+      checkAll.checked = checkedCount === boxes.length;
+      checkAll.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+    };
+
+    if (checkAll && !checkAll.dataset.ctaCheckAllBound) {
+      checkAll.dataset.ctaCheckAllBound = '1';
+      checkAll.addEventListener('change', (e) => {
+        const isChecked = e.target.checked;
+        document.querySelectorAll(`#${tbodyId} ${checkboxSelector}:not(:disabled)`).forEach(cb => {
+          cb.checked = isChecked;
+          const id = Number(cb.dataset.id);
+          if (isChecked) selectedSet.add(id);
+          else selectedSet.delete(id);
+        });
+        sync();
+        if (typeof onAfterToggle === 'function') onAfterToggle(isChecked);
+      });
+    }
+
+    const bindRows = () => {
+      document.querySelectorAll(`#${tbodyId} ${checkboxSelector}`).forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = Number(e.currentTarget.dataset.id);
+          if (e.currentTarget.checked) selectedSet.add(id);
+          else selectedSet.delete(id);
+          sync();
+          if (typeof onAfterToggle === 'function') onAfterToggle(e.currentTarget.checked);
+        });
+      });
+      sync();
+    };
+
+    return { sync, bindRows };
+  };
+
   window.CTA = Object.assign(window.CTA || {}, {
+    requestApiOrStorage, createDataStore, paginateList, createHeqiFilterCombo, createTableCheckAll,
     ReportHelper,
     setBreadcrumbSubPath,
     buildExpenseDetailHtml, buildMemberDetailHtml,

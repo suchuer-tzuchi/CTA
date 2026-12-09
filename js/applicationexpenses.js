@@ -41,13 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==================== 和氣組別 Combo-box ====================
   const heqiInput = $('filter-heqi');
-  const heqiCombo = window.CTA.createComboSelect({
-    inputId: 'filter-heqi',
-    autoWidth: true,
-    wrapId: 'heqi-combo-wrap',
-    menuId: 'heqi-combo-menu',
-    clearBtnId: 'btn-clear-heqi',
-    toggleBtnId: 'btn-toggle-heqi',
+  const heqiCombo = window.CTA.createHeqiFilterCombo({
     getOptions: () => heqiOptions,
     beforeOpen: () => dataReady,
     emptyText: '無相符組別，可直接按「搜尋」比對關鍵字',
@@ -57,35 +51,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==================== 列表視圖渲染 ====================
   const resolveHeqiKey = (rawVal) => window.CTA.resolveOptionKey(rawVal, heqiOptions);
 
-  const syncCheckAllSubmitState = () => {
-    const checkAll = $('check-all-submit');
-    if (!checkAll) return;
-    const enabledBoxes = Array.from(document.querySelectorAll('#expense-tbody .submit-row-checkbox:not(:disabled)'));
-    if (enabledBoxes.length === 0) {
-      checkAll.disabled = true;
-      checkAll.checked = false;
-      checkAll.indeterminate = false;
-      return;
-    }
-    checkAll.disabled = false;
-    const checkedCount = enabledBoxes.filter(cb => cb.checked).length;
-    checkAll.checked = checkedCount === enabledBoxes.length;
-    checkAll.indeterminate = checkedCount > 0 && checkedCount < enabledBoxes.length;
-  };
-
-  $('check-all-submit').addEventListener('change', (e) => {
-    const isChecked = e.target.checked;
-    document.querySelectorAll('#expense-tbody .submit-row-checkbox:not(:disabled)').forEach(cb => {
-      cb.checked = isChecked;
-      const id = Number(cb.dataset.id);
-      if (isChecked) {
-        selectedSubmitIds.add(id);
-      } else {
-        selectedSubmitIds.delete(id);
-      }
-    });
-    syncCheckAllSubmitState();
+  const checkAllCtrl = window.CTA.createTableCheckAll({
+    tbodyId: 'expense-tbody',
+    checkAllId: 'check-all-submit',
+    selectedSet: selectedSubmitIds
   });
+  const syncCheckAllSubmitState = checkAllCtrl.sync;
 
   let currentExpenseRecords = [];
   const pager = window.CTA.createPagination({
@@ -112,12 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalAmt = currentExpenseRecords.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     $('total-amount-display').textContent = money(totalAmt);
 
-    const itemsPerPage = pager.getPerPage();
-    const totalPages = Math.max(1, Math.ceil(currentExpenseRecords.length / itemsPerPage));
-    const currentPage = Math.min(Math.max(1, pager.getPage()), totalPages);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const pageData = currentExpenseRecords.slice(startIndex, startIndex + itemsPerPage);
-    pager.render(currentExpenseRecords.length, totalPages, currentPage);
+    const { pageData, startIndex } = window.CTA.paginateList(currentExpenseRecords, pager);
 
     tbody.innerHTML = pageData.map((item, idx) => {
       const badgeClass = window.CTA.getStatusBadgeClass(item.status);
@@ -152,19 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    tbody.querySelectorAll('.submit-row-checkbox').forEach(cb => {
-      cb.addEventListener('change', (e) => {
-        const id = Number(e.currentTarget.dataset.id);
-        if (e.currentTarget.checked) {
-          selectedSubmitIds.add(id);
-        } else {
-          selectedSubmitIds.delete(id);
-        }
-        syncCheckAllSubmitState();
-      });
-    });
-
-    syncCheckAllSubmitState();
+    checkAllCtrl.bindRows();
   };
 
   const getFilteredExpenseList = (heqiKey, categoryFilter = activeCategoryFilter) => {
