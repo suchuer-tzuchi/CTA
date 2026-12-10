@@ -32,6 +32,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const saveRolesToStorage = () => {
     window.CTA.safeSetStorage(ROLE_STORAGE_KEY, { roles: savedRoles });
+    if (window.CTA && window.CTA.Permissions && typeof window.CTA.Permissions.refreshNavbar === 'function') {
+      window.CTA.Permissions.refreshNavbar();
+    }
   };
 
   const loadInitialData = async () => {
@@ -89,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
       hintEl.style.color = '#0869ed';
       hintEl.style.fontWeight = '600';
     } else {
-      hintEl.textContent = '目前尚未有未儲存的變更（展示預覽模式，尚未連動全站選單鎖定）';
+      hintEl.textContent = '目前尚未有未儲存的變更（已連動頂部權限檢視切換與全站選單／按鈕控管）';
       hintEl.style.color = '#64748b';
       hintEl.style.fontWeight = '400';
     }

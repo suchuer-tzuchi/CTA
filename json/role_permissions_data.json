@@ -1,9 +1,304 @@
 {
+  "modules": [
+    {
+      "moduleName": "收入管理",
+      "pages": [
+        {
+          "key": "searchincome",
+          "name": "繳款作業",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "reviewincome",
+          "name": "審核作業",
+          "actions": [
+            "view",
+            "approve"
+          ]
+        },
+        {
+          "key": "incomelistpage",
+          "name": "列帳作業",
+          "actions": [
+            "view",
+            "edit",
+            "ledger"
+          ]
+        },
+        {
+          "key": "inquireincome",
+          "name": "列帳查詢",
+          "actions": [
+            "view"
+          ]
+        },
+        {
+          "key": "historypayment",
+          "name": "報表｜歷史繳款紀錄",
+          "actions": [
+            "view",
+            "export"
+          ]
+        },
+        {
+          "key": "heqi_income_report",
+          "name": "報表｜和氣收入明細總表",
+          "actions": [
+            "view",
+            "export"
+          ]
+        },
+        {
+          "key": "hexin_income_report",
+          "name": "報表｜合心收入明細彙總表",
+          "actions": [
+            "view",
+            "export"
+          ]
+        },
+        {
+          "key": "heqi_income_stat_report",
+          "name": "報表｜和氣收入統計總表",
+          "actions": [
+            "view",
+            "export"
+          ]
+        },
+        {
+          "key": "hexin_income_stat_report",
+          "name": "報表｜合心收入統計總表",
+          "actions": [
+            "view",
+            "export"
+          ]
+        },
+        {
+          "key": "group_collection_sheet",
+          "name": "下載｜聯誼金收款表",
+          "actions": [
+            "view",
+            "export"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleName": "支出管理",
+      "pages": [
+        {
+          "key": "applicationexpenses",
+          "name": "活動、聯誼金｜申請編輯",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "reviewexpenses",
+          "name": "活動、聯誼金｜審核作業",
+          "actions": [
+            "view",
+            "approve"
+          ]
+        },
+        {
+          "key": "remitexpenses",
+          "name": "活動、聯誼金｜匯款作業",
+          "actions": [
+            "view",
+            "edit",
+            "remit"
+          ]
+        },
+        {
+          "key": "inquireexpenses",
+          "name": "活動、聯誼金｜支出查詢",
+          "actions": [
+            "view"
+          ]
+        },
+        {
+          "key": "applicationgoods",
+          "name": "聯誼物資｜申請編輯",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "goodsreceive",
+          "name": "聯誼物資｜領取作業",
+          "actions": [
+            "view",
+            "edit",
+            "approve"
+          ]
+        },
+        {
+          "key": "inquiregoods",
+          "name": "聯誼物資｜領取查詢",
+          "actions": [
+            "view"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleName": "庫存管理",
+      "pages": [
+        {
+          "key": "goodsmanage_hq",
+          "name": "庫存作業（本會倉庫）",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete",
+            "approve"
+          ]
+        },
+        {
+          "key": "goodsmanage_region",
+          "name": "庫存作業（管理作業區倉庫）",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete",
+            "approve"
+          ]
+        },
+        {
+          "key": "goodsmanage_area",
+          "name": "庫存作業（作業區倉庫）",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete",
+            "approve"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleName": "業務設定",
+      "pages": [
+        {
+          "key": "setupcrew",
+          "name": "組隊設定｜人員設定",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "setupwork",
+          "name": "組隊設定｜作業區設定",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "stockmanager",
+          "name": "倉庫設定｜倉庫管理者設定",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "setupworkstock",
+          "name": "倉庫設定｜作業區倉庫設定",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "goodsstock",
+          "name": "倉庫設定｜安全庫存量設定",
+          "actions": [
+            "view",
+            "edit"
+          ]
+        },
+        {
+          "key": "memberchanges",
+          "name": "資料異動｜異動申請",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "memberchanges_review",
+          "name": "資料異動｜異動作業",
+          "actions": [
+            "view",
+            "approve"
+          ]
+        },
+        {
+          "key": "memberchanges_inquire",
+          "name": "資料異動｜異動查詢",
+          "actions": [
+            "view"
+          ]
+        },
+        {
+          "key": "remitbank",
+          "name": "匯款帳戶設定",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleName": "系統設定",
+      "pages": [
+        {
+          "key": "rolepermission",
+          "name": "角色權限設定",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        }
+      ]
+    }
+  ],
   "roles": [
     {
       "id": "super_admin",
       "name": "總管理者",
-      "description": "系統最高權限角色（全站全開、不可刪除），可新增與管理所有權限群組及人員。",
+      "description": "系統最高權限角色（全站全開、不可刪除），可新增、複製與調整所有權限群組及人員。",
       "isSuperAdmin": true,
       "status": "啟用",
       "members": [
@@ -53,6 +348,66 @@
           "ledger": true,
           "export": true
         },
+        "historypayment": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "heqi_income_report": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "hexin_income_report": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "heqi_income_stat_report": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "hexin_income_stat_report": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "group_collection_sheet": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
         "applicationexpenses": {
           "view": true,
           "create": true,
@@ -123,7 +478,7 @@
           "ledger": true,
           "export": true
         },
-        "goodsmanage": {
+        "goodsmanage_hq": {
           "view": true,
           "create": true,
           "edit": true,
@@ -133,7 +488,17 @@
           "ledger": true,
           "export": true
         },
-        "remitbank": {
+        "goodsmanage_region": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "goodsmanage_area": {
           "view": true,
           "create": true,
           "edit": true,
@@ -193,7 +558,7 @@
           "ledger": true,
           "export": true
         },
-        "rolepermission": {
+        "memberchanges": {
           "view": true,
           "create": true,
           "edit": true,
@@ -203,7 +568,37 @@
           "ledger": true,
           "export": true
         },
-        "memberchanges": {
+        "memberchanges_review": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "memberchanges_inquire": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "remitbank": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
+        },
+        "rolepermission": {
           "view": true,
           "create": true,
           "edit": true,
@@ -216,53 +611,32 @@
       }
     },
     {
-      "id": "custom_sample_1",
-      "name": "和氣財務與物資窗口（範例群組）",
-      "description": "負責和氣收支明細、物資申請與庫存管理（同一人可兼任多群組，權限自動聯集）。",
+      "id": "preset_vfm1",
+      "name": "VFM1（合心財務審核）",
+      "description": "預設群組範本：列帳查詢、合心收入彙總表、活動／聯誼金審核作業與支出查詢（可依需求自由調整勾選）。",
       "isSuperAdmin": false,
       "status": "啟用",
-      "members": [
-        {
-          "ldap": "su02",
-          "name": "蘇2"
-        },
-        {
-          "ldap": "lin01",
-          "name": "林1"
-        },
-        {
-          "ldap": "kuo01",
-          "name": "郭1"
-        },
-        {
-          "ldap": "huang01",
-          "name": "黃1"
-        },
-        {
-          "ldap": "wang01",
-          "name": "王1"
-        }
-      ],
+      "members": [],
       "permissions": {
         "searchincome": {
-          "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": true
-        },
-        "reviewincome": {
-          "view": true,
+          "view": false,
           "create": false,
           "edit": false,
           "delete": false,
-          "approve": true,
+          "approve": false,
           "remit": false,
           "ledger": false,
-          "export": true
+          "export": false
+        },
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         },
         "incomelistpage": {
           "view": false,
@@ -282,17 +656,77 @@
           "approve": false,
           "remit": false,
           "ledger": false,
-          "export": true
+          "export": false
         },
-        "applicationexpenses": {
+        "historypayment": {
           "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
           "approve": false,
           "remit": false,
           "ledger": false,
           "export": true
+        },
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "heqi_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         },
         "reviewexpenses": {
           "view": true,
@@ -302,7 +736,7 @@
           "approve": true,
           "remit": false,
           "ledger": false,
-          "export": true
+          "export": false
         },
         "remitexpenses": {
           "view": false,
@@ -322,49 +756,59 @@
           "approve": false,
           "remit": false,
           "ledger": false,
-          "export": true
+          "export": false
         },
         "applicationgoods": {
-          "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": true
-        },
-        "goodsreceive": {
-          "view": true,
-          "create": false,
-          "edit": true,
-          "delete": false,
-          "approve": true,
-          "remit": false,
-          "ledger": false,
-          "export": true
-        },
-        "inquiregoods": {
-          "view": true,
+          "view": false,
           "create": false,
           "edit": false,
           "delete": false,
           "approve": false,
           "remit": false,
           "ledger": false,
-          "export": true
+          "export": false
         },
-        "goodsmanage": {
-          "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
-          "approve": true,
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
           "remit": false,
           "ledger": false,
-          "export": true
+          "export": false
         },
-        "remitbank": {
+        "inquiregoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
           "view": false,
           "create": false,
           "edit": false,
@@ -424,7 +868,312 @@
           "ledger": false,
           "export": false
         },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
         "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        }
+      }
+    },
+    {
+      "id": "preset_vfm2",
+      "name": "VFM2（和氣財務編輯與申請）",
+      "description": "預設群組範本：繳款作業、列帳查詢、聯誼金收款表、和氣收入總表與統計總表、活動／聯誼金申請編輯與支出查詢。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [
+        {
+          "ldap": "su02",
+          "name": "蘇2"
+        }
+      ],
+      "permissions": {
+        "searchincome": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "incomelistpage": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireincome": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "historypayment": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "heqi_income_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "hexin_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_stat_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "hexin_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "group_collection_sheet": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "applicationexpenses": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
           "view": false,
           "create": false,
           "edit": false,
@@ -435,6 +1184,1446 @@
           "export": false
         },
         "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        }
+      }
+    },
+    {
+      "id": "preset_ofm",
+      "name": "OFM（分會財務複核與匯款）",
+      "description": "預設群組範本：審核作業、列帳查詢、和氣／合心收入統計與彙總表、活動／聯誼金匯款作業與支出查詢。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [],
+      "permissions": {
+        "searchincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewincome": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": true,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "incomelistpage": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireincome": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "historypayment": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "heqi_income_stat_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "hexin_income_stat_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": true,
+          "create": false,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "remit": true,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        }
+      }
+    },
+    {
+      "id": "preset_grm1",
+      "name": "GRM1（本會倉管窗口）",
+      "description": "預設群組範本：庫存作業（本會倉庫）、聯誼物資領取查詢。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [],
+      "permissions": {
+        "searchincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "incomelistpage": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "historypayment": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        }
+      }
+    },
+    {
+      "id": "preset_grm2",
+      "name": "GRM2（管理作業區倉管窗口）",
+      "description": "預設群組範本：庫存作業（管理作業區倉庫、作業區倉庫）、聯誼物資領取查詢。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [],
+      "permissions": {
+        "searchincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "incomelistpage": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "historypayment": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        }
+      }
+    },
+    {
+      "id": "preset_grm3",
+      "name": "GRM3（作業區倉管窗口）",
+      "description": "預設群組範本：聯誼物資領取作業、領取查詢、庫存作業（作業區倉庫）。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [],
+      "permissions": {
+        "searchincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "incomelistpage": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "historypayment": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsreceive": {
+          "view": true,
+          "create": false,
+          "edit": true,
+          "delete": false,
+          "approve": true,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        }
+      }
+    },
+    {
+      "id": "preset_grm4",
+      "name": "GRM4（和氣物資申請窗口）",
+      "description": "預設群組範本：聯誼物資申請編輯與領取查詢（可依需求自由加勾業務設定等權限）。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [],
+      "permissions": {
+        "searchincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "incomelistpage": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "historypayment": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
           "view": true,
           "create": true,
           "edit": true,
@@ -442,234 +2631,1089 @@
           "approve": false,
           "remit": false,
           "ledger": false,
-          "export": true
+          "export": false
+        },
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         }
       }
-    }
-  ],
-  "modules": [
-    {
-      "moduleName": "收入管理",
-      "pages": [
-        {
-          "key": "searchincome",
-          "name": "編輯收入明細",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete",
-            "export"
-          ]
-        },
-        {
-          "key": "reviewincome",
-          "name": "審核收入明細",
-          "actions": [
-            "view",
-            "approve",
-            "export"
-          ]
-        },
-        {
-          "key": "incomelistpage",
-          "name": "收入列帳",
-          "actions": [
-            "view",
-            "edit",
-            "ledger",
-            "export"
-          ]
-        },
-        {
-          "key": "inquireincome",
-          "name": "查詢收入明細",
-          "actions": [
-            "view",
-            "export"
-          ]
-        }
-      ]
     },
     {
-      "moduleName": "支出管理",
-      "pages": [
-        {
-          "key": "applicationexpenses",
-          "name": "申請 / 編輯活動、聯誼金",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete",
-            "export"
-          ]
+      "id": "preset_treasurer",
+      "name": "TREASURER（會計列帳人員）",
+      "description": "預設群組範本：列帳作業、列帳查詢、和氣／合心收入統計與彙總表、活動／聯誼金支出查詢。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [],
+      "permissions": {
+        "searchincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         },
-        {
-          "key": "reviewexpenses",
-          "name": "活動、聯誼金審核作業",
-          "actions": [
-            "view",
-            "approve",
-            "export"
-          ]
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         },
-        {
-          "key": "remitexpenses",
-          "name": "活動、聯誼金匯款作業",
-          "actions": [
-            "view",
-            "edit",
-            "remit",
-            "export"
-          ]
+        "incomelistpage": {
+          "view": true,
+          "create": false,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": true,
+          "export": false
         },
-        {
-          "key": "inquireexpenses",
-          "name": "活動、聯誼金支出查詢",
-          "actions": [
-            "view",
-            "export"
-          ]
+        "inquireincome": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         },
-        {
-          "key": "applicationgoods",
-          "name": "申請 / 編輯聯誼物資",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete",
-            "export"
-          ]
+        "historypayment": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
         },
-        {
-          "key": "goodsreceive",
-          "name": "聯誼物資領取作業",
-          "actions": [
-            "view",
-            "edit",
-            "approve",
-            "export"
-          ]
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         },
-        {
-          "key": "inquiregoods",
-          "name": "聯誼物資支出查詢",
-          "actions": [
-            "view",
-            "export"
-          ]
+        "hexin_income_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "heqi_income_stat_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "hexin_income_stat_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         }
-      ]
+      }
     },
     {
-      "moduleName": "庫存管理",
-      "pages": [
-        {
-          "key": "goodsmanage",
-          "name": "物資庫存管理",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete",
-            "approve",
-            "export"
-          ]
+      "id": "preset_admin",
+      "name": "ADMIN（業務維護管理員）",
+      "description": "預設群組範本：人員設定、作業區設定、倉庫管理者設定、作業區倉庫設定、安全庫存量設定、匯款帳戶設定。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [],
+      "permissions": {
+        "searchincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "incomelistpage": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "historypayment": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_stat_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
+          "view": true,
+          "create": false,
+          "edit": true,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         }
-      ]
+      }
     },
     {
-      "moduleName": "業務設定",
-      "pages": [
-        {
-          "key": "memberchanges",
-          "name": "資料異動（異動申請 / 異動作業）",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete",
-            "approve",
-            "export"
-          ]
+      "id": "preset_statistics",
+      "name": "STATISTICS（統計報表查閱人員）",
+      "description": "預設群組範本：列帳查詢、和氣／合心收入統計總表、活動／聯誼金支出查詢。",
+      "isSuperAdmin": false,
+      "status": "啟用",
+      "members": [],
+      "permissions": {
+        "searchincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewincome": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "incomelistpage": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireincome": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "historypayment": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "heqi_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "hexin_income_report": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "heqi_income_stat_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "hexin_income_stat_report": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": true
+        },
+        "group_collection_sheet": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "reviewexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitexpenses": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquireexpenses": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "applicationgoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsreceive": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "inquiregoods": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_hq": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_region": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsmanage_area": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupcrew": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupwork": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "stockmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "setupworkstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "goodsstock": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_review": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "memberchanges_inquire": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "remitbank": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         }
-      ]
-    },
-    {
-      "moduleName": "系統設定",
-      "pages": [
-        {
-          "key": "remitbank",
-          "name": "匯款帳戶設定",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete",
-            "export"
-          ]
-        },
-        {
-          "key": "setupcrew",
-          "name": "人員設定",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete"
-          ]
-        },
-        {
-          "key": "setupwork",
-          "name": "作業區設定",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete"
-          ]
-        },
-        {
-          "key": "stockmanager",
-          "name": "倉庫管理者設定",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete"
-          ]
-        },
-        {
-          "key": "setupworkstock",
-          "name": "作業區倉庫設定",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete"
-          ]
-        },
-        {
-          "key": "goodsstock",
-          "name": "安全庫存量設定",
-          "actions": [
-            "view",
-            "edit"
-          ]
-        },
-        {
-          "key": "rolepermission",
-          "name": "角色權限設定",
-          "actions": [
-            "view",
-            "create",
-            "edit",
-            "delete"
-          ]
-        }
-      ]
+      }
     }
   ]
 }

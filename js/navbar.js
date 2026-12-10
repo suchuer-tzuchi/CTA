@@ -59,8 +59,8 @@ document.addEventListener("DOMContentLoaded", function() {
               <a class="dropdown-item" href="#">報表 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
                 <li><a class="dropdown-item" href="historypayment.html">歷史繳款紀錄</a></li>
-                <li><a class="dropdown-item" href="heqi_income_report.html">和氣收入總表【審核作業】</a></li>
-                <li><a class="dropdown-item" href="hexin_income_report.html">合心收入彙總表【列帳作業】</a></li>
+                <li><a class="dropdown-item" href="heqi_income_report.html">和氣收入明細總表</a></li>
+                <li><a class="dropdown-item" href="hexin_income_report.html">合心收入明細彙總表</a></li>
                 <li><a class="dropdown-item" href="heqi_income_stat_report.html">和氣收入統計總表</a></li>
                 <li><a class="dropdown-item" href="hexin_income_stat_report.html">合心收入統計總表</a></li>
               </ul>
