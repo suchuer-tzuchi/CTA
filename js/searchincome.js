@@ -157,7 +157,7 @@ function sortDropdownByStroke(id) {
 // ==========================================
 const dataReady = window.CTA.fetchJson('json/data.json')
   .then(list => {
-    const entries = Array.isArray(list) ? list : [];
+    const entries = window.CTA.getLatestDatasets(list);
     const teamByYearHeqi = {};
     entries.forEach(item => {
       if (item.unit === '隊') {
@@ -270,8 +270,12 @@ function renderStatusAndSubmit() {
   const currentYear = getCurrentYear();
 
   if (isGlobalSearch()) {
-    const kw = activeKey.split('|')[2] || '';
-    $('section-title').textContent = `${currentYear} 年度｜快速搜尋「${kw}」`;
+    const parts = activeKey.split('|');
+    const kw = parts[2] || '';
+    const scopeTag = parts[3] || '';
+    $('section-title').textContent = scopeTag
+      ? `${currentYear} 年度｜${scopeTag}｜快速搜尋「${kw}」`
+      : `${currentYear} 年度｜快速搜尋「${kw}」`;
     pill.textContent = `共 ${filtered.length} 筆`;
     pill.className = 'pill new-apply';
     pill.removeAttribute('href');
@@ -351,7 +355,7 @@ function render() {
   }
 
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
-  const isFilterPaid = $('filter-paid-checkbox').checked;
+  const isFilterPaid = !globalMode && $('filter-paid-checkbox').checked;
   const activeUnit = globalMode ? '組' : (activeKey ? activeKey.split('|')[3] : getUnit());
   const sortedFiltered = globalMode
     ? [...filtered].sort((a, b) =>
@@ -375,7 +379,9 @@ function render() {
 
   $('tbody').innerHTML = pageData.map((r, idx) => `<tr>${defs.map(([key]) => {
     const setAttr = r._setKey ? ` data-set-key="${escapeHtml(r._setKey)}"` : '';
+    const isDeceasedRow = String(r.alive || '').trim() === '歿';
     let v = key === 'id' ? (startIndex + idx + 1) :
+            key === 'name' ? `${escapeHtml(r.name)}${isDeceasedRow ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}` :
             key === 'times' ? currentPayments(r).length :
             key === 'amount' ? money(total(r)) :
             key === 'action' ? `<button class="btn primary small payment" data-id="${r.id}"${setAttr}>詳細</button>` :
@@ -421,7 +427,8 @@ function payment(id, detailYear, customSetKey) {
 
   const certYear = r.certYear || (r.charity === '02410' ? '1997' : '2010');
   const dharmaName = r.dharmaName || (r.charity === '02410' ? '本馨' : '—');
-  const isAlive = '存';
+  const isAlive = String(r.alive || '存').trim() || '存';
+  const isDeceased = isAlive === '歿';
   const spouseName = r.spouseName || '—';
   const hasSpouse = Boolean(spouseName && spouseName !== '—');
   const spouseId = r.charity || '—';
@@ -438,7 +445,7 @@ function payment(id, detailYear, customSetKey) {
   const detailPayments = detailRow ? detailRow.payments : [];
 
   const heqiState = getTableState(currentDetailYear, heqi, detailKey);
-  const isClosed = heqiState === '待審核';
+  const isClosed = heqiState === '待審核' || isDeceased;
 
   const hasAnyPayment = detailPayments.length > 0;
   const paidMonthsSet = new Set(detailPayments.map(p => Number(p.month)));
@@ -489,9 +496,10 @@ function payment(id, detailYear, customSetKey) {
       <div class="member-info-card"><small>配偶存歿</small><div class="member-info-val">${spouseAlive}</div></div>
     </div>
 
+    ${isDeceased ? `<div style="background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; padding:10px 14px; border-radius:6px; font-size:14px; font-weight:600; margin-bottom:16px;">此法親已往生${r.deceasedDate ? `（${escapeHtml(r.deceasedDate)}）` : ''}，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>` : ''}
     <div style="margin-bottom: 24px;">
       <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
-      <input type="text" id="remark-input" class="remark-input" placeholder="請輸入備註內容..." value="${escapeHtml(r.remark || '')}">
+      <input type="text" id="remark-input" class="remark-input" placeholder="${isDeceased ? '無備註內容' : '請輸入備註內容...'}" value="${escapeHtml(r.remark || '')}" ${isDeceased ? 'disabled' : ''}>
     </div>
 
     <div class="bottom-split-grid">
@@ -606,6 +614,10 @@ function payment(id, detailYear, customSetKey) {
     };
   }
   $('savepay').onclick = () => {
+    if (isDeceased) {
+      window.CTA.alert('此法親已往生，不可進行繳款作業！');
+      return;
+    }
     if (!canBatchAdd) return;
     const startM = hasAnyPayment
       ? autoNextStartMonth
@@ -738,8 +750,13 @@ $('search').onclick = () => {
   heqi.classList.remove('highlight-error');
   xieli.classList.remove('highlight-error');
 
-  // 若有輸入「快速搜尋」，則直接跨全部合心和氣／互愛協力搜尋，不強制要求下拉分類
+  // 若有輸入「快速搜尋」，則可免填「合心和氣 / 互愛協力」直接搜尋；目前畫面上選中的「隊 / 組」（預設為「隊」）及已選填的「合心和氣」、「互愛協力」一律作為交集篩選條件！
   if (kwRaw) {
+    const filterHeqi = heqi.value.trim();
+    const filterXieli = xieli.value.trim();
+    const checkedUnitEl = document.querySelector('input[name="unit"]:checked');
+    const filterUnit = checkedUnitEl ? checkedUnitEl.value : '';
+
     withButtonLoading('search', () => {
       dataReady.then(() => {
         const y = getCurrentYear();
@@ -748,6 +765,9 @@ $('search').onclick = () => {
         Object.keys(records).forEach(k => {
           const [ry, rh, rx, ru] = k.split('|');
           if (ry !== y) return;
+          if (filterHeqi && rh !== filterHeqi) return;
+          if (filterXieli && rx !== filterXieli) return;
+          if (filterUnit && ru !== filterUnit) return;
           (records[k].rows || []).forEach(r => {
             const hit =
               String(r.name || '').toLowerCase().includes(kw) ||
@@ -762,7 +782,8 @@ $('search').onclick = () => {
             }
           });
         });
-        activeKey = `GLOBAL|${y}|${kwRaw}`;
+        const scopeTag = [filterHeqi, filterXieli, filterUnit ? `(${filterUnit})` : ''].filter(Boolean).join(' ');
+        activeKey = `GLOBAL|${y}|${kwRaw}|${scopeTag}`;
         filtered = matches;
         currentPage = 1;
         withTableLoading(render);
@@ -797,6 +818,7 @@ $('reset').onclick = () => {
     syncXieliWidth();
     $('heqi').classList.remove('highlight-error');
     $('xieli').classList.remove('highlight-error');
+    document.querySelectorAll('input[name="unit"]').forEach(r => { delete r.dataset.userTouched; });
     document.querySelector('input[value="隊"]').checked = true;
     if ($('quick-search')) $('quick-search').value = '';
     $('filter-paid-checkbox').checked = false;
@@ -1014,7 +1036,9 @@ if ($('quick-search')) {
 }
 
 document.querySelectorAll('input[name="unit"]').forEach(radio => {
-  radio.onchange = () => {};
+  radio.onchange = () => {
+    document.querySelectorAll('input[name="unit"]').forEach(r => { r.dataset.userTouched = '1'; });
+  };
 });
 
 // 分頁與篩選監聽

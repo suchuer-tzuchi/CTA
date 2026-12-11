@@ -2457,7 +2457,6 @@ html body .bank-sub-panel.hidden {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.u-s-2e9962cd { min-width: 120px; width: 120px; }
 .u-s-214d836b { margin-left: 10px; }
 .u-s-8ecca844 { margin-top: 15px; }
 .u-s-61ca4489 { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 12px; }
@@ -2473,16 +2472,6 @@ html body .bank-sub-panel.hidden {
 .u-s-459fa5f4 { width: 90px; }
 .u-s-a06bff77 { padding: 28px; }
 
-.btn.u-s-71ad6788 {
-  background: #0d9488;
-  border-color: #0d9488;
-  color: #ffffff;
-}
-.btn.u-s-71ad6788:hover:not(:disabled) {
-  background: #0f766e;
-  border-color: #0f766e;
-  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.28);
-}
 .u-s-1015cafb { margin-bottom: 6px; }
 .u-s-f1715561 { z-index: 1300; }
 .u-s-f3fe0f5e { z-index: 1350; }
@@ -2777,35 +2766,6 @@ html body .bank-sub-panel.hidden {
 .role-sod-badge.is-admin {
   background: #e0f2fe;
   color: #0369a1;
-}
-.role-subtabs-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 18px;
-  margin-bottom: 16px;
-  border-bottom: 1.5px solid #e1e7f0;
-}
-.role-subtab-btn {
-  appearance: none;
-  background: transparent;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  padding: 10px 16px 9px;
-  margin-bottom: -1.5px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #64748b;
-  border-radius: 0;
-  height: auto;
-  transition: color 0.15s, border-color 0.15s;
-}
-.role-subtab-btn:hover {
-  color: #14264b;
-}
-.role-subtab-btn.active {
-  color: #0869ed;
-  border-bottom-color: #0869ed;
 }
 .role-matrix-toolbar {
   display: flex;
@@ -4204,4 +4164,26 @@ html body table.hexin-stat-table tr.hexin-stat-grand-row td.stat-amt {
   box-shadow: none;
   padding: 0;
   margin-bottom: 0;
+}
+
+/* 權限分級設定表格（無 !important，以 table.elder-* 自然覆蓋預設 td/th 內距與字級） */
+table.elder-tier-table th,
+table.elder-tier-table td {
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.elder-tier-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #14264b;
+}
+.elder-tier-desc {
+  color: #475569;
+  font-size: 14.5px;
+}
+table.elder-matrix-table th,
+table.elder-matrix-table td {
+  padding: 12px 14px;
+  font-size: 15px;
 }

@@ -90,10 +90,10 @@ document.addEventListener("DOMContentLoaded", () => {
     onEnter: () => executeSearch()
   });
 
-  // 從外部資料表 json/inquire_data.json 載入資料（不寫死於前端程式）
-  const dataReady = window.CTA.fetchJson('json/inquire_data.json')
-    .then(list => {
-      inquireData = Array.isArray(list) ? list : [];
+  // 從唯一收入帳務總表 json/data.json 載入資料
+  const dataReady = window.CTA.fetchJson('json/data.json')
+    .then(incomeMaster => {
+      inquireData = window.CTA.syncInquireDatasetsWithWorkflow(incomeMaster);
       const teamByYearHeqi = {};
       inquireData.forEach(u => {
         if (u.unitType === '隊') {
@@ -157,7 +157,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const goPayBtn = $('btn-member-go-pay');
     if (goPayBtn) {
-      if (paidMonthsCount < 12) {
+      const isDeceasedMember = String(member.alive || '').trim() === '歿';
+      if (paidMonthsCount < 12 && !isDeceasedMember) {
         goPayBtn.classList.remove('hidden');
         goPayBtn.onclick = () => {
           const cleanXieli = formatXieliLabel(unitObj).replace(/\s*\((?:隊|組)\)\s*$/, '').trim();
@@ -252,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr class="${isMatched ? 'matched-member' : ''}">
           <td class="center">${idx + 1}</td>
-          <td>${escapeHtml(m.name)}</td>
+          <td>${escapeHtml(m.name)}${String(m.alive || '').trim() === '歿' ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}</td>
           <td>${escapeHtml(m.member || '')}</td>
           <td>${escapeHtml(m.charity || '')}</td>
           <td class="center">${stats.times}</td>

@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const workStore = window.CTA.createDataStore({
     storageKey: SETUP_WORK_STORAGE_KEY,
-    jsonPaths: ['json/shared_master.json', 'json/setup_work_data.json'],
+    jsonPaths: ['json/shared_master.json'],
     apiEndpoint: 'setup-work'
   });
 

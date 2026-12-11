@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>系統設定｜管理員設定</title>
-<link rel="stylesheet" href="css/style.css?v=1808">
+<link rel="stylesheet" href="css/style.css?v=1929">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -25,7 +25,6 @@
       <strong id="crumb-current">管理員設定</strong>
     </nav>
     <div class="search-actions u-s-dc310e06">
-      <a href="rolepermission.html" class="btn" style="text-decoration:none;">前往權限分級設定</a>
       <button type="button" class="btn primary" id="btn-open-add-admin">+ 新增管理員</button>
     </div>
   </div>
@@ -34,26 +33,18 @@
   <section class="panel filters" aria-label="管理員查詢條件">
     <div class="field">
       <label for="admin-filter-tier">權限層級</label>
-      <select id="admin-filter-tier" class="page-select" style="min-width: 220px;">
-        <option value="ALL" selected>全部權限層級</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="admin-filter-custom">細部微調狀態</label>
-      <select id="admin-filter-custom" class="select-120">
+      <select id="admin-filter-tier" class="select-120">
         <option value="ALL" selected>全部</option>
-        <option value="CUSTOM">已微調個人權限</option>
-        <option value="DEFAULT">依層級預設</option>
       </select>
     </div>
 
     <div class="field">
       <label for="admin-filter-keyword">快速搜尋</label>
-      <input type="text" id="admin-filter-keyword" class="filter-input" style="width: 250px;" autocomplete="off" placeholder="LDAP 帳號 / 姓名 / 所屬組隊">
+      <input type="text" id="admin-filter-keyword" class="filter-input" style="width: 250px;" autocomplete="off" placeholder="LDAP 帳號 / 姓名">
     </div>
 
     <div class="search-actions u-s-6ec01bee">
+      <button type="button" class="btn primary" id="btn-admin-search"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
       <button type="button" class="btn" id="btn-admin-reset-filter"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
     </div>
   </section>
@@ -66,9 +57,6 @@
       <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
         <span style="font-size: 14px; font-weight: 600; color: #14264b;">
           系統管理員／窗口名單：<span id="admin-total-display" style="color: #0869ed; font-size: 16px;">0</span> 人
-        </span>
-        <span style="font-size: 13px; color: #64748b;">
-          （每位人員可直接套用預設／自訂權限層級，並透過「個人權限」進行細部勾選或取消）
         </span>
       </div>
       <div style="display: flex; align-items: center; gap: 10px;">
@@ -87,7 +75,6 @@
             <th class="center" style="width: 68px;">序</th>
             <th style="width: 140px;">LDAP 帳號</th>
             <th style="width: 140px;">姓名</th>
-            <th style="width: 180px;">所屬和氣組隊</th>
             <th>套用權限層級</th>
             <th class="center" style="width: 120px;">層級設定</th>
             <th class="center" style="width: 150px;">個人細部權限</th>
@@ -117,7 +104,7 @@
       <div id="admin-dirty-hint" class="u-s-41aec17c">目前尚未有未儲存的變更</div>
       <div class="u-s-b512c985">
         <button type="button" class="btn" id="btn-admin-revert" disabled>還原變更</button>
-        <button type="button" class="btn primary u-s-50835b62" id="btn-admin-save" disabled>儲存</button>
+        <button type="button" class="btn primary" id="btn-admin-save" disabled>儲存</button>
       </div>
     </div>
   </section>
@@ -131,17 +118,17 @@
       <button type="button" class="x" id="close-admin-edit-modal" aria-label="關閉">&times;</button>
     </div>
     <div class="modal-body dialog-body">
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+      <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 12px; margin-bottom: 14px;">
         <div class="claim-field">
           <label for="admin-modal-ldap">LDAP 帳號 <b>*</b></label>
           <div style="display: flex; gap: 6px;">
-            <input type="text" id="admin-modal-ldap" class="claim-control" autocomplete="off" placeholder="例如：su02、lin01">
+            <input type="text" id="admin-modal-ldap" class="claim-control" autocomplete="off" placeholder="例如：lin01、kuo01">
             <button type="button" class="btn medium" id="btn-admin-pick-org" title="從組織名單挑選">挑選</button>
           </div>
         </div>
         <div class="claim-field">
           <label for="admin-modal-name">姓名</label>
-          <input type="text" id="admin-modal-name" class="claim-control" autocomplete="off" placeholder="輸入 LDAP 自動帶入">
+          <input type="text" id="admin-modal-name" class="claim-control" readonly placeholder="輸入有效 LDAP 自動帶入">
         </div>
       </div>
 
@@ -161,24 +148,23 @@
 </div>
 
 <!-- 從組織人員名單快速挑選小視窗 -->
-<div class="overlay hidden u-s-fcb100da" id="org-quick-picker-modal">
-  <div class="modal u-s-9036a277" style="width: min(760px, 100%);">
+<div class="overlay hidden" id="org-quick-picker-modal" style="z-index: 1335;">
+  <div class="modal u-s-9036a277" style="width: min(560px, 100%);">
     <div class="modal-head u-s-38cdfb3a">
       <h2 class="u-s-c11b4007">從組織人員名單挑選</h2>
       <button type="button" class="x" id="close-org-quick-picker" aria-label="關閉">&times;</button>
     </div>
     <div style="padding: 12px 24px; background: #f8fafc; border-bottom: 1px solid #e1e7f0; display: flex; gap: 10px;">
-      <input type="text" id="org-picker-search" class="claim-control" style="width: 280px; height: 36px;" autocomplete="off" placeholder="搜尋姓名、LDAP 或和氣組隊...">
+      <input type="text" id="org-picker-search" class="claim-control" style="width: 280px; height: 36px;" autocomplete="off" placeholder="搜尋姓名或 LDAP 帳號...">
     </div>
     <div class="modal-body u-s-8e0895c2" style="max-height: 50vh;">
       <div class="table-scroll u-s-06848aa9">
         <table class="detail-table u-s-19e29170">
           <thead class="u-s-3cbd3b78">
             <tr>
-              <th style="width: 140px;">LDAP 帳號</th>
-              <th style="width: 140px;">姓名</th>
-              <th>所屬和氣組隊</th>
-              <th class="center" style="width: 90px;">選用</th>
+              <th style="width: 160px;">LDAP 帳號</th>
+              <th>姓名</th>
+              <th class="center" style="width: 100px;">選用</th>
             </tr>
           </thead>
           <tbody id="org-quick-picker-tbody"></tbody>
@@ -193,7 +179,7 @@
 
 <!-- 個人細部權限設定彈窗（針對單一人員微調勾選或取消權限） -->
 <div class="overlay hidden u-s-fcb100da" id="user-perm-modal">
-  <div class="modal u-s-9036a277" style="width: min(1040px, 100%);">
+  <div class="modal u-s-9036a277" style="width: min(1240px, 96vw); max-height: 92vh;">
     <div class="modal-head u-s-38cdfb3a">
       <div>
         <h2 class="u-s-c11b4007" id="user-perm-modal-title">個人細部權限設定</h2>
@@ -223,10 +209,10 @@
       </div>
     </div>
 
-    <div class="modal-body u-s-8e0895c2" style="max-height: 58vh;">
-      <div class="table-scroll u-s-06848aa9">
-        <table class="detail-table role-matrix-table" id="user-perm-matrix-table">
-          <thead id="user-perm-matrix-thead"></thead>
+    <div class="modal-body u-s-8e0895c2" style="max-height: 62vh; overflow: auto;">
+      <div class="table-scroll u-s-06848aa9" style="overflow-x: auto;">
+        <table class="detail-table role-matrix-table" id="user-perm-matrix-table" style="width: 100%; min-width: 1020px;">
+          <thead id="user-perm-matrix-thead" style="position: sticky; top: 0; z-index: 3;"></thead>
           <tbody id="user-perm-matrix-tbody"></tbody>
         </table>
       </div>
@@ -239,10 +225,10 @@
   </div>
 </div>
 
-<script src="js/navbar.js?v=1808"></script>
-<script src="js/common.js?v=1808"></script>
-<script src="js/permissions_guard.js?v=1808"></script>
-<script src="js/adminmanager.js?v=1808"></script>
+<script src="js/navbar.js?v=1929"></script>
+<script src="js/common.js?v=1929"></script>
+<script src="js/permissions_guard.js?v=1929"></script>
+<script src="js/adminmanager.js?v=1929"></script>
 
 </body>
 </html>

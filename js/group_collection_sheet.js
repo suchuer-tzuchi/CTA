@@ -32,7 +32,7 @@
     const uStr = String(unit || '隊').trim();
 
     try {
-      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v3');
+      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v4');
       if (wfRaw) {
         const wfParsed = JSON.parse(wfRaw);
         if (wfParsed && Array.isArray(wfParsed.applications)) {
@@ -384,7 +384,7 @@
 
   const syncLatestDbDatasets = () => {
     try {
-      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v3');
+      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v4');
       if (wfRaw) {
         const wfParsed = JSON.parse(wfRaw);
         if (wfParsed && Array.isArray(wfParsed.dbDatasets) && wfParsed.dbDatasets.length > 0) {
@@ -450,19 +450,18 @@
 
     let memberMasterList = [];
     try {
-      const [res, mmRes] = await Promise.all([
-        fetch('json/data.json?v=542', { cache: 'no-store' }),
-        fetch('json/member_master.json?v=542', { cache: 'no-store' })
+      const [list, mmData] = await Promise.all([
+        window.CTA.fetchJson('json/data.json'),
+        window.CTA.fetchJson('json/member_master.json')
       ]);
-      const list = res && res.ok ? await res.json() : [];
-      allDatasetList = Array.isArray(list) ? list : [];
+      allDatasetList = window.CTA.extractIncomeDatasets(list);
       if (window.CTA && window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.loadWorkflowState === 'function') {
         const wfState = await window.CTA.MemberChangesWorkflow.loadWorkflowState();
         if (wfState && Array.isArray(wfState.dbDatasets) && wfState.dbDatasets.length > 0) {
           allDatasetList = wfState.dbDatasets;
         }
       }
-      const mmData = mmRes && mmRes.ok ? await mmRes.json() : {};
+      
       memberMasterList = Array.isArray(mmData.members) ? mmData.members : [];
     } catch (_) {
       allDatasetList = [];
@@ -606,7 +605,7 @@
   };
 
   window.addEventListener('storage', (e) => {
-    if (!e.key || e.key === 'cta_member_changes_workflow_v3' || e.key === 'cta_member_changes_v1') {
+    if (!e.key || e.key === 'cta_member_changes_workflow_v4' || e.key === 'cta_member_changes_v1') {
       refreshIfActive();
     }
   });

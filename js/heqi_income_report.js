@@ -419,8 +419,11 @@
       fetchJson('json/data.json'),
       fetchJson('json/member_master.json')
     ]);
-    allDatasetList = Array.isArray(dataRes) ? dataRes : [];
-    const memberMasterList = (mmRes && Array.isArray(mmRes.members)) ? mmRes.members : [];
+    allDatasetList = window.CTA.getLatestDatasets(dataRes);
+    const wfCache = window.CTA.getMemberChangesWorkflowCache();
+    const memberMasterList = (wfCache && Array.isArray(wfCache.dbMembers) && wfCache.dbMembers.length > 0)
+      ? wfCache.dbMembers
+      : ((mmRes && Array.isArray(mmRes.members)) ? mmRes.members : []);
 
     const memberNoToName = new Map();
     memberMasterList.forEach(m => {

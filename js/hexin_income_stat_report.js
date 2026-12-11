@@ -246,15 +246,13 @@
   };
 
   const init = async () => {
-    const [dataRes, inquireRes, sharedRes, workRes] = await Promise.all([
+    const [dataRes, sharedRes] = await Promise.all([
       fetchJson('json/data.json'),
-      fetchJson('json/inquire_data.json'),
-      fetchJson('json/shared_master.json'),
-      fetchJson('json/setup_work_data.json')
+      fetchJson('json/shared_master.json')
     ]);
-    allDatasetList = mergeIncomeDatasets(dataRes, inquireRes);
+    allDatasetList = window.CTA.getLatestDatasets(dataRes);
     sharedMaster = (sharedRes && typeof sharedRes === 'object') ? sharedRes : {};
-    setupWorkData = (workRes && typeof workRes === 'object') ? workRes : {};
+    setupWorkData = sharedMaster;
     ({ codeToHeqiMap } = buildHeqiMappings(sharedMaster));
 
     if (typeof bindSelectAutoWidth === 'function') {

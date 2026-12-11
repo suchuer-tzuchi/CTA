@@ -5,9 +5,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let ledgerData = [];
   let currentLedgerRecords = [];
 
-  const dataReady = window.CTA.fetchJson('json/ledger_data.json')
-    .then(list => {
-      ledgerData = Array.isArray(list) ? list : [];
+  const dataReady = window.CTA.fetchJson('json/data.json')
+    .then(incomeMaster => {
+      const list = Array.isArray(incomeMaster) ? incomeMaster : (incomeMaster && Array.isArray(incomeMaster.ledgerData) ? incomeMaster.ledgerData : []);
+      ledgerData = list;
       if (typeof window.CTA.syncRecordedFloorMs === 'function') {
         window.CTA.syncRecordedFloorMs(ledgerData);
       }

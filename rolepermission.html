@@ -8,31 +8,8 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>系統設定｜權限分級設定</title>
-<link rel="stylesheet" href="css/style.css?v=1808">
+<link rel="stylesheet" href="css/style.css?v=1929">
 <link rel="icon" href="images/logo.png" type="image/png">
-<style>
-  /* 長者友善：列表與設定頁加寬行距、放大字體與按鈕 */
-  .elder-tier-table th,
-  .elder-tier-table td {
-    padding: 14px 16px !important;
-    font-size: 15px !important;
-    line-height: 1.55;
-  }
-  .elder-tier-name {
-    font-size: 16px;
-    font-weight: 700;
-    color: #14264b;
-  }
-  .elder-tier-desc {
-    color: #475569;
-    font-size: 14.5px;
-  }
-  .elder-matrix-table th,
-  .elder-matrix-table td {
-    padding: 12px 14px !important;
-    font-size: 15px !important;
-  }
-</style>
 </head>
 <body>
 
@@ -48,7 +25,6 @@
       <strong id="crumb-current">權限分級設定</strong>
     </nav>
     <div class="search-actions u-s-dc310e06" id="list-top-actions">
-      <a href="adminmanager.html" class="btn" style="text-decoration:none;">前往管理員設定</a>
       <button type="button" class="btn primary" id="btn-create-role">+ 新增權限層級</button>
     </div>
   </div>
@@ -69,6 +45,7 @@
         </select>
       </div>
       <div class="search-actions u-s-6ec01bee">
+        <button type="button" class="btn primary" id="btn-search-role"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
         <button type="button" class="btn" id="btn-reset-role-filter"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
       </div>
     </section>
@@ -79,7 +56,6 @@
       <div class="u-s-78a50b30">
         <div class="u-s-6b70e610" style="font-size: 15px;">
           權限層級共 <span id="role-total-count" class="u-s-4fe49d50">0</span> 個
-          <span style="margin-left: 10px; font-size: 14px; color: #64748b; font-weight: 400;">（請點擊右側「設定」進入調整各功能權限）</span>
         </div>
       </div>
 
@@ -118,22 +94,11 @@
   <!-- ==================== 第二層：點進去後的【權限層級明細設定】 ==================== -->
   <div id="tier-detail-view" class="hidden">
     <section class="panel claim-form-panel" aria-label="權限層級設定明細">
-      <!-- 頂部返回與操作列 -->
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <h2 id="detail-mode-heading" style="margin: 0; font-size: 19px; color: #14264b;">權限層級設定</h2>
-          <span class="status-badge approved" id="detail-status-badge">啟用</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 8px;" id="detail-top-tools">
-          <button type="button" class="btn" id="btn-back-to-list">返回列表</button>
-        </div>
-      </div>
-
       <!-- 基本資訊欄位（大字體清晰排列） -->
       <div style="display: grid; grid-template-columns: 1.2fr 2fr auto; gap: 16px; align-items: end; margin-bottom: 20px; background: #f8fafc; padding: 16px 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
         <div class="claim-field" style="margin: 0;">
           <label for="detail-role-name" style="font-size: 15px;">層級名稱 <b>*</b></label>
-          <input type="text" id="detail-role-name" class="claim-control" style="height: 42px; font-size: 15px;" placeholder="例如：aa、南區財務窗口">
+          <input type="text" id="detail-role-name" class="claim-control" style="height: 42px; font-size: 15px;" placeholder="例如：南區財務窗口、北區物資幹事">
         </div>
         <div class="claim-field" style="margin: 0;">
           <label for="detail-role-desc" style="font-size: 15px;">說明</label>
@@ -182,7 +147,7 @@
         <div id="role-dirty-hint" style="font-size: 14.5px; color: #64748b;">請勾選所需功能權限後點擊「儲存」</div>
         <div class="u-s-b512c985">
           <button type="button" class="btn primary" id="btn-detail-save">儲存</button>
-          <button type="button" class="btn" id="btn-detail-cancel">返回</button>
+          <button type="button" class="btn" id="btn-detail-cancel">離開</button>
           <button type="button" class="btn btn-danger-solid hidden" id="btn-delete-current-role">刪除層級</button>
         </div>
       </div>
@@ -190,10 +155,10 @@
   </div>
 </main>
 
-<script src="js/navbar.js?v=1808"></script>
-<script src="js/common.js?v=1808"></script>
-<script src="js/permissions_guard.js?v=1808"></script>
-<script src="js/rolepermission.js?v=1808"></script>
+<script src="js/navbar.js?v=1929"></script>
+<script src="js/common.js?v=1929"></script>
+<script src="js/permissions_guard.js?v=1929"></script>
+<script src="js/rolepermission.js?v=1929"></script>
 
 </body>
 </html>

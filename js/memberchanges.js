@@ -339,6 +339,17 @@ document.addEventListener("DOMContentLoaded", () => {
       $('form-mc-to-heqi').classList.remove('highlight-error');
       $('form-mc-to-xieli').classList.remove('highlight-error');
       const currentCat = getSelectedChangeCategory();
+      if (matchedPerson && cleanTrim(matchedPerson.alive) === '歿' && currentCat !== '存歿異動') {
+        const pName = matchedPerson.name;
+        clearAutoFilledFields();
+        $('form-mc-code').classList.add('highlight-error');
+        syncFormTypeLayout('');
+        openAlertModal(
+          `「${pName}」已往生，不可申請【${currentCat}】！`,
+          () => $('form-mc-code').focus()
+        );
+        return;
+      }
       if (matchedPerson) {
         const conflictApp = findActiveApplicationForPerson(matchedPerson, currentCat, selectedRecordId);
         if (conflictApp) {
@@ -447,12 +458,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputEl = $('form-mc-code');
     if (paddedKw && paddedKw !== rawKw) inputEl.value = paddedKw;
 
+    // 若為「存歿異動」允許查詢往生法親（供誤報往生時恢復健在），若為「組隊異動」則阻擋往生法親
+    const isAliveChangeTab = getSelectedChangeCategory() === '存歿異動';
+    const dirForLookup = isAliveChangeTab
+      ? normalizedDir.map(d => ({ ...d, alive: '存', _actualAlive: d.alive }))
+      : normalizedDir;
+
     window.CTA.lookupMemberByCode({
       inputEl,
-      directory: normalizedDir,
+      directory: dirForLookup,
       onMatched: (person, searchedVal) => {
         const restored = {
           ...person,
+          alive: person._actualAlive || person.alive,
           member: person._rawMember || person.member,
           charity: person._rawCharity || person.charity
         };

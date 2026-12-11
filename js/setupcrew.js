@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const crewStore = window.CTA.createDataStore({
     storageKey: SETUP_CREW_STORAGE_KEY,
-    jsonPaths: ['json/shared_master.json', 'json/setup_crew_data.json'],
+    jsonPaths: ['json/shared_master.json'],
     apiEndpoint: 'setup-crew'
   });
 

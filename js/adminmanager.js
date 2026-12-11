@@ -19,15 +19,16 @@
   let userOverrides = {};
   let originalSnapshot = '';
 
+  let hasSearched = false;
   let filterTierId = 'ALL';
-  let filterCustomType = 'ALL';
   let filterKeyword = '';
   let currentPage = 1;
   let perPage = 10;
   let selectedLdaps = new Set();
 
-  let staffMasterMap = new Map();
-  let staffMasterList = [];
+  // 僅收錄系統正式 LDAP 目錄人員（Key 為小寫 LDAP，value 為 { ldap, name }）
+  let validLdapMap = new Map();
+  let validLdapList = [];
 
   let editModalMode = 'create'; // 'create' | 'edit'
   let editingTargetLdap = '';
@@ -48,6 +49,29 @@
     if (window.CTA && typeof window.CTA.toast === 'function') {
       window.CTA.toast(msg, type);
     }
+  };
+
+  const showAlert = (msg, onClose = null) => {
+    if (window.CTA && typeof window.CTA.alert === 'function') {
+      window.CTA.alert(msg, onClose);
+    } else {
+      alert(msg);
+      if (typeof onClose === 'function') onClose();
+    }
+  };
+
+  const showConfirm = (msg, optionsOrOkText, onOk, title = '操作確認') => {
+    if (window.CTA && typeof window.CTA.confirm === 'function') {
+      window.CTA.confirm(msg, optionsOrOkText, onOk, title);
+    } else if (confirm(msg)) {
+      if (typeof onOk === 'function') onOk();
+    }
+  };
+
+  const lookupValidStaff = (rawLdap) => {
+    const cleaned = String(rawLdap || '').trim().toLowerCase();
+    if (!cleaned) return null;
+    return validLdapMap.get(cleaned) || null;
   };
 
   const isDirty = () => JSON.stringify({ roles: rolesList, userOverrides }) !== originalSnapshot;
@@ -83,42 +107,27 @@
 
   const loadStaffDirectory = async () => {
     if (!window.CTA || typeof window.CTA.fetchJson !== 'function') return;
-    const [crewJson, bankJson] = await Promise.all([
-      window.CTA.fetchJson('json/setup_crew_data.json'),
-      window.CTA.fetchJson('json/remit_bank_data.json')
-    ]);
+    const sharedJson = await window.CTA.fetchJson('json/shared_master.json');
 
-    const addStaff = (ldap, name, team) => {
-      const cleanLdap = String(ldap || '').trim();
-      if (!cleanLdap) return;
-      const existing = staffMasterMap.get(cleanLdap);
-      if (existing) {
-        if (!existing.name && name) existing.name = name;
-        if (!existing.team && team) existing.team = team;
-        return;
-      }
+    const ldapDir = (window.CTA && typeof window.CTA.mergeLdapDirectory === 'function')
+      ? window.CTA.mergeLdapDirectory(sharedJson && sharedJson.ldapDirectory)
+      : ((sharedJson && sharedJson.ldapDirectory) || {});
+
+    validLdapMap.clear();
+    validLdapList = [];
+
+    Object.entries(ldapDir).forEach(([rawLdap, rawName]) => {
+      const cleanLdap = String(rawLdap || '').trim();
+      const lowerKey = cleanLdap.toLowerCase();
+      if (!cleanLdap || validLdapMap.has(lowerKey)) return;
+
       const item = {
         ldap: cleanLdap,
-        name: String(name || cleanLdap).trim(),
-        team: String(team || '未指定組隊').trim()
+        name: String(rawName || cleanLdap).trim()
       };
-      staffMasterMap.set(cleanLdap, item);
-      staffMasterList.push(item);
-    };
-
-    if (crewJson && Array.isArray(crewJson.staff)) {
-      crewJson.staff.forEach(s => {
-        const teamNames = Array.isArray(s.assignedTeams) ? s.assignedTeams.join('、') : (s.team || '');
-        addStaff(s.ldap, s.name, teamNames);
-      });
-    }
-    if (bankJson && Array.isArray(bankJson.accounts)) {
-      bankJson.accounts.forEach(acc => {
-        (acc.staffList || []).forEach(st => addStaff(st.ldap, st.name, acc.accountName || ''));
-      });
-    }
-    addStaff('chang01', '張1', '全區總管理');
-    addStaff('su02', '蘇2', '仁德和氣');
+      validLdapMap.set(lowerKey, item);
+      validLdapList.push(item);
+    });
   };
 
   const loadInitialData = async () => {
@@ -158,13 +167,14 @@
       userOverrides = loadedOverrides || {};
       rolesList.forEach(r => {
         if (!Array.isArray(r.members)) r.members = [];
-        r.members.forEach(m => {
-          if (m && m.ldap && !staffMasterMap.has(m.ldap)) {
-            const item = { ldap: m.ldap, name: m.name || m.ldap, team: '未指定組隊' };
-            staffMasterMap.set(m.ldap, item);
-            staffMasterList.push(item);
-          }
-        });
+        // 僅保留存在於正式 LDAP 目錄的人員並同步最新姓名
+        r.members = r.members
+          .map(m => {
+            const found = lookupValidStaff(m && m.ldap);
+            if (!found) return null;
+            return { ldap: found.ldap, name: found.name };
+          })
+          .filter(Boolean);
       });
 
       originalSnapshot = JSON.stringify({ roles: rolesList, userOverrides });
@@ -173,23 +183,23 @@
     }
   };
 
-  // 彙整所有管理員名單（以人員為中心，列出每位管理員所屬的全部權限層級與個人微調狀態）
+  // 彙整所有管理員名單（以人員為中心，列出每位管理員所屬的全部權限層級）
   const buildAggregatedAdminList = () => {
     const map = new Map();
     rolesList.forEach(role => {
       (role.members || []).forEach(m => {
-        const ldap = String(m.ldap || '').trim();
+        const found = lookupValidStaff(m && m.ldap);
+        const ldap = found ? found.ldap : String((m && m.ldap) || '').trim();
         if (!ldap) return;
-        if (!map.has(ldap)) {
-          const info = staffMasterMap.get(ldap) || {};
-          map.set(ldap, {
+        const lowerKey = ldap.toLowerCase();
+        if (!map.has(lowerKey)) {
+          map.set(lowerKey, {
             ldap,
-            name: m.name || info.name || ldap,
-            team: info.team || '未指定組隊',
+            name: found ? found.name : (m.name || ldap),
             roles: []
           });
         }
-        map.get(ldap).roles.push({
+        map.get(lowerKey).roles.push({
           id: role.id,
           name: role.name,
           isSuperAdmin: Boolean(role.isSuperAdmin),
@@ -200,11 +210,17 @@
     return Array.from(map.values());
   };
 
+  const isAlreadyAdmin = (ldap) => {
+    const lowerKey = String(ldap || '').trim().toLowerCase();
+    if (!lowerKey) return false;
+    return rolesList.some(r => (r.members || []).some(m => String(m.ldap || '').trim().toLowerCase() === lowerKey));
+  };
+
   const renderTierFilterOptions = () => {
     const sel = document.getElementById('admin-filter-tier');
     if (!sel) return;
     const prevVal = sel.value || 'ALL';
-    sel.innerHTML = '<option value="ALL">全部權限層級</option>'
+    sel.innerHTML = '<option value="ALL">全部</option>'
       + rolesList.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
     if (Array.from(sel.options).some(o => o.value === prevVal)) {
       sel.value = prevVal;
@@ -220,19 +236,25 @@
     const checkAllPage = document.getElementById('check-all-admins');
     if (!tbody) return;
 
+    if (!hasSearched) {
+      if (totalDisp) totalDisp.textContent = '0';
+      if (selHint) selHint.textContent = '已勾選 0 人';
+      if (batchRemoveBtn) batchRemoveBtn.disabled = true;
+      if (checkAllPage) { checkAllPage.checked = false; checkAllPage.disabled = true; }
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">請選擇條件搜尋</td></tr>';
+      if (pagWrap) pagWrap.classList.add('hidden');
+      return;
+    }
+
     const allAdmins = buildAggregatedAdminList();
     const kw = filterKeyword.trim().toLowerCase();
 
     const filtered = allAdmins.filter(adm => {
       if (filterTierId !== 'ALL' && !adm.roles.some(r => r.id === filterTierId)) return false;
-      const hasCustom = Boolean(userOverrides[adm.ldap] && Object.keys(userOverrides[adm.ldap]).length > 0);
-      if (filterCustomType === 'CUSTOM' && !hasCustom) return false;
-      if (filterCustomType === 'DEFAULT' && hasCustom) return false;
       if (!kw) return true;
       const roleNames = adm.roles.map(r => r.name).join(' ').toLowerCase();
       return adm.ldap.toLowerCase().includes(kw)
         || adm.name.toLowerCase().includes(kw)
-        || adm.team.toLowerCase().includes(kw)
         || roleNames.includes(kw);
     });
 
@@ -247,7 +269,7 @@
     const pageSlice = filtered.slice(startIdx, startIdx + perPage);
 
     if (pageSlice.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="9" class="empty">查無符合條件的管理員，請點擊右上角「+ 新增管理員」進行指派</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">查無符合條件的管理員，請點擊右上角「+ 新增管理員」進行指派</td></tr>';
       if (checkAllPage) { checkAllPage.checked = false; checkAllPage.disabled = true; }
     } else {
       if (checkAllPage) {
@@ -271,7 +293,6 @@
             <td class="center">${startIdx + idx + 1}</td>
             <td style="font-weight:600;color:#14264b;">${esc(adm.ldap)}</td>
             <td>${esc(adm.name)}</td>
-            <td>${esc(adm.team)}</td>
             <td>${tiersHtml}</td>
             <td class="center">
               <button type="button" class="btn small btn-edit-admin-tiers" data-ldap="${esc(adm.ldap)}">編輯層級</button>
@@ -308,12 +329,17 @@
       tbody.querySelectorAll('.btn-remove-admin').forEach(btn => {
         btn.addEventListener('click', () => {
           const ldap = btn.dataset.ldap;
-          const info = staffMasterMap.get(ldap) || { name: ldap };
-          if (!confirm(`確定要移除管理員「${info.name}（${ldap}）」的所有權限層級嗎？`)) return;
-          removeAdminCompletely(ldap);
-          selectedLdaps.delete(ldap);
-          renderAll();
-          showToast(`已移除管理員「${info.name}」（請記得點擊儲存）`);
+          const info = lookupValidStaff(ldap) || { name: ldap };
+          showConfirm(
+            `確定要移除管理員「${esc(info.name)}（${esc(ldap)}）」的所有權限層級嗎？`,
+            { title: '移除管理員確認', okClass: 'btn btn-danger-solid', okText: '確定移除' },
+            () => {
+              removeAdminCompletely(ldap);
+              selectedLdaps.delete(ldap);
+              renderAll();
+              showToast(`已移除管理員「${info.name}」（請記得點擊儲存）`);
+            }
+          );
         });
       });
     }
@@ -347,31 +373,28 @@
   };
 
   const removeAdminCompletely = (ldap) => {
+    const lowerKey = String(ldap || '').trim().toLowerCase();
     rolesList.forEach(r => {
-      r.members = (r.members || []).filter(m => m.ldap !== ldap);
+      r.members = (r.members || []).filter(m => String(m.ldap || '').trim().toLowerCase() !== lowerKey);
     });
     delete userOverrides[ldap];
+    delete userOverrides[lowerKey];
   };
 
-  const setAdminAssignedTiers = (ldap, name, targetRoleIds) => {
-    const cleanLdap = String(ldap || '').trim();
-    const cleanName = String(name || cleanLdap).trim();
-    if (!cleanLdap) return;
-
-    if (!staffMasterMap.has(cleanLdap)) {
-      const item = { ldap: cleanLdap, name: cleanName, team: '未指定組隊' };
-      staffMasterMap.set(cleanLdap, item);
-      staffMasterList.push(item);
-    }
+  const setAdminAssignedTiers = (staffObj, targetRoleIds) => {
+    if (!staffObj || !staffObj.ldap) return;
+    const cleanLdap = staffObj.ldap;
+    const cleanName = staffObj.name;
+    const lowerKey = cleanLdap.toLowerCase();
 
     const targetSet = new Set(targetRoleIds);
     rolesList.forEach(r => {
-      const hasMember = (r.members || []).some(m => m.ldap === cleanLdap);
+      const hasMember = (r.members || []).some(m => String(m.ldap || '').trim().toLowerCase() === lowerKey);
       if (targetSet.has(r.id) && !hasMember) {
         if (!Array.isArray(r.members)) r.members = [];
         r.members.push({ ldap: cleanLdap, name: cleanName });
       } else if (!targetSet.has(r.id) && hasMember) {
-        r.members = r.members.filter(m => m.ldap !== cleanLdap);
+        r.members = r.members.filter(m => String(m.ldap || '').trim().toLowerCase() !== lowerKey);
       }
     });
   };
@@ -383,6 +406,12 @@
   };
 
   // ==================== 新增 / 編輯管理員權限層級彈窗 ====================
+  const syncModalStaffPreview = (rawLdap) => {
+    const nameInp = document.getElementById('admin-modal-name');
+    const found = lookupValidStaff(rawLdap);
+    if (nameInp) nameInp.value = found ? found.name : '';
+  };
+
   const openAdminEditModal = (mode, ldap = '') => {
     editModalMode = mode;
     editingTargetLdap = ldap;
@@ -399,6 +428,8 @@
     const enabledRoles = rolesList.filter(r => r.status !== '停用');
     let assignedIds = [];
 
+    if (ldapInp) ldapInp.classList.remove('highlight-error');
+
     if (mode === 'create') {
       if (titleEl) titleEl.textContent = '新增管理員';
       if (ldapInp) { ldapInp.value = ''; ldapInp.readOnly = false; }
@@ -406,12 +437,15 @@
       if (pickBtn) pickBtn.classList.remove('hidden');
       assignedIds = [];
     } else {
-      const info = staffMasterMap.get(ldap) || { name: ldap };
-      if (titleEl) titleEl.textContent = `編輯管理員權限層級｜${info.name}（${ldap}）`;
-      if (ldapInp) { ldapInp.value = ldap; ldapInp.readOnly = true; }
-      if (nameInp) nameInp.value = info.name || ldap;
+      const info = lookupValidStaff(ldap) || { ldap, name: ldap };
+      if (titleEl) titleEl.textContent = `編輯管理員權限層級｜${info.name}（${info.ldap}）`;
+      if (ldapInp) { ldapInp.value = info.ldap; ldapInp.readOnly = true; }
+      if (nameInp) nameInp.value = info.name;
       if (pickBtn) pickBtn.classList.add('hidden');
-      assignedIds = rolesList.filter(r => (r.members || []).some(m => m.ldap === ldap)).map(r => r.id);
+      const lowerKey = info.ldap.toLowerCase();
+      assignedIds = rolesList
+        .filter(r => (r.members || []).some(m => String(m.ldap || '').trim().toLowerCase() === lowerKey))
+        .map(r => r.id);
     }
 
     const assignedSet = new Set(assignedIds);
@@ -445,26 +479,37 @@
     const tbody = document.getElementById('org-quick-picker-tbody');
     if (!tbody) return;
     const q = kw.trim().toLowerCase();
-    const list = staffMasterList.filter(s =>
-      !q || s.ldap.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.team.toLowerCase().includes(q)
+    const list = validLdapList.filter(s =>
+      !q || s.ldap.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)
     );
-    tbody.innerHTML = list.map(s => `
-      <tr>
-        <td style="font-weight:600;">${esc(s.ldap)}</td>
-        <td>${esc(s.name)}</td>
-        <td>${esc(s.team)}</td>
-        <td class="center">
-          <button type="button" class="btn primary small btn-pick-one-org" data-ldap="${esc(s.ldap)}" data-name="${esc(s.name)}">選用</button>
-        </td>
-      </tr>
-    `).join('') || '<tr><td colspan="4" class="empty">查無符合條件的人員</td></tr>';
+    tbody.innerHTML = list.map(s => {
+      const alreadyAdded = isAlreadyAdmin(s.ldap);
+      const actionHtml = alreadyAdded
+        ? `<span class="pill" style="font-size:12px;">已設定</span>`
+        : `<button type="button" class="btn primary small btn-pick-one-org" data-ldap="${esc(s.ldap)}">選用</button>`;
+      return `
+        <tr>
+          <td style="font-weight:600;">${esc(s.ldap)}</td>
+          <td>${esc(s.name)}</td>
+          <td class="center">${actionHtml}</td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="3" class="empty">查無符合條件的 LDAP 人員</td></tr>';
 
     tbody.querySelectorAll('.btn-pick-one-org').forEach(btn => {
       btn.addEventListener('click', () => {
+        const picked = lookupValidStaff(btn.dataset.ldap);
+        if (!picked) return;
+        if (isAlreadyAdmin(picked.ldap)) {
+          showAlert(`${picked.ldap} 管理員已存在，不可重複新增！`);
+          return;
+        }
         const ldapInp = document.getElementById('admin-modal-ldap');
-        const nameInp = document.getElementById('admin-modal-name');
-        if (ldapInp) ldapInp.value = btn.dataset.ldap || '';
-        if (nameInp) nameInp.value = btn.dataset.name || '';
+        if (ldapInp) {
+          ldapInp.value = picked.ldap;
+          ldapInp.classList.remove('highlight-error');
+        }
+        syncModalStaffPreview(picked.ldap);
         document.getElementById('org-quick-picker-modal')?.classList.add('hidden');
       });
     });
@@ -473,7 +518,10 @@
   // ==================== 個人細部權限設定彈窗 ====================
   const computeInheritedPermsForLdap = (ldap) => {
     const base = buildEmptyPermissions();
-    const assignedRoles = rolesList.filter(r => r.status !== '停用' && (r.members || []).some(m => m.ldap === ldap));
+    const lowerKey = String(ldap || '').trim().toLowerCase();
+    const assignedRoles = rolesList.filter(r =>
+      r.status !== '停用' && (r.members || []).some(m => String(m.ldap || '').trim().toLowerCase() === lowerKey)
+    );
     assignedRoles.forEach(r => {
       if (r.isSuperAdmin) {
         catalogModules.forEach(mod => {
@@ -624,16 +672,17 @@
     userPermModuleFilter = 'ALL';
     if (modSel) modSel.value = 'ALL';
 
-    const info = staffMasterMap.get(ldap) || { name: ldap, team: '未指定組隊' };
+    const info = lookupValidStaff(ldap) || { ldap, name: ldap };
+    const lowerKey = info.ldap.toLowerCase();
     const assignedRoleNames = rolesList
-      .filter(r => (r.members || []).some(m => m.ldap === ldap))
+      .filter(r => (r.members || []).some(m => String(m.ldap || '').trim().toLowerCase() === lowerKey))
       .map(r => r.name);
 
-    if (titleEl) titleEl.textContent = `個人細部權限設定｜${info.name}（${ldap}）`;
-    if (subEl) subEl.textContent = `所屬組隊：${info.team} ｜ 繼承權限層級：${assignedRoleNames.join('、') || '無'}`;
+    if (titleEl) titleEl.textContent = `個人細部權限設定｜${info.name}（${info.ldap}）`;
+    if (subEl) subEl.textContent = `繼承權限層級：${assignedRoleNames.join('、') || '無'}`;
 
-    const inherited = computeInheritedPermsForLdap(ldap);
-    const existingOverride = userOverrides[ldap] || {};
+    const inherited = computeInheritedPermsForLdap(info.ldap);
+    const existingOverride = userOverrides[info.ldap] || {};
     Object.keys(existingOverride).forEach(pk => {
       if (!inherited[pk]) inherited[pk] = {};
       Object.keys(existingOverride[pk]).forEach(act => {
@@ -656,41 +705,40 @@
   // ==================== 事件綁定 ====================
   const bindEvents = () => {
     const tierFilter = document.getElementById('admin-filter-tier');
-    if (tierFilter) {
-      tierFilter.addEventListener('change', (e) => {
-        filterTierId = e.target.value;
-        currentPage = 1;
-        renderAdminTable();
-      });
-    }
-
-    const customFilter = document.getElementById('admin-filter-custom');
-    if (customFilter) {
-      customFilter.addEventListener('change', (e) => {
-        filterCustomType = e.target.value;
-        currentPage = 1;
-        renderAdminTable();
-      });
-    }
-
     const kwFilter = document.getElementById('admin-filter-keyword');
+    const searchBtn = document.getElementById('btn-admin-search');
+
+    const executeSearch = () => {
+      hasSearched = true;
+      filterTierId = tierFilter ? tierFilter.value : 'ALL';
+      filterKeyword = kwFilter ? kwFilter.value : '';
+      currentPage = 1;
+      selectedLdaps.clear();
+      renderAdminTable();
+    };
+
+    if (searchBtn) {
+      searchBtn.addEventListener('click', executeSearch);
+    }
+
     if (kwFilter) {
-      kwFilter.addEventListener('input', (e) => {
-        filterKeyword = e.target.value;
-        currentPage = 1;
-        renderAdminTable();
+      kwFilter.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeSearch();
+        }
       });
     }
 
     const resetFilterBtn = document.getElementById('btn-admin-reset-filter');
     if (resetFilterBtn) {
       resetFilterBtn.addEventListener('click', () => {
+        hasSearched = false;
         filterTierId = 'ALL';
-        filterCustomType = 'ALL';
         filterKeyword = '';
         currentPage = 1;
+        selectedLdaps.clear();
         if (tierFilter) tierFilter.value = 'ALL';
-        if (customFilter) customFilter.value = 'ALL';
         if (kwFilter) kwFilter.value = '';
         renderAdminTable();
       });
@@ -711,12 +759,17 @@
     if (batchRemoveBtn) {
       batchRemoveBtn.addEventListener('click', () => {
         if (selectedLdaps.size === 0) return;
-        if (!confirm(`確定要移除已勾選的 ${selectedLdaps.size} 位管理員嗎？`)) return;
         const count = selectedLdaps.size;
-        selectedLdaps.forEach(ldap => removeAdminCompletely(ldap));
-        selectedLdaps.clear();
-        renderAll();
-        showToast(`已批次移除 ${count} 位管理員（請記得點擊儲存）`);
+        showConfirm(
+          `確定要移除已勾選的 ${count} 位管理員嗎？`,
+          { title: '批次移除確認', okClass: 'btn btn-danger-solid', okText: '確定移除' },
+          () => {
+            selectedLdaps.forEach(ldap => removeAdminCompletely(ldap));
+            selectedLdaps.clear();
+            renderAll();
+            showToast(`已批次移除 ${count} 位管理員（請記得點擊儲存）`);
+          }
+        );
       });
     }
 
@@ -756,36 +809,52 @@
     if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeAdminEditModal);
 
     const modalLdapInp = document.getElementById('admin-modal-ldap');
-    const modalNameInp = document.getElementById('admin-modal-name');
-    if (modalLdapInp && modalNameInp) {
+    if (modalLdapInp) {
       modalLdapInp.addEventListener('input', () => {
-        const found = staffMasterMap.get(modalLdapInp.value.trim());
-        if (found) modalNameInp.value = found.name;
+        modalLdapInp.classList.remove('highlight-error');
+        syncModalStaffPreview(modalLdapInp.value);
       });
     }
-
-
 
     const confirmEditBtn = document.getElementById('btn-admin-edit-confirm');
     if (confirmEditBtn) {
       confirmEditBtn.addEventListener('click', () => {
-        const ldapVal = (document.getElementById('admin-modal-ldap')?.value || '').trim();
-        const nameVal = (document.getElementById('admin-modal-name')?.value || '').trim();
+        const ldapInp = document.getElementById('admin-modal-ldap');
+        const rawLdapVal = (ldapInp?.value || '').trim();
         const checkedTiers = Array.from(document.querySelectorAll('.admin-tier-chk:checked')).map(c => c.value);
 
-        if (!ldapVal) {
-          alert('請輸入管理員 LDAP 帳號');
-          return;
-        }
-        if (checkedTiers.length === 0) {
-          alert('請至少選擇一個權限層級');
+        if (!rawLdapVal) {
+          if (ldapInp) ldapInp.classList.add('highlight-error');
+          showAlert('請輸入管理員 LDAP 帳號！', () => ldapInp && ldapInp.focus());
           return;
         }
 
-        setAdminAssignedTiers(ldapVal, nameVal || ldapVal, checkedTiers);
+        const matchedStaff = lookupValidStaff(rawLdapVal);
+        if (!matchedStaff) {
+          if (ldapInp) ldapInp.classList.add('highlight-error');
+          showAlert(`查無 LDAP 帳號「${rawLdapVal}」，請輸入系統內有效的 LDAP 帳號或點擊「挑選」從組織名單選取！`, () => ldapInp && ldapInp.focus());
+          return;
+        }
+
+        if (editModalMode === 'create' && isAlreadyAdmin(matchedStaff.ldap)) {
+          if (ldapInp) ldapInp.classList.add('highlight-error');
+          showAlert(`${matchedStaff.ldap} 管理員已存在，不可重複新增！`, () => ldapInp && ldapInp.focus());
+          return;
+        }
+
+        if (checkedTiers.length === 0) {
+          showAlert('請至少選擇一個權限層級！');
+          return;
+        }
+
+        if (ldapInp) ldapInp.value = matchedStaff.ldap;
+        syncModalStaffPreview(matchedStaff.ldap);
+
+        setAdminAssignedTiers(matchedStaff, checkedTiers);
+        hasSearched = true;
         closeAdminEditModal();
         renderAll();
-        showToast(`已更新管理員「${nameVal || ldapVal}」的權限層級（請記得點擊儲存）`);
+        showToast(`已${editModalMode === 'create' ? '新增' : '更新'}管理員「${matchedStaff.name}（${matchedStaff.ldap}）」的權限層級（請記得點擊儲存）`);
       });
     }
 

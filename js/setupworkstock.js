@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const workstockStore = window.CTA.createDataStore({
     storageKey: SETUP_WORKSTOCK_STORAGE_KEY,
-    jsonPaths: ['json/shared_master.json', 'json/setup_workstock_data.json'],
+    jsonPaths: ['json/shared_master.json'],
     apiEndpoint: 'setup-workstock'
   });
 

@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (baseData && typeof baseData === 'object') {
       bankCatalog = Array.isArray(baseData.banks) ? baseData.banks : [];
-      heqiTeamCatalog = Array.isArray(baseData.heqiTeams) ? baseData.heqiTeams : [];
+      heqiTeamCatalog = Array.isArray(baseData.heqiTeams) ? baseData.heqiTeams : (Array.isArray(baseData.allTeams) ? baseData.allTeams : []);
       ldapDirectory = window.CTA.mergeLdapDirectory(baseData.ldapDirectory);
     }
 

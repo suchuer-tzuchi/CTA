@@ -438,7 +438,10 @@
         document.querySelectorAll('#master-tbody input[type="checkbox"], #master-tbody button').forEach(hideEl);
       }
       if (!canExport) {
-        ['btn-print-pdf', 'btn-heqi-print', 'btn-heqi-stat-print', 'btn-hexin-print', 'btn-hexin-stat-print', 'btn-print-history', 'group-sheet'].forEach(hideEl);
+        ['btn-print-pdf', 'btn-heqi-print', 'btn-heqi-stat-print', 'btn-hexin-print', 'btn-hexin-stat-print', 'btn-print-history'].forEach(hideEl);
+      }
+      if (!hasPerm(roleObj, 'group_collection_sheet', 'view')) {
+        hideEl('group-sheet');
       }
       if (!hasPerm(roleObj, 'historypayment', 'view')) {
         ['history', 'btn-member-history'].forEach(hideEl);

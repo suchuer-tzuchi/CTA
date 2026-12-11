@@ -101,68 +101,6 @@
       "name": "中國信託商業銀行"
     }
   ],
-  "heqiTeams": [
-    {
-      "code": "DTD39",
-      "name": "小港二苓和氣"
-    },
-    {
-      "code": "DTD42",
-      "name": "後勁和氣"
-    },
-    {
-      "code": "ETE00",
-      "name": "無組別"
-    },
-    {
-      "code": "ETE01",
-      "name": "安南和氣"
-    },
-    {
-      "code": "ETE02",
-      "name": "市南和氣"
-    },
-    {
-      "code": "ETE03",
-      "name": "市中和氣"
-    },
-    {
-      "code": "ETE04",
-      "name": "永康和氣"
-    },
-    {
-      "code": "ETE05",
-      "name": "仁德和氣"
-    },
-    {
-      "code": "ETE06",
-      "name": "佳里和氣"
-    },
-    {
-      "code": "ETE07",
-      "name": "新營和氣"
-    },
-    {
-      "code": "ETE08",
-      "name": "新化和氣"
-    },
-    {
-      "code": "KHH01",
-      "name": "三民和氣一"
-    },
-    {
-      "code": "KHH02",
-      "name": "三民和氣二"
-    },
-    {
-      "code": "TXG01",
-      "name": "大里和氣一"
-    },
-    {
-      "code": "HUN01",
-      "name": "南花蓮和氣"
-    }
-  ],
   "accounts": [
     {
       "id": 1,

@@ -19,6 +19,7 @@
   let userOverrides = {};
 
   // 列表篩選與分頁狀態
+  let hasSearched = false;
   let listKeyword = '';
   let listStatusFilter = 'ALL';
   let listPage = 1;
@@ -28,7 +29,29 @@
   let editingMode = 'edit'; // 'create' | 'edit'
   let editingRoleId = '';
   let draftRole = null;
+  let initialDraftSnapshot = '';
   let activeModuleTab = 'ALL';
+
+  const getCurrentDraftSnapshot = () => {
+    if (!draftRole) return '';
+    const nameInp = document.getElementById('detail-role-name');
+    const descInp = document.getElementById('detail-role-desc');
+    const statusRad = document.querySelector('input[name="detail-role-status"]:checked');
+    return JSON.stringify({
+      name: nameInp ? nameInp.value : (draftRole.name || ''),
+      description: descInp ? descInp.value : (draftRole.description || ''),
+      status: statusRad ? statusRad.value : (draftRole.status || '啟用'),
+      permissions: draftRole.permissions || {}
+    });
+  };
+
+  const isDetailDirty = () => {
+    const detailView = document.getElementById('tier-detail-view');
+    if (!detailView || detailView.classList.contains('hidden') || !draftRole || draftRole.isSuperAdmin) {
+      return false;
+    }
+    return getCurrentDraftSnapshot() !== initialDraftSnapshot;
+  };
 
   const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
 
@@ -128,6 +151,7 @@
     const crumb = document.getElementById('crumb-current');
     if (crumb) crumb.textContent = '權限分級設定';
     draftRole = null;
+    initialDraftSnapshot = '';
     editingRoleId = '';
     renderTierListTable();
   };
@@ -158,6 +182,7 @@
     }
 
     renderDetailFormAndMatrix();
+    initialDraftSnapshot = getCurrentDraftSnapshot();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -167,6 +192,13 @@
     const countEl = document.getElementById('role-total-count');
     const pagWrap = document.getElementById('tier-pagination');
     if (!tbody) return;
+
+    if (!hasSearched) {
+      if (countEl) countEl.textContent = '0';
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">請選擇條件搜尋</td></tr>';
+      if (pagWrap) pagWrap.classList.add('hidden');
+      return;
+    }
 
     const kw = listKeyword.trim().toLowerCase();
     const filtered = rolesList.filter(r => {
@@ -314,9 +346,11 @@
     if (quickBtns) quickBtns.classList.toggle('hidden', isSuper);
     if (saveBtn) saveBtn.classList.toggle('hidden', isSuper);
 
-    // 模組頁籤高亮
+    // 模組頁籤高亮與無障礙狀態同步
     document.querySelectorAll('.sub-tab-btn').forEach(tab => {
-      tab.classList.toggle('active', tab.dataset.mod === activeModuleTab);
+      const isAct = tab.dataset.mod === activeModuleTab;
+      tab.classList.toggle('active', isAct);
+      tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
     });
 
     renderDetailMatrixTable();
@@ -427,28 +461,36 @@
 
   // ==================== 事件綁定 ====================
   const bindEvents = () => {
-    // 列表搜尋、狀態篩選與分頁事件
+    // 列表搜尋、狀態篩選與分頁事件（點「搜尋」才顯示）
     const searchInp = document.getElementById('role-search-input');
-    if (searchInp) {
-      searchInp.addEventListener('input', (e) => {
-        listKeyword = e.target.value;
-        listPage = 1;
-        renderTierListTable();
-      });
+    const statusSel = document.getElementById('role-status-filter');
+    const searchBtn = document.getElementById('btn-search-role');
+
+    const executeRoleSearch = () => {
+      hasSearched = true;
+      listKeyword = searchInp ? searchInp.value : '';
+      listStatusFilter = statusSel ? statusSel.value : 'ALL';
+      listPage = 1;
+      renderTierListTable();
+    };
+
+    if (searchBtn) {
+      searchBtn.addEventListener('click', executeRoleSearch);
     }
 
-    const statusSel = document.getElementById('role-status-filter');
-    if (statusSel) {
-      statusSel.addEventListener('change', (e) => {
-        listStatusFilter = e.target.value;
-        listPage = 1;
-        renderTierListTable();
+    if (searchInp) {
+      searchInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeRoleSearch();
+        }
       });
     }
 
     const resetFilterBtn = document.getElementById('btn-reset-role-filter');
     if (resetFilterBtn) {
       resetFilterBtn.addEventListener('click', () => {
+        hasSearched = false;
         listKeyword = '';
         listStatusFilter = 'ALL';
         listPage = 1;
@@ -490,18 +532,31 @@
       createBtn.addEventListener('click', () => openDetailSettingView('create', null));
     }
 
-    // 返回列表
+    // 返回列表（若已填寫或修改資料，跳出全站統一未儲存確認警示）
+    const handleReturnToList = () => {
+      if (isDetailDirty() && window.CTA && typeof window.CTA.confirm === 'function') {
+        window.CTA.confirm('你的資料尚未儲存，確定要離開嗎？', '確定', () => showListView());
+        return;
+      }
+      showListView();
+    };
     const backBtn = document.getElementById('btn-back-to-list');
     const cancelBtn = document.getElementById('btn-detail-cancel');
-    if (backBtn) backBtn.addEventListener('click', showListView);
-    if (cancelBtn) cancelBtn.addEventListener('click', showListView);
+    if (backBtn) backBtn.addEventListener('click', handleReturnToList);
+    if (cancelBtn) cancelBtn.addEventListener('click', handleReturnToList);
+
+    if (window.CTA && typeof window.CTA.bindFormLeaveGuard === 'function') {
+      window.CTA.bindFormLeaveGuard({ isActive: isDetailDirty });
+    }
 
     // 模組分頁切換
     document.querySelectorAll('.sub-tab-btn').forEach(tab => {
       tab.addEventListener('click', () => {
         activeModuleTab = tab.dataset.mod || 'ALL';
         document.querySelectorAll('.sub-tab-btn').forEach(t => {
-          t.classList.toggle('active', t === tab);
+          const isAct = t === tab;
+          t.classList.toggle('active', isAct);
+          t.setAttribute('aria-selected', isAct ? 'true' : 'false');
         });
         renderDetailMatrixTable();
       });
@@ -550,11 +605,18 @@
     if (deleteBtn) {
       deleteBtn.addEventListener('click', () => {
         if (!draftRole || draftRole.isSuperAdmin) return;
-        if (!confirm(`確定要刪除權限層級「${draftRole.name}」嗎？`)) return;
-        rolesList = rolesList.filter(r => r.id !== editingRoleId);
-        saveAllToStorage();
-        showToast(`已刪除權限層級「${draftRole.name}」`);
-        showListView();
+        const doDelete = () => {
+          rolesList = rolesList.filter(r => r.id !== editingRoleId);
+          saveAllToStorage();
+          hasSearched = true;
+          showToast(`已刪除權限層級「${draftRole.name}」`);
+          showListView();
+        };
+        if (window.CTA && typeof window.CTA.confirm === 'function') {
+          window.CTA.confirm(`確定要刪除權限層級「${draftRole.name}」嗎？`, { title: '刪除確認', okClass: 'btn btn-danger-solid', okText: '確定' }, doDelete);
+        } else if (confirm(`確定要刪除權限層級「${draftRole.name}」嗎？`)) {
+          doDelete();
+        }
       });
     }
 
@@ -590,6 +652,7 @@
         }
 
         saveAllToStorage();
+        hasSearched = true;
         showToast(`權限層級「${draftRole.name}」已儲存！`);
         showListView();
       });

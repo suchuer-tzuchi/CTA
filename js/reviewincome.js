@@ -44,23 +44,20 @@ document.addEventListener("DOMContentLoaded", () => {
       unitRecordsMap[key] = rows;
     });
   };
-  const reviewDataReady = Promise.all([
-    window.CTA.fetchJson('json/review_data.json'),
-    window.CTA.fetchJson('json/data.json')
-  ]).then(([revJson, unitList]) => {
-    if (revJson && Array.isArray(revJson.heqiList)) {
-      heqiData = revJson.heqiList.map(item => ({
-        ...item,
-        updatedAt: item.updatedAtStr ? toTimestampMs(item.updatedAtStr) : (item.updatedAt || 0)
-      }));
-    }
-    if (revJson && revJson.unitOverrides && typeof revJson.unitOverrides === 'object') {
-      unitOverridesMap = revJson.unitOverrides;
-    }
-    if (Array.isArray(unitList)) {
-      indexUnitRecords(unitList);
-    }
-  });
+  const reviewDataReady = window.CTA.fetchJson('json/data.json')
+    .then((incomeMaster) => {
+      const revJson = (incomeMaster && incomeMaster.reviewData) ? incomeMaster.reviewData : {};
+      if (revJson && Array.isArray(revJson.heqiList)) {
+        heqiData = revJson.heqiList.map(item => ({
+          ...item,
+          updatedAt: item.updatedAtStr ? toTimestampMs(item.updatedAtStr) : (item.updatedAt || 0)
+        }));
+      }
+      if (revJson && revJson.unitOverrides && typeof revJson.unitOverrides === 'object') {
+        unitOverridesMap = revJson.unitOverrides;
+      }
+      indexUnitRecords(window.CTA.getLatestDatasets(incomeMaster));
+    });
 
   let currentMasterRecords = [];
   const pager = window.CTA.createPagination({
@@ -389,7 +386,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${idx + 1}</td>
-          <td>${escapeHtml(m.name)}</td>
+          <td>${escapeHtml(m.name)}${String(m.alive || '').trim() === '歿' ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}</td>
           <td>${m.member ? escapeHtml(m.member) : '<span class="blank">—</span>'}</td>
           <td>${m.charity ? escapeHtml(m.charity) : '<span class="blank">—</span>'}</td>
           <td class="center">${m.paid}</td>

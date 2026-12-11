@@ -264,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const rData = await window.CTA.fetchJson('json/goods_receive_data.json');
+    const rData = await window.CTA.fetchJson('json/goods_data.json');
 
     if (rData && typeof rData === 'object') {
       receiveDatasets = rData.receiveDatasets && typeof rData.receiveDatasets === 'object'

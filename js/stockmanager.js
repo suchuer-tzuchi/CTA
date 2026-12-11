@@ -143,13 +143,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const loadInitialData = async () => {
     let baseData = null;
     try {
-      const [sharedRes, res] = await Promise.all([
-        window.CTA.fetchJson('json/shared_master.json'),
-        window.CTA.fetchJson('json/stock_manager_data.json')
-      ]);
-      const sharedJson = sharedRes || {};
-      const pageJson = res || {};
-      baseData = Object.assign({}, sharedJson, pageJson);
+      const sharedRes = await window.CTA.fetchJson('json/shared_master.json');
+      baseData = sharedRes || {};
     } catch (err) {
       console.error('讀取 stock_manager_data.json 失敗：', err);
     }

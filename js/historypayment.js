@@ -12,12 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const dataReady = Promise.all([
     fetchJson('json/member_master.json'),
-    fetchJson('json/data.json'),
-    fetchJson('json/inquire_data.json')
-  ]).then(([mmJson, dJson, iqJson]) => {
-    masterMembers = (mmJson && Array.isArray(mmJson.members)) ? mmJson.members : [];
-    dataEntries = Array.isArray(dJson) ? dJson : [];
-    inquireEntries = Array.isArray(iqJson) ? iqJson : [];
+    fetchJson('json/data.json')
+  ]).then(([mmJson, dJson]) => {
+    const wfCache = window.CTA.getMemberChangesWorkflowCache();
+    masterMembers = (wfCache && Array.isArray(wfCache.dbMembers) && wfCache.dbMembers.length > 0)
+      ? wfCache.dbMembers
+      : ((mmJson && Array.isArray(mmJson.members)) ? mmJson.members : []);
+    dataEntries = window.CTA.getLatestDatasets(dJson);
+    inquireEntries = window.CTA.syncInquireDatasetsWithWorkflow(dJson);
   }).catch(err => {
     console.error('載入歷史繳款資料失敗：', err);
   });

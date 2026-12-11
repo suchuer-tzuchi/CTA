@@ -736,6 +736,23 @@
       return;
     }
 
+    const aliveMatches = matches.filter(d => cleanTrim(d.alive) !== '歿');
+    if (aliveMatches.length === 0) {
+      if (typeof onClear === 'function') onClear();
+      inputEl.classList.add('highlight-error');
+      alertModal('該法親已往生，無法進行任何作業！', () => inputEl.focus());
+      return;
+    }
+
+    if (aliveMatches.length > 1) {
+      const sorted = [...aliveMatches].sort((a, b) => (a.unitType === '組' ? 0 : 1) - (b.unitType === '組' ? 0 : 1));
+      openPersonSelectModal(sorted, kw, onMatched);
+      return;
+    }
+
+    if (typeof onMatched === 'function') onMatched(aliveMatches[0], kw);
+    return;
+
     if (matches.length > 1) {
       const sorted = [...matches].sort((a, b) => (a.unitType === '組' ? 0 : 1) - (b.unitType === '組' ? 0 : 1));
       openPersonSelectModal(sorted, kw, onMatched);
@@ -1279,7 +1296,7 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '550';
+  const ASSET_VERSION = '1929';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1421,21 +1438,18 @@
       }
     } catch (_) {}
 
-    const [gData, iqData, sharedData] = await Promise.all([
+    const [gData, sharedData] = await Promise.all([
       fetchJson('json/goods_data.json'),
-      fetchJson('json/inquire_goods_data.json'),
       fetchJson('json/shared_master.json')
     ]);
 
     const masterItems = (sharedData && Array.isArray(sharedData.goodsItems) && sharedData.goodsItems.length > 0)
       ? sharedData.goodsItems
-      : ((iqData && Array.isArray(iqData.goodsItemOptions) && iqData.goodsItemOptions.length > 0)
-          ? iqData.goodsItemOptions
-          : ['飛天', '生育禮盒', '賀匾', '法船']);
+      : ['飛天', '生育禮盒', '賀匾', '法船'];
 
     const state = {
       goodsDatasets: (gData && gData.goodsDatasets && typeof gData.goodsDatasets === 'object') ? gData.goodsDatasets : {},
-      inquireDatasets: (iqData && iqData.inquireDatasets && typeof iqData.inquireDatasets === 'object') ? iqData.inquireDatasets : {},
+      inquireDatasets: (gData && gData.inquireDatasets && typeof gData.inquireDatasets === 'object') ? gData.inquireDatasets : {},
       goodsItemOptions: masterItems
     };
     safeSetStorage(GOODS_WORKFLOW_STORAGE_KEY, state);
@@ -1602,21 +1616,16 @@
       }
     } catch (_) {}
 
-    const [expData, revData, remData, iqData] = await Promise.all([
-      fetchJson('json/expenses_data.json'),
-      fetchJson('json/review_expenses_data.json'),
-      fetchJson('json/remit_expenses_data.json'),
-      fetchJson('json/inquire_expenses_data.json')
-    ]);
+    const expData = await fetchJson('json/expenses_data.json');
 
     const state = {
       workflowSchemaVersion: 445,
       expenseDatasets: (expData && expData.expenseDatasets && typeof expData.expenseDatasets === 'object') ? expData.expenseDatasets : {},
-      reviewDatasets: (revData && revData.reviewDatasets && typeof revData.reviewDatasets === 'object') ? revData.reviewDatasets : {},
-      remitDatasets: (remData && remData.remitDatasets && typeof remData.remitDatasets === 'object') ? remData.remitDatasets : {},
-      inquireDatasets: (iqData && iqData.inquireDatasets && typeof iqData.inquireDatasets === 'object') ? iqData.inquireDatasets : {},
-      expenseItemsByCategory: (iqData && iqData.expenseItemsByCategory && typeof iqData.expenseItemsByCategory === 'object')
-        ? iqData.expenseItemsByCategory
+      reviewDatasets: (expData && expData.reviewDatasets && typeof expData.reviewDatasets === 'object') ? expData.reviewDatasets : {},
+      remitDatasets: (expData && expData.remitDatasets && typeof expData.remitDatasets === 'object') ? expData.remitDatasets : {},
+      inquireDatasets: (expData && expData.inquireDatasets && typeof expData.inquireDatasets === 'object') ? expData.inquireDatasets : {},
+      expenseItemsByCategory: (expData && expData.expenseItemsByCategory && typeof expData.expenseItemsByCategory === 'object')
+        ? expData.expenseItemsByCategory
         : { '活動金': [], '聯誼金': [] }
     };
     ['expenseDatasets', 'reviewDatasets', 'remitDatasets'].forEach(dsKey => {
@@ -1978,25 +1987,15 @@
 
     const [
       sharedJson,
-      stockMgrJson,
-      setupCrewJson,
-      setupWorkJson,
-      setupWorkStockJson,
-      goodsStockJson,
       goodsManageJson,
-      goodsReceiveJson,
+      goodsMasterJson,
       remitBankJson,
       rolePermJson,
-      dataJson
+      incomeMasterJson
     ] = await Promise.all([
       readFresh('json/shared_master.json'),
-      readFresh('json/stock_manager_data.json'),
-      readFresh('json/setup_crew_data.json'),
-      readFresh('json/setup_work_data.json'),
-      readFresh('json/setup_workstock_data.json'),
-      readFresh('json/goods_stock_data.json'),
       readFresh('json/goods_manage_data.json'),
-      readFresh('json/goods_receive_data.json'),
+      readFresh('json/goods_data.json'),
       readFresh('json/remit_bank_data.json'),
       readFresh('json/role_permissions_data.json'),
       readFresh('json/data.json')
@@ -2010,53 +2009,53 @@
     ]);
 
     // (b) 倉庫管理員設定
-    if (stockMgrJson && stockMgrJson.managersByWarehouse) {
+    if (sharedJson && sharedJson.managersByWarehouse) {
       safeSetStorage('cta_stockmanager_state_v1', {
-        managersByWarehouse: stockMgrJson.managersByWarehouse
+        managersByWarehouse: sharedJson.managersByWarehouse
       });
     }
 
     // (c) 人員設定
-    if (setupCrewJson && setupCrewJson.crewAssignments) {
+    if (sharedJson && sharedJson.crewAssignments) {
       safeSetStorage('cta_setupcrew_state_v1', {
-        crewAssignments: setupCrewJson.crewAssignments
+        crewAssignments: sharedJson.crewAssignments
       });
     }
 
     // (d) 作業區設定
-    if (sharedJson && setupWorkJson) {
+    if (sharedJson) {
       safeSetStorage('cta_setupwork_state_v1', {
-        workAreas: setupWorkJson.workAreas || ['台北'],
+        workAreas: sharedJson.workAreas || ['台北'],
         allTeams: sharedJson.allTeams || [],
-        areaAssignments: setupWorkJson.areaAssignments || {}
+        areaAssignments: sharedJson.areaAssignments || {}
       });
     }
 
     // (e) 作業區倉庫設定
-    if (sharedJson && setupWorkStockJson) {
+    if (sharedJson) {
       safeSetStorage('cta_setupworkstock_state_v1', {
         relayWarehouses: sharedJson.regionalWarehouses || ['北', '中', '南', '東'],
         areaWarehousesByRelay: sharedJson.areaWarehousesByRelay || {},
         allTeams: sharedJson.allTeams || [],
-        warehouseAssignments: setupWorkStockJson.warehouseAssignments || {}
+        warehouseAssignments: sharedJson.warehouseAssignments || {}
       });
     }
 
     // (f) 安全庫存量設定
-    if (goodsStockJson && goodsStockJson.safetyStocksByWarehouse) {
+    if (sharedJson && sharedJson.safetyStocksByWarehouse) {
       safeSetStorage('cta_goodsstock_state_v1', {
-        safetyStocksByWarehouse: goodsStockJson.safetyStocksByWarehouse
+        safetyStocksByWarehouse: sharedJson.safetyStocksByWarehouse
       });
     }
 
     // (g) 物資庫存管理（直接套用完整的預設範例總表，含近 4 天流水帳與各倉庫存）
-    const defaultGoodsManageState = buildDefaultGoodsManageSampleState(sharedJson, goodsManageJson, goodsStockJson);
+    const defaultGoodsManageState = buildDefaultGoodsManageSampleState(sharedJson, goodsManageJson, sharedJson);
     safeSetStorage('cta_goodsmanage_state_v1', defaultGoodsManageState);
 
     // (h) 聯誼物資領取作業
-    if (goodsReceiveJson && goodsReceiveJson.receiveDatasets) {
+    if (goodsMasterJson && goodsMasterJson.receiveDatasets) {
       safeSetStorage('cta_goodsreceive_state_v1', {
-        receiveDatasets: goodsReceiveJson.receiveDatasets
+        receiveDatasets: goodsMasterJson.receiveDatasets
       });
     }
 
@@ -2075,11 +2074,12 @@
     }
 
     // (k) 資料異動（清除新流程快取，重新開啟時自動初始化最新種子資料）
-    try { localStorage.removeItem('cta_member_changes_workflow_v1'); } catch (_) {}
-    if (Array.isArray(dataJson)) {
+    try { localStorage.removeItem('cta_member_changes_workflow_v4'); } catch (_) {}
+    const dataDatasets = Array.isArray(incomeMasterJson) ? incomeMasterJson : (incomeMasterJson && Array.isArray(incomeMasterJson.datasets) ? incomeMasterJson.datasets : []);
+    if (dataDatasets.length > 0) {
       const extracted = [];
       let autoId = 1000;
-      dataJson.forEach(ds => {
+      dataDatasets.forEach(ds => {
         const logs = Array.isArray(ds.changeLogs) ? ds.changeLogs : [];
         logs.forEach(log => {
           extracted.push({
@@ -3240,6 +3240,201 @@
     return HEQI_CODE_DEFAULT_MAP[h] || 'ETE05';
   };
 
+
+  // 取得最新資料異動工作流快取（已核可異動即時同步至全站各表單與報表）
+  window.CTA.getMemberChangesWorkflowCache = () => {
+    try {
+      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v4');
+      if (wfRaw) {
+        const parsed = JSON.parse(wfRaw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return null;
+  };
+
+    // 從唯一收入帳務總表 data.json 萃取組隊繳款資料集
+  window.CTA.extractIncomeDatasets = (raw) => {
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.datasets)) return raw.datasets;
+    return [];
+  };
+
+  // 從唯一收入帳務總表 data.json 轉換為列帳查詢格式 ({year, heqi, xieli, unitType, members})
+  window.CTA.extractInquireDatasets = (raw) => {
+    const datasets = window.CTA.extractIncomeDatasets(raw);
+    return datasets.map((ds, idx) => {
+      const unit = String(ds.unit || ds.unitType || '組').trim() === '隊' ? '隊' : '組';
+      const baseX = normalizeXieliName(ds.xieli);
+      const members = Array.isArray(ds.rows) ? ds.rows : (Array.isArray(ds.members) ? ds.members : []);
+      return {
+        id: ds.id || `${ds.year || '2026'}-${ds.heqi || ''}-${baseX}-${unit}-${idx}`,
+        year: String(ds.year || '2026'),
+        heqi: cleanTrim(ds.heqi),
+        xieli: `${baseX} (${unit})`,
+        unitType: unit,
+        members
+      };
+    });
+  };
+
+  // 取得最新組隊名冊資料集（優先合併資料異動核可後的 dbDatasets，並保留往生法親的歷史繳款紀錄供對帳與報表查核）
+  window.CTA.getLatestDatasets = (baseDatasets = []) => {
+    const base = window.CTA.extractIncomeDatasets(baseDatasets);
+    const wf = window.CTA.getMemberChangesWorkflowCache();
+    if (wf && Array.isArray(wf.dbDatasets) && wf.dbDatasets.length > 0) {
+      const merged = wf.dbDatasets.map(ds => ({
+        ...ds,
+        rows: Array.isArray(ds.rows) ? ds.rows.map(r => ({ ...r })) : []
+      }));
+      // 補回舊快取可能被移除的往生法親歷史列並標記 alive='歿'
+      base.forEach(bDs => {
+        const tDs = merged.find(d =>
+          String(d.year) === String(bDs.year) &&
+          cleanTrim(d.heqi) === cleanTrim(bDs.heqi) &&
+          cleanTrim(d.xieli) === cleanTrim(bDs.xieli) &&
+          cleanTrim(d.unit) === cleanTrim(bDs.unit)
+        );
+        if (!tDs) return;
+        (bDs.rows || []).forEach(bRow => {
+          const exists = tDs.rows.some(r =>
+            (bRow.member && cleanTrim(r.member) === cleanTrim(bRow.member) && cleanTrim(r.name) === cleanTrim(bRow.name)) ||
+            (bRow.charity && cleanTrim(r.charity) === cleanTrim(bRow.charity) && cleanTrim(r.name) === cleanTrim(bRow.name))
+          );
+          if (!exists) {
+            tDs.rows.push({ ...bRow, alive: '歿' });
+          }
+        });
+      });
+      if (Array.isArray(wf.applications)) {
+        wf.applications.filter(a => a && a.status === '已核可' && !a.autoGenerated).forEach(app => {
+          const cType = cleanTrim(app.changeType);
+          if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
+            const nextAlive = cleanTrim(app.aliveStatus) || (cType === '存' ? '存' : '歿');
+            merged.forEach(ds => {
+              if (cleanTrim(ds.unit) !== cleanTrim(app.unit || '隊')) return;
+              ds.rows.forEach(r => {
+                const hit = (app.member && cleanTrim(r.member) === cleanTrim(app.member) && cleanTrim(r.name) === cleanTrim(app.name)) ||
+                            (app.charity && cleanTrim(r.charity) === cleanTrim(app.charity) && cleanTrim(r.name) === cleanTrim(app.name));
+                if (hit) {
+                  r.alive = nextAlive;
+                  if (nextAlive === '歿') r.deceasedDate = app.requestedDate || app.effectiveDate || '';
+                }
+              });
+            });
+          }
+        });
+      }
+      return merged;
+    }
+    // 尚未初始化工作流快取時，套用預設已核可異動（01982 慈濟人30 往生、11890 慈濟人22 轉出至三民和氣一）
+    const clonedBase = base.map(ds => ({
+      ...ds,
+      rows: Array.isArray(ds.rows) ? ds.rows.map(r => {
+        const copy = { ...r };
+        if (cleanTrim(copy.member) === '01982' && cleanTrim(copy.name) === '慈濟人30') {
+          copy.alive = '歿';
+          copy.deceasedDate = '2026/07/12';
+        }
+        return copy;
+      }) : []
+    }));
+    return clonedBase;
+  };
+
+  // 將已核可的組隊轉出/轉入與存歿異動同步套用至列帳查詢資料集 (inquire_data)
+  window.CTA.syncInquireDatasetsWithWorkflow = (inquireList = []) => {
+    const base = Array.isArray(inquireList) ? inquireList : window.CTA.extractInquireDatasets(inquireList);
+    const wf = window.CTA.getMemberChangesWorkflowCache();
+    if (!wf || !Array.isArray(wf.applications)) return base;
+
+    const approvedApps = wf.applications.filter(a => a && a.status === '已核可' && !a.autoGenerated);
+    if (approvedApps.length === 0) return base;
+
+    const cloned = base.map(ds => ({
+      ...ds,
+      members: Array.isArray(ds.members) ? ds.members.map(m => ({
+        ...m,
+        payments: Array.isArray(m.payments) ? m.payments.map(p => ({ ...p })) : []
+      })) : []
+    }));
+
+    const normX = (v) => String(v || '').trim().replace(/\s*\((?:隊|組)\)\s*$/, '');
+    const matchMember = (r, app) =>
+      (app.member && cleanTrim(r.member) === cleanTrim(app.member) && cleanTrim(r.name) === cleanTrim(app.name)) ||
+      (app.charity && cleanTrim(r.charity) === cleanTrim(app.charity) && cleanTrim(r.name) === cleanTrim(app.name)) ||
+      (cleanTrim(r.name) === cleanTrim(app.name) && (!app.code || cleanTrim(r.member) === cleanTrim(app.code) || cleanTrim(r.charity) === cleanTrim(app.code)));
+
+    approvedApps.forEach(app => {
+      const year = String(app.year || '2026');
+      const unit = cleanTrim(app.unit) || '隊';
+      const cType = cleanTrim(app.changeType);
+
+      if (cType === '轉出' || cType === '轉入') {
+        const toH = cleanTrim(app.toHeqi);
+        const toX = cleanTrim(app.toXieli);
+        let movedMember = null;
+        cloned.forEach(ds => {
+          if (cleanTrim(ds.unitType || ds.unit) !== unit) return;
+          if (cleanTrim(ds.heqi) === toH && normX(ds.xieli) === toX) return;
+          for (let i = ds.members.length - 1; i >= 0; i--) {
+            if (matchMember(ds.members[i], app)) {
+              const [rem] = ds.members.splice(i, 1);
+              if (!movedMember && String(ds.year || '2026') === year) movedMember = rem;
+            }
+          }
+        });
+        if (toH && toX) {
+          let toDs = cloned.find(ds =>
+            String(ds.year || '2026') === year &&
+            cleanTrim(ds.heqi) === toH &&
+            normX(ds.xieli) === toX &&
+            cleanTrim(ds.unitType || ds.unit) === unit
+          );
+          if (!toDs) {
+            toDs = {
+              id: `${year}-${toH}-${toX}-${unit}`,
+              year,
+              heqi: toH,
+              xieli: `${toX} (${unit})`,
+              unitType: unit,
+              members: []
+            };
+            cloned.push(toDs);
+          }
+          if (!toDs.members.some(m => matchMember(m, app))) {
+            toDs.members.push(movedMember || {
+              name: app.name,
+              member: app.member || '',
+              charity: app.charity || '',
+              certYear: '2010',
+              dharmaName: app.dharmaName || '—',
+              alive: '存',
+              spouseId: '—',
+              spouseName: '—',
+              spouseDharma: '—',
+              spouseAlive: '—',
+              payments: []
+            });
+          }
+        }
+      } else if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
+        const nextAlive = cleanTrim(app.aliveStatus) || (cType === '存' ? '存' : '歿');
+        cloned.forEach(ds => {
+          if (cleanTrim(ds.unitType || ds.unit) !== unit) return;
+          ds.members.forEach(m => {
+            if (matchMember(m, app)) {
+              m.alive = nextAlive;
+              if (nextAlive === '歿') m.deceasedDate = app.requestedDate || app.effectiveDate || '';
+            }
+          });
+        });
+      }
+    });
+
+    return cloned;
+  };
+
   // 取得最新人員主檔（優先讀取資料異動核可後的 localStorage 最新組別與存歿狀態，否則讀取 member_master.json）
   window.CTA.loadUnifiedMemberDirectory = async () => {
     const [masterData, sharedMaster] = await Promise.all([
@@ -3248,12 +3443,46 @@
     ]);
     let rawMembers = (masterData && Array.isArray(masterData.members)) ? masterData.members : [];
     try {
-      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v1');
+      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v4');
       if (wfRaw) {
         const parsed = JSON.parse(wfRaw);
         if (parsed && Array.isArray(parsed.dbMembers) && parsed.dbMembers.length > 0) {
-          rawMembers = parsed.dbMembers;
+          rawMembers = parsed.dbMembers.map(m => ({ ...m }));
         }
+        if (parsed && Array.isArray(parsed.applications)) {
+          parsed.applications.forEach(app => {
+            if (!app || app.status !== '已核可' || app.autoGenerated) return;
+            const cType = cleanTrim(app.changeType);
+            const isMatch = (m) =>
+              (app.member && cleanTrim(m.member) === cleanTrim(app.member) && cleanTrim(m.name) === cleanTrim(app.name)) ||
+              (app.charity && cleanTrim(m.charity) === cleanTrim(app.charity) && cleanTrim(m.name) === cleanTrim(app.name)) ||
+              (cleanTrim(m.name) === cleanTrim(app.name) && (!app.code || cleanTrim(m.member) === cleanTrim(app.code) || cleanTrim(m.charity) === cleanTrim(app.code)));
+            if (cType === '轉出' || cType === '轉入') {
+              rawMembers.forEach(m => {
+                if (isMatch(m) && (!app.unit || cleanTrim(m.unitType) === cleanTrim(app.unit))) {
+                  if (app.toHeqi) m.heqi = cleanTrim(app.toHeqi);
+                  if (app.toXieli) m.teamName = cleanTrim(app.toXieli);
+                }
+              });
+            } else if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
+              const nextAlive = cleanTrim(app.aliveStatus) || (cType === '存' ? '存' : '歿');
+              rawMembers.forEach(m => {
+                if (isMatch(m)) m.alive = nextAlive;
+              });
+            }
+          });
+        }
+      } else {
+        // 若尚未開啟過「資料異動」頁面初始化 localStorage，預設種子已核可異動（01982 慈濟人30 往生、11890 慈濟人22 轉出至三民和氣一）同步生效
+        rawMembers = rawMembers.map(m => {
+          const copy = { ...m };
+          if (cleanTrim(copy.member) === '01982' && cleanTrim(copy.name) === '慈濟人30') copy.alive = '歿';
+          if (cleanTrim(copy.charity) === '11890' && cleanTrim(copy.name) === '慈濟人22') {
+            copy.heqi = '三民和氣一';
+            copy.teamName = '互愛一 協力一';
+          }
+          return copy;
+        });
       }
     } catch (_) {}
 

@@ -178,7 +178,7 @@
 
   const init = async () => {
     const dataRes = await fetchJson('json/data.json');
-    allDatasetList = Array.isArray(dataRes) ? dataRes : [];
+    allDatasetList = window.CTA.getLatestDatasets(dataRes);
 
     if (typeof bindSelectAutoWidth === 'function') {
       syncYearWidth = bindSelectAutoWidth('heqi-stat-year-select', { minWidth: 120, extraPadding: 48 });
