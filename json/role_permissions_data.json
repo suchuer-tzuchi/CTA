@@ -215,7 +215,7 @@
         },
         {
           "key": "stockmanager",
-          "name": "倉庫設定｜倉庫管理者設定",
+          "name": "倉庫設定｜倉庫管理員設定",
           "actions": [
             "view",
             "create",
@@ -283,7 +283,17 @@
       "pages": [
         {
           "key": "rolepermission",
-          "name": "角色權限設定",
+          "name": "權限分級設定",
+          "actions": [
+            "view",
+            "create",
+            "edit",
+            "delete"
+          ]
+        },
+        {
+          "key": "adminmanager",
+          "name": "管理員設定",
           "actions": [
             "view",
             "create",
@@ -297,8 +307,8 @@
   "roles": [
     {
       "id": "super_admin",
-      "name": "總管理者",
-      "description": "系統最高權限角色（全站全開、不可刪除），可新增、複製與調整所有權限群組及人員。",
+      "name": "ADMIN（系統管理員）",
+      "description": "系統管理員（全站所有功能全開）",
       "isSuperAdmin": true,
       "status": "啟用",
       "members": [
@@ -607,13 +617,23 @@
           "remit": true,
           "ledger": true,
           "export": true
+        },
+        "adminmanager": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "delete": true,
+          "approve": true,
+          "remit": true,
+          "ledger": true,
+          "export": true
         }
       }
     },
     {
       "id": "preset_vfm1",
-      "name": "VFM1（合心財務審核）",
-      "description": "預設群組範本：列帳查詢、合心收入彙總表、活動／聯誼金審核作業與支出查詢（可依需求自由調整勾選）。",
+      "name": "VFM1（全省合心財務幹事）",
+      "description": "(志工) 列帳查詢、收入報表 / 下載、活動 / 聯誼金審核與支出查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [],
@@ -709,14 +729,14 @@
           "export": false
         },
         "group_collection_sheet": {
-          "view": false,
+          "view": true,
           "create": false,
           "edit": false,
           "delete": false,
           "approve": false,
           "remit": false,
           "ledger": false,
-          "export": false
+          "export": true
         },
         "applicationexpenses": {
           "view": false,
@@ -917,13 +937,23 @@
           "remit": false,
           "ledger": false,
           "export": false
+        },
+        "adminmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         }
       }
     },
     {
       "id": "preset_vfm2",
-      "name": "VFM2（和氣財務編輯與申請）",
-      "description": "預設群組範本：繳款作業、列帳查詢、聯誼金收款表、和氣收入總表與統計總表、活動／聯誼金申請編輯與支出查詢。",
+      "name": "VFM2（全省和氣財務幹事）",
+      "description": "(志工) 和氣繳款作業、列帳查詢、報表 / 下載、活動 / 聯誼金申請與查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [
@@ -1232,13 +1262,23 @@
           "remit": false,
           "ledger": false,
           "export": false
+        },
+        "adminmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         }
       }
     },
     {
       "id": "preset_ofm",
-      "name": "OFM（分會財務複核與匯款）",
-      "description": "預設群組範本：審核作業、列帳查詢、和氣／合心收入統計與彙總表、活動／聯誼金匯款作業與支出查詢。",
+      "name": "OFM（各地財務同仁）",
+      "description": "(職工) 收入審核作業、列帳查詢、報表 / 下載、活動 / 聯誼金匯款與查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [],
@@ -1334,14 +1374,14 @@
           "export": true
         },
         "group_collection_sheet": {
-          "view": false,
+          "view": true,
           "create": false,
           "edit": false,
           "delete": false,
           "approve": false,
           "remit": false,
           "ledger": false,
-          "export": false
+          "export": true
         },
         "applicationexpenses": {
           "view": false,
@@ -1542,13 +1582,23 @@
           "remit": false,
           "ledger": false,
           "export": false
+        },
+        "adminmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         }
       }
     },
     {
       "id": "preset_grm1",
-      "name": "GRM1（本會倉管窗口）",
-      "description": "預設群組範本：庫存作業（本會倉庫）、聯誼物資領取查詢。",
+      "name": "GRM1（物資總管理者 - 宗教處）",
+      "description": "(職工) 本會倉庫庫存作業、聯誼物資領取查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [],
@@ -1844,6 +1894,16 @@
           "export": false
         },
         "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "adminmanager": {
           "view": false,
           "create": false,
           "edit": false,
@@ -1857,8 +1917,8 @@
     },
     {
       "id": "preset_grm2",
-      "name": "GRM2（管理作業區倉管窗口）",
-      "description": "預設群組範本：庫存作業（管理作業區倉庫、作業區倉庫）、聯誼物資領取查詢。",
+      "name": "GRM2（物資管理者 - 大盤商）",
+      "description": "(職工 / 志工) 管理作業區與作業區倉庫庫存作業、聯誼物資領取查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [],
@@ -2154,6 +2214,16 @@
           "export": false
         },
         "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "adminmanager": {
           "view": false,
           "create": false,
           "edit": false,
@@ -2167,8 +2237,8 @@
     },
     {
       "id": "preset_grm3",
-      "name": "GRM3（作業區倉管窗口）",
-      "description": "預設群組範本：聯誼物資領取作業、領取查詢、庫存作業（作業區倉庫）。",
+      "name": "GRM3（物資管理者 - 中盤商）",
+      "description": "(職工 / 志工) 作業區倉庫庫存作業、聯誼物資領取作業與領取查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [],
@@ -2464,6 +2534,16 @@
           "export": false
         },
         "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "adminmanager": {
           "view": false,
           "create": false,
           "edit": false,
@@ -2477,8 +2557,8 @@
     },
     {
       "id": "preset_grm4",
-      "name": "GRM4（和氣物資申請窗口）",
-      "description": "預設群組範本：聯誼物資申請編輯與領取查詢（可依需求自由加勾業務設定等權限）。",
+      "name": "GRM4（物資申請者 - 零售商）",
+      "description": "(職工 / 志工) 聯誼物資申請編輯與領取查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [],
@@ -2782,13 +2862,23 @@
           "remit": false,
           "ledger": false,
           "export": false
+        },
+        "adminmanager": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
         }
       }
     },
     {
       "id": "preset_treasurer",
-      "name": "TREASURER（會計列帳人員）",
-      "description": "預設群組範本：列帳作業、列帳查詢、和氣／合心收入統計與彙總表、活動／聯誼金支出查詢。",
+      "name": "TREASURER（出納 - 森師父）",
+      "description": "(師父) 收入列帳作業、列帳查詢、報表 / 下載、支出查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [],
@@ -2884,14 +2974,14 @@
           "export": true
         },
         "group_collection_sheet": {
-          "view": false,
+          "view": true,
           "create": false,
           "edit": false,
           "delete": false,
           "approve": false,
           "remit": false,
           "ledger": false,
-          "export": false
+          "export": true
         },
         "applicationexpenses": {
           "view": false,
@@ -3092,308 +3182,8 @@
           "remit": false,
           "ledger": false,
           "export": false
-        }
-      }
-    },
-    {
-      "id": "preset_admin",
-      "name": "ADMIN（業務維護管理員）",
-      "description": "預設群組範本：人員設定、作業區設定、倉庫管理者設定、作業區倉庫設定、安全庫存量設定、匯款帳戶設定。",
-      "isSuperAdmin": false,
-      "status": "啟用",
-      "members": [],
-      "permissions": {
-        "searchincome": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
         },
-        "reviewincome": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "incomelistpage": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "inquireincome": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "historypayment": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "heqi_income_report": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "hexin_income_report": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "heqi_income_stat_report": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "hexin_income_stat_report": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "group_collection_sheet": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "applicationexpenses": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "reviewexpenses": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "remitexpenses": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "inquireexpenses": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "applicationgoods": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "goodsreceive": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "inquiregoods": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "goodsmanage_hq": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "goodsmanage_region": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "goodsmanage_area": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "setupcrew": {
-          "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "setupwork": {
-          "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "stockmanager": {
-          "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "setupworkstock": {
-          "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "goodsstock": {
-          "view": true,
-          "create": false,
-          "edit": true,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "memberchanges": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "memberchanges_review": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "memberchanges_inquire": {
-          "view": false,
-          "create": false,
-          "edit": false,
-          "delete": false,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "remitbank": {
-          "view": true,
-          "create": true,
-          "edit": true,
-          "delete": true,
-          "approve": false,
-          "remit": false,
-          "ledger": false,
-          "export": false
-        },
-        "rolepermission": {
+        "adminmanager": {
           "view": false,
           "create": false,
           "edit": false,
@@ -3407,8 +3197,8 @@
     },
     {
       "id": "preset_statistics",
-      "name": "STATISTICS（統計報表查閱人員）",
-      "description": "預設群組範本：列帳查詢、和氣／合心收入統計總表、活動／聯誼金支出查詢。",
+      "name": "STATISTICS（關懷收支之業務者）",
+      "description": "(職工) 列帳查詢、統計報表 / 下載、支出查詢",
       "isSuperAdmin": false,
       "status": "啟用",
       "members": [],
@@ -3504,14 +3294,14 @@
           "export": true
         },
         "group_collection_sheet": {
-          "view": false,
+          "view": true,
           "create": false,
           "edit": false,
           "delete": false,
           "approve": false,
           "remit": false,
           "ledger": false,
-          "export": false
+          "export": true
         },
         "applicationexpenses": {
           "view": false,
@@ -3704,6 +3494,16 @@
           "export": false
         },
         "rolepermission": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "delete": false,
+          "approve": false,
+          "remit": false,
+          "ledger": false,
+          "export": false
+        },
+        "adminmanager": {
           "view": false,
           "create": false,
           "edit": false,

@@ -2009,7 +2009,7 @@
       loadGoodsWorkflowState()
     ]);
 
-    // (b) 倉庫管理者設定
+    // (b) 倉庫管理員設定
     if (stockMgrJson && stockMgrJson.managersByWarehouse) {
       safeSetStorage('cta_stockmanager_state_v1', {
         managersByWarehouse: stockMgrJson.managersByWarehouse

@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>業務設定｜倉庫管理者設定</title>
-<link rel="stylesheet" href="css/style.css?v=1591">
+<title>業務設定｜倉庫管理員設定</title>
+<link rel="stylesheet" href="css/style.css?v=1808">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -24,11 +24,11 @@
       <span class="sep">/</span>
       <span>倉庫設定</span>
       <span class="sep">/</span>
-      <strong id="crumb-current">倉庫管理者設定</strong>
+      <strong id="crumb-current">倉庫管理員設定</strong>
     </nav>
   </div>
 
-  <section class="panel table-panel u-s-57a71bef" aria-label="倉庫管理者設定">
+  <section class="panel table-panel u-s-57a71bef" aria-label="倉庫管理員設定">
     <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
     <div class="stockmgr-split-layout">
@@ -38,7 +38,7 @@
             查詢倉庫：<span id="active-warehouse-badge" class="u-s-733e0248">尚未查詢</span>
           </div>
           <div class="u-s-742d8757">
-            管理者人數：<span id="manager-count-display" class="u-s-4fe49d50">0</span> 人
+            管理員人數：<span id="manager-count-display" class="u-s-4fe49d50">0</span> 人
           </div>
         </div>
 
@@ -58,7 +58,7 @@
         </div>
       </div>
 
-      <div class="claim-add-box" aria-label="倉庫篩選與新增管理者">
+      <div class="claim-add-box" aria-label="倉庫篩選與新增管理員">
         <div class="claim-field">
           <label>倉庫層級</label>
           <div class="choice diff-tier-choice" role="radiogroup" aria-label="倉庫層級">
@@ -90,10 +90,10 @@
 
         <div class="stockmgr-ldap-box">
           <div class="claim-field">
-            <label for="mgr-ldap-input">新增倉庫管理者</label>
+            <label for="mgr-ldap-input">新增倉庫管理員</label>
             <div class="stockmgr-ldap-row">
               <input type="text" id="mgr-ldap-input" class="claim-control" autocomplete="off" placeholder="請填LDAP（例如：su02、kuo01）" disabled>
-              <button type="button" class="btn primary btn-ldap-plus" id="btn-mgr-add-ldap" title="新增管理者" aria-label="新增管理者" disabled>+</button>
+              <button type="button" class="btn primary btn-ldap-plus" id="btn-mgr-add-ldap" title="新增管理員" aria-label="新增管理員" disabled>+</button>
             </div>
           </div>
         </div>
@@ -111,10 +111,10 @@
 </main>
 
 
-<script src="js/navbar.js?v=1591"></script>
-<script src="js/common.js?v=1591"></script>
-<script src="js/permissions_guard.js?v=1591"></script>
-<script src="js/stockmanager.js?v=1591"></script>
+<script src="js/navbar.js?v=1808"></script>
+<script src="js/common.js?v=1808"></script>
+<script src="js/permissions_guard.js?v=1808"></script>
+<script src="js/stockmanager.js?v=1808"></script>
 
 </body>
 </html>

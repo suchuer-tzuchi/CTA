@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
         managersByWarehouse: savedManagersByWarehouse
       });
     } catch (err) {
-      console.error('儲存倉庫管理者設定失敗：', err);
+      console.error('儲存倉庫管理員設定失敗：', err);
     }
   };
 
@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
       hintEl.style.color = '#64748b';
       hintEl.style.fontWeight = '400';
     } else if (dirty) {
-      hintEl.textContent = '您已調整倉庫管理者名單，請點擊「儲存」生效。';
+      hintEl.textContent = '您已調整倉庫管理員名單，請點擊「儲存」生效。';
       hintEl.style.color = '#0869ed';
       hintEl.style.fontWeight = '600';
     } else {
@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
     countEl.textContent = String(draftManagers.length);
 
     if (draftManagers.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3" class="empty">此倉庫尚未設定管理者（可於右側「請填LDAP」新增）</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="3" class="empty">此倉庫尚未設定管理員（可於右側「請填LDAP」新增）</td></tr>';
       syncFooterAndEditorState();
       return;
     }
@@ -116,12 +116,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const target = draftManagers[idx];
         if (!target) return;
         openConfirmModal(
-          `確定要移除管理者「<strong>${escapeAttr(target.name)}</strong>」嗎？`,
+          `確定要移除管理員「<strong>${escapeAttr(target.name)}</strong>」嗎？`,
           { title: '刪除確認', okClass: 'btn btn-danger-solid', okText: '刪除' },
           () => {
             draftManagers.splice(idx, 1);
             renderManagersTable();
-            toast(`已移除管理者「${target.name}」`);
+            toast(`已移除管理員「${target.name}」`);
           }
         );
       });
@@ -211,7 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (isDirty() && activeWarehouse && activeWarehouse !== targetWh) {
       openConfirmModal(
-        `「${escapeAttr(activeWarehouse)}」的管理者名單尚未儲存，確定要切換查詢「${escapeAttr(targetWh)}」嗎？`,
+        `「${escapeAttr(activeWarehouse)}」的管理員名單尚未儲存，確定要切換查詢「${escapeAttr(targetWh)}」嗎？`,
         { title: '切換倉庫確認', okClass: 'btn primary', okText: '確定' },
         runQuery
       );
@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (isDirty()) {
       openConfirmModal(
-        `「${escapeAttr(activeWarehouse)}」的管理者名單尚未儲存，確定要清除嗎？`,
+        `「${escapeAttr(activeWarehouse)}」的管理員名單尚未儲存，確定要清除嗎？`,
         { title: '清除確認', okClass: 'btn primary', okText: '確定' },
         runReset
       );
@@ -246,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // 新增倉庫管理者（請填LDAP + 號按鈕）
+  // 新增倉庫管理員（請填LDAP + 號按鈕）
   const addLdapManager = () => {
     if (!activeWarehouse) {
       openAlertModal('請先選擇倉庫並點擊「查詢」！');
@@ -273,14 +273,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const exists = draftManagers.some(m => m.ldap.toLowerCase() === matchedLdap.toLowerCase() || m.name === matchedName);
     if (exists) {
-      openAlertModal(`管理者「${matchedName}」已在名單中，請勿重複新增！`, () => input.focus());
+      openAlertModal(`管理員「${matchedName}」已在名單中，請勿重複新增！`, () => input.focus());
       return;
     }
 
     draftManagers.push({ ldap: matchedLdap, name: matchedName });
     input.value = '';
     renderManagersTable();
-    toast(`已加入管理者「${matchedName}」`);
+    toast(`已加入管理員「${matchedName}」`);
   };
 
   $('btn-mgr-add-ldap').addEventListener('click', addLdapManager);
@@ -296,11 +296,11 @@ document.addEventListener("DOMContentLoaded", () => {
   $('btn-mgr-revert').addEventListener('click', () => {
     if (!isDirty()) return;
     openConfirmModal(
-      `確定要還原「<strong>${escapeAttr(activeWarehouse)}</strong>」尚未儲存的管理者變更嗎？`,
+      `確定要還原「<strong>${escapeAttr(activeWarehouse)}</strong>」尚未儲存的管理員變更嗎？`,
       { title: '還原確認', okClass: 'btn primary', okText: '確定' },
       () => {
         loadWarehouseManagers(activeTier, activeRelay, activeWarehouse);
-        toast(`已還原「${activeWarehouse}」的管理者名單`);
+        toast(`已還原「${activeWarehouse}」的管理員名單`);
       }
     );
   });
@@ -309,13 +309,13 @@ document.addEventListener("DOMContentLoaded", () => {
   $('btn-mgr-save').addEventListener('click', () => {
     if (!activeWarehouse) return;
     openConfirmModal(
-      `確定要儲存「<strong>${escapeAttr(activeWarehouse)}</strong>」的倉庫管理者設定（共 ${draftManagers.length} 人）嗎？`,
+      `確定要儲存「<strong>${escapeAttr(activeWarehouse)}</strong>」的倉庫管理員設定（共 ${draftManagers.length} 人）嗎？`,
       { title: '儲存確認', okClass: 'btn primary', okText: '確定' },
       () => {
         savedManagersByWarehouse[activeWarehouse] = draftManagers.map(m => ({ ...m }));
         saveStateToLocalStorage();
         syncFooterAndEditorState();
-        toast(`已成功儲存「${activeWarehouse}」的倉庫管理者設定（共 ${draftManagers.length} 人）。`);
+        toast(`已成功儲存「${activeWarehouse}」的倉庫管理員設定（共 ${draftManagers.length} 人）。`);
       }
     );
   });

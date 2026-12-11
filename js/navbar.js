@@ -147,7 +147,7 @@ document.addEventListener("DOMContentLoaded", function() {
             <li class="has-submenu">
               <a class="dropdown-item" href="#">倉庫設定 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
-                <li><a class="dropdown-item" href="stockmanager.html">倉庫管理者設定</a></li>
+                <li><a class="dropdown-item" href="stockmanager.html">倉庫管理員設定</a></li>
                 <li><a class="dropdown-item" href="setupworkstock.html">作業區倉庫設定</a></li>
                 <li><a class="dropdown-item" href="goodsstock.html">安全庫存量設定</a></li>
               </ul>
@@ -165,7 +165,8 @@ document.addEventListener("DOMContentLoaded", function() {
         <li class="menu-node">
           <a class="menu-link has-dropdown" href="#"><span>系統設定</span><span class="mobile-arrow">▾</span></a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="rolepermission.html">角色權限設定</a></li>
+            <li><a class="dropdown-item" href="rolepermission.html">權限分級設定</a></li>
+            <li><a class="dropdown-item" href="adminmanager.html">管理員設定</a></li>
           </ul>
         </li>
         <li class="menu-node">

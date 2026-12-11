@@ -34,7 +34,8 @@
     'memberchanges_review.html': 'memberchanges_review',
     'memberchanges_inquire.html': 'memberchanges_inquire',
     'remitbank.html': 'remitbank',
-    'rolepermission.html': 'rolepermission'
+    'rolepermission.html': 'rolepermission',
+    'adminmanager.html': 'adminmanager'
   };
 
   const getCurrentPageFile = () => {
@@ -44,12 +45,18 @@
   };
 
   let cachedRolesData = null;
+  let cachedUserOverrides = {};
 
   const loadRolesCatalog = async () => {
     try {
       const raw = localStorage.getItem(ROLE_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        if (parsed && parsed.userOverrides && typeof parsed.userOverrides === 'object') {
+          cachedUserOverrides = parsed.userOverrides;
+        } else {
+          cachedUserOverrides = {};
+        }
         if (parsed && Array.isArray(parsed.roles) && parsed.roles.length > 0) {
           cachedRolesData = parsed.roles;
           return cachedRolesData;
@@ -84,13 +91,30 @@
     } catch (_) {}
   };
 
+  const getEffectiveRoleWithUserOverrides = (baseRole) => {
+    if (!baseRole || baseRole.isSuperAdmin) return baseRole;
+    const members = Array.isArray(baseRole.members) ? baseRole.members : [];
+    const memberWithOverride = members.find(m => m && m.ldap && cachedUserOverrides[m.ldap]);
+    if (!memberWithOverride) return baseRole;
+    const patch = cachedUserOverrides[memberWithOverride.ldap] || {};
+    const mergedPerms = JSON.parse(JSON.stringify(baseRole.permissions || {}));
+    Object.keys(patch).forEach(pk => {
+      if (!mergedPerms[pk]) mergedPerms[pk] = {};
+      Object.keys(patch[pk]).forEach(act => {
+        mergedPerms[pk][act] = Boolean(patch[pk][act]);
+      });
+    });
+    return Object.assign({}, baseRole, { permissions: mergedPerms });
+  };
+
   const getActiveRoleObj = (roles) => {
     const list = Array.isArray(roles) ? roles : (cachedRolesData || []);
     if (list.length === 0) return null;
     const targetId = getSelectedSimulatedRoleId();
-    return list.find(r => r.id === targetId && r.status !== '停用')
+    const base = list.find(r => r.id === targetId && r.status !== '停用')
       || list.find(r => r.isSuperAdmin)
       || list[0];
+    return getEffectiveRoleWithUserOverrides(base);
   };
 
   const hasPerm = (roleObj, pageKey, action = 'view') => {
@@ -132,8 +156,8 @@
       wrap.id = 'cta-role-switcher-wrap';
       wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-right:10px;vertical-align:middle;';
       wrap.innerHTML = `
-        <label for="cta-global-role-select" style="font-size:13px;font-weight:600;color:#3d5176;white-space:nowrap;">權限檢視：</label>
-        <select id="cta-global-role-select" title="切換角色群組以即時預覽全站選單與按鈕權限" style="height:32px;min-width:170px;max-width:250px;padding:0 28px 0 10px;font-size:13px;font-weight:600;color:#14264b;border:1px solid #bfd0e8;border-radius:6px;background-color:#f8fbff;cursor:pointer;"></select>
+        <label for="cta-global-role-select" style="font-size:13px;font-weight:600;color:#3d5176;white-space:nowrap;">模擬權限層級：</label>
+        <select id="cta-global-role-select" title="切換權限層級以即時預覽全站選單與按鈕權限" style="height:32px;min-width:170px;max-width:250px;padding:0 28px 0 10px;font-size:13px;font-weight:600;color:#14264b;border:1px solid #bfd0e8;border-radius:6px;background-color:#f8fbff;cursor:pointer;"></select>
       `;
       const resetBtn = document.getElementById('btn-global-demo-reset');
       if (resetBtn && resetBtn.parentNode === navRight) {
@@ -164,7 +188,7 @@
         setSelectedSimulatedRoleId(nextId);
         const nextRole = getActiveRoleObj(cachedRolesData);
         if (window.CTA && typeof window.CTA.toast === 'function' && nextRole) {
-          window.CTA.toast(`已切換檢視權限：「${nextRole.name}」`);
+          window.CTA.toast(`已切換模擬權限層級：「${nextRole.name}」`);
         }
         setTimeout(() => window.location.reload(), 180);
       });
@@ -176,23 +200,40 @@
     const mainMenu = document.querySelector('.top-navbar .main-menu');
     if (!mainMenu) return;
 
-    // 尚未實作 .html 的佔位選單項目（依角色權限決定是否顯示給對應人員）
+    // 尚未實作 .html 的佔位選單項目（嚴格對齊最新 CTA 角色權限表）
     const PLACEHOLDER_MENU_PERM_CHECK = {
-      '聯誼金收據單': (r) => hasPerm(r, 'searchincome', 'view') || hasPerm(r, 'group_collection_sheet', 'view'),
-      'B01 和氣活動金支出報表': (r) => hasPerm(r, 'applicationexpenses', 'view') || hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'inquireexpenses', 'view'),
-      'B02 和氣聯誼金支出報表': (r) => hasPerm(r, 'applicationexpenses', 'view') || hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'inquireexpenses', 'view'),
-      'D02 和氣活動、聯誼金支出統計報表': (r) => hasPerm(r, 'applicationexpenses', 'view') || hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'inquireexpenses', 'view'),
-      'B03 合心活動支出報表': (r) => hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'inquireexpenses', 'view'),
-      'B04 合心聯誼金支出報表': (r) => hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'inquireexpenses', 'view'),
-      'D05 合心活動、聯誼金支出統計報表': (r) => hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'inquireexpenses', 'view'),
-      'C01 和氣賀區請領報表': (r) => hasPerm(r, 'applicationgoods', 'view') || hasPerm(r, 'goodsreceive', 'view') || hasPerm(r, 'inquiregoods', 'view'),
-      'D03 和氣聯誼物資支出統計報表': (r) => hasPerm(r, 'applicationgoods', 'view') || hasPerm(r, 'goodsreceive', 'view') || hasPerm(r, 'inquiregoods', 'view'),
-      'C02 合心賀區請領報表': (r) => hasPerm(r, 'goodsreceive', 'view') || hasPerm(r, 'inquiregoods', 'view'),
-      'D06 合心聯誼物資支出統計報表': (r) => hasPerm(r, 'goodsreceive', 'view') || hasPerm(r, 'inquiregoods', 'view'),
-      '活動金請領單': (r) => hasPerm(r, 'applicationexpenses', 'view'),
-      '聯誼金請領單': (r) => hasPerm(r, 'applicationexpenses', 'view'),
+      // 收入檔案下載（VFM1, VFM2, OFM, Treasurer, Statistics）
+      '聯誼金收據單': (r) => hasPerm(r, 'group_collection_sheet', 'view'),
+
+      // 和氣活動/聯誼金支出報表 B01, B02（僅 VFM2）
+      'B01 和氣活動金支出報表': (r) => hasPerm(r, 'applicationexpenses', 'view'),
+      'B02 和氣聯誼金支出報表': (r) => hasPerm(r, 'applicationexpenses', 'view'),
+
+      // D02 和氣活動、聯誼金支出統計報表（VFM2, OFM, Treasurer, Statistics）
+      'D02 和氣活動、聯誼金支出統計報表': (r) => hasPerm(r, 'applicationexpenses', 'view') || hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'incomelistpage', 'view') || (hasPerm(r, 'inquireexpenses', 'view') && !hasPerm(r, 'reviewexpenses', 'view')),
+
+      // B03, B04, D05 合心活動/聯誼金支出報表（VFM1, OFM, Treasurer, Statistics）
+      'B03 合心活動支出報表': (r) => hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'incomelistpage', 'view') || (hasPerm(r, 'inquireexpenses', 'view') && !hasPerm(r, 'applicationexpenses', 'view')),
+      'B04 合心聯誼金支出報表': (r) => hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'incomelistpage', 'view') || (hasPerm(r, 'inquireexpenses', 'view') && !hasPerm(r, 'applicationexpenses', 'view')),
+      'D05 合心活動、聯誼金支出統計報表': (r) => hasPerm(r, 'reviewexpenses', 'view') || hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'incomelistpage', 'view') || (hasPerm(r, 'inquireexpenses', 'view') && !hasPerm(r, 'applicationexpenses', 'view')),
+
+      // C01, D03 和氣聯誼物資報表（GRM3, GRM4）
+      'C01 和氣賀區請領報表': (r) => hasPerm(r, 'applicationgoods', 'view') || hasPerm(r, 'goodsreceive', 'view'),
+      'D03 和氣聯誼物資支出統計報表': (r) => hasPerm(r, 'applicationgoods', 'view') || hasPerm(r, 'goodsreceive', 'view'),
+
+      // C02, D06 合心聯誼物資報表（OFM, GRM1, GRM2, Treasurer）
+      'C02 合心賀區請領報表': (r) => hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'incomelistpage', 'view') || hasPerm(r, 'goodsmanage_hq', 'view') || hasPerm(r, 'goodsmanage_region', 'view'),
+      'D06 合心聯誼物資支出統計報表': (r) => hasPerm(r, 'remitexpenses', 'view') || hasPerm(r, 'incomelistpage', 'view') || hasPerm(r, 'goodsmanage_hq', 'view') || hasPerm(r, 'goodsmanage_region', 'view'),
+
+      // 支出檔案下載：活動金/聯誼金請領單（VFM1, VFM2, OFM, Treasurer, Statistics）
+      '活動金請領單': (r) => hasPerm(r, 'inquireexpenses', 'view'),
+      '聯誼金請領單': (r) => hasPerm(r, 'inquireexpenses', 'view'),
+
+      // 支出檔案下載：聯誼物品請領單（僅 GRM4；GRM1~GRM3 屬於庫存「物資檔案下載」）
       '聯誼物品請領單': (r) => hasPerm(r, 'applicationgoods', 'view'),
-      '聯誼物資表單': (r) => hasPerm(r, 'goodsmanage', 'view') || hasPerm(r, 'goodsreceive', 'view')
+
+      // 庫存下載：物資檔案下載（GRM1, GRM3；GRM2 明確無物資檔案下載）
+      '聯誼物資表單': (r) => hasPerm(r, 'goodsmanage_hq', 'view') || hasPerm(r, 'goodsreceive', 'view')
     };
 
     mainMenu.querySelectorAll('a.dropdown-item[href]').forEach(link => {
@@ -274,9 +315,9 @@
       if (mainEl) {
         mainEl.innerHTML = `
           <section class="panel" style="margin-top:32px;padding:40px 28px;text-align:center;">
-            <h2 style="color:#be123c;margin:0 0 12px;font-size:20px;">目前權限群組無此頁面檢視權限</h2>
+            <h2 style="color:#be123c;margin:0 0 12px;font-size:20px;">目前權限層級無此頁面檢視權限</h2>
             <p style="color:#475569;margin:0 0 20px;font-size:15px;">
-              目前檢視群組「<strong>${roleObj ? roleObj.name : ''}</strong>」未勾選此功能的「檢視」權限，系統將於 <strong id="unauth-countdown-sec" style="color:#0869ed;">3</strong> 秒後自動返回首頁。
+              目前模擬權限層級「<strong>${roleObj ? roleObj.name : ''}</strong>」未勾選此功能的「檢視」權限，系統將於 <strong id="unauth-countdown-sec" style="color:#0869ed;">3</strong> 秒後自動返回首頁。
             </p>
             <a href="index.html" class="btn primary">立即返回首頁</a>
           </section>
@@ -369,21 +410,21 @@
 
     const applyDynamicButtons = () => {
       if (!canCreate) {
-        ['btn-add-form', 'btn-switch-create-top', 'btn-create-role', 'btn-copy-role', 'btn-add-line-item', 'btn-add-ldap', 'btn-mgr-add-ldap', 'btn-batch-add-members', 'btn-open-member-picker'].forEach(hideEl);
+        ['btn-add-form', 'btn-switch-create-top', 'btn-create-role', 'btn-copy-current-role', 'btn-open-add-admin', 'btn-add-line-item', 'btn-add-ldap', 'btn-mgr-add-ldap', 'btn-batch-add-members', 'btn-open-member-picker'].forEach(hideEl);
         if (file === 'remitbank.html') {
           const box = document.getElementById('bank-editor-box');
           if (box && box.classList.contains('is-create-mode')) box.classList.add('hidden');
         }
       }
       if (!canEdit) {
-        ['btn-form-save', 'btn-save-mc', 'btn-save-bank', 'btn-save-crew', 'btn-save-area', 'btn-save-warehouse', 'btn-mgr-save', 'btn-stock-save', 'btn-role-save', 'btn-submit-forms', 'submit', 'modal-save', 'total-submit', 'btn-edit-role-info', 'btn-move-right', 'btn-move-left'].forEach(hideEl);
+        ['btn-form-save', 'btn-save-mc', 'btn-save-bank', 'btn-save-crew', 'btn-save-area', 'btn-save-warehouse', 'btn-mgr-save', 'btn-stock-save', 'btn-detail-save', 'btn-admin-save', 'btn-submit-forms', 'submit', 'modal-save', 'total-submit', 'btn-edit-role-info', 'btn-move-right', 'btn-move-left'].forEach(hideEl);
         document.querySelectorAll('.btn-edit-account, .btn-edit-row').forEach(hideEl);
         if (file === 'goodsstock.html') {
           document.querySelectorAll('#goodsstock-tbody input').forEach(inp => { inp.disabled = true; });
         }
       }
       if (!canDelete) {
-        ['btn-form-delete', 'btn-delete-mc', 'btn-delete-bank', 'btn-delete-role', 'deletepay', 'btn-batch-remove-members'].forEach(hideEl);
+        ['btn-form-delete', 'btn-delete-mc', 'btn-delete-bank', 'btn-delete-current-role', 'btn-batch-remove-admins', 'deletepay', 'btn-batch-remove-members'].forEach(hideEl);
         document.querySelectorAll('.btn-del-item, .btn-delete-row').forEach(hideEl);
       }
       if (!canApprove) {
