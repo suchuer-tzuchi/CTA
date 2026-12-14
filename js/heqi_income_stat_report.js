@@ -49,13 +49,23 @@
     let totalPeople = 0, paidPeople = 0, ctaIncome = 0;
     let teamTotalPeople = 0, teamPaidPeople = 0, teamAmount = 0;
     let groupTotalPeople = 0, groupPaidPeople = 0, groupAmount = 0;
+    const totalBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
+    const teamBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
+    const groupBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
 
     matched.forEach(ds => {
       const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
       const rows = Array.isArray(ds.rows) ? ds.rows : [];
-      totalPeople += rows.length;
-      if (dsUnit === '隊') teamTotalPeople += rows.length;
-      else groupTotalPeople += rows.length;
+      const bd = window.CTA.calcHeadcountBreakdown(rows, year);
+      totalPeople += bd.total;
+      totalBreakdown.total += bd.total; totalBreakdown.deceased += bd.deceased; totalBreakdown.transferredOut += bd.transferredOut; totalBreakdown.transferredIn += bd.transferredIn;
+      if (dsUnit === '隊') {
+        teamTotalPeople += bd.total;
+        teamBreakdown.total += bd.total; teamBreakdown.deceased += bd.deceased; teamBreakdown.transferredOut += bd.transferredOut; teamBreakdown.transferredIn += bd.transferredIn;
+      } else {
+        groupTotalPeople += bd.total;
+        groupBreakdown.total += bd.total; groupBreakdown.deceased += bd.deceased; groupBreakdown.transferredOut += bd.transferredOut; groupBreakdown.transferredIn += bd.transferredIn;
+      }
 
       rows.forEach(r => {
         const pays = getPaymentsInQuarter(r, quarterKey);
@@ -71,9 +81,9 @@
 
     return {
       matchedCount: matched.length,
-      totalPeople, paidPeople, ratioText: formatRatio(paidPeople, totalPeople), ctaIncome,
-      teamTotalPeople, teamPaidPeople, teamRatioText: formatRatio(teamPaidPeople, teamTotalPeople), teamAmount,
-      groupTotalPeople, groupPaidPeople, groupRatioText: formatRatio(groupPaidPeople, groupTotalPeople), groupAmount
+      totalPeople, totalPeopleDisplay: window.CTA.formatHeadcountDisplay(totalBreakdown), paidPeople, ratioText: formatRatio(paidPeople, totalPeople), ctaIncome,
+      teamTotalPeople, teamTotalPeopleDisplay: window.CTA.formatHeadcountDisplay(teamBreakdown), teamPaidPeople, teamRatioText: formatRatio(teamPaidPeople, teamTotalPeople), teamAmount,
+      groupTotalPeople, groupTotalPeopleDisplay: window.CTA.formatHeadcountDisplay(groupBreakdown), groupPaidPeople, teamRatioText: formatRatio(groupPaidPeople, groupTotalPeople), groupAmount
     };
   };
 
@@ -86,7 +96,7 @@
       ? `<span>(隊) 金額：<strong>${money(stats.teamAmount)}</strong></span><span class="heqi-stat-title-sep">│</span>
          <span>(組) 金額：<strong>${money(stats.groupAmount)}</strong></span><span class="heqi-stat-title-sep">│</span>
          <span>CTA收入：<strong class="heqi-stat-total-amt">${money(stats.ctaIncome)}</strong></span>`
-      : `<span>總繳款 / 總人數：<strong>${stats.paidPeople} / ${stats.totalPeople}</strong></span><span class="heqi-stat-title-sep">│</span>
+      : `<span>總繳款 / 總人數：<strong>${stats.paidPeople} / ${stats.totalPeopleDisplay}</strong></span><span class="heqi-stat-title-sep">│</span>
          <span>CTA收入：<strong class="heqi-stat-total-amt">${money(stats.ctaIncome)}</strong></span>`;
 
     const tableHtml = isAllUnit
@@ -101,9 +111,9 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td class="c stat-val">隊</td><td class="c stat-val">${stats.teamTotalPeople}</td><td class="c stat-val">${stats.teamPaidPeople}</td><td class="c stat-val">${escapeHtml(stats.teamRatioText)}</td><td class="c stat-amt">${money(stats.teamAmount)}</td></tr>
-            <tr><td class="c stat-val">組</td><td class="c stat-val">${stats.groupTotalPeople}</td><td class="c stat-val">${stats.groupPaidPeople}</td><td class="c stat-val">${escapeHtml(stats.groupRatioText)}</td><td class="c stat-amt">${money(stats.groupAmount)}</td></tr>
-            <tr class="heqi-stat-total-row"><td class="c">合計</td><td class="c">${stats.totalPeople}</td><td class="c">${stats.paidPeople}</td><td class="c">${escapeHtml(stats.ratioText)}</td><td class="c stat-amt">${money(stats.ctaIncome)}</td></tr>
+            <tr><td class="c stat-val">隊</td><td class="c stat-val">${stats.teamTotalPeopleDisplay}</td><td class="c stat-val">${stats.teamPaidPeople}</td><td class="c stat-val">${escapeHtml(stats.teamRatioText)}</td><td class="c stat-amt">${money(stats.teamAmount)}</td></tr>
+            <tr><td class="c stat-val">組</td><td class="c stat-val">${stats.groupTotalPeopleDisplay}</td><td class="c stat-val">${stats.groupPaidPeople}</td><td class="c stat-val">${escapeHtml(stats.groupRatioText)}</td><td class="c stat-amt">${money(stats.groupAmount)}</td></tr>
+            <tr class="heqi-stat-total-row"><td class="c">合計</td><td class="c">${stats.totalPeopleDisplay}</td><td class="c">${stats.paidPeople}</td><td class="c">${escapeHtml(stats.ratioText)}</td><td class="c stat-amt">${money(stats.ctaIncome)}</td></tr>
           </tbody>
         </table>`
       : `<table class="heqi-stat-table">
@@ -116,7 +126,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td class="c stat-val">${stats.totalPeople}</td><td class="c stat-val">${stats.paidPeople}</td><td class="c stat-val">${escapeHtml(stats.ratioText)}</td><td class="c stat-amt">${money(stats.ctaIncome)}</td></tr>
+            <tr><td class="c stat-val">${stats.totalPeopleDisplay}</td><td class="c stat-val">${stats.paidPeople}</td><td class="c stat-val">${escapeHtml(stats.ratioText)}</td><td class="c stat-amt">${money(stats.ctaIncome)}</td></tr>
           </tbody>
         </table>`;
 

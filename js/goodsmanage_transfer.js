@@ -128,7 +128,7 @@ window.CTA.createGoodsTransferModule = (ctx) => {
   };
 
   const getRoleFilteredSignInRecords = () => {
-    const all = Array.isArray(state.signInRecords) ? signInRecords : [];
+    const all = Array.isArray(state.signInRecords) ? state.signInRecords : [];
     if (state.currentRole === 'hq') {
       return all.filter(r => (state.warehouses.includes(r.inWarehouse) || state.warehouses.includes(r.outWarehouse)) && !r.returned && r.status !== '退回');
     }
@@ -734,7 +734,7 @@ window.CTA.createGoodsTransferModule = (ctx) => {
   };
 
   const getRoleFilteredTransferRecords = () => {
-    const all = Array.isArray(state.transferOutRecords) ? transferOutRecords : [];
+    const all = Array.isArray(state.transferOutRecords) ? state.transferOutRecords : [];
     if (state.currentRole === 'hq') {
       return all.filter(r => state.warehouses.includes(r.outWarehouse) || (r.mode === '調貨' && state.regionalWarehouses.includes(r.outWarehouse)));
     }

@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : ((baseData && Array.isArray(baseData.accounts)) ? baseData.accounts : []);
     bankAccounts = rawAccs.map(acc => ({
       ...acc,
-      staff: Array.isArray(acc.staff) ? acc.staff.filter(s => s && s.ldap !== 'shih01' && s.ldap !== 'wang02' && s.name !== '釋德1法師' && s.name !== '王凱2').map(s => ({ ...s })) : [],
+      staff: Array.isArray(acc.staff) ? acc.staff.filter(s => s && s.ldap !== 'shih01' && s.ldap !== 'wang02' && s.name !== '釋德1法師' && s.name !== '王凱2').map(s => ({ ldap: s.ldap, name: s.name || ldapDirectory[s.ldap] || s.ldap })) : [],
       teams: Array.isArray(acc.teams) ? acc.teams.map(t => ({ ...t })) : []
     }));
     nextAccountId = bankAccounts.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;

@@ -53,12 +53,20 @@
 
         let teamTotalPeople = 0, teamPaidPeople = 0, teamAmount = 0;
         let groupTotalPeople = 0, groupPaidPeople = 0, groupAmount = 0;
+        const teamBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
+        const groupBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
 
         matchedDatasets.forEach(ds => {
           const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
           const rows = Array.isArray(ds.rows) ? ds.rows : [];
-          if (dsUnit === '隊') teamTotalPeople += rows.length;
-          else groupTotalPeople += rows.length;
+          const bd = window.CTA.calcHeadcountBreakdown(rows, year);
+          if (dsUnit === '隊') {
+            teamTotalPeople += bd.total;
+            teamBd.total += bd.total; teamBd.deceased += bd.deceased; teamBd.transferredOut += bd.transferredOut; teamBd.transferredIn += bd.transferredIn;
+          } else {
+            groupTotalPeople += bd.total;
+            groupBd.total += bd.total; groupBd.deceased += bd.deceased; groupBd.transferredOut += bd.transferredOut; groupBd.transferredIn += bd.transferredIn;
+          }
 
           rows.forEach(r => {
             const pays = getPaymentsInQuarter(r, quarterKey, listedOnly);
@@ -74,8 +82,8 @@
           code: hq.code,
           heqiName: hq.name,
           displayLabel: hq.code && hq.code !== hq.name ? `${hq.code} ${hq.name}` : hq.name,
-          teamTotalPeople, teamPaidPeople, teamAmount,
-          groupTotalPeople, groupPaidPeople, groupAmount
+          teamTotalPeople, teamBd, teamPaidPeople, teamAmount,
+          groupTotalPeople, groupBd, groupPaidPeople, groupAmount
         };
       })
     }));
@@ -89,21 +97,30 @@
 
     const getMetrics = (item) => (
       isGroupOnly
-        ? { total: item.groupTotalPeople, paid: item.groupPaidPeople, amt: item.groupAmount }
-        : { total: item.teamTotalPeople, paid: item.teamPaidPeople, amt: item.teamAmount }
+        ? { total: item.groupTotalPeople, bd: item.groupBd || { total: item.groupTotalPeople, deceased: 0, transferredOut: 0, transferredIn: 0 }, paid: item.groupPaidPeople, amt: item.groupAmount }
+        : { total: item.teamTotalPeople, bd: item.teamBd || { total: item.teamTotalPeople, deceased: 0, transferredOut: 0, transferredIn: 0 }, paid: item.teamPaidPeople, amt: item.teamAmount }
     );
 
+    const addBd = (target, src) => {
+      target.total += Number(src.total || 0);
+      target.deceased += Number(src.deceased || 0);
+      target.transferredOut += Number(src.transferredOut || 0);
+      target.transferredIn += Number(src.transferredIn || 0);
+    };
+
     let grandTotalPeople = 0, grandPaidPeople = 0, grandAmount = 0;
+    const grandBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
     const bodyBlocksHtml = [];
 
     sections.forEach(sec => {
       let subTotalPeople = 0, subPaidPeople = 0, subAmount = 0;
+      const subBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
       const visibleItems = [];
 
       sec.items.forEach(item => {
         const m = getMetrics(item);
-        subTotalPeople += m.total; subPaidPeople += m.paid; subAmount += m.amt;
-        grandTotalPeople += m.total; grandPaidPeople += m.paid; grandAmount += m.amt;
+        subTotalPeople += m.total; subPaidPeople += m.paid; subAmount += m.amt; addBd(subBd, m.bd);
+        grandTotalPeople += m.total; grandPaidPeople += m.paid; grandAmount += m.amt; addBd(grandBd, m.bd);
         if (!filterPaidOnly || m.amt > 0) visibleItems.push({ item, m });
       });
 
@@ -113,7 +130,7 @@
         ? visibleItems.map(({ item, m }) => `
             <tr>
               <td class="l">${escapeHtml(item.displayLabel)}</td>
-              <td class="r">${money(m.total)}</td>
+              <td class="r">${window.CTA.formatHeadcountDisplay(m.bd)}</td>
               <td class="r">${money(m.paid)}</td>
               <td class="r">${formatRatio(m.paid, m.total)}</td>
               <td class="r">${money(m.amt)}</td>
@@ -123,7 +140,7 @@
       const subtotalRowHtml = `
         <tr class="hexin-stat-subtotal-row">
           <td class="c">${escapeHtml(sec.areaName)} 小計</td>
-          <td class="r">${money(subTotalPeople)}</td>
+          <td class="r">${window.CTA.formatHeadcountDisplay(subBd)}</td>
           <td class="r">${money(subPaidPeople)}</td>
           <td class="r">${formatRatio(subPaidPeople, subTotalPeople)}</td>
           <td class="r">${money(subAmount)}</td>
@@ -139,7 +156,7 @@
     const grandRowHtml = isRegionMode
       ? `<tr class="hexin-stat-grand-row">
           <td class="c">${escapeHtml(grandLabel)}</td>
-          <td class="r">${money(grandTotalPeople)}</td>
+          <td class="r">${window.CTA.formatHeadcountDisplay(grandBd)}</td>
           <td class="r">${money(grandPaidPeople)}</td>
           <td class="r">${formatRatio(grandPaidPeople, grandTotalPeople)}</td>
           <td class="r stat-amt">${money(grandAmount)}</td>
@@ -156,7 +173,7 @@
         <div class="hexin-stat-header-right">
           <label class="hexin-stat-filter-paid-label no-print"><input type="checkbox" id="hexin-stat-filter-paid-checkbox" ${filterPaidOnly ? 'checked' : ''}>顯示繳款金額</label>
           <span class="hexin-stat-title-sep no-print">│</span>
-          <span>總繳款 / 總人數：<strong>${money(grandPaidPeople)} / ${money(grandTotalPeople)}</strong></span>
+          <span>總繳款 / 總人數：<strong>${money(grandPaidPeople)} / ${window.CTA.formatHeadcountDisplay(grandBd)}</strong></span>
           <span class="hexin-stat-title-sep">│</span>
           <span>CTA收入：<strong class="hexin-stat-total-amt">${money(grandAmount)}</strong></span>
           <span class="pill success">統計</span>

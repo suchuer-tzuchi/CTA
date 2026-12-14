@@ -111,8 +111,7 @@
       "status": "啟用",
       "staff": [
         {
-          "ldap": "kuo01",
-          "name": "郭1"
+          "ldap": "kuo01"
         }
       ],
       "teams": [
@@ -131,12 +130,10 @@
       "status": "啟用",
       "staff": [
         {
-          "ldap": "lin01",
-          "name": "林1"
+          "ldap": "lin01"
         },
         {
-          "ldap": "su02",
-          "name": "蘇2"
+          "ldap": "su02"
         }
       ],
       "teams": [
@@ -155,8 +152,7 @@
       "status": "停用",
       "staff": [
         {
-          "ldap": "chen01",
-          "name": "陳1"
+          "ldap": "chen01"
         }
       ],
       "teams": [
@@ -175,8 +171,7 @@
       "status": "啟用",
       "staff": [
         {
-          "ldap": "huang01",
-          "name": "黃1"
+          "ldap": "huang01"
         }
       ],
       "teams": [
@@ -199,8 +194,7 @@
       "status": "啟用",
       "staff": [
         {
-          "ldap": "wang01",
-          "name": "王1"
+          "ldap": "wang01"
         }
       ],
       "teams": [
@@ -264,8 +258,7 @@
       "status": "停用",
       "staff": [
         {
-          "ldap": "wu01",
-          "name": "吳1"
+          "ldap": "wu01"
         }
       ],
       "teams": [

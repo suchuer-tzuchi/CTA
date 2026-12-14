@@ -313,8 +313,7 @@
       "status": "啟用",
       "members": [
         {
-          "ldap": "chang01",
-          "name": "張1"
+          "ldap": "chang01"
         }
       ],
       "permissions": {
@@ -958,8 +957,7 @@
       "status": "啟用",
       "members": [
         {
-          "ldap": "su02",
-          "name": "蘇2"
+          "ldap": "su02"
         }
       ],
       "permissions": {

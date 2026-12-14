@@ -456,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${idx + 1}</td>
-          <td>${escapeHtml(m.name)}${String(m.alive || '').trim() === '歿' ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}</td>
+          <td>${escapeHtml(m.name)}${String(m.alive || '').trim() === '歿' ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}${m.transferredOut ? ' <span class="status-badge remit-wait" style="margin-left:4px;font-size:12px;padding:1px 6px;">已轉出</span>' : ''}${(!m.transferredOut && (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入')))) ? ' <span class="status-badge new-apply" style="margin-left:4px;font-size:12px;padding:1px 6px;">轉入</span>' : ''}</td>
           <td>${m.member ? escapeHtml(m.member) : '<span class="blank">—</span>'}</td>
           <td>${m.charity ? escapeHtml(m.charity) : '<span class="blank">—</span>'}</td>
           <td class="center">${m.paid}</td>
@@ -560,7 +560,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const { xieli } = parseUnitLabel(label);
             const k = `${item.year}|${item.name}|${xieli}|${unitType}`;
             const rows = unitRecordsMap[k] || [];
-            tr.cells[3].textContent = String(rows.length || tr.cells[3].textContent);
+            tr.cells[3].textContent = rows.length > 0 ? window.CTA.formatHeadcountDisplay(rows, item.year) : tr.cells[3].textContent;
             let pCount = 0;
             let amtSum = 0;
             rows.forEach(r => {

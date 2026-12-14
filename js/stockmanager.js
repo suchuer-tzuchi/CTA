@@ -179,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
     savedManagersByWarehouse = {};
     Object.entries(rawMgrs).forEach(([wh, list]) => {
       savedManagersByWarehouse[wh] = Array.isArray(list)
-        ? list.filter(m => m && m.ldap !== 'shih01' && m.ldap !== 'wang02' && m.name !== '釋德1法師' && m.name !== '王凱2')
+        ? list.filter(m => m && m.ldap !== 'shih01' && m.ldap !== 'wang02' && m.name !== '釋德1法師' && m.name !== '王凱2').map(m => ({ ldap: m.ldap, name: m.name || ldapDirectory[m.ldap] || m.ldap }))
         : [];
     });
 

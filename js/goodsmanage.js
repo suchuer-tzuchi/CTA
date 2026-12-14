@@ -614,7 +614,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const tierDatasets = state.currentRole === 'hq'
         ? state.inventoryDatasets
-        : (state.currentRole === 'region' ? regionalInventoryDatasets : state.areaInventoryDatasets);
+        : (state.currentRole === 'region' ? state.regionalInventoryDatasets : state.areaInventoryDatasets);
 
       const targetWarehouses = matchedWarehouse
         ? [matchedWarehouse]
@@ -682,7 +682,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (state.currentRole === 'hq') {
         // 固定顯示「北、中、南、東」四個管理作業區倉庫明細，並依查詢日期區間（startVal ~ endVal）動態彙整期間異動與截至結束日的結存量
-        const regList = (state.regionalWarehouses.length > 0 ? regionalWarehouses : ['北', '中', '南', '東']);
+        const regList = (state.regionalWarehouses.length > 0 ? state.regionalWarehouses : ['北', '中', '南', '東']);
         const mergedRegions = regList.map(rgName => {
           const baseRow = {
             warehouse: rgName,

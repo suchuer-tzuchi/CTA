@@ -58,6 +58,7 @@
           cachedUserOverrides = {};
         }
         if (parsed && Array.isArray(parsed.roles) && parsed.roles.length > 0) {
+            if (window.CTA && window.CTA.hydratePayloadByPath) await window.CTA.hydratePayloadByPath('json/role_permissions_data.json', parsed);
           cachedRolesData = parsed.roles;
           return cachedRolesData;
         }

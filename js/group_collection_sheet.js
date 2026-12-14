@@ -384,12 +384,9 @@
 
   const syncLatestDbDatasets = () => {
     try {
-      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v4');
-      if (wfRaw) {
-        const wfParsed = JSON.parse(wfRaw);
-        if (wfParsed && Array.isArray(wfParsed.dbDatasets) && wfParsed.dbDatasets.length > 0) {
-          allDatasetList = wfParsed.dbDatasets;
-        }
+      const updated = window.CTA.getLatestDatasets(allDatasetList);
+      if (Array.isArray(updated) && updated.length > 0) {
+        allDatasetList = updated;
       }
     } catch (_) {}
   };

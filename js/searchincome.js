@@ -241,10 +241,12 @@ function collectExternalUnitPayments(year, person, currentDetailKey) {
     if (personUnit && unitU && personUnit !== unitU) return;
     const unitLabel = `${parts[1]} - ${parts[2]} (${unitU})`;
     (rowsArr || []).forEach(otherRow => {
+      if (!otherRow) return;
       const samePerson =
-        (person.member && otherRow.member === person.member && otherRow.name === person.name) ||
-        (person.charity && otherRow.charity === person.charity && otherRow.name === person.name) ||
-        (!person.member && !person.charity && otherRow.name === person.name);
+        (person.memberId && otherRow.memberId && person.memberId === otherRow.memberId) ||
+        (person.member && otherRow.member === person.member && person.name && otherRow.name === person.name) ||
+        (person.charity && otherRow.charity === person.charity && person.name && otherRow.name === person.name) ||
+        (!person.member && !person.charity && person.name && otherRow.name === person.name);
       if (!samePerson) return;
       (otherRow.payments || []).forEach(p => {
         const uLbl = p.paidUnit || unitLabel;
@@ -265,6 +267,7 @@ function collectExternalUnitPayments(year, person, currentDetailKey) {
   if (wf && Array.isArray(wf.dbDatasets)) {
     wf.dbDatasets.forEach(ds => {
       const k = [String(ds.year || '2026'), cleanTrim(ds.heqi), cleanTrim(ds.xieli), cleanTrim(ds.unit)].join('|');
+      if (records[k]) return;
       scanDatasetRows(k, ds.rows);
     });
   }
@@ -417,7 +420,7 @@ function renderStatusAndSubmit() {
     pill.removeAttribute('title');
     pill.onclick = null;
 
-    $('paid-count').textContent = `${filtered.filter(r => currentPayments(r).length > 0).length} / ${filtered.length}`;
+    $('paid-count').textContent = `${filtered.filter(r => currentPayments(r).length > 0).length} / ${window.CTA.formatHeadcountDisplay(filtered, currentYear)}`;
     $('paid-sum').textContent = money(filtered.reduce((sum, r) => sum + total(r), 0));
 
     $('submit').disabled = true;
@@ -442,8 +445,7 @@ function renderStatusAndSubmit() {
   pill.removeAttribute('title');
   pill.onclick = null;
 
-  const activeRows = set.rows.filter(r => !r.transferredOut && String(r.alive || '').trim() !== '歿');
-  $('paid-count').textContent = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${activeRows.length}`;
+  $('paid-count').textContent = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${window.CTA.formatHeadcountDisplay(set.rows, currentYear)}`;
   $('paid-sum').textContent = money(set.rows.reduce((sum, r) => sum + total(r), 0));
 
   const canShowSubmit = Boolean(currentHeqi) && currentState !== '待審核' && currentState !== '已列帳';
@@ -491,7 +493,6 @@ function render() {
 
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
   const isFilterPaid = !globalMode && $('filter-paid-checkbox').checked;
-  const showInactive = $('filter-inactive-checkbox') ? $('filter-inactive-checkbox').checked : false;
   const activeUnit = globalMode ? '組' : (activeKey ? activeKey.split('|')[3] : getUnit());
   const sortedFiltered = globalMode
     ? [...filtered].sort((a, b) =>
@@ -501,14 +502,7 @@ function render() {
     : sortMembersByUnit(filtered, activeUnit);
 
   const displayData = sortedFiltered.filter(r => {
-    const isDeceasedRow = String(r.alive || '').trim() === '歿';
-    const isTransferredOutRow = Boolean(r.transferredOut);
     const hasUnposted = total(r) > 0;
-    const hasAnyHistory = (r.payments || []).length > 0;
-    // 若為「快速搜尋」模式且該筆資料在原單位留有歷史繳款單據（含已列帳之過去單據），一律保留顯示不被隱藏
-    if ((isDeceasedRow || isTransferredOutRow) && !showInactive && !hasUnposted && !(globalMode && hasAnyHistory)) {
-      return false;
-    }
     if (isFilterPaid && !hasUnposted) return false;
     return true;
   });
@@ -602,6 +596,7 @@ function payment(id, detailYear, customSetKey) {
   const detailKey = [currentDetailYear, heqi, xieli, unit].join('|');
   const detailSet = records[detailKey];
   const detailRow = detailSet ? detailSet.rows.find(row =>
+    (r.memberId && row.memberId === r.memberId) ||
     (r.charity && row.charity === r.charity) ||
     (r.member && row.member === r.member) ||
     row.id === r.id
@@ -1095,7 +1090,6 @@ $('reset').onclick = () => {
     document.querySelector('input[value="隊"]').checked = true;
     if ($('quick-search')) $('quick-search').value = '';
     $('filter-paid-checkbox').checked = false;
-    if ($('filter-inactive-checkbox')) $('filter-inactive-checkbox').checked = false;
     activeKey = '';
     filtered = [];
     render();
@@ -1325,11 +1319,7 @@ $('page-prev').onclick = () => {
 
 $('page-next').onclick = () => {
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
-  const showInactive = $('filter-inactive-checkbox') ? $('filter-inactive-checkbox').checked : false;
   const displayCount = filtered.filter(r => {
-    const isInactive = String(r.alive || '').trim() === '歿' || Boolean(r.transferredOut);
-    const hasAnyHistory = (r.payments || []).length > 0;
-    if (isInactive && !showInactive && total(r) <= 0 && !(globalMode && hasAnyHistory)) return false;
     if ($('filter-paid-checkbox').checked && total(r) <= 0) return false;
     return true;
   }).length;
@@ -1344,13 +1334,6 @@ $('filter-paid-checkbox').addEventListener('change', () => {
   currentPage = 1;
   withTableLoading(render, 150);
 });
-
-if ($('filter-inactive-checkbox')) {
-  $('filter-inactive-checkbox').addEventListener('change', () => {
-    currentPage = 1;
-    withTableLoading(render, 150);
-  });
-}
 
 $('per-page-select').onchange = () => {
   currentPage = 1;

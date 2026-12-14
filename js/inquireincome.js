@@ -221,7 +221,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const hasMemberFilter = Boolean(qKeyword);
 
     const allMembers = sortMembersByUnit(Array.isArray(unitObj.members) ? unitObj.members : [], unitObj.unitType);
-    const totalUnitPeople = allMembers.length;
+    const isActiveMember = (m) => !m.transferredOut && String(m.alive || '').trim() !== '歿';
+    const totalUnitPeople = allMembers.filter(isActiveMember).length;
     const totalUnitAmount = allMembers.reduce((sum, m) => sum + calcMemberStats(m).totalAmount, 0);
 
     $('selected-unit-title').textContent = `${unitObj.year} 年度｜${formatFullUnitTitle(unitObj)}`;
@@ -235,10 +236,10 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
     
-    // Update KPI inside modal to reflect ONLY the displayed (filtered) members
-    const filteredPeople = displayMembers.length;
+    // Update KPI inside modal to reflect the displayed (filtered) members with headcount breakdown
+    const filteredPeopleDisplay = window.CTA.formatHeadcountDisplay(displayMembers, unitObj.year);
     const filteredAmount = displayMembers.reduce((sum, m) => sum + calcMemberStats(m).totalAmount, 0);
-    $('kpi-people').textContent = filteredPeople;
+    $('kpi-people').textContent = filteredPeopleDisplay;
     $('kpi-amount').textContent = money(filteredAmount);
 
     if (displayMembers.length === 0) {
@@ -257,7 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr class="${isMatched ? 'matched-member' : ''}">
           <td class="center">${idx + 1}</td>
-          <td>${escapeHtml(m.name)}${String(m.alive || '').trim() === '歿' ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}</td>
+          <td>${escapeHtml(m.name)}${String(m.alive || '').trim() === '歿' ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}${m.transferredOut ? ' <span class="status-badge remit-wait" style="margin-left:4px;font-size:12px;padding:1px 6px;">已轉出</span>' : ''}${(!m.transferredOut && (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入')))) ? ' <span class="status-badge new-apply" style="margin-left:4px;font-size:12px;padding:1px 6px;">轉入</span>' : ''}</td>
           <td>${escapeHtml(m.member || '')}</td>
           <td>${escapeHtml(m.charity || '')}</td>
           <td class="center">${stats.times}</td>
@@ -309,7 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tbody.innerHTML = pageUnits.map((u, idx) => {
       const members = Array.isArray(u.members) ? u.members : [];
-      const totalPeople = members.length;
+      const totalPeopleDisplay = window.CTA.formatHeadcountDisplay(members, u.year);
       const totalAmt = members.reduce((sum, m) => sum + calcMemberStats(m).totalAmount, 0);
 
       return `
@@ -317,7 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <td class="center">${startIndex + idx + 1}</td>
           <td>${escapeHtml(u.heqi || '')}</td>
           <td>${escapeHtml(formatXieliLabel(u))}</td>
-          <td class="center">${totalPeople}</td>
+          <td class="center">${totalPeopleDisplay}</td>
           <td class="num-col">${money(totalAmt)}</td>
           <td class="center"><button type="button" class="btn primary small btn-unit-detail" data-unit-idx="${startIndex + idx}">詳細</button></td>
         </tr>

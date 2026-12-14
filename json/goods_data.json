@@ -3,13 +3,9 @@
     "仁德和氣 ETE05": [
       {
         "id": 1,
-        "name": "張1",
         "type": "聯誼金物資",
         "applyDate": "2026/11/15",
         "processDate": "2026/11/12",
-        "member": "23109",
-        "charity": "",
-        "dharmaName": "心銀",
         "goodsItem": "生育禮盒",
         "relation": "孫子女",
         "childRank": "1",
@@ -19,17 +15,14 @@
         "createdAtStr": "2026/11/12 08:00:53.828",
         "createdAtMs": 1794441653828,
         "updatedAtStr": "2026/11/15 08:05:22.968",
-        "updatedAtMs": 1794701122968
+        "updatedAtMs": 1794701122968,
+        "memberId": "M008"
       },
       {
         "id": 2,
-        "name": "王1",
         "type": "聯誼金物資",
         "applyDate": "2026/11/18",
         "processDate": "2026/11/18",
-        "member": "04102",
-        "charity": "00898",
-        "dharmaName": "慈玉",
         "goodsItem": "飛天",
         "relation": "子女",
         "marriageDate": "2026/12/06",
@@ -41,17 +34,14 @@
         "createdAtStr": "2026/11/18 08:00:40.371",
         "createdAtMs": 1794960040371,
         "updatedAtStr": "2026/11/18 08:05:09.511",
-        "updatedAtMs": 1794960309511
+        "updatedAtMs": 1794960309511,
+        "memberId": "M001"
       },
       {
         "id": 3,
-        "name": "林1",
         "type": "聯誼金物資",
         "applyDate": "2026/11/19",
         "processDate": "2026/11/19",
-        "member": "04102",
-        "charity": "00898",
-        "dharmaName": "濟鎮",
         "goodsItem": "賀匾",
         "relation": "本人",
         "moveDate": "2026/11/28",
@@ -65,17 +55,14 @@
         "createdAtStr": "2026/11/19 08:00:26.914",
         "createdAtMs": 1795046426914,
         "updatedAtStr": "2026/11/19 08:04:56.054",
-        "updatedAtMs": 1795046696054
+        "updatedAtMs": 1795046696054,
+        "memberId": "M002"
       },
       {
         "id": 4,
-        "name": "蔡1",
         "type": "聯誼金物資",
         "applyDate": "2026/11/10",
         "processDate": "2026/11/10",
-        "member": "03934",
-        "charity": "",
-        "dharmaName": "慈燕",
         "goodsItem": "法船",
         "relation": "父母親",
         "status": "待領取",
@@ -84,19 +71,16 @@
         "createdAtStr": "2026/11/10 08:00:13.457",
         "createdAtMs": 1794268813457,
         "updatedAtStr": "2026/11/10 08:04:42.597",
-        "updatedAtMs": 1794269082597
+        "updatedAtMs": 1794269082597,
+        "memberId": "M007"
       }
     ],
     "三峽和氣 NTN65": [
       {
         "id": 101,
-        "name": "劉2",
         "type": "聯誼金物資",
         "applyDate": "2026/11/16",
         "processDate": "2026/11/16",
-        "member": "15630",
-        "charity": "",
-        "dharmaName": "慈惠",
         "goodsItem": "生育禮盒",
         "relation": "子女",
         "childRank": "2",
@@ -106,19 +90,16 @@
         "createdAtStr": "2026/11/16 08:00:13.457",
         "createdAtMs": 1794787213457,
         "updatedAtStr": "2026/11/16 08:04:42.597",
-        "updatedAtMs": 1794787482597
+        "updatedAtMs": 1794787482597,
+        "memberId": "M078"
       }
     ],
     "大里和氣一 NTN66": [
       {
         "id": 201,
-        "name": "王3",
         "type": "聯誼金物資",
         "applyDate": "2026/11/14",
         "processDate": "2026/11/14",
-        "member": "12840",
-        "charity": "",
-        "dharmaName": "慈貞",
         "goodsItem": "賀匾",
         "relation": "本人",
         "moveDate": "2026/11/30",
@@ -132,19 +113,16 @@
         "createdAtStr": "2026/11/14 08:00:13.457",
         "createdAtMs": 1794614413457,
         "updatedAtStr": "2026/11/14 08:04:42.597",
-        "updatedAtMs": 1794614682597
+        "updatedAtMs": 1794614682597,
+        "memberId": "M070"
       }
     ],
     "三民和氣二 HTE02": [
       {
         "id": 301,
-        "name": "張4",
         "type": "聯誼金物資",
         "applyDate": "2026/11/17",
         "processDate": "2026/11/17",
-        "member": "13405",
-        "charity": "",
-        "dharmaName": "慈芬",
         "goodsItem": "飛天",
         "relation": "子女",
         "marriageDate": "2026/12/12",
@@ -156,7 +134,8 @@
         "createdAtStr": "2026/11/17 08:00:13.457",
         "createdAtMs": 1794873613457,
         "updatedAtStr": "2026/11/17 08:04:42.597",
-        "updatedAtMs": 1794873882597
+        "updatedAtMs": 1794873882597,
+        "memberId": "M067"
       }
     ],
     "安南和氣 ETE01": []
@@ -167,15 +146,11 @@
         "id": 1,
         "year": "2026",
         "groupName": "仁德和氣",
-        "name": "張1",
-        "dharmaName": "心銀",
         "type": "聯誼金物資",
         "goodsItem": "生育禮盒",
         "applyDate": "2026/02/08",
         "processDate": "2026/02/08",
         "creator": "陳7",
-        "member": "23109",
-        "charity": "",
         "relation": "孫子女",
         "childRank": "1",
         "receiptCount": 0,
@@ -184,21 +159,18 @@
         "createdAtStr": "2026/02/08 08:01:20.742",
         "createdAtMs": 1770508880742,
         "updatedAtStr": "2026/02/08 08:05:49.882",
-        "updatedAtMs": 1770509149882
+        "updatedAtMs": 1770509149882,
+        "memberId": "M008"
       },
       {
         "id": 2,
         "year": "2026",
         "groupName": "仁德和氣",
-        "name": "王1",
-        "dharmaName": "慈玉",
         "type": "聯誼金物資",
         "goodsItem": "飛天",
         "applyDate": "2026/03/09",
         "processDate": "2026/04/04",
         "creator": "陳7",
-        "member": "04102",
-        "charity": "00898",
         "relation": "子女",
         "marriageDate": "2026/03/28",
         "groomName": "林7",
@@ -209,21 +181,18 @@
         "createdAtStr": "2026/04/04 08:01:07.285",
         "createdAtMs": 1775260867285,
         "updatedAtStr": "2026/03/09 08:05:36.425",
-        "updatedAtMs": 1773014736425
+        "updatedAtMs": 1773014736425,
+        "memberId": "M001"
       },
       {
         "id": 3,
         "year": "2026",
         "groupName": "仁德和氣",
-        "name": "蔡1",
-        "dharmaName": "慈燕",
         "type": "聯誼金物資",
         "goodsItem": "賀匾",
         "applyDate": "2026/11/20",
         "processDate": "2026/11/20",
         "creator": "蘇2",
-        "member": "03934",
-        "charity": "",
         "moveDate": "2026/11/20",
         "plaqueType": "懿德",
         "embedDate": "2026/11/20",
@@ -235,21 +204,18 @@
         "createdAtStr": "2026/11/20 08:00:53.828",
         "createdAtMs": 1795132853828,
         "updatedAtStr": "2026/11/20 08:05:22.968",
-        "updatedAtMs": 1795133122968
+        "updatedAtMs": 1795133122968,
+        "memberId": "M007"
       },
       {
         "id": 4,
         "year": "2026",
         "groupName": "仁德和氣",
-        "name": "林1",
-        "dharmaName": "濟鎮",
         "type": "聯誼金物資",
         "goodsItem": "賀匾",
         "applyDate": "2026/04/25",
         "processDate": "2026/04/25",
         "creator": "蘇2",
-        "member": "04102",
-        "charity": "00898",
         "moveDate": "2026/05/12",
         "plaqueType": "慈誠懿德",
         "embedDate": "2026/05/01",
@@ -261,42 +227,36 @@
         "createdAtStr": "2026/04/25 08:00:40.371",
         "createdAtMs": 1777075240371,
         "updatedAtStr": "2026/04/25 08:05:09.511",
-        "updatedAtMs": 1777075509511
+        "updatedAtMs": 1777075509511,
+        "memberId": "M002"
       },
       {
         "id": 5,
         "year": "2026",
         "groupName": "仁德和氣",
-        "name": "林2",
-        "dharmaName": "慈珍",
         "type": "聯誼金物資",
         "goodsItem": "法船",
         "applyDate": "2026/06/15",
         "processDate": "2026/06/15",
         "creator": "蘇2",
-        "member": "12349",
-        "charity": "05258",
         "receiptCount": 1,
         "remark": "敬致法船結緣。",
         "status": "已領取",
         "createdAtStr": "2026/06/15 08:00:26.914",
         "createdAtMs": 1781481626914,
         "updatedAtStr": "2026/06/15 08:04:56.054",
-        "updatedAtMs": 1781481896054
+        "updatedAtMs": 1781481896054,
+        "memberId": "M005"
       },
       {
         "id": 6,
         "year": "2025",
         "groupName": "仁德和氣",
-        "name": "楊1",
-        "dharmaName": "濟旭",
         "type": "聯誼金物資",
         "goodsItem": "生育禮盒",
         "applyDate": "2025/09/10",
         "processDate": "2025/09/10",
         "creator": "陳7",
-        "member": "12349",
-        "charity": "05258",
         "relation": "孫子女",
         "childRank": "2",
         "receiptCount": 1,
@@ -305,7 +265,8 @@
         "createdAtStr": "2025/09/10 08:00:13.457",
         "createdAtMs": 1757462413457,
         "updatedAtStr": "2025/09/10 08:04:42.597",
-        "updatedAtMs": 1757462682597
+        "updatedAtMs": 1757462682597,
+        "memberId": "M006"
       }
     ],
     "三峽和氣 NTN65": [
@@ -313,15 +274,11 @@
         "id": 101,
         "year": "2026",
         "groupName": "三峽和氣",
-        "name": "劉2",
-        "dharmaName": "慈惠",
         "type": "聯誼金物資",
         "goodsItem": "生育禮盒",
         "applyDate": "2026/11/16",
         "processDate": "2026/11/16",
         "creator": "蘇2",
-        "member": "15630",
-        "charity": "",
         "relation": "子女",
         "childRank": "2",
         "receiptCount": 1,
@@ -330,7 +287,8 @@
         "createdAtStr": "2026/11/16 08:00:13.457",
         "createdAtMs": 1794787213457,
         "updatedAtStr": "2026/11/16 08:04:42.597",
-        "updatedAtMs": 1794787482597
+        "updatedAtMs": 1794787482597,
+        "memberId": "M078"
       }
     ],
     "大里和氣一 NTN66": [
@@ -338,15 +296,11 @@
         "id": 201,
         "year": "2026",
         "groupName": "大里和氣一",
-        "name": "王3",
-        "dharmaName": "慈貞",
         "type": "聯誼金物資",
         "goodsItem": "賀匾",
         "applyDate": "2026/11/14",
         "processDate": "2026/11/14",
         "creator": "蘇2",
-        "member": "12840",
-        "charity": "",
         "moveDate": "2026/11/30",
         "plaqueType": "懿德",
         "embedDate": "2026/11/22",
@@ -358,7 +312,8 @@
         "createdAtStr": "2026/11/14 08:00:13.457",
         "createdAtMs": 1794614413457,
         "updatedAtStr": "2026/11/14 08:04:42.597",
-        "updatedAtMs": 1794614682597
+        "updatedAtMs": 1794614682597,
+        "memberId": "M070"
       }
     ],
     "三民和氣二 HTE02": [
@@ -366,15 +321,11 @@
         "id": 301,
         "year": "2026",
         "groupName": "三民和氣二",
-        "name": "張4",
-        "dharmaName": "慈芬",
         "type": "聯誼金物資",
         "goodsItem": "飛天",
         "applyDate": "2026/11/17",
         "processDate": "2026/11/17",
         "creator": "蘇2",
-        "member": "13405",
-        "charity": "",
         "relation": "子女",
         "marriageDate": "2026/12/12",
         "groomName": "黃4",
@@ -385,7 +336,8 @@
         "createdAtStr": "2026/11/17 08:00:13.457",
         "createdAtMs": 1794873613457,
         "updatedAtStr": "2026/11/17 08:04:42.597",
-        "updatedAtMs": 1794873882597
+        "updatedAtMs": 1794873882597,
+        "memberId": "M067"
       }
     ],
     "安南和氣 ETE01": []
@@ -395,12 +347,9 @@
       {
         "id": 1,
         "unitLabel": "永康和氣 / 大灣互愛 東灣協力",
-        "name": "林9",
         "goodsItem": "賀匾",
         "applyDate": "2023/01/10",
         "processDate": "2023/06/28",
-        "member": "17499",
-        "charity": "",
         "embedDate": "",
         "frameDate": "",
         "finishDate": "",
@@ -408,47 +357,41 @@
         "createdAtStr": "2023/06/28 08:01:20.742",
         "createdAtMs": 1687910480742,
         "updatedAtStr": "2023/01/10 08:05:49.882",
-        "updatedAtMs": 1673309149882
+        "updatedAtMs": 1673309149882,
+        "memberId": "M202"
       },
       {
         "id": 2,
         "unitLabel": "仁德和氣 / 仁愛互愛 仁中協力",
-        "name": "黃5",
         "goodsItem": "飛天",
         "applyDate": "2026/11/20",
         "processDate": "2026/11/20",
-        "member": "26255",
-        "charity": "",
         "received": false,
         "createdAtStr": "2026/11/20 08:01:07.285",
         "createdAtMs": 1795132867285,
         "updatedAtStr": "2026/11/20 08:05:36.425",
-        "updatedAtMs": 1795133136425
+        "updatedAtMs": 1795133136425,
+        "memberId": "M219"
       },
       {
         "id": 3,
         "unitLabel": "仁德和氣 / 仁愛互愛 仁中協力",
-        "name": "陳6",
         "goodsItem": "生育禮盒",
         "applyDate": "2026/11/20",
         "processDate": "2026/11/20",
-        "member": "12349",
-        "charity": "",
         "received": false,
         "createdAtStr": "2026/11/20 08:00:53.828",
         "createdAtMs": 1795132853828,
         "updatedAtStr": "2026/11/20 08:05:22.968",
-        "updatedAtMs": 1795133122968
+        "updatedAtMs": 1795133122968,
+        "memberId": "M220"
       },
       {
         "id": 4,
         "unitLabel": "仁德和氣 / 仁愛互愛 仁中協力",
-        "name": "蔡1",
         "goodsItem": "賀匾",
         "applyDate": "2026/11/20",
         "processDate": "2026/11/20",
-        "member": "03934",
-        "charity": "",
         "embedDate": "",
         "frameDate": "",
         "finishDate": "",
@@ -456,17 +399,15 @@
         "createdAtStr": "2026/11/20 08:00:40.371",
         "createdAtMs": 1795132840371,
         "updatedAtStr": "2026/11/20 08:05:09.511",
-        "updatedAtMs": 1795133109511
+        "updatedAtMs": 1795133109511,
+        "memberId": "M007"
       },
       {
         "id": 5,
         "unitLabel": "學甲和氣 / 佳興互愛 將軍協力",
-        "name": "謝2",
         "goodsItem": "賀匾",
         "applyDate": "2022/09/28",
         "processDate": "2022/12/14",
-        "member": "06526",
-        "charity": "",
         "embedDate": "",
         "frameDate": "",
         "finishDate": "",
@@ -474,22 +415,21 @@
         "createdAtStr": "2022/12/14 08:00:26.914",
         "createdAtMs": 1670976026914,
         "updatedAtStr": "2022/09/28 08:04:56.054",
-        "updatedAtMs": 1664323496054
+        "updatedAtMs": 1664323496054,
+        "memberId": "M221"
       },
       {
         "id": 6,
         "unitLabel": "仁德和氣 / 仁愛互愛 仁中協力",
-        "name": "張1",
         "goodsItem": "法船",
         "applyDate": "2026/11/20",
         "processDate": "2026/11/20",
-        "member": "23109",
-        "charity": "",
         "received": false,
         "createdAtStr": "2026/11/20 08:00:13.457",
         "createdAtMs": 1795132813457,
         "updatedAtStr": "2026/11/20 08:04:42.597",
-        "updatedAtMs": 1795133082597
+        "updatedAtMs": 1795133082597,
+        "memberId": "M008"
       }
     ],
     "高雄": []

@@ -1296,7 +1296,7 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '1930';
+  const ASSET_VERSION = '1943';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1310,10 +1310,226 @@
     return `${cleanPath}?v=${CONFIG.assetVersion}`;
   };
 
-  const fetchJson = (relPath) =>
+  const rawFetchJson = (relPath) =>
     fetch(jsonUrl(relPath), { cache: 'no-store' })
       .then(res => (res && res.ok ? res.json() : null))
       .catch(() => null);
+
+  let _masterIndexPromise = null;
+  let _masterLookupCache = null;
+  const getMasterLookupContext = () => {
+    if (!_masterIndexPromise) {
+      _masterIndexPromise = Promise.all([
+        rawFetchJson('json/member_master.json'),
+        rawFetchJson('json/shared_master.json')
+      ]).then(([mmJson, smJson]) => {
+        const members = (mmJson && Array.isArray(mmJson.members)) ? mmJson.members : [];
+        const byId = new Map();
+        const byName = new Map();
+        const byCodeName = new Map();
+        members.forEach(m => {
+          if (!m || !m.memberId) return;
+          byId.set(m.memberId, m);
+          const nm = String(m.name || '').trim();
+          const mem = String(m.member || '').trim();
+          const cha = String(m.charity || '').trim();
+          const ut = String(m.unitType || '').trim();
+          if (nm) {
+            if (!byName.has(nm)) byName.set(nm, []);
+            byName.get(nm).push(m);
+          }
+          if (mem) byCodeName.set(`${mem}|${nm}|${ut}`, m);
+          if (cha) byCodeName.set(`${cha}|${nm}|${ut}`, m);
+          if (mem) byCodeName.set(`${mem}|${nm}|`, m);
+          if (cha) byCodeName.set(`${cha}|${nm}|`, m);
+        });
+        const ldapDir = Object.assign(
+          {},
+          DEFAULT_LDAP_DIRECTORY,
+          (smJson && typeof smJson.ldapDirectory === 'object') ? smJson.ldapDirectory : {}
+        );
+        _masterLookupCache = { members, byId, byName, byCodeName, ldapDir };
+        return _masterLookupCache;
+      });
+    }
+    return _masterIndexPromise;
+  };
+
+  const resolveMemberFromCtx = (ctx, obj, unitHint = '') => {
+    if (!ctx || !obj || typeof obj !== 'object') return null;
+    if (obj.memberId && ctx.byId.has(obj.memberId)) {
+      return ctx.byId.get(obj.memberId);
+    }
+    const nm = String(obj.personName || obj.name || '').split('/')[0].trim();
+    const mem = String(obj.member || '').trim();
+    const cha = String(obj.charity || '').trim();
+    const ut = String(unitHint || obj.unitType || '').trim();
+    if (mem && ctx.byCodeName.has(`${mem}|${nm}|${ut}`)) return ctx.byCodeName.get(`${mem}|${nm}|${ut}`);
+    if (cha && ctx.byCodeName.has(`${cha}|${nm}|${ut}`)) return ctx.byCodeName.get(`${cha}|${nm}|${ut}`);
+    if (mem && ctx.byCodeName.has(`${mem}|${nm}|`)) return ctx.byCodeName.get(`${mem}|${nm}|`);
+    if (cha && ctx.byCodeName.has(`${cha}|${nm}|`)) return ctx.byCodeName.get(`${cha}|${nm}|`);
+    if (nm && ctx.byName.has(nm)) {
+      const list = ctx.byName.get(nm);
+      return list.find(m => !ut || m.unitType === ut) || list[0];
+    }
+    return null;
+  };
+
+  const hydrateMemberRow = (ctx, row, unitHint = '') => {
+    if (!row || typeof row !== 'object') return row;
+    const m = resolveMemberFromCtx(ctx, row, unitHint);
+    if (!m) return row;
+    let spouseObj = null;
+    const spName = String(m.spouseName || '').trim();
+    if (spName && spName !== '—') {
+      const spUnit = m.unitType === '隊' ? '組' : '隊';
+      spouseObj = ctx.members.find(x =>
+        x.name === spName &&
+        ((m.member && x.member === m.member) || (m.charity && x.charity === m.charity)) &&
+        x.unitType === spUnit
+      ) || ctx.members.find(x => x.name === spName && ((m.member && x.member === m.member) || (m.charity && x.charity === m.charity)));
+    }
+    return {
+      ...row,
+      memberId: m.memberId,
+      name: row.name || m.name || '',
+      member: row.member !== undefined ? row.member : (m.member || ''),
+      charity: row.charity !== undefined ? row.charity : (m.charity || ''),
+      certYear: row.certYear || m.certYear || '2010',
+      dharmaName: row.dharmaName || m.dharmaName || '—',
+      alive: (m.alive === '歿' ? '歿' : (row.alive || m.alive || '存')),
+      ...(m.deceasedDate && !row.deceasedDate ? { deceasedDate: m.deceasedDate } : {}),
+      spouseId: row.spouseId || (spouseObj ? (m.unitType === '隊' ? (spouseObj.member || '—') : (spouseObj.charity || '—')) : '—'),
+      spouseName: row.spouseName || (spName || '—'),
+      spouseDharma: row.spouseDharma || (spouseObj ? (spouseObj.dharmaName || '—') : '—'),
+      spouseAlive: row.spouseAlive || (spouseObj ? (spouseObj.alive || '存') : '—')
+    };
+  };
+
+  const hydratePayloadByPath = async (cleanPath, payload) => {
+    if (!payload || typeof payload !== 'object') return payload;
+    if (cleanPath.endsWith('json/member_master.json') || cleanPath.endsWith('json/goods_manage_data.json')) {
+      return payload;
+    }
+    const ctx = await getMasterLookupContext();
+    if (cleanPath.endsWith('json/shared_master.json')) {
+      if (payload.managersByWarehouse && typeof payload.managersByWarehouse === 'object') {
+        Object.keys(payload.managersByWarehouse).forEach(wh => {
+          payload.managersByWarehouse[wh] = (payload.managersByWarehouse[wh] || []).map(item => ({
+            ldap: item.ldap,
+            name: item.name || ctx.ldapDir[item.ldap] || item.ldap
+          }));
+        });
+      }
+      return payload;
+    }
+    if (cleanPath.endsWith('json/remit_bank_data.json')) {
+      if (Array.isArray(payload.accounts)) {
+        payload.accounts.forEach(acc => {
+          if (Array.isArray(acc.staff)) {
+            acc.staff = acc.staff.map(s => ({
+              ldap: s.ldap,
+              name: s.name || ctx.ldapDir[s.ldap] || s.ldap
+            }));
+          }
+        });
+      }
+      return payload;
+    }
+    if (cleanPath.endsWith('json/role_permissions_data.json')) {
+      if (Array.isArray(payload.roles)) {
+        payload.roles.forEach(role => {
+          if (Array.isArray(role.members)) {
+            role.members = role.members.map(m => ({
+              ldap: m.ldap,
+              name: m.name || ctx.ldapDir[m.ldap] || m.ldap
+            }));
+          }
+        });
+      }
+      return payload;
+    }
+    if (cleanPath.endsWith('json/data.json')) {
+      if (Array.isArray(payload.datasets)) {
+        payload.datasets.forEach(ds => {
+          const u = ds.unit || '';
+          if (Array.isArray(ds.rows)) {
+            ds.rows = ds.rows.map(r => hydrateMemberRow(ctx, r, u));
+          }
+          if (Array.isArray(ds.changeLogs)) {
+            ds.changeLogs = ds.changeLogs.map(log => {
+              const m = resolveMemberFromCtx(ctx, log, u);
+              if (!m) return log;
+              const code = u === '隊' ? (m.charity || m.member || '') : (m.member || m.charity || '');
+              return { ...log, memberId: m.memberId, name: log.name || m.name, code: log.code || code };
+            });
+          }
+        });
+      }
+      if (payload.reviewData && payload.reviewData.unitOverrides) {
+        Object.values(payload.reviewData.unitOverrides).forEach(ov => {
+          ['team', 'group'].forEach(k => {
+            const u = k === 'team' ? '隊' : '組';
+            (ov[k] || []).forEach(entry => {
+              if (Array.isArray(entry.members)) {
+                entry.members = entry.members.map(r => hydrateMemberRow(ctx, r, u));
+              }
+            });
+          });
+        });
+      }
+      return payload;
+    }
+    if (cleanPath.endsWith('json/expenses_data.json')) {
+      ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(sec => {
+        if (!payload[sec] || typeof payload[sec] !== 'object') return;
+        Object.keys(payload[sec]).forEach(grp => {
+          payload[sec][grp] = (payload[sec][grp] || []).map(r => {
+            const m = resolveMemberFromCtx(ctx, r);
+            if (!m) return r;
+            const pName = r.personName || m.name || '';
+            const dispName = r.name || (r.fellowshipItem ? `${pName} / ${r.fellowshipItem}` : pName);
+            return {
+              ...r,
+              memberId: m.memberId,
+              name: dispName,
+              personName: pName,
+              member: r.member !== undefined ? r.member : (m.member || ''),
+              charity: r.charity !== undefined ? r.charity : (m.charity || ''),
+              dharmaName: r.dharmaName || m.dharmaName || '—'
+            };
+          });
+        });
+      });
+      return payload;
+    }
+    if (cleanPath.endsWith('json/goods_data.json')) {
+      ['goodsDatasets', 'inquireDatasets', 'receiveDatasets'].forEach(sec => {
+        if (!payload[sec] || typeof payload[sec] !== 'object') return;
+        Object.keys(payload[sec]).forEach(grp => {
+          payload[sec][grp] = (payload[sec][grp] || []).map(r => {
+            const m = resolveMemberFromCtx(ctx, r);
+            if (!m) return r;
+            return {
+              ...r,
+              memberId: m.memberId,
+              name: r.name || m.name || '',
+              member: r.member !== undefined ? r.member : (m.member || ''),
+              charity: r.charity !== undefined ? r.charity : (m.charity || ''),
+              dharmaName: r.dharmaName || m.dharmaName || '—'
+            };
+          });
+        });
+      });
+      return payload;
+    }
+    return payload;
+  };
+
+  const fetchJson = (relPath) => {
+    const cleanPath = String(relPath || '').split('?')[0];
+    return rawFetchJson(relPath).then(data => hydratePayloadByPath(cleanPath, data));
+  };
 
   const getCurrentUser = () => {
     try {
@@ -1346,10 +1562,72 @@
     return merged;
   };
 
+  const stripSnapshotsForStorage = (key, obj) => {
+    if (!obj || typeof obj !== 'object') return obj;
+    try {
+      const clone = JSON.parse(JSON.stringify(obj));
+      if (key === 'cta_stockmanager_state_v1' && clone.managersByWarehouse) {
+        Object.keys(clone.managersByWarehouse).forEach(wh => {
+          clone.managersByWarehouse[wh] = (clone.managersByWarehouse[wh] || []).map(x => ({ ldap: x.ldap }));
+        });
+      } else if (key === 'cta_remitbank_state_v1' && Array.isArray(clone.accounts)) {
+        clone.accounts.forEach(acc => {
+          if (Array.isArray(acc.staff)) acc.staff = acc.staff.map(s => ({ ldap: s.ldap }));
+        });
+      } else if (key === 'cta_role_permissions_v1' && Array.isArray(clone.roles)) {
+        clone.roles.forEach(r => {
+          if (Array.isArray(r.members)) r.members = r.members.map(m => ({ ldap: m.ldap }));
+        });
+      } else if (key === 'cta_expenses_workflow_v1') {
+        ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(sec => {
+          Object.values(clone[sec] || {}).forEach(lst => {
+            (lst || []).forEach(r => {
+              if (r && r.memberId) {
+                if (r.type === '聯誼金') delete r.name;
+                delete r.member; delete r.charity; delete r.personName; delete r.dharmaName;
+              }
+            });
+          });
+        });
+      } else if (key === 'cta_goods_workflow_v1') {
+        ['goodsDatasets', 'inquireDatasets'].forEach(sec => {
+          Object.values(clone[sec] || {}).forEach(lst => {
+            (lst || []).forEach(r => {
+              if (r && r.memberId) {
+                delete r.name; delete r.member; delete r.charity; delete r.dharmaName;
+              }
+            });
+          });
+        });
+      } else if (key === 'cta_goodsreceive_state_v1' && clone.receiveDatasets) {
+        Object.values(clone.receiveDatasets).forEach(lst => {
+          (lst || []).forEach(r => {
+            if (r && r.memberId) {
+              delete r.name; delete r.member; delete r.charity; delete r.dharmaName;
+            }
+          });
+        });
+      } else if (key === 'cta_member_changes_workflow_v4' && Array.isArray(clone.dbDatasets)) {
+        const snapKeys = ['name', 'member', 'charity', 'certYear', 'dharmaName', 'alive', 'deceasedDate', 'spouseId', 'spouseName', 'spouseDharma', 'spouseAlive'];
+        clone.dbDatasets.forEach(ds => {
+          (ds.rows || []).forEach(r => {
+            if (r && r.memberId) {
+              snapKeys.forEach(k => delete r[k]);
+            }
+          });
+        });
+      }
+      return clone;
+    } catch (_) {
+      return obj;
+    }
+  };
+
   let quotaWarnedRecently = false;
   const safeSetStorage = (key, dataObj) => {
     try {
-      const serialized = typeof dataObj === 'string' ? dataObj : JSON.stringify(dataObj);
+      const cleanObj = typeof dataObj === 'string' ? dataObj : stripSnapshotsForStorage(key, dataObj);
+      const serialized = typeof cleanObj === 'string' ? cleanObj : JSON.stringify(cleanObj);
       localStorage.setItem(key, serialized);
       return true;
     } catch (err) {
@@ -1434,7 +1712,9 @@
       const raw = localStorage.getItem(GOODS_WORKFLOW_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.goodsDatasets && parsed.inquireDatasets) return parsed;
+        if (parsed && parsed.goodsDatasets && parsed.inquireDatasets) {
+          return await hydratePayloadByPath('json/goods_data.json', parsed);
+        }
       }
     } catch (_) {}
 
@@ -1567,6 +1847,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.expenseDatasets && parsed.reviewDatasets && parsed.remitDatasets && parsed.inquireDatasets) {
+          await hydratePayloadByPath('json/expenses_data.json', parsed);
           let migrated = (parsed.workflowSchemaVersion !== 445);
           parsed.workflowSchemaVersion = 445;
           ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(dsKey => {
@@ -1982,8 +2263,7 @@
     } catch (_) {}
 
     // 2. 並行抓取全站各模組最新預設 JSON 資料
-    const bust = `v=${Date.now()}`;
-    const readFresh = (p) => fetch(`${p}?${bust}`, { cache: 'no-store' }).then(r => (r && r.ok ? r.json() : null)).catch(() => null);
+    const readFresh = (p) => fetchJson(p);
 
     const [
       sharedJson,
@@ -3194,6 +3474,7 @@
   };
 
   window.CTA = Object.assign(window.CTA || {}, {
+    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow,
     requestApiOrStorage, createDataStore, paginateList, createHeqiFilterCombo, createTableCheckAll,
     ReportHelper,
     setBreadcrumbSubPath,
@@ -3287,9 +3568,23 @@
     const base = window.CTA.extractIncomeDatasets(baseDatasets);
     const wf = window.CTA.getMemberChangesWorkflowCache();
     if (wf && Array.isArray(wf.dbDatasets) && wf.dbDatasets.length > 0) {
+      const baseByMid = new Map();
+      base.forEach(bDs => {
+        (bDs.rows || []).forEach(br => {
+          if (br && br.memberId && !baseByMid.has(br.memberId)) baseByMid.set(br.memberId, br);
+        });
+      });
       const merged = wf.dbDatasets.map(ds => ({
         ...ds,
-        rows: Array.isArray(ds.rows) ? ds.rows.map(r => ({ ...r })) : []
+        rows: Array.isArray(ds.rows) ? ds.rows.map(r => {
+          let row = { ...r };
+          if (_masterLookupCache) {
+            row = hydrateMemberRow(_masterLookupCache, row, ds.unit || '');
+          } else if (row.memberId && baseByMid.has(row.memberId)) {
+            row = { ...baseByMid.get(row.memberId), ...row };
+          }
+          return row;
+        }) : []
       }));
       // 補回舊快取可能被移除的往生法親歷史列並標記 alive='歿'
       base.forEach(bDs => {
@@ -3302,6 +3597,7 @@
         if (!tDs) return;
         (bDs.rows || []).forEach(bRow => {
           const exists = tDs.rows.some(r =>
+            (bRow.memberId && r.memberId === bRow.memberId) ||
             (bRow.member && cleanTrim(r.member) === cleanTrim(bRow.member) && cleanTrim(r.name) === cleanTrim(bRow.name)) ||
             (bRow.charity && cleanTrim(r.charity) === cleanTrim(bRow.charity) && cleanTrim(r.name) === cleanTrim(bRow.name))
           );
@@ -3331,18 +3627,41 @@
       }
       return merged;
     }
-    // 尚未初始化工作流快取時，套用預設已核可異動（01982 慈濟人30 往生、11890 慈濟人22 轉出至三民和氣一）
-    const clonedBase = base.map(ds => ({
-      ...ds,
-      rows: Array.isArray(ds.rows) ? ds.rows.map(r => {
-        const copy = { ...r };
-        if (cleanTrim(copy.member) === '01982' && cleanTrim(copy.name) === '慈濟人30') {
-          copy.alive = '歿';
-          copy.deceasedDate = '2026/07/12';
-        }
-        return copy;
-      }) : []
-    }));
+    // 尚未初始化工作流快取時，依 data.json 的 changeLogs 與預設已核可異動補齊每列狀態（往生、轉出、轉入）
+    const clonedBase = base.map(ds => {
+      const logs = Array.isArray(ds.changeLogs) ? ds.changeLogs : [];
+      return {
+        ...ds,
+        rows: Array.isArray(ds.rows) ? ds.rows.map(r => {
+          const copy = { ...r };
+          if (cleanTrim(copy.member) === '01982' && cleanTrim(copy.name) === '慈濟人30') {
+            copy.alive = '歿';
+            copy.deceasedDate = copy.deceasedDate || '2026/07/12';
+          }
+          logs.forEach(lg => {
+            if (!lg) return;
+            const hit = (lg.memberId && copy.memberId && lg.memberId === copy.memberId) ||
+                        (lg.member && cleanTrim(copy.member) === cleanTrim(lg.member) && (!lg.name || cleanTrim(copy.name) === cleanTrim(lg.name))) ||
+                        (lg.charity && cleanTrim(copy.charity) === cleanTrim(lg.charity) && (!lg.name || cleanTrim(copy.name) === cleanTrim(lg.name)));
+            if (!hit) return;
+            const st = cleanTrim(lg.status);
+            if (st === '往生') {
+              copy.alive = '歿';
+              copy.deceasedDate = copy.deceasedDate || cleanTrim(lg.time);
+            } else if (st === '轉出') {
+              copy.transferredOut = true;
+            } else if (st === '轉入') {
+              copy.transferredInFromUnit = copy.transferredInFromUnit || cleanTrim(lg.detail) || '轉入';
+              if (!Array.isArray(copy.changeHistory)) copy.changeHistory = [];
+              if (!copy.changeHistory.some(h => h && h.id === lg.id)) {
+                copy.changeHistory.push({ id: lg.id, date: cleanTrim(lg.time), type: '轉入', detail: cleanTrim(lg.detail) });
+              }
+            }
+          });
+          return copy;
+        }) : []
+      };
+    });
     return clonedBase;
   };
 
@@ -3568,7 +3887,15 @@
 
     const sm = readJsonStorage('cta_stockmanager_state_v1');
     if (sm && sm.managersByWarehouse && typeof sm.managersByWarehouse === 'object') {
-      unified.managersByWarehouse = sm.managersByWarehouse;
+      const ctx = await getMasterLookupContext();
+      const hydratedMgrs = {};
+      Object.keys(sm.managersByWarehouse).forEach(wh => {
+        hydratedMgrs[wh] = (sm.managersByWarehouse[wh] || []).map(x => ({
+          ldap: x.ldap,
+          name: x.name || ctx.ldapDir[x.ldap] || x.ldap
+        }));
+      });
+      unified.managersByWarehouse = hydratedMgrs;
     }
 
     const gs = readJsonStorage('cta_goodsstock_state_v1');
@@ -3589,7 +3916,14 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.accounts)) {
-          accounts = parsed.accounts;
+          const ctx = await getMasterLookupContext();
+          accounts = parsed.accounts.map(acc => ({
+            ...acc,
+            staff: Array.isArray(acc.staff) ? acc.staff.map(s => ({
+              ldap: s.ldap,
+              name: s.name || ctx.ldapDir[s.ldap] || s.ldap
+            })) : []
+          }));
         }
       }
     } catch (_) {}
@@ -3805,5 +4139,55 @@
     } else {
       safeSetStorage('cta_member_changes_workflow_v4', wf);
     }
+  };
+
+  // 人帳分離：統計名單總人數與異動明細（歿、轉出、轉入），並格式化為「總人數（歿：X，轉出：Y，轉入：Z）」
+  window.CTA.calcHeadcountBreakdown = (rows = [], yearStr = '') => {
+    const list = Array.isArray(rows) ? rows : [];
+    const yPrefix = cleanTrim(yearStr);
+    let deceased = 0;
+    let transferredOut = 0;
+    let transferredIn = 0;
+
+    list.forEach(r => {
+      if (!r) return;
+      const isDead = String(r.alive || '').trim() === '歿';
+      const decDate = cleanTrim(r.deceasedDate);
+      const decYear = decDate ? decDate.slice(0, 4) : '';
+      if (isDead && (!yPrefix || !decYear || decYear <= yPrefix)) {
+        deceased += 1;
+      }
+      if (Boolean(r.transferredOut)) transferredOut += 1;
+      const hasTransferInFlag = Boolean(cleanTrim(r.transferredInFromUnit));
+      const history = Array.isArray(r.changeHistory) ? r.changeHistory : [];
+      const hasTransferInHist = history.some(h => {
+        if (!h || String(h.type || '').trim() !== '轉入') return false;
+        if (!yPrefix) return true;
+        const d = String(h.date || '').trim();
+        return !d || d.startsWith(yPrefix);
+      });
+      if (hasTransferInFlag || hasTransferInHist) {
+        transferredIn += 1;
+      }
+    });
+
+    return {
+      total: list.length,
+      deceased,
+      transferredOut,
+      transferredIn
+    };
+  };
+
+  window.CTA.formatHeadcountDisplay = (rowsOrStats, yearStr = '') => {
+    const stats = Array.isArray(rowsOrStats)
+      ? window.CTA.calcHeadcountBreakdown(rowsOrStats, yearStr)
+      : (rowsOrStats || { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 });
+    const total = Number(stats.total || 0);
+    const notes = [];
+    if (Number(stats.deceased || 0) > 0) notes.push(`歿：${stats.deceased}`);
+    if (Number(stats.transferredOut || 0) > 0) notes.push(`轉出：${stats.transferredOut}`);
+    if (Number(stats.transferredIn || 0) > 0) notes.push(`轉入：${stats.transferredIn}`);
+    return notes.length > 0 ? `${total}（${notes.join('，')}）` : `${total}`;
   };
 })();

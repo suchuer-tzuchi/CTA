@@ -102,6 +102,7 @@
         unit: dsUnit,
         groupTitle,
         paidPeople,
+        headcountStats: window.CTA.calcHeadcountBreakdown(sortedRows, year),
         totalPeople: sortedRows.length,
         groupAmount,
         committeePeople,
@@ -125,8 +126,16 @@
       : allGroups;
 
     const isAllUnit = !targetFilter && unit === '全部';
+    const sumHeadcountStats = (list) => list.reduce((acc, g) => {
+      const st = g.headcountStats || { total: g.totalPeople || 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
+      acc.total += Number(st.total || 0);
+      acc.deceased += Number(st.deceased || 0);
+      acc.transferredOut += Number(st.transferredOut || 0);
+      acc.transferredIn += Number(st.transferredIn || 0);
+      return acc;
+    }, { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 });
     const totalPaidPeople = targetGroups.reduce((s, g) => s + g.paidPeople, 0);
-    const totalAllPeople = targetGroups.reduce((s, g) => s + g.totalPeople, 0);
+    const totalAllPeopleDisplay = window.CTA.formatHeadcountDisplay(sumHeadcountStats(targetGroups));
     const totalAllAmount = targetGroups.reduce((s, g) => s + g.groupAmount, 0);
     const teamPaidAmount = targetGroups.filter(g => g.unit === '隊').reduce((s, g) => s + g.groupAmount, 0);
     const groupPaidAmount = targetGroups.filter(g => g.unit === '組').reduce((s, g) => s + g.groupAmount, 0);
@@ -149,7 +158,7 @@
           <div class="heqi-group-subbanner">
             <div class="heqi-group-subbanner-title">${escapeHtml(g.groupTitle)}</div>
             <div class="heqi-group-subbanner-stats">
-              <span>繳交人數 / 總人數：<strong>${g.paidPeople} / ${g.totalPeople}</strong></span>
+              <span>繳交人數 / 總人數：<strong>${g.paidPeople} / ${window.CTA.formatHeadcountDisplay(g.headcountStats)}</strong></span>
               <span class="heqi-title-sep">│</span>
               <span>總額：<strong class="heqi-total-amt">${money(g.groupAmount)}</strong></span>
             </div>
@@ -175,7 +184,7 @@
       ? `<span>(隊) 總金額：<strong>${money(teamPaidAmount)}</strong></span><span class="heqi-title-sep">│</span>
          <span>(組) 總金額：<strong>${money(groupPaidAmount)}</strong></span><span class="heqi-title-sep">│</span>
          <span>合計：<strong class="heqi-total-amt">${money(totalAllAmount)}</strong></span>`
-      : `<span>繳交人數 / 總人數：<strong>${totalPaidPeople} / ${totalAllPeople}</strong></span><span class="heqi-title-sep">│</span>
+      : `<span>繳交人數 / 總人數：<strong>${totalPaidPeople} / ${totalAllPeopleDisplay}</strong></span><span class="heqi-title-sep">│</span>
          <span>合計：<strong class="heqi-total-amt">${money(totalAllAmount)}</strong></span>`;
 
     return `
@@ -209,7 +218,7 @@
     lastSummaryDisplayedGroups = displayGroups;
 
     const singlePaidPeople = groups.reduce((s, g) => s + g.paidPeople, 0);
-    const singleAllPeople = groups.reduce((s, g) => s + g.totalPeople, 0);
+    const singleAllPeopleDisplay = window.CTA.formatHeadcountDisplay(sumHeadcountStats(groups));
     const sumTotalPeople = groups.reduce((s, g) => s + g.paidPeople, 0);
     const sumTotalAmt = groups.reduce((s, g) => s + g.groupAmount, 0);
 
@@ -308,7 +317,7 @@
         <div class="heqi-header-right">
           <label class="heqi-filter-paid-label no-print"><input type="checkbox" id="heqi-filter-paid-checkbox" ${filterPaidOnly ? 'checked' : ''}>顯示繳款金額</label>
           <span class="heqi-title-sep no-print">│</span>
-          <span>繳交人數 / 總人數：<strong>${singlePaidPeople} / ${singleAllPeople}</strong></span>
+          <span>繳交人數 / 總人數：<strong>${singlePaidPeople} / ${singleAllPeopleDisplay}</strong></span>
           <span class="heqi-title-sep">│</span>
           <span>合計：<strong class="heqi-total-amt">${money(sumTotalAmt)}</strong></span>
           <span class="pill success">統計</span>
