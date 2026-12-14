@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     })
     .catch(err => {
-      console.error('讀取 json/review_expenses_data.json 失敗：', err);
+      console.error('讀取 json/expenses_data.json 失敗：', err);
       reviewDatasets = {};
       heqiOptions = [];
     });

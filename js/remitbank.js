@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let baseData = null;
     try {
       const [sharedRes, res] = await Promise.all([
-        window.CTA.fetchJson('json/shared_master.json'),
+        window.CTA.loadUnifiedSharedMaster(),
         window.CTA.fetchJson('json/remit_bank_data.json')
       ]);
       const sharedJson = sharedRes || {};

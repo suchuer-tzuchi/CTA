@@ -90,26 +90,30 @@ document.addEventListener("DOMContentLoaded", () => {
     onEnter: () => executeSearch()
   });
 
-  // 從唯一收入帳務總表 json/data.json 載入資料
+  let baseIncomeMasterJson = null;
+  const refreshInquireData = () => {
+    if (!baseIncomeMasterJson) return;
+    inquireData = window.CTA.extractInquireDatasets(window.CTA.getLatestDatasets(baseIncomeMasterJson));
+    buildComboOptions();
+  };
+
+  // 從唯一收入帳務總表 json/data.json 載入資料（並即時合併跨頁異動快取）
   const dataReady = window.CTA.fetchJson('json/data.json')
     .then(incomeMaster => {
-      inquireData = window.CTA.syncInquireDatasetsWithWorkflow(incomeMaster);
-      const teamByYearHeqi = {};
-      inquireData.forEach(u => {
-        if (u.unitType === '隊') {
-          const yh = `${String(u.year || '2026')}|${escapeHtml(u.heqi || '')}`;
-          if (!teamByYearHeqi[yh]) teamByYearHeqi[yh] = [];
-          teamByYearHeqi[yh].push(...(Array.isArray(u.members) ? u.members : []));
-        }
-      });
-
-      buildComboOptions();
+      baseIncomeMasterJson = incomeMaster;
+      refreshInquireData();
     })
     .catch(err => {
-      console.error('讀取 json/inquire_data.json 失敗：', err);
+      console.error('讀取 json/data.json 失敗：', err);
       inquireData = [];
       buildComboOptions();
     });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'cta_member_changes_workflow_v4' || e.key === 'cta_income_master_state_v1' || e.key === 'cta_income_ledger_state_v1') {
+      refreshInquireData();
+    }
+  });
 
   const openAlertModal = (msg) => window.CTA.alert(msg, () => heqiInput.focus());
 
@@ -345,6 +349,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     await dataReady;
+    refreshInquireData();
 
     $('left-loading').classList.remove('hidden');
 

@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const loadInitialData = async () => {
     const [sharedRes, loaded] = await Promise.all([
-      window.CTA.fetchJson('json/shared_master.json'),
+      window.CTA.loadUnifiedSharedMaster(),
       crewStore.load()
     ]);
     const baseData = Object.assign({}, sharedRes || {}, loaded || {});

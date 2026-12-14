@@ -72,7 +72,6 @@
   };
 
   const buildUnitCatalog = (baseDatasets, masterMembers) => {
-    // Returns array of { key, heqi, xieli, unit, label }
     const map = new Map();
     const addUnit = (heqi, xieli, unit) => {
       const h = cleanTrim(heqi);
@@ -140,6 +139,7 @@
       const xieli = cleanTrim(ds.xieli);
       const unitType = cleanTrim(ds.unit) || '隊';
       (Array.isArray(ds.rows) ? ds.rows : []).forEach(r => {
+        if (r.transferredOut) return;
         const name = cleanTrim(r.name);
         const member = cleanTrim(r.member);
         const charity = cleanTrim(r.charity);
@@ -162,7 +162,6 @@
 
   const seedInitialApplications = () => {
     return [
-      // ==================== 待審核 / 待修正（作業日 = 填表日；申請日 = 想要異動日；審核日 = 管理員審核日） ====================
       {
         id: 9101,
         year: '2026',
@@ -245,8 +244,6 @@
         reviewer: '王4',
         rejectReason: '轉入協力組別有誤，請確認為「仁愛互愛 仁中協力」後重新送審。'
       },
-
-      // ==================== 已核可（作業日 / 申請日 / 審核日 明確錯開，真正異動日以「申請日」為準） ====================
       {
         id: 3049,
         year: '2026',
@@ -360,7 +357,6 @@
     ];
   };
 
-  // Expand an approved transfer record into paired (轉出 + 轉入) rows for 異動查詢 & 聯誼金收款表
   const expandApprovedRecordsForDisplay = (approvedApps) => {
     const rows = [];
     (approvedApps || []).forEach(app => {
@@ -413,7 +409,6 @@
     return rows;
   };
 
-  // Sync approved records to legacy key so group_collection_sheet.html reflects approved changes automatically
   const syncApprovedToLegacyCollectionSheet = (applications) => {
     const expanded = expandApprovedRecordsForDisplay(applications);
     const legacyRecords = expanded.map((r, i) => ({
@@ -433,7 +428,7 @@
     window.CTA.safeSetStorage(LEGACY_KEY, { records: legacyRecords });
   };
 
-  // Apply approved change directly to the simulated DB roster (state.dbDatasets & state.dbMembers)
+  // ==================== 核心：人帳分離（金流不動、帳留原地）異動核可寫入 ====================
   const applyApprovedChangeToDatabase = (state, app) => {
     if (!state || !app || app.dbApplied) return;
     const year = String(app.year || '2026');
@@ -469,8 +464,6 @@
 
     if (cType === '轉出' || cType === '轉入') {
       const toDs = findOrCreateDataset(app.toHeqi, app.toXieli, unit);
-
-      // 原申請單本身一律維持「轉出」（僅在檢視表單與聯誼金收款表／異動查詢的「轉入」列顯示轉入）
       if (cType === '轉入') {
         app.changeType = '轉出';
       }
@@ -478,45 +471,95 @@
         app.heqi = cleanTrim(app.fromHeqi);
         app.xieli = cleanTrim(app.fromXieli);
       }
-      let movedRow = null;
+
+      const fromUnitFull = formatUnitFull(app.heqi, app.xieli, unit);
+      const toUnitFull = formatUnitFull(app.toHeqi, app.toXieli, unit);
+      const effectiveDateStr = app.requestedDate || app.effectiveDate || '';
+
+      const historyEntry = {
+        id: app.id,
+        date: effectiveDateStr,
+        type: '組隊異動',
+        fromUnit: fromUnitFull,
+        toUnit: toUnitFull,
+        detail: app.detail || ''
+      };
+
+      let sourceProfile = null;
+      let existingHistory = [];
+
+      // 1. 原單位（轉出方）：人帳分離 — 不刪除歷史帳務列，完整保留 payments 在原地並標記 transferredOut = true
       state.dbDatasets.forEach(ds => {
         if (cleanTrim(ds.unit) !== unit) return;
         if (cleanTrim(ds.heqi) === cleanTrim(app.toHeqi) && cleanTrim(ds.xieli) === cleanTrim(app.toXieli)) return;
         if (!Array.isArray(ds.rows)) return;
-        for (let i = ds.rows.length - 1; i >= 0; i--) {
-          if (matchPersonRow(ds.rows[i])) {
-            const [removed] = ds.rows.splice(i, 1);
-            if (!movedRow && String(ds.year) === year) movedRow = removed;
+        const dsUnitFull = formatUnitFull(ds.heqi, ds.xieli, ds.unit);
+
+        ds.rows.forEach(row => {
+          if (!matchPersonRow(row)) return;
+          if (!Array.isArray(row.payments)) row.payments = [];
+          row.payments.forEach(p => {
+            if (!p.paidUnit) p.paidUnit = dsUnitFull;
+          });
+          if (!Array.isArray(row.changeHistory)) row.changeHistory = [];
+          if (!row.changeHistory.some(h => h.id === app.id)) {
+            row.changeHistory.unshift({ ...historyEntry });
           }
-        }
+          if (row.changeHistory.length > existingHistory.length) {
+            existingHistory = row.changeHistory.map(h => ({ ...h }));
+          }
+
+          if (String(ds.year) === year && cleanTrim(ds.heqi) === cleanTrim(app.heqi) && cleanTrim(ds.xieli) === cleanTrim(app.xieli)) {
+            row.transferredOut = true;
+            row.transferToUnit = toUnitFull;
+            row.transferDate = effectiveDateStr;
+            sourceProfile = row;
+          }
+        });
       });
-      const existsInTo = toDs.rows.some(matchPersonRow);
-      if (!existsInTo) {
+
+      // 2. 新單位（轉入方）：建立該年度全新帳務列（payments 空白，僅承接後續月份繳款），並附帶轉入來源與歷年異動軌跡
+      const toExistingIdx = toDs.rows.findIndex(matchPersonRow);
+      if (toExistingIdx === -1) {
         const nextId = toDs.rows.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
-        toDs.rows.push(movedRow ? { ...movedRow, id: nextId } : {
+        toDs.rows.push({
           id: nextId,
           name: app.name,
-          member: app.member || '',
-          charity: app.charity || '',
+          member: app.member || (sourceProfile ? sourceProfile.member : '') || '',
+          charity: app.charity || (sourceProfile ? sourceProfile.charity : '') || '',
           paid: 0,
-          certYear: '2010',
-          dharmaName: app.dharmaName || '—',
+          certYear: (sourceProfile && sourceProfile.certYear) || '2010',
+          dharmaName: app.dharmaName || (sourceProfile && sourceProfile.dharmaName) || '—',
           alive: '存',
-          spouseId: '—',
-          spouseName: '—',
-          spouseDharma: '—',
-          spouseAlive: '—',
+          spouseId: (sourceProfile && sourceProfile.spouseId) || '—',
+          spouseName: (sourceProfile && sourceProfile.spouseName) || '—',
+          spouseDharma: (sourceProfile && sourceProfile.spouseDharma) || '—',
+          spouseAlive: (sourceProfile && sourceProfile.spouseAlive) || '—',
           payments: [],
-          year
+          year,
+          transferredOut: false,
+          transferredInFromUnit: fromUnitFull,
+          transferDate: effectiveDateStr,
+          changeHistory: existingHistory.length > 0 ? existingHistory : [{ ...historyEntry }]
         });
+      } else {
+        const targetRow = toDs.rows[toExistingIdx];
+        targetRow.transferredOut = false;
+        targetRow.transferredInFromUnit = fromUnitFull;
+        targetRow.transferDate = effectiveDateStr;
+        if (!Array.isArray(targetRow.changeHistory)) targetRow.changeHistory = [];
+        if (!targetRow.changeHistory.some(h => h.id === app.id)) {
+          targetRow.changeHistory.unshift({ ...historyEntry });
+        }
       }
-      // Update master directory unit
+
+      // 3. 更新人員主檔目前所屬組別
       state.dbMembers.forEach(m => {
         if (m.name === app.name && m.unitType === unit &&
             ((app.member && m.member === app.member) || (app.charity && m.charity === app.charity))) {
           m.heqi = cleanTrim(app.toHeqi);
           m.xieli = cleanTrim(app.toXieli);
-          m.teamName = formatUnitFull(m.heqi, m.xieli, unit);
+          m.teamName = toUnitFull;
         }
       });
     } else if (cType === '新加入') {
@@ -537,24 +580,51 @@
           spouseDharma: '—',
           spouseAlive: '—',
           payments: [],
-          year
+          year,
+          changeHistory: [{
+            id: app.id,
+            date: app.requestedDate || app.effectiveDate || '',
+            type: '新加入',
+            fromUnit: '—',
+            toUnit: formatUnitFull(app.toHeqi || app.heqi, app.toXieli || app.xieli, unit),
+            detail: app.detail || ''
+          }]
         });
       }
     } else if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
       const nextAlive = cleanTrim(app.aliveStatus) || (cType === '存' ? '存' : '歿');
       const targetDs = findOrCreateDataset(app.heqi, app.xieli, unit);
       const idx = targetDs.rows.findIndex(matchPersonRow);
+      const effectiveDateStr = app.requestedDate || app.effectiveDate || '';
+      const unitFullStr = formatUnitFull(app.heqi, app.xieli, unit);
+      const aliveHistory = {
+        id: app.id,
+        date: effectiveDateStr,
+        type: '存歿異動',
+        fromUnit: unitFullStr,
+        toUnit: nextAlive === '歿' ? '狀態變更：往生' : '狀態變更：健在',
+        detail: app.detail || ''
+      };
+
       if (nextAlive === '歿') {
         if (idx !== -1) {
           targetDs.rows[idx].alive = '歿';
-          targetDs.rows[idx].deceasedDate = app.requestedDate || app.effectiveDate || '';
+          targetDs.rows[idx].deceasedDate = effectiveDateStr;
           if (app.detail) targetDs.rows[idx].remark = app.detail;
+          if (!Array.isArray(targetDs.rows[idx].changeHistory)) targetDs.rows[idx].changeHistory = [];
+          if (!targetDs.rows[idx].changeHistory.some(h => h.id === app.id)) {
+            targetDs.rows[idx].changeHistory.unshift(aliveHistory);
+          }
         }
       } else {
         if (idx !== -1) {
           targetDs.rows[idx].alive = '存';
           targetDs.rows[idx].deceasedDate = '';
           targetDs.rows[idx].remark = app.detail || '存歿狀態更新為「存」';
+          if (!Array.isArray(targetDs.rows[idx].changeHistory)) targetDs.rows[idx].changeHistory = [];
+          if (!targetDs.rows[idx].changeHistory.some(h => h.id === app.id)) {
+            targetDs.rows[idx].changeHistory.unshift(aliveHistory);
+          }
         } else {
           const nextId = targetDs.rows.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
           targetDs.rows.push({
@@ -571,7 +641,8 @@
             spouseDharma: '—',
             spouseAlive: '—',
             payments: [],
-            year
+            year,
+            changeHistory: [aliveHistory]
           });
         }
       }
@@ -605,7 +676,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.applications)) {
+        if (parsed && Array.isArray(parsed.applications) && parsed.accountSeparationV1) {
           stored = parsed;
         }
       }
@@ -613,63 +684,9 @@
 
     if (stored) {
       stored.applications = stored.applications.filter(a => a && !a.autoGenerated);
-      stored.applications.forEach(a => {
-        if (!a) return;
-        if (a.status === '新申請') a.status = '待審核';
-        if (a.status === '待修正') {
-          if (!a.rejectTime && a.reviewDate) a.rejectTime = a.reviewDate;
-          a.reviewDate = '';
-        }
-        if (a.changeType === '轉入') {
-          a.changeType = '轉出';
-          if (a.fromHeqi && a.fromXieli) {
-            a.heqi = cleanTrim(a.fromHeqi);
-            a.xieli = cleanTrim(a.fromXieli);
-          }
-        }
-      });
-      const cleanedDbDatasets = Array.isArray(stored.dbDatasets) ? stored.dbDatasets : JSON.parse(JSON.stringify(baseDatasets));
-      // 若舊快取曾將往生者從名冊移除，從 baseDatasets 還原其歷史帳務列並標記 alive='歿'，確保歷史報表與對帳完整
-      baseDatasets.forEach(bDs => {
-        const tDs = cleanedDbDatasets.find(d =>
-          String(d.year) === String(bDs.year) &&
-          cleanTrim(d.heqi) === cleanTrim(bDs.heqi) &&
-          cleanTrim(d.xieli) === cleanTrim(bDs.xieli) &&
-          cleanTrim(d.unit) === cleanTrim(bDs.unit)
-        );
-        if (!tDs || !Array.isArray(tDs.rows)) return;
-        (bDs.rows || []).forEach(bRow => {
-          const exists = tDs.rows.some(r =>
-            (bRow.member && cleanTrim(r.member) === cleanTrim(bRow.member) && cleanTrim(r.name) === cleanTrim(bRow.name)) ||
-            (bRow.charity && cleanTrim(r.charity) === cleanTrim(bRow.charity) && cleanTrim(r.name) === cleanTrim(bRow.name))
-          );
-          if (!exists) {
-            const restored = JSON.parse(JSON.stringify(bRow));
-            restored.alive = '歿';
-            tDs.rows.push(restored);
-          }
-        });
-      });
-      stored.applications.filter(a => a && a.status === '已核可' && !a.autoGenerated).forEach(app => {
-        const cType = cleanTrim(app.changeType);
-        if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
-          const nextAlive = cleanTrim(app.aliveStatus) || (cType === '存' ? '存' : '歿');
-          cleanedDbDatasets.forEach(ds => {
-            if (cleanTrim(ds.unit) !== cleanTrim(app.unit || '隊')) return;
-            (ds.rows || []).forEach(r => {
-              const hit = (app.member && cleanTrim(r.member) === cleanTrim(app.member) && cleanTrim(r.name) === cleanTrim(app.name)) ||
-                          (app.charity && cleanTrim(r.charity) === cleanTrim(app.charity) && cleanTrim(r.name) === cleanTrim(app.name));
-              if (hit) {
-                r.alive = nextAlive;
-                if (nextAlive === '歿') r.deceasedDate = app.requestedDate || app.effectiveDate || '';
-              }
-            });
-          });
-        }
-      });
       cachedState = {
         applications: stored.applications,
-        dbDatasets: cleanedDbDatasets,
+        dbDatasets: Array.isArray(stored.dbDatasets) ? stored.dbDatasets : JSON.parse(JSON.stringify(baseDatasets)),
         dbMembers: Array.isArray(stored.dbMembers) ? stored.dbMembers : directory,
         unitCatalog
       };
@@ -693,6 +710,7 @@
     if (!state) return;
     cachedState = state;
     window.CTA.safeSetStorage(STORAGE_KEY, {
+      accountSeparationV1: true,
       applications: state.applications,
       dbDatasets: state.dbDatasets,
       dbMembers: state.dbMembers

@@ -366,33 +366,35 @@ a.status-badge.remit-wait:hover {
 .elegant-input:focus {
   border-bottom-color: #3d5176;
 }
-.elegant-btn-add {
-  background: #4687d6;
-  border: 1px solid #4687d6;
+.btn.elegant-btn-add {
+  background-color: #259df4;
+  border-color: #259df4;
   color: #ffffff;
   height: 38px;
-  font-size:14px;
+  font-size: 14px;
   font-weight: 600;
-  border-radius: 4px;
+  border-radius: 6px;
   transition: all 0.2s;
 }
-.elegant-btn-add:hover:not(:disabled) {
-  background: #3a75be;
-  border-color: #3a75be;
+.btn.elegant-btn-add:hover:not(:disabled) {
+  background-color: #198be0;
+  border-color: #198be0;
+  color: #ffffff;
 }
-.elegant-btn-del {
-  background: #dc4569;
-  border: 1px solid #dc4569;
+.btn.elegant-btn-del {
+  background-color: #e12456;
+  border-color: #e12456;
   color: #ffffff;
   height: 38px;
-  font-size:14px;
+  font-size: 14px;
   font-weight: 600;
-  border-radius: 4px;
+  border-radius: 6px;
   transition: all 0.2s;
 }
-.elegant-btn-del:hover:not(:disabled) {
-  background: #c73557;
-  border-color: #c73557;
+.btn.elegant-btn-del:hover:not(:disabled) {
+  background-color: #c91b49;
+  border-color: #c91b49;
+  color: #ffffff;
 }
 .remark-input {
   width: 100%;
@@ -632,17 +634,17 @@ a.status-badge.remit-wait:hover {
 .elegant-select-trigger.disabled .elegant-select-arrow {
   color: #cbd5e1;
 }
-.elegant-btn-add:disabled {
-  background-color: #9ec3ef;
-  border-color: #9ec3ef;
+.btn.elegant-btn-add:disabled {
+  background-color: #94cef9;
+  border-color: #94cef9;
   color: #ffffff;
   cursor: not-allowed;
   opacity: 1;
   box-shadow: none;
 }
-.elegant-btn-del:disabled {
-  background-color: #eea2b4;
-  border-color: #eea2b4;
+.btn.elegant-btn-del:disabled {
+  background-color: #f092ab;
+  border-color: #f092ab;
   color: #ffffff;
   cursor: not-allowed;
   opacity: 1;

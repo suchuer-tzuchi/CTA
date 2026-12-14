@@ -1296,7 +1296,7 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '1929';
+  const ASSET_VERSION = '1930';
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -2888,22 +2888,26 @@
     let assignments = (setupWorkData && setupWorkData.areaAssignments && typeof setupWorkData.areaAssignments === 'object')
       ? JSON.parse(JSON.stringify(setupWorkData.areaAssignments))
       : {};
+    let hasStored = false;
     try {
       const raw = localStorage.getItem('cta_setupwork_state_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.areaAssignments && typeof parsed.areaAssignments === 'object') {
-          assignments = parsed.areaAssignments;
+          assignments = JSON.parse(JSON.stringify(parsed.areaAssignments));
+          hasStored = true;
         }
       }
     } catch (_) {}
 
-    if (!Array.isArray(assignments['高雄'])) assignments['高雄'] = [];
-    ['KHH01', 'KHH02'].forEach(c => {
-      if (!assignments['高雄'].includes(c)) assignments['高雄'].unshift(c);
-    });
-    if (!Array.isArray(assignments['台南'])) assignments['台南'] = [];
-    if (!assignments['台南'].includes('ETE04')) assignments['台南'].unshift('ETE04');
+    if (!hasStored) {
+      if (!Array.isArray(assignments['高雄'])) assignments['高雄'] = [];
+      ['KHH01', 'KHH02'].forEach(c => {
+        if (!assignments['高雄'].includes(c)) assignments['高雄'].unshift(c);
+      });
+      if (!Array.isArray(assignments['台南'])) assignments['台南'] = [];
+      if (!assignments['台南'].includes('ETE04')) assignments['台南'].unshift('ETE04');
+    }
 
     return assignments;
   };
@@ -3371,17 +3375,25 @@
       const cType = cleanTrim(app.changeType);
 
       if (cType === '轉出' || cType === '轉入') {
+        const fromH = cleanTrim(app.fromHeqi || app.heqi);
+        const fromX = cleanTrim(app.fromXieli || app.xieli);
         const toH = cleanTrim(app.toHeqi);
         const toX = cleanTrim(app.toXieli);
-        let movedMember = null;
+        const toUnitFull = `${toH} - ${toX} (${unit})`;
+        const fromUnitFull = `${fromH} - ${fromX} (${unit})`;
+        let sourceProfile = null;
         cloned.forEach(ds => {
           if (cleanTrim(ds.unitType || ds.unit) !== unit) return;
-          if (cleanTrim(ds.heqi) === toH && normX(ds.xieli) === toX) return;
-          for (let i = ds.members.length - 1; i >= 0; i--) {
-            if (matchMember(ds.members[i], app)) {
-              const [rem] = ds.members.splice(i, 1);
-              if (!movedMember && String(ds.year || '2026') === year) movedMember = rem;
-            }
+          if (String(ds.year || '2026') !== year) return;
+          if (cleanTrim(ds.heqi) === fromH && normX(ds.xieli) === fromX) {
+            ds.members.forEach(m => {
+              if (matchMember(m, app)) {
+                m.transferredOut = true;
+                m.transferToUnit = toUnitFull;
+                m.transferDate = app.requestedDate || app.effectiveDate || '';
+                sourceProfile = m;
+              }
+            });
           }
         });
         if (toH && toX) {
@@ -3403,17 +3415,19 @@
             cloned.push(toDs);
           }
           if (!toDs.members.some(m => matchMember(m, app))) {
-            toDs.members.push(movedMember || {
+            toDs.members.push({
               name: app.name,
-              member: app.member || '',
-              charity: app.charity || '',
-              certYear: '2010',
-              dharmaName: app.dharmaName || '—',
+              member: app.member || (sourceProfile ? sourceProfile.member : '') || '',
+              charity: app.charity || (sourceProfile ? sourceProfile.charity : '') || '',
+              certYear: (sourceProfile && sourceProfile.certYear) || '2010',
+              dharmaName: app.dharmaName || (sourceProfile && sourceProfile.dharmaName) || '—',
               alive: '存',
-              spouseId: '—',
-              spouseName: '—',
-              spouseDharma: '—',
-              spouseAlive: '—',
+              spouseId: (sourceProfile && sourceProfile.spouseId) || '—',
+              spouseName: (sourceProfile && sourceProfile.spouseName) || '—',
+              spouseDharma: (sourceProfile && sourceProfile.spouseDharma) || '—',
+              spouseAlive: (sourceProfile && sourceProfile.spouseAlive) || '—',
+              transferredOut: false,
+              transferredInFromUnit: fromUnitFull,
               payments: []
             });
           }
@@ -3506,4 +3520,290 @@
     });
   };
 
+
+  // ==================== 二十、全站跨頁統一主檔與帳務連動層（Unified Sync Layer） ====================
+  window.CTA.INCOME_MASTER_STORAGE_KEY = 'cta_income_master_state_v1';
+  window.CTA.INCOME_LEDGER_STORAGE_KEY = 'cta_income_ledger_state_v1';
+  window.CTA.REMIT_BANK_STORAGE_KEY = 'cta_remitbank_state_v1';
+
+  // 1. 統一讀取全站共用主檔（合併 json/shared_master.json 與 5 支業務設定頁的 localStorage 異動）
+  window.CTA.loadUnifiedSharedMaster = async () => {
+    const base = (await window.CTA.fetchJson('json/shared_master.json')) || {};
+    const unified = JSON.parse(JSON.stringify(base));
+
+    const readJsonStorage = (key) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const sw = readJsonStorage('cta_setupwork_state_v1');
+    if (sw && typeof sw === 'object') {
+      if (Array.isArray(sw.workAreas)) unified.workAreas = sw.workAreas;
+      if (Array.isArray(sw.allTeams)) unified.allTeams = sw.allTeams;
+      if (sw.areaAssignments && typeof sw.areaAssignments === 'object') {
+        unified.areaAssignments = sw.areaAssignments;
+      }
+    }
+
+    const sws = readJsonStorage('cta_setupworkstock_state_v1');
+    if (sws && typeof sws === 'object') {
+      if (Array.isArray(sws.relayWarehouses)) unified.regionalWarehouses = sws.relayWarehouses;
+      if (sws.areaWarehousesByRelay && typeof sws.areaWarehousesByRelay === 'object') {
+        unified.areaWarehousesByRelay = sws.areaWarehousesByRelay;
+      }
+      if (Array.isArray(sws.allTeams)) unified.allTeams = sws.allTeams;
+      if (sws.warehouseAssignments && typeof sws.warehouseAssignments === 'object') {
+        unified.warehouseAssignments = sws.warehouseAssignments;
+      }
+    }
+
+    const sc = readJsonStorage('cta_setupcrew_state_v1');
+    if (sc && sc.crewAssignments && typeof sc.crewAssignments === 'object') {
+      unified.crewAssignments = sc.crewAssignments;
+    }
+
+    const sm = readJsonStorage('cta_stockmanager_state_v1');
+    if (sm && sm.managersByWarehouse && typeof sm.managersByWarehouse === 'object') {
+      unified.managersByWarehouse = sm.managersByWarehouse;
+    }
+
+    const gs = readJsonStorage('cta_goodsstock_state_v1');
+    if (gs && gs.safetyStocksByWarehouse && typeof gs.safetyStocksByWarehouse === 'object') {
+      unified.safetyStocksByWarehouse = gs.safetyStocksByWarehouse;
+    }
+
+    return unified;
+  };
+
+  // 2. 統一讀取匯款帳戶主檔（合併 remit_bank_data.json 與 cta_remitbank_state_v1）
+  window.CTA.loadUnifiedRemitAccounts = async () => {
+    const base = (await window.CTA.fetchJson('json/remit_bank_data.json')) || {};
+    const banks = Array.isArray(base.banks) ? base.banks : [];
+    let accounts = Array.isArray(base.accounts) ? base.accounts : [];
+    try {
+      const raw = localStorage.getItem('cta_remitbank_state_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.accounts)) {
+          accounts = parsed.accounts;
+        }
+      }
+    } catch (_) {}
+    return { banks, accounts };
+  };
+
+  window.CTA.findRemitAccountByHeqi = async (heqiNameOrKey) => {
+    const rawStr = cleanTrim(heqiNameOrKey);
+    if (!rawStr) return null;
+    const parts = rawStr.split(/\s+/).filter(Boolean);
+    const heqiName = parts[0] || rawStr;
+    const explicitCode = parts[1] || '';
+
+    const [sharedMaster, remitData] = await Promise.all([
+      window.CTA.loadUnifiedSharedMaster(),
+      window.CTA.loadUnifiedRemitAccounts()
+    ]);
+    const targetCode = explicitCode || window.CTA.getHeqiCode(heqiName, sharedMaster);
+    const accounts = Array.isArray(remitData.accounts) ? remitData.accounts : [];
+
+    const matchAccount = (acc, requireActive) => {
+      if (!acc || (requireActive && acc.status !== '啟用')) return false;
+      const teams = Array.isArray(acc.teams) ? acc.teams : [];
+      return teams.some(t =>
+        (targetCode && cleanTrim(t.code) === targetCode) ||
+        cleanTrim(t.name) === heqiName
+      );
+    };
+
+    return accounts.find(a => matchAccount(a, true)) || accounts.find(a => matchAccount(a, false)) || null;
+  };
+
+  // 3. 收入主控狀態與列帳清單跨頁同步（繳款 <-> 審核 <-> 列帳作業 <-> 列帳查詢 <-> 四大報表）
+  window.CTA.getIncomeMasterStateMap = () => {
+    try {
+      const raw = localStorage.getItem('cta_income_master_state_v1');
+      return raw ? (JSON.parse(raw) || {}) : {};
+    } catch (_) {
+      return {};
+    }
+  };
+
+  window.CTA.saveIncomeMasterStateMap = (map) => {
+    if (!map || typeof map !== 'object') return;
+    safeSetStorage('cta_income_master_state_v1', map);
+  };
+
+  window.CTA.loadUnifiedLedgerData = async (baseIncomeMaster = null) => {
+    const masterJson = baseIncomeMaster || (await window.CTA.fetchJson('json/data.json')) || {};
+    const baseList = Array.isArray(masterJson)
+      ? masterJson
+      : (Array.isArray(masterJson.ledgerData) ? masterJson.ledgerData : []);
+
+    let ledgerItems = baseList.map(item => ({ ...item }));
+    try {
+      const raw = localStorage.getItem('cta_income_ledger_state_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)) {
+          ledgerItems = parsed.items.map(item => ({ ...item }));
+        }
+      }
+    } catch (_) {}
+
+    const masterMap = window.CTA.getIncomeMasterStateMap();
+    ledgerItems.forEach(item => {
+      const yh = `${String(item.year || '2026')}|${cleanTrim(item.unit)}`;
+      const mState = masterMap[yh];
+      if (mState && mState.status) {
+        if (mState.status === '已列帳') {
+          item.status = '已列帳';
+          item.statusClass = 'approved';
+        } else if (mState.status === '待列帳') {
+          item.status = '待列帳';
+          item.statusClass = 'pending';
+        } else if (mState.status === '待審核' || mState.status === '待修正') {
+          item.status = mState.status;
+          item.statusClass = mState.status === '待審核' ? 'pending' : 'revise';
+        }
+      }
+    });
+
+    return ledgerItems;
+  };
+
+  window.CTA.saveUnifiedLedgerData = (items) => {
+    if (!Array.isArray(items)) return;
+    safeSetStorage('cta_income_ledger_state_v1', { items });
+  };
+
+  window.CTA.syncIncomeApprovalToLedger = async ({ year, heqiName, amount, statusText, remark = '' }) => {
+    const y = String(year || '2026').trim();
+    const h = cleanTrim(heqiName);
+    if (!h) return;
+
+    const ledgerItems = await window.CTA.loadUnifiedLedgerData();
+    const nowRec = getNowMsRecord();
+    let target = ledgerItems.find(d => String(d.year) === y && cleanTrim(d.unit) === h);
+
+    if (statusText === '待列帳') {
+      const [sharedMaster, matchedAcc] = await Promise.all([
+        window.CTA.loadUnifiedSharedMaster(),
+        window.CTA.findRemitAccountByHeqi(h)
+      ]);
+      const areaByRelay = (sharedMaster && sharedMaster.areaWarehousesByRelay) || {};
+      const areaName = resolveAreaByHeqi(h);
+      let regionName = '南';
+      for (const [rg, areas] of Object.entries(areaByRelay)) {
+        if (Array.isArray(areas) && areas.includes(areaName)) {
+          regionName = rg;
+          break;
+        }
+      }
+
+      const bankLabel = matchedAcc
+        ? `${matchedAcc.bankCode || ''} ${matchedAcc.bankName || ''}`.trim()
+        : '004 臺灣銀行';
+      const bankCode = matchedAcc ? (matchedAcc.bankCode || '004') : '004';
+      const accName = matchedAcc ? (matchedAcc.accountName || getOperatorName()) : getOperatorName();
+      const accNumber = matchedAcc ? (matchedAcc.accountNumber || '000000000000') : '000000000000';
+
+      if (target) {
+        target.status = '待列帳';
+        target.statusClass = 'pending';
+        target.date = nowRec.hyphen;
+        if (Number(amount) > 0) target.amount = Number(amount);
+        if (remark) target.remark = remark;
+        target.updatedAtStr = nowRec.isoMs;
+        target.updatedAtMs = nowRec.ms;
+      } else {
+        const nextId = ledgerItems.reduce((mx, r) => Math.max(mx, Number(r.id) || 0), 0) + 1;
+        ledgerItems.unshift({
+          id: nextId,
+          year: y,
+          area: regionName,
+          unit: h,
+          status: '待列帳',
+          statusClass: 'pending',
+          date: nowRec.hyphen,
+          name: accName,
+          bank: bankLabel,
+          bankCode,
+          account: accNumber,
+          remark: remark || `${h} 審核通過待列帳`,
+          amount: Number(amount || 0),
+          createdAtStr: nowRec.isoMs,
+          createdAtMs: nowRec.ms,
+          updatedAtStr: nowRec.isoMs,
+          updatedAtMs: nowRec.ms
+        });
+      }
+    } else if (target) {
+      target.status = statusText;
+      target.statusClass = statusText === '待修正' ? 'revise' : 'pending';
+      target.updatedAtStr = nowRec.isoMs;
+      target.updatedAtMs = nowRec.ms;
+    }
+
+    window.CTA.saveUnifiedLedgerData(ledgerItems);
+  };
+
+  window.CTA.syncIncomeLedgerCompletion = async ({ year, heqiName, ledgerStatus }) => {
+    const y = String(year || '2026').trim();
+    const h = cleanTrim(heqiName);
+    if (!h) return;
+
+    const yh = `${y}|${h}`;
+    const masterMap = window.CTA.getIncomeMasterStateMap();
+    masterMap[yh] = Object.assign({}, masterMap[yh], { status: ledgerStatus });
+    window.CTA.saveIncomeMasterStateMap(masterMap);
+
+    let wf = window.CTA.getMemberChangesWorkflowCache();
+    if (!wf && window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.loadWorkflowState === 'function') {
+      wf = await window.CTA.MemberChangesWorkflow.loadWorkflowState();
+    }
+    if (!wf) {
+      const dataRes = await window.CTA.fetchJson('json/data.json');
+      wf = {
+        accountSeparationV1: true,
+        applications: [],
+        dbDatasets: window.CTA.extractIncomeDatasets(dataRes),
+        dbMembers: []
+      };
+    }
+
+    const todaySlash = getTodayDates().slash;
+    const isPosted = ledgerStatus === '已列帳';
+
+    if (Array.isArray(wf.dbDatasets)) {
+      wf.dbDatasets.forEach(ds => {
+        if (String(ds.year || '2026') !== y || cleanTrim(ds.heqi) !== h) return;
+        if (isPosted) {
+          ds.submitted = false;
+          ds.rejected = false;
+        } else {
+          ds.submitted = true;
+          ds.rejected = false;
+        }
+        (ds.rows || []).forEach(r => {
+          if (!Array.isArray(r.payments)) return;
+          r.payments.forEach(p => {
+            if (isPosted && !String(p.ledgerDate || '').trim()) {
+              p.ledgerDate = todaySlash;
+            }
+          });
+          r.paid = r.payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length;
+        });
+      });
+    }
+
+    if (window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.saveWorkflowState === 'function') {
+      window.CTA.MemberChangesWorkflow.saveWorkflowState(wf);
+    } else {
+      safeSetStorage('cta_member_changes_workflow_v4', wf);
+    }
+  };
 })();

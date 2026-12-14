@@ -5,16 +5,15 @@ document.addEventListener("DOMContentLoaded", () => {
   let ledgerData = [];
   let currentLedgerRecords = [];
 
-  const dataReady = window.CTA.fetchJson('json/data.json')
-    .then(incomeMaster => {
-      const list = Array.isArray(incomeMaster) ? incomeMaster : (incomeMaster && Array.isArray(incomeMaster.ledgerData) ? incomeMaster.ledgerData : []);
-      ledgerData = list;
+  const dataReady = window.CTA.loadUnifiedLedgerData()
+    .then(list => {
+      ledgerData = Array.isArray(list) ? list : [];
       if (typeof window.CTA.syncRecordedFloorMs === 'function') {
         window.CTA.syncRecordedFloorMs(ledgerData);
       }
     })
     .catch(err => {
-      console.error('讀取 json/ledger_data.json 失敗：', err);
+      console.error('讀取 json/data.json 失敗：', err);
       ledgerData = [];
     });
 
@@ -89,12 +88,14 @@ document.addEventListener("DOMContentLoaded", () => {
         window.CTA.confirm(
           '請問確定不列帳？<br>表單將退回「待審核」。',
           { title: '確認不列帳', okClass: 'btn btn-no', okText: '確定' },
-          () => {
+          async () => {
             const nowRec = window.CTA.getNowMsRecord();
             item.status = '待審核';
             item.statusClass = 'pending';
             item.updatedAtStr = nowRec.isoMs;
             item.updatedAtMs = nowRec.ms;
+            window.CTA.saveUnifiedLedgerData(ledgerData);
+            await window.CTA.syncIncomeLedgerCompletion({ year: item.year, heqiName: item.unit, ledgerStatus: '待審核' });
             toast('已不列帳，表單退回「待審核」。');
             executeSearch(false);
           }
@@ -111,13 +112,15 @@ document.addEventListener("DOMContentLoaded", () => {
         window.CTA.confirm(
           '請問確定列帳？',
           { title: '確認列帳', okClass: 'btn btn-yes', okText: '確定' },
-          () => {
+          async () => {
             const nowRec = window.CTA.getNowMsRecord();
             item.status = '已列帳';
             item.statusClass = 'approved';
             item.updatedAtStr = nowRec.isoMs;
             item.updatedAtMs = nowRec.ms;
-            toast('已完成列帳。');
+            window.CTA.saveUnifiedLedgerData(ledgerData);
+            await window.CTA.syncIncomeLedgerCompletion({ year: item.year, heqiName: item.unit, ledgerStatus: '已列帳' });
+            toast('已完成列帳，並同步更新列帳查詢與報表。');
             executeSearch(false);
           }
         );

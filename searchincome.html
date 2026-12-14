@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>收入管理｜繳款作業</title>
-<link rel="stylesheet" href="css/style.css?v=1929">
+<link rel="stylesheet" href="css/style.css?v=1930">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -27,11 +27,11 @@
       <span class="doc-icon"><svg class="ico " aria-hidden="true"><use href="#ico-file-text"></use></svg></span>
       <strong id="section-title">2026 年度｜三民和氣二 - 互愛一 協力一 (隊)</strong>
       <span class="pill remit-wait" id="status-label">草稿中</span>
-      
     </div>
     <div class="status-right u-s-01f06161">
-      <div class="choice u-s-e2b74ba6" id="filter-paid-wrapper">
+      <div class="choice u-s-e2b74ba6" id="filter-paid-wrapper" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
         <label class="u-s-644b412a"><input type="checkbox" id="filter-paid-checkbox" checked>顯示本次繳款</label>
+        <label class="u-s-644b412a"><input type="checkbox" id="filter-inactive-checkbox">顯示已轉出／往生人員</label>
       </div>
       <div class="u-s-cb534740">
         <span class="u-s-d032365a">
@@ -46,7 +46,6 @@
     </div>
   </section>
   <section class="panel table-panel">
-    
     <div class="table-scroll"><table id="income-table"><thead><tr id="headers"></tr></thead><tbody id="tbody"></tbody></table></div>
     <div class="pagination hidden" id="pagination">
       <select id="per-page-select" class="page-select">
@@ -60,14 +59,14 @@
       <button class="page-btn" id="page-next"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
       <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
     </div>
-
     <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
   </section>
   <div class="footer"><button class="btn" id="leave">返回首頁</button><button class="btn primary hidden" id="submit">送審</button></div>
 </main>
 <div class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal"><div class="modal-head"><h2 id="modal-title">繳款明細</h2><button type="button" class="x" id="close" aria-label="關閉">×</button></div><div class="modal-body" id="modal-content"></div><div class="modal-foot" id="modal-foot"></div></div></div>
-<script src="js/navbar.js?v=1929"></script>
-<script src="js/common.js?v=1929"></script>
-<script src="js/permissions_guard.js?v=1929"></script>
-<script src="js/searchincome.js?v=1929"></script>
+<script src="js/navbar.js?v=1930"></script>
+<script src="js/common.js?v=1930"></script>
+<script src="js/permissions_guard.js?v=1930"></script>
+<script src="js/memberchanges_workflow.js?v=1930"></script>
+<script src="js/searchincome.js?v=1930"></script>
 </body></html>

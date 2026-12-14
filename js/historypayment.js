@@ -4,22 +4,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const { $, cleanTrim, money, escapeHtml, fetchJson, alert: alertModal, openPersonSelectModal, createPagination } = window.CTA;
   const getCurrentYear = () => String(new Date().getFullYear());
 
+  let baseMasterJson = null;
+  let baseDataJson = null;
   let masterMembers = [];
   let dataEntries = [];
-  let inquireEntries = [];
   let currentPaymentsList = [];
   let currentRange = { startYear: getCurrentYear(), endYear: getCurrentYear() };
+
+  const refreshLatestData = () => {
+    const wfCache = window.CTA.getMemberChangesWorkflowCache();
+    masterMembers = (wfCache && Array.isArray(wfCache.dbMembers) && wfCache.dbMembers.length > 0)
+      ? wfCache.dbMembers
+      : ((baseMasterJson && Array.isArray(baseMasterJson.members)) ? baseMasterJson.members : []);
+    dataEntries = window.CTA.getLatestDatasets(baseDataJson || []);
+  };
 
   const dataReady = Promise.all([
     fetchJson('json/member_master.json'),
     fetchJson('json/data.json')
   ]).then(([mmJson, dJson]) => {
-    const wfCache = window.CTA.getMemberChangesWorkflowCache();
-    masterMembers = (wfCache && Array.isArray(wfCache.dbMembers) && wfCache.dbMembers.length > 0)
-      ? wfCache.dbMembers
-      : ((mmJson && Array.isArray(mmJson.members)) ? mmJson.members : []);
-    dataEntries = window.CTA.getLatestDatasets(dJson);
-    inquireEntries = window.CTA.syncInquireDatasetsWithWorkflow(dJson);
+    baseMasterJson = mmJson;
+    baseDataJson = dJson;
+    refreshLatestData();
   }).catch(err => {
     console.error('載入歷史繳款資料失敗：', err);
   });
@@ -60,14 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         xieli: ds.xieli || ''
       }));
     });
-    inquireEntries.forEach(ds => {
-      (ds.members || []).forEach(r => upsertPerson({
-        ...r,
-        unitType: ds.unitType || '組',
-        heqi: ds.heqi || '',
-        xieli: ds.xieli || ''
-      }));
-    });
+
     return Array.from(map.values());
   };
 
@@ -96,14 +95,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleanX = String(xieli || '').replace(/\s*\((?:隊|組)\)\s*$/, '').trim();
         resolvedUnit = cleanX ? `${heqi} - ${cleanX} (${unitType})` : `${heqi} (${unitType})`;
       }
+      const cleanXUnit = String(xieli || '').replace(/\s*\((?:隊|組)\)\s*$/, '').trim();
+      const fallbackUnitLabel = heqi ? (cleanXUnit ? `${heqi} - ${cleanXUnit} (${unitType})` : `${heqi} (${unitType})`) : '—';
       (r.payments || []).forEach(p => {
         const m = Number(p.month || 0);
-        const dedupKey = `${yNum}-${m}-${p.date || ''}-${p.amount || 0}`;
+        const pUnit = p.paidUnit || fallbackUnitLabel;
+        const dedupKey = `${yNum}-${m}-${pUnit}-${p.date || ''}-${p.amount || 0}`;
         if (seen.has(dedupKey)) return;
         seen.add(dedupKey);
         collected.push({
           year: yNum,
           month: m,
+          paidUnit: pUnit,
           date: p.date || '',
           settleDate: p.settleDate || '',
           ledgerDate: p.ledgerDate || '',
@@ -120,13 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    inquireEntries.forEach(ds => {
-      (ds.members || []).forEach(r => {
-        if (isSamePerson(r, ds.unitType)) {
-          addPayments(ds.year, ds.heqi, ds.xieli, ds.unitType || '組', r);
-        }
-      });
-    });
+
 
     collected.sort((a, b) => (b.year - a.year) || (b.month - a.month) || String(b.date).localeCompare(String(a.date)));
     return { payments: collected, unitLabel: resolvedUnit };
@@ -135,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderPaymentsTable = () => {
     const tbody = $('hp-tbody');
     if (currentPaymentsList.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty" style="padding: 28px;">此年份區間尚無繳款紀錄</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty" style="padding: 28px;">此年份區間尚無繳款紀錄</td></tr>';
       pager.render(0, 1, 1);
       return;
     }
@@ -153,6 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
         <tr>
           <td class="center">${startIdx + idx + 1}</td>
+          <td>${escapeHtml(p.paidUnit || '—')}</td>
           <td>${escapeHtml(p.date || '—')}</td>
           <td class="center">${escapeHtml(monthDisplay)}</td>
           <td>${escapeHtml(p.settleDate || '—')}</td>
@@ -210,6 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     await dataReady;
+    refreshLatestData();
 
     if (presetPerson) {
       renderHistoryResult(presetPerson, startYear, endYear);
@@ -278,6 +277,16 @@ document.addEventListener('DOMContentLoaded', () => {
       document.title = `歷史繳款紀錄_${window.CTA.getExportTimestamp()}`;
       window.print();
     });
+
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'cta_member_changes_workflow_v4' && baseDataJson) {
+      refreshLatestData();
+      if (!$('hp-result-area').classList.contains('hidden')) {
+        executeSearch();
+      }
+    }
+  });
 
   (function initFromQueryParams() {
     const params = new URLSearchParams(window.location.search);

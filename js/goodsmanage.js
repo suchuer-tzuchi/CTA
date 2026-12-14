@@ -1240,8 +1240,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return result;
   };
 
-  // ==================== 資料載入（優先讀取 localStorage，無資料時載入初始 JSON） ====================
+  // ==================== 資料載入（優先讀取 localStorage，無資料時載入初始 JSON，並同步最新主檔） ====================
   const loadInitialGoodsState = async () => {
+    const sharedJson = await window.CTA.loadUnifiedSharedMaster().catch(() => null);
     let loadedJson = loadGoodsStateFromLocalStorage();
 
     if (!loadedJson && GOODS_API_CONFIG.enableApi) {
@@ -1259,10 +1260,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!loadedJson) {
       try {
-        const [sharedJson, manageJson] = await Promise.all([
-          window.CTA.fetchJson('json/shared_master.json'),
-          window.CTA.fetchJson('json/goods_manage_data.json')
-        ]);
+        const manageJson = await window.CTA.fetchJson('json/goods_manage_data.json');
         if (sharedJson || manageJson) {
           const s = sharedJson || {};
           const m = manageJson || {};
@@ -1274,6 +1272,30 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } catch (err) {
         console.error('讀取初始資料失敗：', err);
+      }
+    } else if (sharedJson && typeof sharedJson === 'object') {
+      if (Array.isArray(sharedJson.hqWarehouses) && sharedJson.hqWarehouses.length > 0) {
+        loadedJson.warehouses = sharedJson.hqWarehouses;
+      }
+      if (Array.isArray(sharedJson.regionalWarehouses) && sharedJson.regionalWarehouses.length > 0) {
+        loadedJson.regionalWarehouses = sharedJson.regionalWarehouses;
+      }
+      if (Array.isArray(sharedJson.goodsItems) && sharedJson.goodsItems.length > 0) {
+        loadedJson.goodsItems = sharedJson.goodsItems;
+      }
+      if (sharedJson.areaWarehousesByRelay && typeof sharedJson.areaWarehousesByRelay === 'object') {
+        const mergedAreas = [];
+        const mergedRegions = Object.assign({}, loadedJson.areaWarehouseRegions || {});
+        Object.entries(sharedJson.areaWarehousesByRelay).forEach(([rg, list]) => {
+          (Array.isArray(list) ? list : []).forEach(a => {
+            if (!mergedAreas.includes(a)) mergedAreas.push(a);
+            mergedRegions[a] = rg;
+          });
+        });
+        if (mergedAreas.length > 0) {
+          loadedJson.areaWarehouses = mergedAreas;
+          loadedJson.areaWarehouseRegions = mergedRegions;
+        }
       }
     }
 

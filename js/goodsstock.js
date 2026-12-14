@@ -208,10 +208,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const loadInitialData = async () => {
     let baseData = null;
     try {
-      const sharedRes = await window.CTA.fetchJson('json/shared_master.json');
+      const sharedRes = await window.CTA.loadUnifiedSharedMaster();
       baseData = sharedRes || {};
     } catch (err) {
-      console.error('讀取 goods_stock_data.json 失敗：', err);
+      console.error('讀取 json/shared_master.json 失敗：', err);
     }
 
     let cachedStocks = null;

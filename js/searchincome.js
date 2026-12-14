@@ -36,6 +36,62 @@ let activeKey = '';
 let filtered = [];
 let currentPage = 1;
 
+
+function persistIncomeDatasetsToWorkflow() {
+  try {
+    const wf = window.CTA.getMemberChangesWorkflowCache ? window.CTA.getMemberChangesWorkflowCache() : null;
+    const dbDatasets = wf && Array.isArray(wf.dbDatasets) ? wf.dbDatasets : [];
+    Object.keys(records).forEach(k => {
+      const [y, h, x, u] = k.split('|');
+      const setObj = records[k];
+      let target = dbDatasets.find(d =>
+        String(d.year || '2026') === String(y) &&
+        cleanTrim(d.heqi) === cleanTrim(h) &&
+        cleanTrim(d.xieli) === cleanTrim(x) &&
+        cleanTrim(d.unit) === cleanTrim(u)
+      );
+      const clonedRows = (setObj.rows || []).map(r => {
+        const pays = Array.isArray(r.payments) ? r.payments.map(p => ({ ...p })) : [];
+        const posted = pays.filter(p => Boolean(String(p.ledgerDate || '').trim())).length;
+        return { ...r, paid: posted, payments: pays };
+      });
+      if (target) {
+        target.rows = clonedRows;
+        target.submitted = Boolean(setObj.submitted);
+        target.rejected = Boolean(setObj.rejected);
+      } else if (clonedRows.length > 0) {
+        dbDatasets.push({
+          year: String(y),
+          heqi: cleanTrim(h),
+          xieli: cleanTrim(x),
+          unit: cleanTrim(u),
+          submitted: Boolean(setObj.submitted),
+          rejected: Boolean(setObj.rejected),
+          rows: clonedRows
+        });
+      }
+    });
+    if (wf && window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.saveWorkflowState === 'function') {
+      wf.dbDatasets = dbDatasets;
+      window.CTA.MemberChangesWorkflow.saveWorkflowState(wf);
+    } else {
+      window.CTA.safeSetStorage('cta_member_changes_workflow_v4', {
+        accountSeparationV1: true,
+        applications: (wf && wf.applications) || [],
+        dbDatasets,
+        dbMembers: (wf && wf.dbMembers) || []
+      });
+    }
+    const masterSnapshot = {};
+    Object.keys(heqiMasterState).forEach(mk => {
+      masterSnapshot[mk] = { ...heqiMasterState[mk] };
+    });
+    window.CTA.safeSetStorage('cta_income_master_state_v1', masterSnapshot);
+  } catch (err) {
+    console.error('同步繳款資料至共用儲存層失敗：', err);
+  }
+}
+
 function initHeqiMasterFromRecords(year, heqi) {
   if (!year || !heqi) return null;
   const mKey = `${year}|${heqi}`;
@@ -108,7 +164,6 @@ function adjustHeqiAmountDirect(year, heqi, unit, deltaAmount, deltaPaidCount = 
 
 const isGlobalSearch = () => activeKey.startsWith('GLOBAL|');
 const getCurrentYear = () => String(new Date().getFullYear());
-const getCurrentMonth = () => new Date().getMonth() + 1;
 const getUnit = () => document.querySelector('input[name="unit"]:checked').value;
 const getKey = () => [getCurrentYear(), $('heqi').value, $('xieli').value, getUnit()].join('|');
 
@@ -152,24 +207,92 @@ function sortDropdownByStroke(id) {
   select.value = '';
 }
 
-// ==========================================
-// 三、外部資料載入 (data.json)
-// ==========================================
-const dataReady = window.CTA.fetchJson('json/data.json')
-  .then(list => {
-    const entries = window.CTA.getLatestDatasets(list);
-    const teamByYearHeqi = {};
-    entries.forEach(item => {
-      if (item.unit === '隊') {
-        const yh = `${String(item.year || '2026')}|${item.heqi}`;
-        if (!teamByYearHeqi[yh]) teamByYearHeqi[yh] = [];
-        teamByYearHeqi[yh].push(...(Array.isArray(item.rows) ? item.rows : []));
-      }
+function formatMonthsRange(monthsArr) {
+  const sorted = [...new Set(monthsArr.map(Number).filter(n => n >= 1 && n <= 12))].sort((a, b) => a - b);
+  if (sorted.length === 0) return '';
+  if (sorted.length === 1) return `${sorted[0]} 月`;
+  const ranges = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === prev + 1) {
+      prev = sorted[i];
+    } else {
+      ranges.push(start === prev ? `${start} 月` : `${start}～${prev} 月`);
+      start = sorted[i];
+      prev = sorted[i];
+    }
+  }
+  ranges.push(start === prev ? `${start} 月` : `${start}～${prev} 月`);
+  return ranges.join('、');
+}
+
+// 跨區比對該法親在「其他組隊」同年度的已登錄（含未列帳與已列帳）繳款明細
+function collectExternalUnitPayments(year, person, currentDetailKey) {
+  const extList = [];
+  const seenKey = new Set();
+  const prefix = `${year}|`;
+  const personUnit = person.charity && !person.member ? '隊' : (person.member && !person.charity ? '組' : '');
+
+  const scanDatasetRows = (k, rowsArr) => {
+    if (!k.startsWith(prefix) || k === currentDetailKey) return;
+    const parts = k.split('|');
+    const unitU = parts[3] || '';
+    if (personUnit && unitU && personUnit !== unitU) return;
+    const unitLabel = `${parts[1]} - ${parts[2]} (${unitU})`;
+    (rowsArr || []).forEach(otherRow => {
+      const samePerson =
+        (person.member && otherRow.member === person.member && otherRow.name === person.name) ||
+        (person.charity && otherRow.charity === person.charity && otherRow.name === person.name) ||
+        (!person.member && !person.charity && otherRow.name === person.name);
+      if (!samePerson) return;
+      (otherRow.payments || []).forEach(p => {
+        const uLbl = p.paidUnit || unitLabel;
+        const dedup = `${year}|${p.month}|${uLbl}|${p.date || ''}|${p.amount || 0}`;
+        if (seenKey.has(dedup)) return;
+        seenKey.add(dedup);
+        extList.push({
+          ...p,
+          paidUnit: uLbl
+        });
+      });
     });
+  };
+
+  Object.keys(records).forEach(k => scanDatasetRows(k, records[k].rows));
+
+  const wf = window.CTA.getMemberChangesWorkflowCache ? window.CTA.getMemberChangesWorkflowCache() : null;
+  if (wf && Array.isArray(wf.dbDatasets)) {
+    wf.dbDatasets.forEach(ds => {
+      const k = [String(ds.year || '2026'), cleanTrim(ds.heqi), cleanTrim(ds.xieli), cleanTrim(ds.unit)].join('|');
+      scanDatasetRows(k, ds.rows);
+    });
+  }
+
+  return extList;
+}
+
+// ==========================================
+// 三、外部資料載入 (json/data.json + Workflow 初始化)
+// ==========================================
+const dataReady = (async () => {
+  try {
+    if (window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.loadWorkflowState === 'function') {
+      await window.CTA.MemberChangesWorkflow.loadWorkflowState();
+    }
+    const list = await window.CTA.fetchJson('json/data.json');
+    const entries = window.CTA.getLatestDatasets(list);
     entries.forEach(item => {
       const y = String(item.year || '2026');
       const key = [y, item.heqi, item.xieli, item.unit].join('|');
       const rows = Array.isArray(item.rows) ? item.rows : [];
+      const unitFull = `${item.heqi} - ${item.xieli} (${item.unit})`;
+      rows.forEach(r => {
+        if (!Array.isArray(r.payments)) r.payments = [];
+        r.payments.forEach(p => {
+          if (!p.paidUnit) p.paidUnit = unitFull;
+        });
+      });
 
       records[key] = {
         rows: sortMembersByUnit(rows, item.unit),
@@ -186,11 +309,22 @@ const dataReady = window.CTA.fetchJson('json/data.json')
         initHeqiMasterFromRecords(y, h);
       }
     });
-  })
-  .catch(err => {
+    try {
+      const savedMasterRaw = localStorage.getItem('cta_income_master_state_v1');
+      if (savedMasterRaw) {
+        const savedMaster = JSON.parse(savedMasterRaw);
+        Object.keys(savedMaster || {}).forEach(mk => {
+          if (heqiMasterState[mk] && savedMaster[mk] && savedMaster[mk].status) {
+            heqiMasterState[mk].status = savedMaster[mk].status;
+          }
+        });
+      }
+    } catch (_) {}
+  } catch (err) {
     console.error('讀取 json/data.json 失敗：', err);
     $('tbody').innerHTML = '<tr><td colspan="8" class="empty">無法讀取資料 (請使用 Live Server 或伺服器環境開啟)</td></tr>';
-  });
+  }
+})();
 
 // ==========================================
 // 四、通用 UI 互動、Loading 與彈窗元件
@@ -308,7 +442,8 @@ function renderStatusAndSubmit() {
   pill.removeAttribute('title');
   pill.onclick = null;
 
-  $('paid-count').textContent = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${set.rows.length}`;
+  const activeRows = set.rows.filter(r => !r.transferredOut && String(r.alive || '').trim() !== '歿');
+  $('paid-count').textContent = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${activeRows.length}`;
   $('paid-sum').textContent = money(set.rows.reduce((sum, r) => sum + total(r), 0));
 
   const canShowSubmit = Boolean(currentHeqi) && currentState !== '待審核' && currentState !== '已列帳';
@@ -356,6 +491,7 @@ function render() {
 
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
   const isFilterPaid = !globalMode && $('filter-paid-checkbox').checked;
+  const showInactive = $('filter-inactive-checkbox') ? $('filter-inactive-checkbox').checked : false;
   const activeUnit = globalMode ? '組' : (activeKey ? activeKey.split('|')[3] : getUnit());
   const sortedFiltered = globalMode
     ? [...filtered].sort((a, b) =>
@@ -363,7 +499,19 @@ function render() {
         window.CTA.compareIdAsc(a.member || a.charity, b.member || b.charity)
       )
     : sortMembersByUnit(filtered, activeUnit);
-  const displayData = isFilterPaid ? sortedFiltered.filter(r => total(r) > 0) : sortedFiltered;
+
+  const displayData = sortedFiltered.filter(r => {
+    const isDeceasedRow = String(r.alive || '').trim() === '歿';
+    const isTransferredOutRow = Boolean(r.transferredOut);
+    const hasUnposted = total(r) > 0;
+    const hasAnyHistory = (r.payments || []).length > 0;
+    // 若為「快速搜尋」模式且該筆資料在原單位留有歷史繳款單據（含已列帳之過去單據），一律保留顯示不被隱藏
+    if ((isDeceasedRow || isTransferredOutRow) && !showInactive && !hasUnposted && !(globalMode && hasAnyHistory)) {
+      return false;
+    }
+    if (isFilterPaid && !hasUnposted) return false;
+    return true;
+  });
 
   const totalPages = Math.max(1, Math.ceil(displayData.length / itemsPerPage));
   currentPage = Math.min(Math.max(1, currentPage), totalPages);
@@ -377,20 +525,35 @@ function render() {
     .map(([key, label]) => `<th class="${['id', 'paid', 'times', 'amount', 'action'].includes(key) ? 'center' : ''}">${label}</th>`)
     .join('');
 
-  $('tbody').innerHTML = pageData.map((r, idx) => `<tr>${defs.map(([key]) => {
-    const setAttr = r._setKey ? ` data-set-key="${escapeHtml(r._setKey)}"` : '';
+  $('tbody').innerHTML = pageData.map((r, idx) => {
     const isDeceasedRow = String(r.alive || '').trim() === '歿';
-    let v = key === 'id' ? (startIndex + idx + 1) :
-            key === 'name' ? `${escapeHtml(r.name)}${isDeceasedRow ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}` :
-            key === 'times' ? currentPayments(r).length :
-            key === 'amount' ? money(total(r)) :
-            key === 'action' ? `<button class="btn primary small payment" data-id="${r.id}"${setAttr}>詳細</button>` :
-            escapeHtml(r[key]);
-    if (((key === 'member' || key === 'charity') && !v) || (key === 'paid' && v == null)) {
-      v = '<span class="blank">—</span>';
-    }
-    return `<td class="${['id', 'paid', 'times', 'amount', 'action'].includes(key) ? 'center' : ''}">${v}</td>`;
-  }).join('')}</tr>`).join('') || `<tr><td class="empty" colspan="${defs.length}">${activeKey ? '查無符合條件的資料' : '請選擇條件搜尋'}</td></tr>`;
+    const isTransferredOutRow = Boolean(r.transferredOut);
+    const isTransferredInRow = Boolean(r.transferredInFromUnit);
+    const trStyle = (isDeceasedRow || isTransferredOutRow) ? ' style="background:#f8fafc;color:#64748b;"' : '';
+
+    const badges = [];
+    if (isDeceasedRow) badges.push('<span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>');
+    if (isTransferredOutRow) badges.push('<span class="status-badge remit-wait" style="margin-left:4px;font-size:12px;padding:1px 6px;">已轉出</span>');
+    if (isTransferredInRow && !isTransferredOutRow) badges.push('<span class="status-badge new-apply" style="margin-left:4px;font-size:12px;padding:1px 6px;">轉入</span>');
+
+    return `<tr${trStyle}>${defs.map(([key]) => {
+      const setAttr = r._setKey ? ` data-set-key="${escapeHtml(r._setKey)}"` : '';
+      const postedCount = Array.isArray(r.payments)
+        ? r.payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length
+        : (Number(r.paid) || 0);
+      let v = key === 'id' ? (startIndex + idx + 1) :
+              key === 'name' ? `${escapeHtml(r.name)}${badges.join('')}` :
+              key === 'paid' ? (postedCount > 0 ? postedCount : '') :
+              key === 'times' ? currentPayments(r).length :
+              key === 'amount' ? money(total(r)) :
+              key === 'action' ? `<button class="btn primary small payment" data-id="${r.id}"${setAttr}>詳細</button>` :
+              escapeHtml(r[key]);
+      if (((key === 'member' || key === 'charity') && !v) || (key === 'paid' && !v)) {
+        v = '<span class="blank">—</span>';
+      }
+      return `<td class="${['id', 'paid', 'times', 'amount', 'action'].includes(key) ? 'center' : ''}">${v}</td>`;
+    }).join('')}</tr>`;
+  }).join('') || `<tr><td class="empty" colspan="${defs.length}">${activeKey ? '查無符合條件的資料' : '請選擇條件搜尋'}</td></tr>`;
 
   document.querySelectorAll('.payment').forEach(btn => {
     btn.onclick = () => {
@@ -408,7 +571,7 @@ function render() {
 }
 
 // ==========================================
-// 六、詳細明細彈窗 (Payment Detail Modal)
+// 六、詳細明細彈窗 (Payment Detail Modal - 人帳分離＋異動警示＋可收合歷年異動表)
 // ==========================================
 function payment(id, detailYear, customSetKey) {
   const baseKey = customSetKey || (isGlobalSearch() ? '' : getKey());
@@ -418,17 +581,18 @@ function payment(id, detailYear, customSetKey) {
 
   const keyParts = baseKey.split('|');
   const activeYear = getCurrentYear();
-  const activeMonth = getCurrentMonth();
   const currentDetailYear = activeYear;
   const heqi = keyParts[1] || $('heqi').value;
   const xieli = keyParts[2] || $('xieli').value;
   const unit = keyParts[3] || getUnit();
   const unitName = `${xieli} (${unit})`;
+  const currentUnitFull = `${heqi} - ${xieli} (${unit})`;
 
   const certYear = r.certYear || (r.charity === '02410' ? '1997' : '2010');
   const dharmaName = r.dharmaName || (r.charity === '02410' ? '本馨' : '—');
   const isAlive = String(r.alive || '存').trim() || '存';
   const isDeceased = isAlive === '歿';
+  const isTransferredOut = Boolean(r.transferredOut);
   const spouseName = r.spouseName || '—';
   const hasSpouse = Boolean(spouseName && spouseName !== '—');
   const spouseId = r.charity || '—';
@@ -445,21 +609,40 @@ function payment(id, detailYear, customSetKey) {
   const detailPayments = detailRow ? detailRow.payments : [];
 
   const heqiState = getTableState(currentDetailYear, heqi, detailKey);
-  const isClosed = heqiState === '待審核' || isDeceased;
+  // 舊區已轉出時：不可再新增，但若尚有「無列帳日」的未列帳款項，仍允許刪除或退件
+  const hasUnpostedLocal = detailPayments.some(p => !p.ledgerDate);
+  const isClosedAll = heqiState === '待審核' || isDeceased;
+  const canDeleteHere = !isClosedAll && (!isTransferredOut || hasUnpostedLocal);
 
-  const hasAnyPayment = detailPayments.length > 0;
-  const paidMonthsSet = new Set(detailPayments.map(p => Number(p.month)));
-  const maxPaidMonth = detailPayments.reduce((mx, p) => Math.max(mx, Number(p.month) || 0), 0);
-  const autoNextStartMonth = maxPaidMonth + 1;
-  let maxCount = isClosed ? 0 : (hasAnyPayment ? Math.max(0, 12 - autoNextStartMonth + 1) : 12);
-  const canBatchAdd = !isClosed && maxCount > 0;
+  // 跨區比對：檢查同年度在「其他組隊」已登錄（含未列帳與已列帳）的繳款月份
+  const externalPayments = collectExternalUnitPayments(currentDetailYear, r, detailKey);
+  const externalByUnit = new Map();
+  externalPayments.forEach(p => {
+    const uLbl = p.paidUnit || r.transferredInFromUnit || '原組隊';
+    if (!externalByUnit.has(uLbl)) externalByUnit.set(uLbl, []);
+    externalByUnit.get(uLbl).push(Number(p.month));
+  });
+
+  const allOccupiedMonthsSet = new Set([
+    ...detailPayments.map(p => Number(p.month)),
+    ...externalPayments.map(p => Number(p.month))
+  ].filter(m => m >= 1 && m <= 12));
+
+  const hasAnyOccupiedMonth = allOccupiedMonthsSet.size > 0;
+  const maxOccupiedMonth = Array.from(allOccupiedMonthsSet).reduce((mx, m) => Math.max(mx, m), 0);
+  const autoNextStartMonth = maxOccupiedMonth + 1;
+
+  let maxCount = (isClosedAll || isTransferredOut)
+    ? 0
+    : (hasAnyOccupiedMonth ? Math.max(0, 12 - autoNextStartMonth + 1) : 12);
+  const canBatchAdd = !isClosedAll && !isTransferredOut && maxCount > 0;
 
   const startMonthOptionsHtml = Array.from({ length: 12 }, (_, idx) => {
     const m = idx + 1;
     return `<div class="elegant-option" data-value="${m}">${m} 月</div>`;
   }).join('');
 
-  const startMonthFieldHtml = !hasAnyPayment
+  const startMonthFieldHtml = !hasAnyOccupiedMonth
     ? `<div class="inline-underline-field custom-select-group ${!canBatchAdd ? 'disabled' : ''}">
           <label>起始月份：</label>
           <div class="elegant-select" id="wrapper-start-month">
@@ -474,6 +657,60 @@ function payment(id, detailYear, customSetKey) {
           </div>
         </div>`
     : `<input type="hidden" id="payment-start-month" value="${canBatchAdd ? autoNextStartMonth : ''}">`;
+
+  // 彈窗最下方：僅保留往生法親提示；帳務凍結與異動轉入橫幅已移除
+  const bannerList = [];
+  if (isDeceased) {
+    bannerList.push(`<div style="background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; padding:10px 14px; border-radius:6px; font-size:14px; font-weight:600;">此法親已往生${r.deceasedDate ? `（${escapeHtml(r.deceasedDate)}）` : ''}，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
+  }
+  const hasFrozenRows = !isTransferredOut && externalPayments.length > 0;
+  const frozenFootnoteHtml = hasFrozenRows
+    ? `<div style="margin-top:10px; background-color:#FFFBEB; border-left:4px solid #F59E0B; color:#92400E; font-weight:600; font-size:13.5px; line-height:1.55; padding:10px 14px; border-radius:4px;"><strong>凍結：</strong>因組隊異動採「人帳分離」，原組隊紀錄已鎖定留存；如需查詢原單位明細，請展開下方「歷年資料異動紀錄」至原組隊查詢。</div>`
+    : '';
+
+  // 彈窗最下方：可收合（縮合）的歷年資料異動紀錄表（支援10年以上多次搬家與存歿紀錄）
+  const historyRecords = Array.isArray(r.changeHistory) ? r.changeHistory : [];
+  const historySectionHtml = `
+    <div style="margin-top:16px; border:1px solid #dbe4f0; border-radius:8px; overflow:hidden; background:#f8fafc;">
+      <button type="button" id="toggle-member-change-history" style="width:100%; display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#f1f5f9; border:0; cursor:pointer; font-size:14px; font-weight:700; color:#1e3a5f;">
+        <span>歷年資料異動紀錄（共 ${historyRecords.length} 筆）</span>
+        <span id="toggle-member-change-history-arrow" style="font-size:12px; color:#475569;">▶ 展開</span>
+      </button>
+      <div id="member-change-history-body" class="hidden" style="padding:10px 12px; background:#ffffff; border-top:1px solid #e2e8f0;">
+        <div class="table-scroll" style="margin:0; border-radius:6px;">
+          <table class="detail-table" style="min-width:0; width:100%; font-size:13.5px;">
+            <thead>
+              <tr>
+                <th style="width:105px;">異動日期</th>
+                <th style="width:90px;">異動類別</th>
+                <th>原單位（和氣／組隊）</th>
+                <th>新單位／異動說明</th>
+                <th>備註</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${historyRecords.length > 0
+                ? historyRecords.map(h => `
+                  <tr>
+                    <td style="font-variant-numeric:tabular-nums;">${escapeHtml(h.date || '—')}</td>
+                    <td>${escapeHtml(h.type || '組隊異動')}</td>
+                    <td>${escapeHtml(h.fromUnit || '—')}</td>
+                    <td>${escapeHtml(h.toUnit || '—')}</td>
+                    <td>${escapeHtml(h.detail || '—')}</td>
+                  </tr>
+                `).join('')
+                : '<tr><td colspan="5" class="empty" style="padding:16px; text-align:center; color:#64748b;">尚無歷年資料異動紀錄</td></tr>'
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const bottomNoticesHtml = (bannerList.length > 0 || historyRecords.length > 0)
+    ? `<div style="margin-top:18px; display:flex; flex-direction:column; gap:10px;">${bannerList.join('')}${historySectionHtml}</div>`
+    : `<div style="margin-top:18px;">${historySectionHtml}</div>`;
 
   const form = `
     <div class="member-section-title">
@@ -496,7 +733,6 @@ function payment(id, detailYear, customSetKey) {
       <div class="member-info-card"><small>配偶存歿</small><div class="member-info-val">${spouseAlive}</div></div>
     </div>
 
-    ${isDeceased ? `<div style="background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; padding:10px 14px; border-radius:6px; font-size:14px; font-weight:600; margin-bottom:16px;">此法親已往生${r.deceasedDate ? `（${escapeHtml(r.deceasedDate)}）` : ''}，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>` : ''}
     <div style="margin-bottom: 24px;">
       <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
       <input type="text" id="remark-input" class="remark-input" placeholder="${isDeceased ? '無備註內容' : '請輸入備註內容...'}" value="${escapeHtml(r.remark || '')}" ${isDeceased ? 'disabled' : ''}>
@@ -509,7 +745,6 @@ function payment(id, detailYear, customSetKey) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a4291" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
             ${currentDetailYear} 年繳款明細
           </div>
-
         </div>
         <div class="table-scroll" style="margin:0; border-radius:6px; overflow-x:auto;">
           <table class="detail-table member-payments-table">
@@ -522,15 +757,28 @@ function payment(id, detailYear, customSetKey) {
                 <th class="num-col">金額</th>
               </tr>
             </thead>
-            <tbody>${[...detailPayments].sort((a, b) => Number(b.month) - Number(a.month)).map(p => `<tr>
-              <td>${escapeHtml(p.month)} 月</td>
-              <td class="pay-date-cell">${escapeHtml(p.date)}</td>
-              <td class="pay-date-cell">${escapeHtml(p.settleDate || '')}</td>
-              <td class="pay-date-cell">${escapeHtml(p.ledgerDate || '')}</td>
-              <td class="num-col">${p.amount}</td>
-            </tr>`).join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>'}</tbody>
+            <tbody>${[
+              ...detailPayments.map(p => ({ ...p, _isFrozenExternal: false })),
+              ...(!isTransferredOut ? externalPayments.map(p => ({ ...p, _isFrozenExternal: true })) : [])
+            ].sort((a, b) => Number(b.month) - Number(a.month)).map(p => p._isFrozenExternal
+              ? `<tr style="background:#f1f5f9; color:#64748b;" title="此筆為原單位【${escapeHtml(p.paidUnit || '')}】繳納紀錄，已凍結不可異動">
+                  <td style="color:#64748b;">${escapeHtml(p.month)} 月 <span class="status-badge draft" style="margin-left:4px; font-size:12px; padding:1px 6px; background:#e2e8f0; color:#475569;">凍結</span></td>
+                  <td class="pay-date-cell" style="color:#64748b;">${escapeHtml(p.date)}</td>
+                  <td class="pay-date-cell" style="color:#64748b;">${escapeHtml(p.settleDate || '')}</td>
+                  <td class="pay-date-cell" style="color:#64748b;">${escapeHtml(p.ledgerDate || '')}</td>
+                  <td class="num-col" style="color:#64748b;">${p.amount}</td>
+                </tr>`
+              : `<tr>
+                  <td>${escapeHtml(p.month)} 月</td>
+                  <td class="pay-date-cell">${escapeHtml(p.date)}</td>
+                  <td class="pay-date-cell">${escapeHtml(p.settleDate || '')}</td>
+                  <td class="pay-date-cell">${escapeHtml(p.ledgerDate || '')}</td>
+                  <td class="num-col">${p.amount}</td>
+                </tr>`
+            ).join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>'}</tbody>
           </table>
         </div>
+        ${frozenFootnoteHtml}
       </div>
 
       <div style="padding:6px 0; display:flex; flex-direction:column; gap:14px;">
@@ -558,20 +806,33 @@ function payment(id, detailYear, customSetKey) {
 
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
           <button class="btn elegant-btn-add" id="savepay" ${!canBatchAdd ? 'disabled' : ''}>批次新增</button>
-          <button class="btn elegant-btn-del" id="deletepay" ${isClosed ? 'disabled' : ''}>刪除</button>
+          <button class="btn elegant-btn-del" id="deletepay" ${!canDeleteHere ? 'disabled' : ''}>刪除</button>
         </div>
       </div>
     </div>
+
+    ${bottomNoticesHtml}
   `;
 
-  const hideSaveBtn = isClosed;
+  const hideSaveBtn = isClosedAll && !canDeleteHere;
   const saveBtnHtml = hideSaveBtn ? '' : '<button class="btn primary" id="modal-save" style="background:#25aae1; border-color:#25aae1;">儲存</button>';
 
   modal('收入管理 / 編輯收入明細 / 詳細', form, `
-    <button class="btn" id="history">歷史繳款紀錄</button>
+    <button class="btn btn-shortcut" id="history">歷史繳款紀錄</button>
     <button class="btn" id="modal-leave">關閉</button>
     ${saveBtnHtml}
   `);
+
+  const toggleHistBtn = $('toggle-member-change-history');
+  if (toggleHistBtn) {
+    toggleHistBtn.onclick = () => {
+      const bodyEl = $('member-change-history-body');
+      const arrowEl = $('toggle-member-change-history-arrow');
+      if (!bodyEl) return;
+      const isHidden = bodyEl.classList.toggle('hidden');
+      if (arrowEl) arrowEl.textContent = isHidden ? '▶ 展開' : '▼ 收合';
+    };
+  }
 
   const initialRemark = (r.remark || '').trim();
   const isDetailModalDirty = () => {
@@ -579,7 +840,7 @@ function payment(id, detailYear, customSetKey) {
     const saveBtn = $('modal-save');
     if (!ov || ov.classList.contains('hidden') || !saveBtn || saveBtn.disabled) return false;
     const curRemark = $('remark-input') ? $('remark-input').value.trim() : initialRemark;
-    const curStartMonth = !hasAnyPayment && $('payment-start-month') ? $('payment-start-month').value.trim() : '';
+    const curStartMonth = !hasAnyOccupiedMonth && $('payment-start-month') ? $('payment-start-month').value.trim() : '';
     const curCount = $('payment-count') ? $('payment-count').value.trim() : '';
     const curAmount = $('payment-amount') ? $('payment-amount').value.trim() : '';
     return curRemark !== initialRemark || Boolean(curStartMonth) || Boolean(curCount) || Boolean(curAmount);
@@ -608,6 +869,7 @@ function payment(id, detailYear, customSetKey) {
           setHeqiStatusDirect(activeYear, heqi, '草稿中');
         }
       }
+      persistIncomeDatasetsToWorkflow();
       toast('已儲存更新');
       hideModal();
       render();
@@ -618,12 +880,20 @@ function payment(id, detailYear, customSetKey) {
       window.CTA.alert('此法親已往生，不可進行繳款作業！');
       return;
     }
+    if (isTransferredOut) {
+      window.CTA.alert('此法親已轉出原組隊，不可再於原單位新增繳款！');
+      return;
+    }
     if (!canBatchAdd) return;
-    const startM = hasAnyPayment
+    const startM = hasAnyOccupiedMonth
       ? autoNextStartMonth
       : parseInt($('payment-start-month') ? $('payment-start-month').value : '', 10);
     if (!Number.isFinite(startM) || startM < 1 || startM > 12) {
       window.CTA.alert('請先選擇起始月份！');
+      return;
+    }
+    if (hasAnyOccupiedMonth && startM < autoNextStartMonth) {
+      window.CTA.alert(`1～${maxOccupiedMonth} 月費用已於原單位登錄，本單位僅能自 ${autoNextStartMonth} 月起新增！`);
       return;
     }
     const allowedMax = Math.max(1, 12 - startM + 1);
@@ -644,25 +914,27 @@ function payment(id, detailYear, customSetKey) {
     let addedTotal = 0;
     for (let i = 0; i < cnt; i++) {
       const m = startM + i;
-      if (m > 12 || paidMonthsSet.has(m)) continue;
+      if (m > 12 || allOccupiedMonthsSet.has(m)) continue;
       targetList.push({
         month: m,
         amount: amt,
         date: todaySlash,
         settleDate: '',
-        ledgerDate: ''
+        ledgerDate: '',
+        paidUnit: currentUnitFull
       });
       addedTotal += amt;
     }
     if (addedTotal > 0) {
       adjustHeqiAmountDirect(activeYear, heqi, unit, addedTotal, wasUnpaid ? 1 : 0);
+      persistIncomeDatasetsToWorkflow();
       toast(`已批次新增 ${cnt} 筆繳款（共 ${money(addedTotal)} 元）`);
     }
     payment(id, activeYear, baseKey);
     render();
   };
   $('deletepay').onclick = () => {
-    if (isClosed) return;
+    if (!canDeleteHere) return;
     const targetList = detailRow ? detailRow.payments : r.payments;
     let targetIdx = -1;
     let maxUnpostedMonth = -1;
@@ -673,7 +945,7 @@ function payment(id, detailYear, customSetKey) {
       }
     });
     if (targetIdx === -1) {
-      window.CTA.alert('目前無可刪除的未列帳繳款紀錄！');
+      window.CTA.alert('目前無可刪除的未列帳繳款紀錄（已列帳項目不可刪除）！');
       return;
     }
     const removedMonth = targetList[targetIdx].month;
@@ -681,11 +953,13 @@ function payment(id, detailYear, customSetKey) {
     targetList.splice(targetIdx, 1);
     const nowUnpaid = targetList.filter(p => !p.ledgerDate).length === 0;
     adjustHeqiAmountDirect(activeYear, heqi, unit, -removedAmt, nowUnpaid ? -1 : 0);
+    persistIncomeDatasetsToWorkflow();
     toast(`已刪除 ${removedMonth} 月未列帳繳款紀錄`);
     payment(id, activeYear, baseKey);
     render();
   };
   $('history').onclick = () => {
+    persistIncomeDatasetsToWorkflow();
     const curYear = getCurrentYear();
     const qs = new URLSearchParams({
       code: r.member || r.charity || '',
@@ -750,7 +1024,6 @@ $('search').onclick = () => {
   heqi.classList.remove('highlight-error');
   xieli.classList.remove('highlight-error');
 
-  // 若有輸入「快速搜尋」，則可免填「合心和氣 / 互愛協力」直接搜尋；目前畫面上選中的「隊 / 組」（預設為「隊」）及已選填的「合心和氣」、「互愛協力」一律作為交集篩選條件！
   if (kwRaw) {
     const filterHeqi = heqi.value.trim();
     const filterXieli = xieli.value.trim();
@@ -822,6 +1095,7 @@ $('reset').onclick = () => {
     document.querySelector('input[value="隊"]').checked = true;
     if ($('quick-search')) $('quick-search').value = '';
     $('filter-paid-checkbox').checked = false;
+    if ($('filter-inactive-checkbox')) $('filter-inactive-checkbox').checked = false;
     activeKey = '';
     filtered = [];
     render();
@@ -928,6 +1202,7 @@ $('total').onclick = () => {
             () => {
               targetSets.forEach(s => { s.submitted = true; s.rejected = false; s.draft = false; });
               setHeqiStatusDirect(year, heqiValue, '待審核');
+              persistIncomeDatasetsToWorkflow();
               hideModal();
               toast(`已送審「${heqiValue}」`);
               if (activeKey && !isGlobalSearch() && $('heqi').value === heqiValue) {
@@ -999,6 +1274,7 @@ $('submit').onclick = () => {
     () => {
       heqiSets.forEach(s => { s.submitted = true; s.rejected = false; s.draft = false; });
       setHeqiStatusDirect(y, h, '待審核');
+      persistIncomeDatasetsToWorkflow();
       toast(`已送審「${h}」`);
       if (activeKey && !isGlobalSearch()) {
         withTableLoading(render);
@@ -1007,7 +1283,6 @@ $('submit').onclick = () => {
   );
 };
 
-// 查詢條件異動監聽（統一不重複）
 $('heqi').addEventListener('change', e => {
   e.target.classList.remove('highlight-error');
   const hVal = e.target.value;
@@ -1041,7 +1316,6 @@ document.querySelectorAll('input[name="unit"]').forEach(radio => {
   };
 });
 
-// 分頁與篩選監聽
 $('page-prev').onclick = () => {
   if (currentPage > 1) {
     currentPage--;
@@ -1051,7 +1325,14 @@ $('page-prev').onclick = () => {
 
 $('page-next').onclick = () => {
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
-  const displayCount = $('filter-paid-checkbox').checked ? filtered.filter(r => total(r) > 0).length : filtered.length;
+  const showInactive = $('filter-inactive-checkbox') ? $('filter-inactive-checkbox').checked : false;
+  const displayCount = filtered.filter(r => {
+    const isInactive = String(r.alive || '').trim() === '歿' || Boolean(r.transferredOut);
+    const hasAnyHistory = (r.payments || []).length > 0;
+    if (isInactive && !showInactive && total(r) <= 0 && !(globalMode && hasAnyHistory)) return false;
+    if ($('filter-paid-checkbox').checked && total(r) <= 0) return false;
+    return true;
+  }).length;
   const totalPages = Math.ceil(displayCount / itemsPerPage);
   if (currentPage < totalPages) {
     currentPage++;
@@ -1064,12 +1345,18 @@ $('filter-paid-checkbox').addEventListener('change', () => {
   withTableLoading(render, 150);
 });
 
+if ($('filter-inactive-checkbox')) {
+  $('filter-inactive-checkbox').addEventListener('change', () => {
+    currentPage = 1;
+    withTableLoading(render, 150);
+  });
+}
+
 $('per-page-select').onchange = () => {
   currentPage = 1;
   withTableLoading(render, 300);
 };
 
-// 彈窗與下拉選單全域關閉事件
 $('leave').onclick = () => { window.location.href = 'index.html'; };
 $('close').onclick = () => {
   if (typeof window.__searchIncomeRequestClose === 'function') {
@@ -1155,7 +1442,7 @@ document.addEventListener('click', () => {
       matchedRow = {
         id: nextId,
         year: y,
-        paid: Array.isArray(payload.memberRecord.payments) ? payload.memberRecord.payments.length : 0,
+        paid: Array.isArray(payload.memberRecord.payments) ? payload.memberRecord.payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length : 0,
         ...payload.memberRecord
       };
       set.rows.push(matchedRow);

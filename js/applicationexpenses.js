@@ -715,7 +715,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     window.CTA.syncExpenseRecordAcrossWorkflow(activeHeqiKey, savedExp, 'upsert');
-    toast(existingIdx === -1 ? '已成功送出請領單。' : '已成功儲存請領單。');
+    window.CTA.findRemitAccountByHeqi(activeHeqiKey).then(acc => {
+      const accHint = acc ? `（對應匯款帳戶：${acc.bankCode} ${acc.bankName} ${window.CTA.maskAccountLast5(acc.accountNumber)}）` : '';
+      toast((existingIdx === -1 ? '已成功送出請領單' : '已成功儲存請領單') + accHint + '。');
+    });
     returnToListView();
   });
 

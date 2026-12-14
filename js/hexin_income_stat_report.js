@@ -4,7 +4,13 @@
   const { $, money, escapeHtml, fetchJson, alert: openAlertModal, bindSelectAutoWidth, mergeIncomeDatasets, buildHeqiMappings, ReportHelper } = window.CTA;
   const { QUARTER_META, getPaymentsInQuarter, formatRatio, populateScopeDropdowns, syncQuarterDropdownOptions, resolveGroupedAreas } = ReportHelper;
 
+  let baseIncomeMasterJson = null;
   let allDatasetList = [];
+  const refreshLatestReportDatasets = () => {
+    if (baseIncomeMasterJson) {
+      allDatasetList = window.CTA.getLatestDatasets(baseIncomeMasterJson);
+    }
+  };
   let sharedMaster = {};
   let setupWorkData = {};
   let codeToHeqiMap = new Map();
@@ -184,6 +190,7 @@
   };
 
   const executeQuery = () => {
+    refreshLatestReportDatasets();
     const yearSel = $('hexin-stat-year-select');
     const quarterSel = $('hexin-stat-quarter-select');
     const areaSel = $('hexin-stat-area-select');
@@ -248,8 +255,9 @@
   const init = async () => {
     const [dataRes, sharedRes] = await Promise.all([
       fetchJson('json/data.json'),
-      fetchJson('json/shared_master.json')
+      window.CTA.loadUnifiedSharedMaster()
     ]);
+    baseIncomeMasterJson = dataRes;
     allDatasetList = window.CTA.getLatestDatasets(dataRes);
     sharedMaster = (sharedRes && typeof sharedRes === 'object') ? sharedRes : {};
     setupWorkData = sharedMaster;

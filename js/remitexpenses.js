@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     })
     .catch(err => {
-      console.error('讀取 json/remit_expenses_data.json 失敗：', err);
+      console.error('讀取 json/expenses_data.json 失敗：', err);
       remitDatasets = {};
       heqiOptions = [];
     });
@@ -251,7 +251,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnText = isCompleteRemit ? '✓ 完成匯款' : '✕ 退件';
     const modalTitle = isCompleteRemit ? '確認完成匯款' : '確認退件';
 
-    openConfirmModal(msg, btnClass, btnText, () => {
+    openConfirmModal(msg, btnClass, btnText, async () => {
+      const remitAcc = isCompleteRemit && window.CTA.findRemitAccountByHeqi
+        ? await window.CTA.findRemitAccountByHeqi(activeHeqiKey)
+        : null;
+      const bankNote = remitAcc
+        ? `（撥入帳戶：${remitAcc.bankCode} ${remitAcc.bankName} ${window.CTA.maskAccountLast5(remitAcc.accountNumber)} 戶名：${remitAcc.accountName}）`
+        : '';
       targetItems.forEach(item => {
         const nowRec = window.CTA.getNowMsRecord();
         if (isCompleteRemit) {
@@ -271,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
       closeDetailModal();
       renderTable(getApprovedRemitList(activeHeqiKey, activeCategoryFilter));
       toast(isCompleteRemit
-        ? `已完成 ${count} 筆請領單匯款（匯款日：${slashDate}），狀態轉為「已列帳」。`
+        ? `已完成 ${count} 筆請領單匯款（匯款日：${slashDate}）${bankNote}，狀態轉為「已列帳」。`
         : `已退件 ${count} 筆請領單，退回「待審核」。`);
     }, modalTitle);
   };

@@ -5,7 +5,13 @@
   const { formatSettleDateTitle, getPaymentsInQuarter, syncHeqiReportFilterOptions } = ReportHelper;
   const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
 
+  let baseIncomeMasterJson = null;
   let allDatasetList = [];
+  const refreshLatestReportDatasets = () => {
+    if (baseIncomeMasterJson) {
+      allDatasetList = window.CTA.getLatestDatasets(baseIncomeMasterJson);
+    }
+  };
   let lastSummaryDisplayedGroups = [];
   let lastQueryContext = null;
   let filterPaidOnly = true;
@@ -344,6 +350,7 @@
   };
 
   const executeQuery = (targetFilter = null) => {
+    refreshLatestReportDatasets();
     drilldownTarget = targetFilter?.xieliRaw ? targetFilter : null;
     const yearSel = $('heqi-year-select');
     const quarterSel = $('heqi-quarter-select');
@@ -419,6 +426,7 @@
       fetchJson('json/data.json'),
       fetchJson('json/member_master.json')
     ]);
+    baseIncomeMasterJson = dataRes;
     allDatasetList = window.CTA.getLatestDatasets(dataRes);
     const wfCache = window.CTA.getMemberChangesWorkflowCache();
     const memberMasterList = (wfCache && Array.isArray(wfCache.dbMembers) && wfCache.dbMembers.length > 0)

@@ -56,7 +56,77 @@ document.addEventListener("DOMContentLoaded", () => {
       if (revJson && revJson.unitOverrides && typeof revJson.unitOverrides === 'object') {
         unitOverridesMap = revJson.unitOverrides;
       }
-      indexUnitRecords(window.CTA.getLatestDatasets(incomeMaster));
+      const latestDatasets = window.CTA.getLatestDatasets(incomeMaster);
+      indexUnitRecords(latestDatasets);
+
+      let savedMaster = {};
+      try {
+        const rawM = localStorage.getItem('cta_income_master_state_v1');
+        if (rawM) savedMaster = JSON.parse(rawM) || {};
+      } catch (_) {}
+
+      const dynamicStatsByYH = {};
+      latestDatasets.forEach(ds => {
+        const y = String(ds.year || '2026');
+        const h = String(ds.heqi || '').trim();
+        const u = String(ds.unit || '組').trim();
+        if (!h) return;
+        const yh = `${y}|${h}`;
+        if (!dynamicStatsByYH[yh]) {
+          dynamicStatsByYH[yh] = { people: 0, teamAmount: 0, groupAmount: 0, amount: 0, hasDataset: true };
+        }
+        (ds.rows || []).forEach(r => {
+          const unp = (r.payments || []).filter(p => !String(p.ledgerDate || '').trim());
+          if (unp.length > 0) {
+            const amt = unp.reduce((s, p) => s + Number(p.amount || 0), 0);
+            dynamicStatsByYH[yh].people += 1;
+            if (u === '隊') dynamicStatsByYH[yh].teamAmount += amt;
+            else dynamicStatsByYH[yh].groupAmount += amt;
+            dynamicStatsByYH[yh].amount += amt;
+          }
+        });
+      });
+
+      heqiData.forEach(item => {
+        const yh = `${item.year}|${item.name}`;
+        const st = dynamicStatsByYH[yh];
+        if (st) {
+          item.people = st.people;
+          item.teamAmount = st.teamAmount;
+          item.groupAmount = st.groupAmount;
+          item.amount = st.amount;
+        }
+        const mState = savedMaster[yh];
+        if (mState && mState.status) {
+          if (mState.status === '待審核') { item.status = 'pending'; item.statusText = '待審核'; }
+          else if (mState.status === '待修正') { item.status = 'revise'; item.statusText = '待修正'; }
+          else if (mState.status === '待列帳') { item.status = 'approved'; item.statusText = '待列帳'; }
+          else if (mState.status === '草稿中') { item.status = 'draft'; item.statusText = '草稿中'; }
+        }
+      });
+
+      Object.keys(dynamicStatsByYH).forEach((yh, idx) => {
+        const [y, h] = yh.split('|');
+        const st = dynamicStatsByYH[yh];
+        const mState = savedMaster[yh];
+        if (!heqiData.some(d => d.year === y && d.name === h) && st.amount > 0) {
+          const statusLabel = (mState && mState.status) ? mState.status : '草稿中';
+          const statusCode = statusLabel === '待審核' ? 'pending' : (statusLabel === '待修正' ? 'revise' : (statusLabel === '待列帳' ? 'approved' : 'draft'));
+          heqiData.push({
+            id: 900 + idx,
+            year: y,
+            name: h,
+            status: statusCode,
+            statusText: statusLabel,
+            date: window.CTA.getTodayDates().display,
+            updatedAt: Date.now(),
+            people: st.people,
+            teamAmount: st.teamAmount,
+            groupAmount: st.groupAmount,
+            amount: st.amount
+          });
+        }
+      });
     });
 
   let currentMasterRecords = [];
@@ -267,8 +337,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return sortMembersByUnit(sourceRows.map((r, idx) => {
         const payments = Array.isArray(r.payments) ? r.payments : [];
         const unposted = payments.filter(p => !p.ledgerDate);
-        const postedCount = payments.filter(p => p.ledgerDate).length;
-        const paidCount = typeof r.paid === 'number' ? r.paid : postedCount;
+        const postedCount = payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length;
+        const paidCount = postedCount;
         const currentTimes = unposted.length;
         const currentAmt = unposted.reduce((s, p) => s + Number(p.amount || 0), 0);
         return {
@@ -481,17 +551,43 @@ document.addEventListener("DOMContentLoaded", () => {
     groupRows.forEach(r => setRowState(r, 0, 0, []));
 
     if (!isDraft && item) {
-      const ov = unitOverridesMap[`${item.year}|${item.name}`];
-      if (ov) {
-        (ov.team || []).forEach(entry => {
-          setRowState(teamRows[entry.rowIndex], entry.people, entry.amount, entry.members || []);
-        });
-        (ov.group || []).forEach(entry => {
-          setRowState(groupRows[entry.rowIndex], entry.people, entry.amount, entry.members || []);
-        });
+      const prefix = `${item.year}|${item.name}|`;
+      const matchingKeys = Object.keys(unitRecordsMap).filter(k => k.startsWith(prefix));
+      if (matchingKeys.length > 0) {
+        const applyDynamicRows = (domRows, unitType) => {
+          domRows.forEach(tr => {
+            const label = tr.cells[1] ? tr.cells[1].textContent.trim() : '';
+            const { xieli } = parseUnitLabel(label);
+            const k = `${item.year}|${item.name}|${xieli}|${unitType}`;
+            const rows = unitRecordsMap[k] || [];
+            tr.cells[3].textContent = String(rows.length || tr.cells[3].textContent);
+            let pCount = 0;
+            let amtSum = 0;
+            rows.forEach(r => {
+              const unp = (r.payments || []).filter(p => !String(p.ledgerDate || '').trim());
+              if (unp.length > 0) {
+                pCount += 1;
+                amtSum += unp.reduce((s, p) => s + Number(p.amount || 0), 0);
+              }
+            });
+            setRowState(tr, pCount, amtSum, []);
+          });
+        };
+        applyDynamicRows(teamRows, '隊');
+        applyDynamicRows(groupRows, '組');
       } else {
-        setRowState(teamRows[0], item.people, item.teamAmount, []);
-        if (item.groupAmount > 0) setRowState(groupRows[0], 1, item.groupAmount, []);
+        const ov = unitOverridesMap[`${item.year}|${item.name}`];
+        if (ov) {
+          (ov.team || []).forEach(entry => {
+            setRowState(teamRows[entry.rowIndex], entry.people, entry.amount, entry.members || []);
+          });
+          (ov.group || []).forEach(entry => {
+            setRowState(groupRows[entry.rowIndex], entry.people, entry.amount, entry.members || []);
+          });
+        } else {
+          setRowState(teamRows[0], item.people, item.teamAmount, []);
+          if (item.groupAmount > 0) setRowState(groupRows[0], 1, item.groupAmount, []);
+        }
       }
     }
     toggleRows();
@@ -557,6 +653,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+
+  const syncMasterStatusStorage = async (year, heqiName, statusText, amount = 0, remark = '') => {
+    try {
+      const raw = localStorage.getItem('cta_income_master_state_v1');
+      const map = raw ? (JSON.parse(raw) || {}) : {};
+      const yh = `${year}|${heqiName}`;
+      map[yh] = Object.assign({}, map[yh], { status: statusText, totalAmount: amount, remark });
+      window.CTA.safeSetStorage('cta_income_master_state_v1', map);
+    } catch (_) {}
+    if (window.CTA && typeof window.CTA.syncIncomeApprovalToLedger === 'function') {
+      await window.CTA.syncIncomeApprovalToLedger({ year, heqiName, amount, statusText, remark });
+    }
+  };
+
   const getNowRecord = () => {
     window.CTA.syncRecordedFloorMs(heqiData);
     const rec = window.CTA.getNowMsRecord();
@@ -584,6 +694,7 @@ document.addEventListener("DOMContentLoaded", () => {
         item.fullDate = nowRec.fullMs;
         item.updatedAt = nowRec.updatedAt;
         item.remark = remarkVal || `已於 ${item.date} 由王4核可。`;
+        syncMasterStatusStorage(item.year, item.name, '待列帳', item.amount, item.remark);
 
         toast('已成功核可該筆收入明細並送交列帳。');
         closeReviewModal();
@@ -609,6 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
         item.fullDate = nowRec.fullMs;
         item.updatedAt = nowRec.updatedAt;
         item.remark = remarkVal || `${item.date} 已由王4退回修正。`;
+        syncMasterStatusStorage(item.year, item.name, '待修正', item.amount, item.remark);
 
         toast('已將該筆明細退回修正。');
         closeReviewModal();

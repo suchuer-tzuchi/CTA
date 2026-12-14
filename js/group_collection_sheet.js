@@ -142,7 +142,7 @@
         xieli: item.xieli,
         unit: targetUnit,
         title: formatSheetTitle(item.year || year, item.heqi, item.xieli, targetUnit),
-        rows: sortRowsByUnit((Array.isArray(item.rows) ? item.rows : []).filter(r => String(r && r.alive || '').trim() !== '歿'), targetUnit),
+        rows: sortRowsByUnit((Array.isArray(item.rows) ? item.rows : []).filter(r => String(r && r.alive || '').trim() !== '歿' && !(r && r.transferredOut)), targetUnit),
         changeLogs: managedLogs !== null ? managedLogs : (Array.isArray(item.changeLogs) ? item.changeLogs : [])
       };
     });

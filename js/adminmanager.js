@@ -106,8 +106,8 @@
   };
 
   const loadStaffDirectory = async () => {
-    if (!window.CTA || typeof window.CTA.fetchJson !== 'function') return;
-    const sharedJson = await window.CTA.fetchJson('json/shared_master.json');
+    if (!window.CTA || typeof window.CTA.loadUnifiedSharedMaster !== 'function') return;
+    const sharedJson = await window.CTA.loadUnifiedSharedMaster();
 
     const ldapDir = (window.CTA && typeof window.CTA.mergeLdapDirectory === 'function')
       ? window.CTA.mergeLdapDirectory(sharedJson && sharedJson.ldapDirectory)

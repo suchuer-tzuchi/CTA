@@ -4,7 +4,13 @@
   const { $, money, escapeHtml, fetchJson, alert: openAlertModal, bindSelectAutoWidth, ReportHelper } = window.CTA;
   const { formatSettleDateTitle, getPaymentsInQuarter, formatRatio, syncHeqiReportFilterOptions } = ReportHelper;
 
+  let baseIncomeMasterJson = null;
   let allDatasetList = [];
+  const refreshLatestReportDatasets = () => {
+    if (baseIncomeMasterJson) {
+      allDatasetList = window.CTA.getLatestDatasets(baseIncomeMasterJson);
+    }
+  };
   let syncHeqiWidth = () => {};
   let syncQuarterWidth = () => {};
   let syncYearWidth = () => {};
@@ -138,6 +144,7 @@
   };
 
   const executeQuery = () => {
+    refreshLatestReportDatasets();
     const yearSel = $('heqi-stat-year-select');
     const quarterSel = $('heqi-stat-quarter-select');
     const heqiSel = $('heqi-stat-heqi-select');
@@ -178,6 +185,7 @@
 
   const init = async () => {
     const dataRes = await fetchJson('json/data.json');
+    baseIncomeMasterJson = dataRes;
     allDatasetList = window.CTA.getLatestDatasets(dataRes);
 
     if (typeof bindSelectAutoWidth === 'function') {

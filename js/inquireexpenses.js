@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
       populateItemOptions(checkedCat ? checkedCat.value : '全部');
     })
     .catch(err => {
-      console.error('讀取 json/inquire_expenses_data.json 失敗：', err);
+      console.error('讀取 json/expenses_data.json 失敗：', err);
       inquireDatasets = {};
       heqiOptions = [];
     });
