@@ -85,8 +85,7 @@
       hint.textContent = dirty
         ? '偵測到尚未儲存的變更，請點擊右下角「儲存」以同步全站權限設定'
         : '目前尚未有未儲存的變更';
-      hint.style.color = dirty ? '#b45309' : '#64748b';
-      hint.style.fontWeight = dirty ? '600' : '400';
+      hint.classList.toggle('is-dirty-warn', Boolean(dirty));
     }
     if (revertBtn) revertBtn.disabled = !dirty;
     if (saveBtn) saveBtn.disabled = !dirty;
@@ -283,7 +282,7 @@
         const hasCustom = Boolean(userOverrides[adm.ldap] && Object.keys(userOverrides[adm.ldap]).length > 0);
         const tiersHtml = adm.roles.map(r => {
           const badgeClass = r.isSuperAdmin ? 'pill success' : 'pill';
-          return `<span class="${badgeClass}" style="margin:2px 4px 2px 0;font-size:12px;">${esc(r.name)}</span>`;
+          return `<span class="${badgeClass} u-s-855b3f63">${esc(r.name)}</span>`;
         }).join('');
 
         return `
@@ -292,7 +291,7 @@
               <input type="checkbox" class="submit-row-checkbox admin-row-chk" data-ldap="${esc(adm.ldap)}" ${isChecked ? 'checked' : ''}>
             </td>
             <td class="center">${startIdx + idx + 1}</td>
-            <td style="font-weight:600;color:#14264b;">${esc(adm.ldap)}</td>
+            <td class="u-s-18464076">${esc(adm.ldap)}</td>
             <td>${esc(adm.name)}</td>
             <td>${tiersHtml}</td>
             <td class="center">
@@ -451,7 +450,7 @@
 
     const assignedSet = new Set(assignedIds);
     checklist.innerHTML = enabledRoles.map(r => `
-      <label style="display:flex;align-items:center;gap:10px;font-size:15px;color:#14264b;cursor:pointer;">
+      <label class="u-s-d9f37d9b">
         <input type="checkbox" class="admin-tier-chk" value="${esc(r.id)}" ${assignedSet.has(r.id) ? 'checked' : ''}>
         <span>${esc(r.name)}</span>
       </label>
@@ -486,11 +485,11 @@
     tbody.innerHTML = list.map(s => {
       const alreadyAdded = isAlreadyAdmin(s.ldap);
       const actionHtml = alreadyAdded
-        ? `<span class="pill" style="font-size:12px;">已設定</span>`
+        ? `<span class="pill u-s-6b9c179a">已設定</span>`
         : `<button type="button" class="btn primary small btn-pick-one-org" data-ldap="${esc(s.ldap)}">選用</button>`;
       return `
         <tr>
-          <td style="font-weight:600;">${esc(s.ldap)}</td>
+          <td class="u-s-e634e6da">${esc(s.ldap)}</td>
           <td>${esc(s.name)}</td>
           <td class="center">${actionHtml}</td>
         </tr>
@@ -566,15 +565,15 @@
     const diffCount = countUserDiffFromInherited(activeUserPermLdap, activeUserPermDraft);
     if (badgeEl) {
       badgeEl.textContent = diffCount > 0 ? `目前與所屬層級共有 ${diffCount} 項細部差異` : '目前與所屬層級完全一致';
-      badgeEl.style.color = diffCount > 0 ? '#b45309' : '#64748b';
+      badgeEl.classList.toggle('is-dirty-warn', diffCount > 0);
     }
 
     thead.innerHTML = `
       <tr>
-        <th style="width: 110px;">模組</th>
-        <th style="min-width: 230px;">頁面功能</th>
-        <th class="center" style="width: 68px;">全列</th>
-        ${ACTIONS_META.map(a => `<th class="center" style="width: 84px;">${esc(a.label)}</th>`).join('')}
+        <th class="u-s-e8220092">模組</th>
+        <th class="u-s-6d2a2b9c">頁面功能</th>
+        <th class="center u-s-43ae34e7">全列</th>
+        ${ACTIONS_META.map(a => `<th class="center u-s-804d9b0c">${esc(a.label)}</th>`).join('')}
       </tr>
     `;
 
@@ -603,13 +602,13 @@
 
         const actionCells = ACTIONS_META.map(act => {
           if (!supportedActions.includes(act.key)) {
-            return '<td class="center" style="color:#cbd5e1;">—</td>';
+            return '<td class="center u-s-15f0c2e8">—</td>';
           }
           const checked = Boolean(permObj[act.key]);
           const isModified = checked !== Boolean(inhObj[act.key]);
-          const tdStyle = isModified ? 'background:#fef3c7;' : '';
+          const tdClass = isModified ? 'center user-perm-modified-cell' : 'center';
           return `
-            <td class="center" style="${tdStyle}" title="${isModified ? '此項目已針對個人進行微調' : ''}">
+            <td class="${tdClass}" title="${isModified ? '此項目已針對個人進行微調' : ''}">
               <input type="checkbox" class="user-perm-act-chk"
                 data-page-key="${esc(pg.key)}"
                 data-action="${esc(act.key)}"
@@ -621,7 +620,7 @@
         rowsHtml.push(`
           <tr>
             ${moduleCell}
-            <td style="font-weight: 500; color: #14264b;">${esc(pg.name)}</td>
+            <td class="u-s-ecce7c58">${esc(pg.name)}</td>
             ${rowCheckCell}
             ${actionCells}
           </tr>

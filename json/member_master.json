@@ -2851,7 +2851,9 @@
       "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": true,
+      "memberStatus": "停用"
     },
     {
       "memberId": "M191",

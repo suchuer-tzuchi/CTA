@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let itemSpecificHtml = '';
     if (record.goodsItem === '生育禮盒') {
       itemSpecificHtml = `
-        <div class="claim-grid-4 u-s-1015cafb" style="margin-bottom: 0;">
+        <div class="claim-grid-4 u-s-1015cafb u-s-1e5e8376">
           <div class="claim-field">
             <label>與申請人關係</label>
             <input type="text" class="claim-control" value="${escapeHtml(record.relation || '—')}" readonly>
@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     } else if (record.goodsItem === '飛天') {
       itemSpecificHtml = `
-        <div class="claim-grid-4 u-s-1015cafb" style="margin-bottom: 0;">
+        <div class="claim-grid-4 u-s-1015cafb u-s-1e5e8376">
           <div class="claim-field">
             <label>與申請人關係</label>
             <input type="text" class="claim-control" value="${escapeHtml(record.relation || '—')}" readonly>
@@ -89,21 +89,21 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (record.goodsItem === '賀匾') {
       const plaque = record.plaqueType || '懿德';
       itemSpecificHtml = `
-        <div class="claim-grid-4 u-s-1015cafb" style="margin-bottom: 16px;">
+        <div class="claim-grid-4 u-s-1015cafb u-s-efb699a6">
           <div class="claim-field">
             <label>新居落成日</label>
             <input type="text" class="claim-control" value="${escapeHtml(record.moveDate || '—')}" readonly>
           </div>
-          <div class="claim-field" style="grid-column: span 3;">
+          <div class="claim-field u-s-a4e14d22">
             <label>布幔 / 賀詞</label>
-            <div class="choice" style="margin: 0; height: 40px;">
+            <div class="choice u-s-fd5e6849">
               <label class="is-disabled"><input type="radio" disabled ${plaque === '懿德' ? 'checked' : ''}>懿德</label>
               <label class="is-disabled"><input type="radio" disabled ${plaque === '慈誠' ? 'checked' : ''}>慈誠</label>
               <label class="is-disabled"><input type="radio" disabled ${plaque === '慈誠懿德' ? 'checked' : ''}>慈誠懿德</label>
             </div>
           </div>
         </div>
-        <div class="claim-grid-4" style="margin-bottom: 0;">
+        <div class="claim-grid-4 u-s-1e5e8376">
           <div class="claim-field">
             <label>繡字日</label>
             <input type="text" class="claim-control" value="${escapeHtml(record.embedDate || '—')}" readonly>
@@ -150,7 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <input type="text" class="claim-control" value="${record.receiptCount != null ? record.receiptCount : 0}" readonly>
         </div>
       </div>
-      <div class="claim-field u-s-96ff2721" style="margin-bottom: 18px;">
+      <div class="claim-field u-s-96ff2721 u-s-ad055b80">
         <label>備註</label>
         <input type="text" class="claim-control" value="${safeRemark || '無備註內容'}" readonly>
       </div>
@@ -164,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <input type="text" class="claim-control" value="${escapeHtml(record.charity || '—')}" readonly>
         </div>
       </div>
-      <div class="claim-grid-5" style="${itemSpecificHtml ? '' : 'margin-bottom: 0;'}">
+      <div class="claim-grid-5${itemSpecificHtml ? '' : ' mb-0'}">
         <div class="claim-field">
           <label>姓名</label>
           <input type="text" class="claim-control" value="${escapeHtml(record.name || '—')}" readonly>

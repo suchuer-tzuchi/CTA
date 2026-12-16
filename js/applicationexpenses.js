@@ -283,6 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 聯誼金：依整合後的「委員號 / 慈誠號」欄位查詢（僅限同和氣組別人員，非同組隊自動阻擋）
   const lookupFellowshipMember = async () => {
     await dataReady;
+    memberDirectory = await window.CTA.loadUnifiedMemberDirectory();
     const expectedHeqi = cleanTrim($('fellowship-group-name').value);
     window.CTA.lookupMemberByCode({
       inputEl: $('fellowship-lookup-id'),
@@ -326,7 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (currentLineItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4" class="empty" style="padding: 28px;">尚未新增品項細項</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" class="empty u-s-e725d490">尚未新增品項細項</td></tr>`;
       return;
     }
 
@@ -579,7 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // 點選「儲存」檢核細項與必填欄位（支援活動金 & 聯誼金）
-  $('btn-form-save').addEventListener('click', () => {
+  $('btn-form-save').addEventListener('click', async () => {
     const cat = document.querySelector('input[name="claim-category"]:checked').value;
     const applyDateVal = $('form-apply-date').value.trim();
 
@@ -668,6 +669,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (invalid) {
         openAlertModal('欄位填寫不完整！');
+        return;
+      }
+
+      const eligCheck = await window.CTA.verifyMemberEligibilityForHeqi({
+        member: selectedFellowshipMember,
+        charity: selectedFellowshipCharity,
+        name: fName,
+        expectedHeqi: cleanTrim($('fellowship-group-name').value)
+      });
+      if (!eligCheck.ok) {
+        $('fellowship-lookup-id').classList.add('highlight-error');
+        openAlertModal(eligCheck.message);
         return;
       }
 

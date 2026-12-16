@@ -40,14 +40,14 @@ window.CTA.createGoodsDiffModule = (ctx) => {
     if (!thead) return;
     const canEditDiff = state.currentRole === 'hq';
     thead.innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序</th>
+      <th class="center u-s-43ae34e7">序</th>
       ${buildSortableTh('盤差日期', 'date', diffSortState)}
       ${buildSortableTh('倉庫', 'warehouse', diffSortState)}
       ${buildSortableTh('物品', 'goodsItem', diffSortState)}
       ${buildSortableTh('盤差數量', 'diffQty', diffSortState, 'num-col')}
       ${buildSortableTh('盤差原因', 'diffReason', diffSortState)}
       ${buildSortableTh('作業人員', 'operator', diffSortState)}
-      ${canEditDiff ? '<th class="center" style="width: 80px;">編輯</th>' : ''}
+      ${canEditDiff ? '<th class="center u-s-db80b537">編輯</th>' : ''}
     </tr>`;
   };
 

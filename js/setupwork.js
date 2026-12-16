@@ -49,7 +49,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!areaWrap || !areaInput) return;
     const cleaned = cleanTrim(val != null ? val : areaInput.value);
     areaInput.title = cleaned;
-    areaWrap.style.width = `${measureAreaTextWidth(cleaned, areaInput)}px`;
+    areaWrap.classList.add('auto-w-box');
+    areaWrap.style.setProperty('--auto-w', `${measureAreaTextWidth(cleaned, areaInput)}px`);
   };
 
   const areaCombo = window.CTA.createComboSelect({

@@ -213,7 +213,7 @@
     if (countEl) countEl.textContent = String(totalItems);
 
     if (totalItems === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty" style="font-size:15px;padding:28px;">查無符合條件的權限層級</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="empty u-s-173a2c18">查無符合條件的權限層級</td></tr>';
       if (pagWrap) pagWrap.classList.add('hidden');
       return;
     }
@@ -240,7 +240,7 @@
             <span class="status-badge ${isDisabled ? 'rejected' : 'approved'}">${esc(r.status || '啟用')}</span>
           </td>
           <td class="center">
-            <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+            <div class="u-s-d8e4d62e">
               <button type="button" class="btn primary small btn-open-tier-setting" data-role-id="${esc(r.id)}">設定</button>
               <button type="button" class="btn small btn-copy-tier-row" data-role-id="${esc(r.id)}">複製</button>
             </div>
@@ -367,10 +367,10 @@
 
     thead.innerHTML = `
       <tr>
-        ${showModuleCol ? '<th style="width: 115px;">模組</th>' : ''}
-        <th style="min-width: 240px;">功能項目</th>
-        <th class="center" style="width: 72px;">全列</th>
-        ${ACTIONS_META.map(a => `<th class="center" style="width: 88px;">${esc(a.label)}</th>`).join('')}
+        ${showModuleCol ? '<th class="u-s-1287e60e">模組</th>' : ''}
+        <th class="u-s-fa18b98c">功能項目</th>
+        <th class="center u-s-2dd1f77a">全列</th>
+        ${ACTIONS_META.map(a => `<th class="center u-s-1b9d3e23">${esc(a.label)}</th>`).join('')}
       </tr>
     `;
 
@@ -400,7 +400,7 @@
 
         const actionCells = ACTIONS_META.map(act => {
           if (!supportedActions.includes(act.key)) {
-            return '<td class="center" style="color:#cbd5e1;">—</td>';
+            return '<td class="center u-s-15f0c2e8">—</td>';
           }
           const checked = Boolean(permObj[act.key]);
           return `
@@ -417,7 +417,7 @@
         rowsHtml.push(`
           <tr>
             ${moduleCell}
-            <td style="font-weight: 600; color: #14264b;">${esc(pg.name)}</td>
+            <td class="u-s-9d74ecf8">${esc(pg.name)}</td>
             ${rowCheckCell}
             ${actionCells}
           </tr>

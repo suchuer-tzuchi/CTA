@@ -104,11 +104,11 @@
       ? `<table class="heqi-stat-table">
           <thead>
             <tr>
-              <th style="width: 14%;">組 / 隊</th>
-              <th style="width: 26%;">總人數</th>
-              <th style="width: 20%;">總繳款</th>
-              <th style="width: 20%;">繳款比率</th>
-              <th style="width: 20%;">CTA收入</th>
+              <th class="u-s-d482b149">組 / 隊</th>
+              <th class="u-s-832e23ed">總人數</th>
+              <th class="u-s-434118da">總繳款</th>
+              <th class="u-s-434118da">繳款比率</th>
+              <th class="u-s-434118da">CTA收入</th>
             </tr>
           </thead>
           <tbody>
@@ -120,10 +120,10 @@
       : `<table class="heqi-stat-table">
           <thead>
             <tr>
-              <th style="width: 31%;">總人數</th>
-              <th style="width: 23%;">總繳款</th>
-              <th style="width: 23%;">繳款比率</th>
-              <th style="width: 23%;">CTA收入</th>
+              <th class="u-s-c3541f41">總人數</th>
+              <th class="u-s-5618f44d">總繳款</th>
+              <th class="u-s-5618f44d">繳款比率</th>
+              <th class="u-s-5618f44d">CTA收入</th>
             </tr>
           </thead>
           <tbody>

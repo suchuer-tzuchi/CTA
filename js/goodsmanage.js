@@ -367,7 +367,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const syncQueryTableHeaders = () => {
     const showTransferCol = state.currentRole !== 'hq';
     $('stock-detail-thead').innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序</th>
+      <th class="center u-s-43ae34e7">序</th>
       ${buildSortableTh('日期', 'date', stockSortState)}
       ${buildSortableTh('倉庫', 'warehouse', stockSortState)}
       ${buildSortableTh('入庫數量', 'inQty', stockSortState, 'num-col')}
@@ -382,7 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : buildSortableTh('倉庫', 'warehouse', regionalSortState);
 
     $('regional-detail-thead').innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序</th>
+      <th class="center u-s-43ae34e7">序</th>
       ${regionWarehouseTh}
       ${buildSortableTh('入庫數量', 'inQty', regionalSortState, 'num-col')}
       ${buildSortableTh('領用量', 'receiveQty', regionalSortState, 'num-col')}
@@ -899,7 +899,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!inputEl || !wrapEl) return;
     const cleaned = cleanTrim(inputEl.value);
     inputEl.title = cleaned;
-    wrapEl.style.width = `${measureRoleTextWidth(cleaned, inputEl)}px`;
+    wrapEl.classList.add('auto-w-box');
+    wrapEl.style.setProperty('--auto-w', `${measureRoleTextWidth(cleaned, inputEl)}px`);
     if ($('btn-clear-role')) $('btn-clear-role').classList.add('hidden');
   };
 

@@ -298,14 +298,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const frameDate = record ? toHyphenDate(record.frameDate || '') : '';
       const finishDate = record ? toHyphenDate(record.finishDate || '') : '';
       container.innerHTML = `
-        <div class="claim-grid-4" style="margin-bottom: 16px;">
+        <div class="claim-grid-4 u-s-efb699a6">
           <div class="claim-field">
             <label for="goods-move-date">新居落成日 <b>*</b></label>
             <input type="date" id="goods-move-date" class="claim-control" value="${moveDate}">
           </div>
-          <div class="claim-field" style="grid-column: span 3;">
+          <div class="claim-field u-s-a4e14d22">
             <label>布幔 / 賀詞</label>
-            <div class="choice" style="margin: 0; height: 40px;">
+            <div class="choice u-s-fd5e6849">
               <label><input type="radio" name="goods-plaque-type" value="懿德" ${plaque === '懿德' ? 'checked' : ''}>懿德</label>
               <label><input type="radio" name="goods-plaque-type" value="慈誠" ${plaque === '慈誠' ? 'checked' : ''}>慈誠</label>
               <label><input type="radio" name="goods-plaque-type" value="慈誠懿德" ${plaque === '慈誠懿德' ? 'checked' : ''}>慈誠懿德</label>
@@ -469,7 +469,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  $('btn-form-save').addEventListener('click', () => {
+  $('btn-form-save').addEventListener('click', async () => {
     const applyDateVal = $('form-apply-date').value.trim();
     const lookupVal = cleanTrim($('goods-lookup-id').value);
     const gName = $('goods-name').value.trim();
@@ -534,6 +534,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (invalid) {
       openAlertModal('欄位填寫不完整！');
+      return;
+    }
+
+    const eligCheck = await window.CTA.verifyMemberEligibilityForHeqi({
+      member: selectedGoodsMember,
+      charity: selectedGoodsCharity,
+      name: gName,
+      expectedHeqi: cleanTrim($('goods-group-name').value)
+    });
+    if (!eligCheck.ok) {
+      $('goods-lookup-id').classList.add('highlight-error');
+      openAlertModal(eligCheck.message);
       return;
     }
 

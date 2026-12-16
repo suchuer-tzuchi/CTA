@@ -63,14 +63,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!relayWrap || !relayInput) return;
     const cleaned = cleanTrim(val != null ? val : relayInput.value);
     relayInput.title = cleaned;
-    relayWrap.style.width = `${measureComboTextWidth(cleaned, relayInput)}px`;
+    relayWrap.classList.add('auto-w-box');
+    relayWrap.style.setProperty('--auto-w', `${measureComboTextWidth(cleaned, relayInput)}px`);
   };
 
   const syncAreaWhComboWidth = (val) => {
     if (!areaWhWrap || !areaWhInput) return;
     const cleaned = cleanTrim(val != null ? val : areaWhInput.value);
     areaWhInput.title = cleaned;
-    areaWhWrap.style.width = `${measureComboTextWidth(cleaned, areaWhInput)}px`;
+    areaWhWrap.classList.add('auto-w-box');
+    areaWhWrap.style.setProperty('--auto-w', `${measureComboTextWidth(cleaned, areaWhInput)}px`);
   };
 
   const getAvailableAreaWarehouses = () => {

@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $('btn-reset').addEventListener('click', () => {
-    $('filter-year').value = '2026';
+    $('filter-year').value = '全部';
     $('filter-type').value = '全部';
     $('filter-status').value = '全部';
     $('filter-keyword').value = '';
@@ -152,11 +152,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr data-id="${row.id}">
           <td class="center">${startIndex + idx + 1}</td>
-          <td style="font-weight: 600; color: #14264b;">${primaryDisplay ? escapeHtml(primaryDisplay) : '<span class="blank">—</span>'}</td>
+          <td class="u-s-9d74ecf8">${primaryDisplay ? escapeHtml(primaryDisplay) : '<span class="blank">—</span>'}</td>
           <td class="center">${WF.getChangeTypeBadgeHtml(WF.getChangeCategory(row.changeType) === '組隊異動' ? '轉出' : row.changeType)}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${applyInputDateStr ? escapeHtml(applyInputDateStr) : '<span class="blank">—</span>'}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.applyDate || '—')}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${reviewDateStr ? escapeHtml(reviewDateStr) : '<span class="blank">—</span>'}</td>
+          <td class="center u-s-1a9c4f6b">${applyInputDateStr ? escapeHtml(applyInputDateStr) : '<span class="blank">—</span>'}</td>
+          <td class="center u-s-1a9c4f6b">${escapeHtml(row.applyDate || '—')}</td>
+          <td class="center u-s-1a9c4f6b">${reviewDateStr ? escapeHtml(reviewDateStr) : '<span class="blank">—</span>'}</td>
           <td>${row.member ? escapeHtml(row.member) : '<span class="blank">—</span>'}</td>
           <td>${row.charity ? escapeHtml(row.charity) : '<span class="blank">—</span>'}</td>
           <td class="center"><span class="status-badge ${badgeCls}">${escapeHtml(row.status)}</span></td>
@@ -218,6 +218,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return v === '歿' ? '往生' : '健在';
   };
 
+  const formatInactiveLabel = (personOrStatus) => {
+    if (!personOrStatus) return '';
+    if (typeof personOrStatus === 'object') {
+      return window.CTA.isMemberInactive(personOrStatus) ? '停用' : '正常';
+    }
+    const v = cleanTrim(personOrStatus);
+    if (!v) return '';
+    return v === '停用' ? '停用' : '正常';
+  };
+
   const syncAliveTargetOptions = (currentAlive, preferredTarget = '') => {
     const aliveSel = $('form-mc-alive-status');
     if (!aliveSel) return;
@@ -235,6 +245,26 @@ document.addEventListener("DOMContentLoaded", () => {
         <option value="存" ${val === '存' ? 'selected' : ''}>健在</option>
       `;
       aliveSel.value = val;
+    }
+  };
+
+  const syncInactiveTargetOptions = (currentStatus, preferredTarget = '') => {
+    const inactSel = $('form-mc-inactive-status');
+    if (!inactSel) return;
+    const cur = cleanTrim(currentStatus);
+    if (cur === '停用') {
+      inactSel.innerHTML = '<option value="正常" selected>正常</option>';
+      inactSel.value = '正常';
+    } else if (cur === '正常') {
+      inactSel.innerHTML = '<option value="停用" selected>停用</option>';
+      inactSel.value = '停用';
+    } else {
+      const val = preferredTarget === '正常' ? '正常' : '停用';
+      inactSel.innerHTML = `
+        <option value="停用" ${val === '停用' ? 'selected' : ''}>停用</option>
+        <option value="正常" ${val === '正常' ? 'selected' : ''}>正常</option>
+      `;
+      inactSel.value = val;
     }
   };
 
@@ -285,10 +315,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const syncFormTypeLayout = (selectedCounterpartKey = '', isReadOnly = false) => {
     const category = getSelectedChangeCategory();
     const isOther = category === '其他異動';
+    const isTeam = category === '組隊異動';
+    const isAlive = category === '存歿異動';
+    const isInactiveCat = category === '停用異動';
     const cpHeqiField = $('cp-heqi-field');
     const cpXieliField = $('cp-xieli-field');
     const curAliveField = $('current-alive-field');
     const aliveStatusField = $('alive-status-field');
+    const curInactiveField = $('current-inactive-field');
+    const inactiveStatusField = $('inactive-status-field');
     const curLabel = $('current-unit-label');
     const otherFields = $('other-change-fields');
     const lookupNotice = $('fellowship-lookup-notice');
@@ -308,20 +343,19 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (category === '組隊異動') {
-      if (cpHeqiField) cpHeqiField.classList.remove('hidden');
-      if (cpXieliField) cpXieliField.classList.remove('hidden');
-      if (curAliveField) curAliveField.classList.add('hidden');
-      if (aliveStatusField) aliveStatusField.classList.add('hidden');
+    if (cpHeqiField) cpHeqiField.classList.toggle('hidden', !isTeam);
+    if (cpXieliField) cpXieliField.classList.toggle('hidden', !isTeam);
+    if (curAliveField) curAliveField.classList.toggle('hidden', !isAlive);
+    if (aliveStatusField) aliveStatusField.classList.toggle('hidden', !isAlive);
+    if (curInactiveField) curInactiveField.classList.toggle('hidden', !isInactiveCat);
+    if (inactiveStatusField) inactiveStatusField.classList.toggle('hidden', !isInactiveCat);
+
+    if (isTeam) {
       curLabel.textContent = '轉出（原屬）合心和氣 - 互愛協力';
       const unitType = matchedPerson ? matchedPerson.unitType : '';
       const curKey = matchedPerson ? `${matchedPerson.heqi}|${matchedPerson.xieli}|${matchedPerson.unitType}` : '';
       populateCounterpartUnitOptions(unitType, curKey, selectedCounterpartKey, isReadOnly);
     } else {
-      if (cpHeqiField) cpHeqiField.classList.add('hidden');
-      if (cpXieliField) cpXieliField.classList.add('hidden');
-      if (curAliveField) curAliveField.classList.remove('hidden');
-      if (aliveStatusField) aliveStatusField.classList.remove('hidden');
       curLabel.textContent = '所屬合心和氣 - 互愛協力';
     }
   };
@@ -420,11 +454,14 @@ document.addEventListener("DOMContentLoaded", () => {
       code: displayCode
     };
 
+    const curInactLabel = formatInactiveLabel(person);
     $('form-mc-code').value = displayCode;
     $('form-mc-name').value = person.name || '';
     $('form-mc-dharma').value = person.dharmaName || '—';
     if ($('form-mc-current-alive')) $('form-mc-current-alive').value = formatAliveLabel(person.alive || '存');
     syncAliveTargetOptions(person.alive || '存');
+    if ($('form-mc-current-inactive')) $('form-mc-current-inactive').value = curInactLabel;
+    syncInactiveTargetOptions(curInactLabel);
     $('form-mc-current-unit').value = WF.formatUnitFull(person.heqi, person.xieli, unitType);
 
     syncFormTypeLayout('');
@@ -437,6 +474,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $('form-mc-dharma').value = '';
     if ($('form-mc-current-alive')) $('form-mc-current-alive').value = '';
     syncAliveTargetOptions('');
+    if ($('form-mc-current-inactive')) $('form-mc-current-inactive').value = '';
+    syncInactiveTargetOptions('');
     $('form-mc-current-unit').value = '';
     populateCounterpartUnitOptions('', '', '');
   };
@@ -516,8 +555,9 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll('input[name="form-mc-type"]').forEach(r => { r.disabled = isReadOnly; });
     if ($('label-mc-team')) $('label-mc-team').classList.toggle('is-disabled', isReadOnly);
     if ($('label-mc-alive')) $('label-mc-alive').classList.toggle('is-disabled', isReadOnly);
+    if ($('label-mc-inactive')) $('label-mc-inactive').classList.toggle('is-disabled', isReadOnly);
     if ($('label-mc-other')) $('label-mc-other').classList.toggle('is-disabled', isReadOnly);
-    ['form-mc-code', 'form-mc-to-heqi', 'form-mc-to-xieli', 'form-mc-other-heqi', 'form-mc-other-xieli', 'form-mc-other-unit', 'form-mc-alive-status', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
+    ['form-mc-code', 'form-mc-to-heqi', 'form-mc-to-xieli', 'form-mc-other-heqi', 'form-mc-other-xieli', 'form-mc-other-unit', 'form-mc-alive-status', 'form-mc-inactive-status', 'form-mc-time', 'form-mc-detail'].forEach(fid => {
       const el = $(fid);
       if (el) el.disabled = isReadOnly;
     });
@@ -538,6 +578,7 @@ document.addEventListener("DOMContentLoaded", () => {
       otherXieli: $('form-mc-other-xieli') ? $('form-mc-other-xieli').value : '',
       otherUnit: $('form-mc-other-unit') ? $('form-mc-other-unit').value : '隊',
       aliveStatus: $('form-mc-alive-status') ? $('form-mc-alive-status').value : '歿',
+      inactiveStatus: $('form-mc-inactive-status') ? $('form-mc-inactive-status').value : '停用',
       time: $('form-mc-time').value,
       detail: cleanTrim($('form-mc-detail').value)
     });
@@ -588,6 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     setSelectedChangeCategory(rec.changeType || '組隊異動');
     syncAliveTargetOptions(rec.prevAlive || '', rec.aliveStatus || (rec.changeType === '存' ? '存' : '歿'));
+    syncInactiveTargetOptions(rec.prevInactive || '', rec.inactiveStatus || (rec.changeType === '正常' ? '正常' : '停用'));
     $('form-mc-apply-date').value = toHyphenDate(rec.applyDate || getTodayDates().hyphen);
     $('form-mc-creator').value = rec.applicant || getOperatorName();
     $('form-mc-status').value = rec.status || '待審核';
@@ -597,6 +639,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $('form-mc-name').value = rec.name || '';
     $('form-mc-dharma').value = rec.dharmaName || '—';
     if ($('form-mc-current-alive')) $('form-mc-current-alive').value = formatAliveLabel(rec.prevAlive || '存');
+    if ($('form-mc-current-inactive')) $('form-mc-current-inactive').value = formatInactiveLabel(rec.prevInactive || '正常');
 
     const curH = rec.changeType === '轉入' ? (rec.toHeqi || rec.heqi) : (rec.fromHeqi || rec.heqi);
     const curX = rec.changeType === '轉入' ? (rec.toXieli || rec.xieli) : (rec.fromXieli || rec.xieli);
@@ -746,8 +789,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const isInactiveCat = category === '停用異動';
     const aliveStatusVal = $('form-mc-alive-status') ? ($('form-mc-alive-status').value || '歿') : '歿';
-    const cType = isTeamCat ? '轉出' : (aliveStatusVal === '存' ? '存' : '往生');
+    const inactiveStatusVal = $('form-mc-inactive-status') ? ($('form-mc-inactive-status').value || '停用') : '停用';
+    const cType = isTeamCat
+      ? '轉出'
+      : (isInactiveCat ? (inactiveStatusVal === '正常' ? '正常' : '停用') : (aliveStatusVal === '存' ? '存' : '往生'));
     const codeVal = cleanTrim($('form-mc-code').value);
     const cpHeqi = $('form-mc-to-heqi').value;
     const cpXieli = $('form-mc-to-xieli').value;
@@ -816,8 +863,10 @@ document.addEventListener("DOMContentLoaded", () => {
         year: yearVal,
         changeCategory: category,
         changeType: cType,
-        aliveStatus: isTeamCat ? '' : aliveStatusVal,
+        aliveStatus: category === '存歿異動' ? aliveStatusVal : '',
         prevAlive: matchedPerson.alive || '存',
+        inactiveStatus: isInactiveCat ? inactiveStatusVal : '',
+        prevInactive: formatInactiveLabel(matchedPerson),
         unit,
         heqi: mainHeqi,
         xieli: mainXieli,
@@ -855,7 +904,8 @@ document.addEventListener("DOMContentLoaded", () => {
         year: yearVal,
         changeCategory: category,
         changeType: cType,
-        aliveStatus: isTeamCat ? '' : aliveStatusVal,
+        aliveStatus: category === '存歿異動' ? aliveStatusVal : '',
+        inactiveStatus: isInactiveCat ? inactiveStatusVal : '',
         unit,
         heqi: mainHeqi,
         xieli: mainXieli,
@@ -886,7 +936,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dataReady = WF.loadWorkflowState().then(state => {
     wfState = state;
-    $('filter-year').value = '2026';
+    $('filter-year').value = '全部';
     hasQueried = false;
     filteredRecords = [];
     renderTable();

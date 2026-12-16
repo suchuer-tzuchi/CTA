@@ -116,14 +116,14 @@ window.CTA.createGoodsTransferModule = (ctx) => {
     const thead = $('sign-in-thead');
     if (!thead) return;
     thead.innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序</th>
+      <th class="center u-s-43ae34e7">序</th>
       ${buildSortableTh('出庫日期', 'date', signInSortState)}
       ${buildSortableTh('出庫倉庫', 'outWarehouse', signInSortState)}
       ${buildSortableTh('物品', 'goodsItem', signInSortState)}
       ${buildSortableTh('出庫數量', 'outQty', signInSortState, 'num-col')}
       ${buildSortableTh('入庫倉庫', 'inWarehouse', signInSortState)}
       ${buildSortableTh('出庫人員', 'operator', signInSortState)}
-      <th class="center" style="width: 152px;">簽收</th>
+      <th class="center u-s-fe72735f">簽收</th>
     </tr>`;
   };
 
@@ -341,7 +341,7 @@ window.CTA.createGoodsTransferModule = (ctx) => {
         actionHtml = '<span class="status-badge revise">退回</span>';
       } else if (!row.signed) {
         actionHtml = `
-          <div style="display: inline-flex; gap: 6px; justify-content: center; align-items: center;">
+          <div class="u-s-5adadb8f">
             <button type="button" class="btn primary small btn-sign-receive" data-id="${row.id}">簽收</button>
             <button type="button" class="btn btn-danger-solid small btn-sign-return" data-id="${row.id}">退回</button>
           </div>
@@ -670,14 +670,14 @@ window.CTA.createGoodsTransferModule = (ctx) => {
     const thead = $('transfer-out-thead');
     if (!thead) return;
     thead.innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序</th>
+      <th class="center u-s-43ae34e7">序</th>
       ${buildSortableTh('出庫日期', 'date', transferSortState)}
       ${buildSortableTh('出庫倉庫', 'outWarehouse', transferSortState)}
       ${buildSortableTh('入庫倉庫', 'inWarehouse', transferSortState)}
       ${buildSortableTh('物品', 'goodsItem', transferSortState)}
       ${buildSortableTh('出庫數量', 'outQty', transferSortState, 'num-col')}
       ${buildSortableTh('出庫人員', 'operator', transferSortState)}
-      <th class="center" style="width: 80px;">編輯</th>
+      <th class="center u-s-db80b537">編輯</th>
       ${buildSortableTh('狀態', 'status', transferSortState, 'center')}
     </tr>`;
   };

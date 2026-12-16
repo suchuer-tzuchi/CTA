@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderPaymentsTable = () => {
     const tbody = $('hp-tbody');
     if (currentPaymentsList.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty" style="padding: 28px;">此年份區間尚無繳款紀錄</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty u-s-e725d490">此年份區間尚無繳款紀錄</td></tr>';
       pager.render(0, 1, 1);
       return;
     }

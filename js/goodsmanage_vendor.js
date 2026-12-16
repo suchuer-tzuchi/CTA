@@ -21,13 +21,13 @@ window.CTA.createGoodsVendorModule = (ctx) => {
     const thead = $('vendor-in-thead');
     if (!thead) return;
     thead.innerHTML = `<tr>
-      <th class="center" style="width: 68px;">序</th>
+      <th class="center u-s-43ae34e7">序</th>
       ${buildSortableTh('入庫日期', 'date', vendorSortState)}
       ${buildSortableTh('入庫倉庫', 'warehouse', vendorSortState)}
       ${buildSortableTh('物品', 'goodsItem', vendorSortState)}
       ${buildSortableTh('入庫數量', 'inQty', vendorSortState, 'num-col')}
       ${buildSortableTh('入庫人員', 'operator', vendorSortState)}
-      <th class="center" style="width: 80px;">編輯</th>
+      <th class="center u-s-db80b537">編輯</th>
     </tr>`;
   };
 

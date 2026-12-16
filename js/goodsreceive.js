@@ -253,11 +253,61 @@ document.addEventListener("DOMContentLoaded", () => {
     return { ok: true };
   };
 
+  const mergeWorkflowPendingGoods = async () => {
+    try {
+      const wfState = await window.CTA.loadGoodsWorkflowState();
+      if (!wfState || !wfState.goodsDatasets) return;
+      let changed = false;
+      Object.entries(wfState.goodsDatasets).forEach(([heqiKey, list]) => {
+        if (!Array.isArray(list)) return;
+        const areaName = window.CTA.resolveAreaByHeqi(heqiKey);
+        if (!areaName) return;
+        const groupName = (heqiKey.split(' ')[0] || '').trim();
+        if (!Array.isArray(receiveDatasets[areaName])) {
+          receiveDatasets[areaName] = [];
+        }
+        list.forEach(rec => {
+          if (!rec || rec.status === '已領取') return;
+          const exists = receiveDatasets[areaName].some(r =>
+            (r.workflowId != null && rec.id != null && r.workflowId === rec.id) ||
+            (r.name === rec.name && r.goodsItem === rec.goodsItem && r.applyDate === rec.applyDate && (r.member || '') === (rec.member || ''))
+          );
+          if (!exists) {
+            const maxId = Object.values(receiveDatasets).flat().reduce((m, r) => Math.max(m, Number(r.id || 0)), 0);
+            const nowRec = window.CTA.getNowMsRecord();
+            receiveDatasets[areaName].unshift({
+              id: maxId + 1,
+              workflowId: rec.id != null ? rec.id : undefined,
+              memberId: rec.memberId || '',
+              unitLabel: rec.unitLabel || (groupName ? `${groupName} / 仁愛互愛 仁中協力` : areaName),
+              name: rec.name || '',
+              goodsItem: rec.goodsItem || '',
+              applyDate: rec.applyDate || '',
+              processDate: rec.processDate || nowRec.slash,
+              member: rec.member || '',
+              charity: rec.charity || '',
+              dharmaName: rec.dharmaName || '—',
+              received: false,
+              createdAtStr: nowRec.fullMs,
+              createdAtMs: nowRec.ms,
+              updatedAtStr: nowRec.fullMs,
+              updatedAtMs: nowRec.ms
+            });
+            changed = true;
+          }
+        });
+      });
+      areaOptions = Object.keys(receiveDatasets);
+      if (changed) saveReceiveToStorage();
+    } catch (_) {}
+  };
+
   const dataReady = (async () => {
     const saved = loadReceiveFromStorage();
     if (saved && saved.receiveDatasets && typeof saved.receiveDatasets === 'object') {
       await window.CTA.hydratePayloadByPath('json/goods_data.json', saved);
       receiveDatasets = saved.receiveDatasets;
+      await mergeWorkflowPendingGoods();
       areaOptions = Object.keys(receiveDatasets);
       if (typeof window.CTA.syncRecordedFloorMs === 'function') {
         window.CTA.syncRecordedFloorMs(Object.values(receiveDatasets).flat());
@@ -271,6 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
       receiveDatasets = rData.receiveDatasets && typeof rData.receiveDatasets === 'object'
         ? rData.receiveDatasets
         : {};
+      await mergeWorkflowPendingGoods();
       areaOptions = Object.keys(receiveDatasets);
       saveReceiveToStorage();
       if (typeof window.CTA.syncRecordedFloorMs === 'function') {

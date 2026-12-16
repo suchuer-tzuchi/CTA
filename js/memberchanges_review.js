@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $('btn-reset').addEventListener('click', () => {
-    $('filter-year').value = '2026';
+    $('filter-year').value = '全部';
     $('filter-type').value = '全部';
     $('filter-keyword').value = '';
     hasQueried = false;
@@ -133,11 +133,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
-          <td style="font-weight: 600; color: #14264b;">${escapeHtml(row.name)}</td>
+          <td class="u-s-9d74ecf8">${escapeHtml(row.name)}</td>
           <td class="center">${WF.getChangeTypeBadgeHtml(WF.getChangeCategory(row.changeType) === '組隊異動' ? '轉出' : row.changeType)}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${applyInputDateStr ? escapeHtml(applyInputDateStr) : '<span class="blank">—</span>'}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.applyDate || '—')}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${reviewDateStr ? escapeHtml(reviewDateStr) : '<span class="blank">—</span>'}</td>
+          <td class="center u-s-1a9c4f6b">${applyInputDateStr ? escapeHtml(applyInputDateStr) : '<span class="blank">—</span>'}</td>
+          <td class="center u-s-1a9c4f6b">${escapeHtml(row.applyDate || '—')}</td>
+          <td class="center u-s-1a9c4f6b">${reviewDateStr ? escapeHtml(reviewDateStr) : '<span class="blank">—</span>'}</td>
           <td>${row.member ? escapeHtml(row.member) : '<span class="blank">—</span>'}</td>
           <td>${row.charity ? escapeHtml(row.charity) : '<span class="blank">—</span>'}</td>
           <td class="center"><span class="status-badge ${badgeCls}">${escapeHtml(row.status)}</span></td>
@@ -184,9 +184,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetHeqiDisplay = rec.toHeqi || '—';
     const targetXieliDisplay = rec.toXieli ? `${rec.toXieli} (${rec.unit || '隊'})` : '—';
 
+    const isInactiveCat = category === '停用異動';
     const prevAliveLabel = (cleanTrim(rec.prevAlive) === '歿') ? '往生' : '健在';
     const nextAliveVal = cleanTrim(rec.aliveStatus) || (cleanTrim(rec.changeType) === '存' ? '存' : '歿');
     const nextAliveLabel = (nextAliveVal === '存') ? '健在' : '往生';
+
+    const prevInactiveLabel = (cleanTrim(rec.prevInactive) === '停用') ? '停用' : '正常';
+    const nextInactiveVal = cleanTrim(rec.inactiveStatus) || ((cleanTrim(rec.changeType) === '正常' || cleanTrim(rec.changeType) === '復用' || cleanTrim(rec.changeType) === '啟用') ? '正常' : '停用');
+    const nextInactiveLabel = (nextInactiveVal === '正常') ? '正常' : '停用';
 
     const memberRowHtml = isTeamCat
       ? `
@@ -199,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <label>法號</label>
             <input type="text" class="claim-control" value="${escapeAttr(rec.dharmaName || '—')}" readonly>
           </div>
-          <div class="claim-field" style="grid-column: span 2;">
+          <div class="claim-field u-s-b800928d">
             <label>轉出（原屬）合心和氣 - 互愛協力</label>
             <input type="text" class="claim-control" value="${escapeAttr(curUnitDisplay)}" readonly>
           </div>
@@ -223,17 +228,17 @@ document.addEventListener("DOMContentLoaded", () => {
             <label>法號</label>
             <input type="text" class="claim-control" value="${escapeAttr(rec.dharmaName || '—')}" readonly>
           </div>
-          <div class="claim-field" style="grid-column: span 2;">
+          <div class="claim-field u-s-b800928d">
             <label>所屬合心和氣 - 互愛協力</label>
             <input type="text" class="claim-control" value="${escapeAttr(curUnitDisplay)}" readonly>
           </div>
           <div class="claim-field">
-            <label>目前狀態（健在 / 往生）</label>
-            <input type="text" class="claim-control" value="${escapeAttr(prevAliveLabel)}" readonly>
+            <label>${isInactiveCat ? '目前狀態（正常 / 停用）' : '目前狀態（健在 / 往生）'}</label>
+            <input type="text" class="claim-control" value="${escapeAttr(isInactiveCat ? prevInactiveLabel : prevAliveLabel)}" readonly>
           </div>
           <div class="claim-field">
             <label>異動後狀態</label>
-            <input type="text" class="claim-control" value="${escapeAttr(nextAliveLabel)}" readonly>
+            <input type="text" class="claim-control" value="${escapeAttr(isInactiveCat ? nextInactiveLabel : nextAliveLabel)}" readonly>
           </div>
         </div>
       `;
@@ -244,6 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="choice claim-category-choice u-s-8a6cbcdf">
           <label class="is-disabled"><input type="radio" name="review-detail-mc-type" value="組隊異動" ${category === '組隊異動' ? 'checked' : ''} disabled>組隊異動</label>
           <label class="is-disabled"><input type="radio" name="review-detail-mc-type" value="存歿異動" ${category === '存歿異動' ? 'checked' : ''} disabled>存歿異動</label>
+          <label class="is-disabled"><input type="radio" name="review-detail-mc-type" value="停用異動" ${category === '停用異動' ? 'checked' : ''} disabled>停用異動</label>
           <label class="is-disabled"><input type="radio" name="review-detail-mc-type" value="其他異動" ${category === '其他異動' ? 'checked' : ''} disabled>其他異動</label>
         </div>
       </div>
@@ -276,7 +282,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       ${memberRowHtml}
 
-      <div class="claim-field u-s-96ff2721" style="margin-top: 14px; margin-bottom: 0;">
+      <div class="claim-field u-s-96ff2721 u-s-7039d510">
         <label>備註</label>
         <input type="text" class="claim-control" value="${escapeAttr(rec.detail || '')}" readonly>
       </div>
@@ -357,13 +363,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!modal) {
       document.body.insertAdjacentHTML('beforeend', `
         <div class="overlay hidden u-s-f1715561" id="batch-reject-modal" role="dialog" aria-modal="true" aria-labelledby="batch-reject-title">
-          <div class="modal dialog-modal" style="width: min(460px, 100%);">
+          <div class="modal dialog-modal u-s-74c25bcb">
             <div class="modal-head dialog-head">
               <h2 id="batch-reject-title">不核可退回說明</h2>
               <button type="button" class="x" id="close-batch-reject" aria-label="關閉">&times;</button>
             </div>
             <div class="modal-body dialog-body">
-              <p id="batch-reject-desc" style="margin: 0 0 12px 0;"></p>
+              <p class="u-s-c5686f8c" id="batch-reject-desc"></p>
               <div class="claim-field">
                 <label for="batch-reject-input">不核可說明 <b>*</b></label>
                 <input type="text" id="batch-reject-input" class="claim-control" placeholder="請輸入不核可說明 / 退回原因...">
@@ -443,7 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dataReady = WF.loadWorkflowState().then(state => {
     wfState = state;
-    $('filter-year').value = '2026';
+    $('filter-year').value = '全部';
     hasQueried = false;
     filteredRecords = [];
     renderTable();

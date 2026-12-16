@@ -168,11 +168,11 @@
             <tr>
               <td class="c">${idx + 1}</td>
               <td class="c">${escapeHtml(m.name)}</td>
-              <td class="c">${m.codes.length ? `<span style="font-variant-numeric: tabular-nums;">${m.codes.map(escapeHtml).join(' / ')}</span>` : ''}</td>
+              <td class="c">${m.codes.length ? `<span class="u-s-1a9c4f6b">${m.codes.map(escapeHtml).join(' / ')}</span>` : ''}</td>
               <td class="c">${m.times}</td>
               <td class="c">${money(m.amount)}</td>
             </tr>`).join('')
-        : `<tr><td colspan="5" class="c" style="color:#64748b; padding:16px;">查無繳款金額資料</td></tr>`;
+        : `<tr><td colspan="5" class="c u-s-a5bd4791">查無繳款金額資料</td></tr>`;
 
       return `
         <div class="heqi-detail-group-box">
@@ -188,11 +188,11 @@
             <table class="heqi-detail-table">
               <thead>
                 <tr>
-                  <th style="width: 10%;">序</th>
-                  <th style="width: 28%;">姓名</th>
-                  <th style="width: 26%;">委員號 / 慈誠號</th>
-                  <th style="width: 16%;">次數</th>
-                  <th style="width: 20%;">金額</th>
+                  <th class="u-s-828e8eb9">序</th>
+                  <th class="u-s-116a4e3a">姓名</th>
+                  <th class="u-s-832e23ed">委員號 / 慈誠號</th>
+                  <th class="u-s-f7c4e501">次數</th>
+                  <th class="u-s-434118da">金額</th>
                 </tr>
               </thead>
               <tbody>${membersHtml}</tbody>
@@ -263,7 +263,7 @@
               <td class="c">${money(g.groupAmount)}</td>
               <td class="c no-print"><button type="button" class="btn primary small btn-heqi-group-detail" data-idx="${idx}">明細</button></td>
             </tr>`).join('')
-        : `<tr><td colspan="9" class="c" style="color:#64748b; padding:18px;">查無繳款金額資料</td></tr>`;
+        : `<tr><td colspan="9" class="c u-s-80549292">查無繳款金額資料</td></tr>`;
 
       return `
         <div class="heqi-header-banner">
@@ -287,15 +287,15 @@
           <table class="heqi-summary-table">
             <thead>
               <tr>
-                <th style="width: 7%;">序</th>
-                <th style="width: 23%;">協力組隊別</th>
-                <th style="width: 9%;">人數</th>
-                <th style="width: 12%;">委員金額</th>
-                <th style="width: 9%;">人數</th>
-                <th style="width: 12%;">慈誠金額</th>
-                <th style="width: 9%;">總人數</th>
-                <th style="width: 12%;">總金額</th>
-                <th class="no-print" style="width: 7%;">明細</th>
+                <th class="u-s-ec239323">序</th>
+                <th class="u-s-5618f44d">協力組隊別</th>
+                <th class="u-s-fa63af9f">人數</th>
+                <th class="u-s-e6e185a0">委員金額</th>
+                <th class="u-s-fa63af9f">人數</th>
+                <th class="u-s-e6e185a0">慈誠金額</th>
+                <th class="u-s-fa63af9f">總人數</th>
+                <th class="u-s-e6e185a0">總金額</th>
+                <th class="no-print u-s-ec239323">明細</th>
               </tr>
             </thead>
             <tbody>
@@ -327,7 +327,7 @@
             <td class="c">${money(g.groupAmount)}</td>
             <td class="c no-print"><button type="button" class="btn primary small btn-heqi-group-detail" data-idx="${idx}">明細</button></td>
           </tr>`).join('')
-      : `<tr><td colspan="7" class="c" style="color:#64748b; padding:18px;">查無繳款金額資料</td></tr>`;
+      : `<tr><td colspan="7" class="c u-s-80549292">查無繳款金額資料</td></tr>`;
 
     return `
       <div class="heqi-header-banner">
@@ -349,13 +349,13 @@
         <table class="heqi-summary-table">
           <thead>
             <tr>
-              <th style="width: 9%;">序</th>
-              <th style="width: 27%;">協力組隊別</th>
-              <th style="width: 14%;">人數</th>
-              <th style="width: 16%;">${roleAmountHeader}</th>
-              <th style="width: 12%;">總人數</th>
-              <th style="width: 14%;">總金額</th>
-              <th class="no-print" style="width: 8%;">明細</th>
+              <th class="u-s-fa63af9f">序</th>
+              <th class="u-s-fbd8925f">協力組隊別</th>
+              <th class="u-s-d482b149">人數</th>
+              <th class="u-s-f7c4e501">${roleAmountHeader}</th>
+              <th class="u-s-e6e185a0">總人數</th>
+              <th class="u-s-d482b149">總金額</th>
+              <th class="no-print u-s-e1b03814">明細</th>
             </tr>
           </thead>
           <tbody>

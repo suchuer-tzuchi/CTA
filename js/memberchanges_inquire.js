@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $('btn-reset').addEventListener('click', () => {
-    $('filter-year').value = '2026';
+    $('filter-year').value = '全部';
     heqiCombo.setValue('全部');
     heqiCombo.close();
     $('filter-unit').value = '全部';
@@ -164,11 +164,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${startIndex + idx + 1}</td>
-          <td class="center" style="font-variant-numeric: tabular-nums;">${escapeHtml(row.requestedDate || row.effectiveDate || '—')}</td>
+          <td class="center u-s-1a9c4f6b">${escapeHtml(row.requestedDate || row.effectiveDate || '—')}</td>
           <td class="center">${WF.getChangeTypeBadgeHtml(row.displayType)}</td>
           <td>${escapeHtml(unitStr)}</td>
           <td>${row.counterpartUnit && row.counterpartUnit !== '—' ? escapeHtml(row.counterpartUnit) : '<span class="blank">—</span>'}</td>
-          <td style="font-weight: 600; color: #14264b;">${row.name ? escapeHtml(row.name) : '<span class="blank">—</span>'}</td>
+          <td class="u-s-9d74ecf8">${row.name ? escapeHtml(row.name) : '<span class="blank">—</span>'}</td>
           <td>${row.member ? escapeHtml(row.member) : '<span class="blank">—</span>'}</td>
           <td>${row.charity ? escapeHtml(row.charity) : '<span class="blank">—</span>'}</td>
           <td>${escapeHtml(row.displayDetail || '')}</td>
@@ -179,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dataReady = WF.loadWorkflowState().then(state => {
     wfState = state;
-    $('filter-year').value = '2026';
+    $('filter-year').value = '全部';
     heqiCombo.setValue('全部');
     hasQueried = false;
     filteredRows = [];

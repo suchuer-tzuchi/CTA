@@ -155,10 +155,10 @@
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.id = 'cta-role-switcher-wrap';
-      wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-right:10px;vertical-align:middle;';
+      wrap.className = 'cta-role-switcher-wrap';
       wrap.innerHTML = `
-        <label for="cta-global-role-select" style="font-size:13px;font-weight:600;color:#3d5176;white-space:nowrap;">模擬權限層級：</label>
-        <select id="cta-global-role-select" title="切換權限層級以即時預覽全站選單與按鈕權限" style="height:32px;min-width:170px;max-width:250px;padding:0 28px 0 10px;font-size:13px;font-weight:600;color:#14264b;border:1px solid #bfd0e8;border-radius:6px;background-color:#f8fbff;cursor:pointer;"></select>
+        <label class="u-s-e877afdd" for="cta-global-role-select">模擬權限層級：</label>
+        <select class="u-s-cc1624f9" id="cta-global-role-select" title="切換權限層級以即時預覽全站選單與按鈕權限"></select>
       `;
       const resetBtn = document.getElementById('btn-global-demo-reset');
       if (resetBtn && resetBtn.parentNode === navRight) {
@@ -315,10 +315,10 @@
       const mainEl = document.querySelector('main.page');
       if (mainEl) {
         mainEl.innerHTML = `
-          <section class="panel" style="margin-top:32px;padding:40px 28px;text-align:center;">
-            <h2 style="color:#be123c;margin:0 0 12px;font-size:20px;">目前權限層級無此頁面檢視權限</h2>
-            <p style="color:#475569;margin:0 0 20px;font-size:15px;">
-              目前模擬權限層級「<strong>${roleObj ? roleObj.name : ''}</strong>」未勾選此功能的「檢視」權限，系統將於 <strong id="unauth-countdown-sec" style="color:#0869ed;">3</strong> 秒後自動返回首頁。
+          <section class="panel u-s-2367ea57">
+            <h2 class="u-s-91cb24b6">目前權限層級無此頁面檢視權限</h2>
+            <p class="u-s-0e0482eb">
+              目前模擬權限層級「<strong>${roleObj ? roleObj.name : ''}</strong>」未勾選此功能的「檢視」權限，系統將於 <strong class="u-s-79b18a28" id="unauth-countdown-sec">3</strong> 秒後自動返回首頁。
             </p>
             <a href="index.html" class="btn primary">立即返回首頁</a>
           </section>

@@ -125,7 +125,8 @@ document.addEventListener("DOMContentLoaded", () => {
     inputEl.value = cleaned;
     inputEl.title = cleaned;
     if (wrapEl) {
-      wrapEl.style.width = `${measureFilterTextWidth(cleaned, inputEl)}px`;
+      wrapEl.classList.add('auto-w-box');
+      wrapEl.style.setProperty('--auto-w', `${measureFilterTextWidth(cleaned, inputEl)}px`);
     }
   };
 
@@ -159,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const isCurrent = currentVal === fullLabel;
       return `
         <tr class="${isCurrent ? 'is-selected' : ''}">
-          <td style="font-weight: 600; color: #14264b;">${escapeAttr(bank.code)}</td>
+          <td class="u-s-9d74ecf8">${escapeAttr(bank.code)}</td>
           <td>${escapeAttr(bank.name)}</td>
           <td class="center">
             <button type="button" class="btn primary small btn-pick-bank" data-code="${escapeAttr(bank.code)}" ${isCurrent ? 'disabled' : ''}>
@@ -265,7 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <td class="center">${startIndex + idx + 1}</td>
           <td>${escapeAttr(row.accountName || '')}</td>
           <td>${escapeAttr(formatBankLabel(row.bankCode, row.bankName))}</td>
-          <td style="font-variant-numeric: tabular-nums;">${escapeAttr(maskAccountLast5(row.accountNumber || ''))}</td>
+          <td class="u-s-1a9c4f6b">${escapeAttr(maskAccountLast5(row.accountNumber || ''))}</td>
           <td class="center">${statusHtml}</td>
           <td class="center"><button type="button" class="btn primary small btn-edit-account" data-id="${row.id}">編輯</button></td>
         </tr>
@@ -481,7 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const alreadyAdded = draftTeams.some(dt => dt.code === team.code);
       return `
         <tr>
-          <td style="font-weight: 600; color: #14264b;">${escapeAttr(team.code)}</td>
+          <td class="u-s-9d74ecf8">${escapeAttr(team.code)}</td>
           <td>${escapeAttr(team.name)}</td>
           <td class="center">
             <button type="button" class="btn primary small btn-pick-heqi" data-code="${escapeAttr(team.code)}" ${alreadyAdded ? 'disabled' : ''}>

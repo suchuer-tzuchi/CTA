@@ -48,7 +48,7 @@
     return escaped
       .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
       .replace(/&lt;(\/?)(strong|b)&gt;/gi, '<$1$2>')
-      .replace(/&lt;span style=&quot;color:\s*(#[0-9a-fA-F]{3,6})&quot;&gt;/gi, '<span style="color:$1">')
+      .replace(/&lt;span class=&quot;(u-c-[a-z0-9-]+)&quot;&gt;/gi, '<span class="$1">')
       .replace(/&lt;\/span&gt;/gi, '</span>');
   };
 
@@ -388,7 +388,7 @@
       const numBox = $(numbersId);
       if (numBox) {
         numBox.innerHTML = getPageList(currentTotalPages, currentPage).map(p => {
-          if (p === '...') return `<span class="page-info" style="margin:0 2px;">…</span>`;
+          if (p === '...') return `<span class="page-info u-s-a1f53940">…</span>`;
           return `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">${p}</button>`;
         }).join('');
 
@@ -436,22 +436,20 @@
     const cleaned = cleanTrim(inputEl.value);
     inputEl.title = cleaned;
     wrapEl.classList.toggle('has-value', Boolean(cleaned));
-    wrapEl.style.minWidth = `${minWidth}px`;
-    wrapEl.style.width = `${measureControlTextWidth(cleaned, inputEl, { minWidth, extraPadding })}px`;
+    wrapEl.style.setProperty('--combo-min-w', `${minWidth}px`);
+    wrapEl.style.setProperty('--combo-w', `${measureControlTextWidth(cleaned, inputEl, { minWidth, extraPadding })}px`);
   };
 
   const bindSelectAutoWidth = (selectId, { minWidth = 185, extraPadding = 80 } = {}) => {
     const sel = typeof selectId === 'string' ? $(selectId) : selectId;
     if (!sel) return () => {};
-    sel.style.maxWidth = '100%';
-    sel.style.transition = 'width 0.15s ease';
+    sel.classList.add('auto-width-select');
     const sync = () => {
       const opt = sel.options[sel.selectedIndex];
       const text = (opt && opt.textContent) ? opt.textContent : '';
       sel.title = cleanTrim(text);
       const w = measureControlTextWidth(text, sel, { minWidth, extraPadding });
-      sel.style.minWidth = `${w}px`;
-      sel.style.width = `${w}px`;
+      sel.style.setProperty('--sel-w', `${w}px`);
     };
     sel.addEventListener('change', sync);
     sync();
@@ -736,7 +734,24 @@
     if (matches.length === 0) {
       if (typeof onClear === 'function') onClear();
       inputEl.classList.add('highlight-error');
-      alertModal('查無此委員號 / 慈誠號資料，請確認編號是否正確！', () => inputEl.focus());
+      const aliveOther = allMatches.filter(d => cleanTrim(d.alive) !== '歿');
+      if (aliveOther.length === 0) {
+        alertModal('該法親已往生，無法進行任何作業！', () => inputEl.focus());
+        return;
+      }
+      const activeOther = aliveOther.filter(d => !isMemberInactive(d));
+      if (activeOther.length === 0) {
+        const targetNames = Array.from(new Set(aliveOther.map(d => d.name).filter(Boolean))).join('、');
+        alertModal(`「${targetNames || kw}」目前已停用，無法進行任何作業！`, () => inputEl.focus());
+        return;
+      }
+      const otherHeqiPerson = activeOther.find(d => cleanTrim(d.heqi) && cleanTrim(d.heqi) !== expectedHeqi);
+      if (expectedHeqi && otherHeqiPerson) {
+        const targetUnit = [cleanTrim(otherHeqiPerson.heqi), cleanTrim(otherHeqiPerson.teamName)].filter(Boolean).join(' - ');
+        alertModal(`「${otherHeqiPerson.name || kw}」隸屬「${targetUnit}」（非「${expectedHeqi}」成員），不可於本和氣提出申請！`, () => inputEl.focus());
+      } else {
+        alertModal('查無此委員號 / 慈誠號資料，請確認編號是否正確！', () => inputEl.focus());
+      }
       return;
     }
 
@@ -748,13 +763,22 @@
       return;
     }
 
-    if (aliveMatches.length > 1) {
-      const sorted = [...aliveMatches].sort((a, b) => (a.unitType === '組' ? 0 : 1) - (b.unitType === '組' ? 0 : 1));
+    const activeMatches = aliveMatches.filter(d => !isMemberInactive(d));
+    if (activeMatches.length === 0) {
+      if (typeof onClear === 'function') onClear();
+      inputEl.classList.add('highlight-error');
+      const targetNames = Array.from(new Set(aliveMatches.map(d => d.name).filter(Boolean))).join('、');
+      alertModal(`「${targetNames || kw}」目前已停用，無法進行任何作業！`, () => inputEl.focus());
+      return;
+    }
+
+    if (activeMatches.length > 1) {
+      const sorted = [...activeMatches].sort((a, b) => (a.unitType === '組' ? 0 : 1) - (b.unitType === '組' ? 0 : 1));
       openPersonSelectModal(sorted, kw, onMatched);
       return;
     }
 
-    if (typeof onMatched === 'function') onMatched(aliveMatches[0], kw);
+    if (typeof onMatched === 'function') onMatched(activeMatches[0], kw);
   };
 
   // ==================== 八、依作業日與毫秒時間戳排序（最新在最上方） ====================
@@ -925,7 +949,7 @@
         checkAllEl.disabled = true;
         const colSpan = side === 'right' ? 6 : 5;
         const emptyMsg = side === 'left' ? '無可選取的未分配組隊' : '尚未設定所屬組隊（可由左側移轉或拖曳加入）';
-        tbodyEl.innerHTML = `<tr><td colspan="${colSpan}" class="empty" style="padding: 36px 12px;">${emptyMsg}</td></tr>`;
+        tbodyEl.innerHTML = `<tr><td colspan="${colSpan}" class="empty u-s-d63fa3d3">${emptyMsg}</td></tr>`;
         return;
       }
 
@@ -943,7 +967,7 @@
             <td class="center"><input type="checkbox" class="submit-row-checkbox row-chk" data-code="${escapeAttr(team.code)}" ${isChecked ? 'checked' : ''} aria-label="選取 ${escapeAttr(team.code)} ${escapeAttr(team.name)}"></td>
             <td class="center"><span class="shuttle-drag-handle" title="拖曳移動">⋮⋮</span></td>
             <td class="center">${idx + 1}</td>
-            <td style="font-weight: 600; color: #14264b;">${escapeAttr(team.code)}</td>
+            <td class="u-s-9d74ecf8">${escapeAttr(team.code)}</td>
             <td>${escapeAttr(team.name)}</td>
             ${delCellHtml}
           </tr>
@@ -1023,8 +1047,7 @@
           hintEl.textContent = dirty
             ? (dirtyUi.dirtyText || '您已調整組隊配置，請點擊「儲存」生效。')
             : (dirtyUi.cleanText || '目前尚未有未儲存的變更');
-          hintEl.style.color = dirty ? '#0869ed' : '#64748b';
-          hintEl.style.fontWeight = dirty ? '600' : '400';
+          hintEl.classList.toggle('is-dirty-primary', Boolean(dirty));
         }
         if (resetBtn) resetBtn.disabled = !dirty;
       }
@@ -1237,7 +1260,7 @@
           resetAllBtn.type = 'button';
           resetAllBtn.id = 'btn-global-demo-reset';
           resetAllBtn.className = 'btn danger small';
-          resetAllBtn.style.marginRight = '12px';
+          resetAllBtn.classList.add('demo-reset-btn');
           resetAllBtn.textContent = '重置設定';
           resetAllBtn.title = '清空全站快取並自動重新套用所有模組的預設範例資料';
           resetAllBtn.addEventListener('click', () => {
@@ -1291,7 +1314,7 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '1989';
+  const ASSET_VERSION = '1999';
   try {
     document.querySelectorAll('link[rel="stylesheet"][href*="css/style.css"]').forEach(lnk => {
       const targetHref = `css/style.css?v=${ASSET_VERSION}`;
@@ -1854,6 +1877,20 @@
       state.goodsDatasets[heqiKey] = state.goodsDatasets[heqiKey].filter(r => !matchSame(r));
       state.inquireDatasets[heqiKey] = state.inquireDatasets[heqiKey].filter(r => !matchSame(r));
       saveGoodsWorkflowState(state);
+      try {
+        const areaName = resolveAreaByHeqi(heqiKey);
+        const rRaw = localStorage.getItem('cta_goodsreceive_state_v1');
+        if (areaName && rRaw) {
+          const rState = JSON.parse(rRaw);
+          if (rState && rState.receiveDatasets && Array.isArray(rState.receiveDatasets[areaName])) {
+            rState.receiveDatasets[areaName] = rState.receiveDatasets[areaName].filter(r =>
+              !((r.workflowId != null && record.id != null && r.workflowId === record.id) ||
+                (r.name === record.name && r.goodsItem === record.goodsItem && r.applyDate === record.applyDate && (r.member || '') === (record.member || '')))
+            );
+            safeSetStorage('cta_goodsreceive_state_v1', rState);
+          }
+        }
+      } catch (_) {}
       return state;
     }
 
@@ -1882,6 +1919,62 @@
     }
 
     saveGoodsWorkflowState(state);
+
+    // 同步寫入領取作業快取 (cta_goodsreceive_state_v1)
+    try {
+      const areaName = resolveAreaByHeqi(heqiKey);
+      if (areaName) {
+        let rState = null;
+        try {
+          const rRaw = localStorage.getItem('cta_goodsreceive_state_v1');
+          if (rRaw) rState = JSON.parse(rRaw);
+        } catch (_) {}
+        if (!rState || typeof rState !== 'object' || !rState.receiveDatasets) {
+          const gData = await fetchJson('json/goods_data.json');
+          rState = {
+            receiveDatasets: (gData && gData.receiveDatasets && typeof gData.receiveDatasets === 'object') ? gData.receiveDatasets : {}
+          };
+        }
+        if (!Array.isArray(rState.receiveDatasets[areaName])) {
+          rState.receiveDatasets[areaName] = [];
+        }
+        const rList = rState.receiveDatasets[areaName];
+        const unitLabel = record.unitLabel || (groupName ? `${groupName} / 仁愛互愛 仁中協力` : areaName);
+        const matchReceive = (r) =>
+          (r.workflowId != null && record.id != null && r.workflowId === record.id) ||
+          (r.name === record.name && r.goodsItem === record.goodsItem && r.applyDate === record.applyDate && (r.member || '') === (record.member || ''));
+
+        const rIdx = rList.findIndex(matchReceive);
+        if (record.status === '已領取') {
+          if (rIdx !== -1) rList.splice(rIdx, 1);
+        } else {
+          const maxId = Object.values(rState.receiveDatasets).flat().reduce((m, r) => Math.max(m, Number(r.id || 0)), 0);
+          const nowRec = getNowMsRecord();
+          const receivePayload = {
+            id: rIdx !== -1 ? rList[rIdx].id : (maxId + 1),
+            workflowId: record.id != null ? record.id : undefined,
+            memberId: record.memberId || '',
+            unitLabel,
+            name: record.name || '',
+            goodsItem: record.goodsItem || '',
+            applyDate: record.applyDate || '',
+            processDate: record.processDate || nowRec.slash,
+            member: record.member || '',
+            charity: record.charity || '',
+            dharmaName: record.dharmaName || '—',
+            received: false,
+            createdAtStr: (rIdx !== -1 && rList[rIdx].createdAtStr) ? rList[rIdx].createdAtStr : nowRec.fullMs,
+            createdAtMs: (rIdx !== -1 && rList[rIdx].createdAtMs) ? rList[rIdx].createdAtMs : nowRec.ms,
+            updatedAtStr: nowRec.fullMs,
+            updatedAtMs: nowRec.ms
+          };
+          if (rIdx !== -1) rList[rIdx] = { ...rList[rIdx], ...receivePayload };
+          else rList.unshift(receivePayload);
+        }
+        safeSetStorage('cta_goodsreceive_state_v1', rState);
+      }
+    } catch (_) {}
+
     return state;
   };
 
@@ -2902,7 +2995,7 @@
             <input type="text" class="claim-control" value="${escapeAttr(record.charity || '—')}" readonly>
           </div>
         </div>
-        <div class="claim-grid-6 u-s-1015cafb" style="margin-bottom: 0;">
+        <div class="claim-grid-6 u-s-1015cafb u-s-1e5e8376">
           <div class="claim-field">
             <label>姓名</label>
             <input type="text" class="claim-control" value="${escapeAttr(record.personName || record.name || '')}" readonly>
@@ -2965,7 +3058,7 @@
           <input type="text" class="claim-control" value="${record.receiptCount != null ? record.receiptCount : 0}" readonly>
         </div>
       </div>
-      <div class="claim-field u-s-96ff2721" style="margin-bottom: 18px;">
+      <div class="claim-field u-s-96ff2721 u-s-ad055b80">
         <label>備註</label>
         <input type="text" class="claim-control" value="${safeRemark || '無備註內容'}" readonly>
       </div>
@@ -2993,7 +3086,7 @@
         <td class="pay-date-cell">${escapeHtml(p.ledgerDate || '')}</td>
         <td class="num-col">${money(p.amount)}</td>
       </tr>`)
-      .join('') || '<tr><td colspan="5" class="empty" style="padding:30px; text-align:center; color:#5c6b7d;">目前尚無繳款紀錄</td></tr>';
+      .join('') || '<tr><td colspan="5" class="empty u-s-c8537b5c">目前尚無繳款紀錄</td></tr>';
 
     const safeRemark = escapeAttr((member && member.remark) || '');
     const remarkInputHtml = remarkEditable
@@ -3038,20 +3131,20 @@
       </div>`;
       })()}
 
-      <div style="margin-bottom: 18px;">
-        <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
+      <div class="u-s-ad055b80">
+        <label class="u-s-137275e7">備註：</label>
         ${remarkInputHtml}
       </div>
 
       <div>
         <div class="member-section-title has-toolbar">
-          <div style="display: flex; align-items: center; gap: 6px;">
+          <div class="u-s-597f459d">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5a4291" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
             ${escapeHtml(year)} 年繳款明細
           </div>
           ${subheaderHtml}
         </div>
-        <div class="table-scroll" style="margin:0; border-radius:6px; overflow-x:auto;">
+        <div class="table-scroll u-s-fd9b23d1">
           <table class="detail-table member-payments-table">
             <thead>
               <tr>
@@ -3905,6 +3998,20 @@
                 }
               });
             });
+          } else if (cType === '停用異動' || cType === '停用' || cType === '正常' || cType === '復用' || cType === '啟用') {
+            const nextStatus = cleanTrim(app.inactiveStatus) || ((cType === '正常' || cType === '復用' || cType === '啟用') ? '正常' : '停用');
+            const nextInact = nextStatus === '停用';
+            merged.forEach(ds => {
+              if (cleanTrim(ds.unit) !== cleanTrim(app.unit || '隊')) return;
+              ds.rows.forEach(r => {
+                const hit = (app.member && cleanTrim(r.member) === cleanTrim(app.member) && cleanTrim(r.name) === cleanTrim(app.name)) ||
+                            (app.charity && cleanTrim(r.charity) === cleanTrim(app.charity) && cleanTrim(r.name) === cleanTrim(app.name));
+                if (hit) {
+                  r.inactive = nextInact;
+                  r.memberStatus = nextInact ? '停用' : '正常';
+                }
+              });
+            });
           }
         });
       }
@@ -4089,6 +4196,15 @@
               rawMembers.forEach(m => {
                 if (isMatch(m)) m.alive = nextAlive;
               });
+            } else if (cType === '停用異動' || cType === '停用' || cType === '正常' || cType === '復用' || cType === '啟用') {
+              const nextStatus = cleanTrim(app.inactiveStatus) || ((cType === '正常' || cType === '復用' || cType === '啟用') ? '正常' : '停用');
+              const nextInact = nextStatus === '停用';
+              rawMembers.forEach(m => {
+                if (isMatch(m)) {
+                  m.inactive = nextInact;
+                  m.memberStatus = nextInact ? '停用' : '正常';
+                }
+              });
             }
           });
         }
@@ -4127,6 +4243,52 @@
         spouseName: cleanTrim(m.spouseName)
       };
     });
+  };
+
+  // 儲存請領單前即時二次檢核法親最新狀態（防止填表期間另一端已核可「轉出」、「停用」或「往生」）
+  window.CTA.verifyMemberEligibilityForHeqi = async ({ member = '', charity = '', name = '', expectedHeqi = '' } = {}) => {
+    const latestDir = await window.CTA.loadUnifiedMemberDirectory();
+    const mCode = cleanTrim(member);
+    const cCode = cleanTrim(charity);
+    const pName = cleanTrim(name);
+    const expH = cleanTrim(expectedHeqi);
+
+    const candidates = latestDir.filter(d => {
+      const codeMatch = (mCode && cleanTrim(d.member) === mCode) || (cCode && cleanTrim(d.charity) === cCode);
+      if (!codeMatch) return false;
+      return !pName || cleanTrim(d.name) === pName;
+    });
+
+    if (candidates.length === 0) {
+      return { ok: false, message: '查無此法親最新主檔資料，請重新查詢確認！' };
+    }
+
+    if (expH) {
+      if (candidates.every(d => cleanTrim(d.alive) === '歿')) {
+        return { ok: false, message: `「${pName || candidates[0].name}」已往生，無法進行請領作業！` };
+      }
+      if (candidates.every(d => isMemberInactive(d))) {
+        return { ok: false, message: `「${pName || candidates[0].name}」目前已停用，無法進行請領作業！` };
+      }
+      const inHeqi = candidates.filter(d => cleanTrim(d.heqi) === expH);
+      if (inHeqi.length === 0) {
+        const moved = candidates[0];
+        const targetUnit = [cleanTrim(moved.heqi), cleanTrim(moved.teamName)].filter(Boolean).join(' - ');
+        return {
+          ok: false,
+          message: `「${moved.name || pName}」隸屬「${targetUnit}」（非「${expH}」成員），不可於本和氣儲存或請領！`
+        };
+      }
+    } else {
+      if (candidates.every(d => cleanTrim(d.alive) === '歿')) {
+        return { ok: false, message: `「${pName || candidates[0].name}」已往生，無法進行請領作業！` };
+      }
+      if (candidates.every(d => isMemberInactive(d))) {
+        return { ok: false, message: `「${pName || candidates[0].name}」目前已停用，無法進行請領作業！` };
+      }
+    }
+
+    return { ok: true };
   };
 
 

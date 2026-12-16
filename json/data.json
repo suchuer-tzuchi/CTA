@@ -2490,7 +2490,17 @@
           "payments": [],
           "year": "2026",
           "inactive": true,
-          "memberStatus": "停用"
+          "memberStatus": "停用",
+          "changeHistory": [
+            {
+              "id": 3055,
+              "date": "2025/07/01",
+              "type": "停用異動",
+              "fromUnit": "三民和氣一 - 互愛一 協力一 (隊)",
+              "toUnit": "狀態變更：停用",
+              "detail": "自 2025/07/01 起申請停用"
+            }
+          ]
         }
       ],
       "changeLogs": [
@@ -2911,7 +2921,28 @@
               "paidUnit": "三民和氣一 - 互愛一 協力一 (隊)"
             }
           ],
-          "year": "2025"
+          "year": "2025",
+          "changeHistory": [
+            {
+              "id": 3055,
+              "date": "2025/07/01",
+              "type": "停用異動",
+              "fromUnit": "三民和氣一 - 互愛一 協力一 (隊)",
+              "toUnit": "狀態變更：停用",
+              "detail": "自 2025/07/01 起申請停用"
+            }
+          ]
+        }
+      ],
+      "changeLogs": [
+        {
+          "id": 3055,
+          "memberId": "M190",
+          "status": "停用",
+          "time": "2025/07/01",
+          "name": "張6",
+          "code": "07341",
+          "detail": "自 2025/07/01 起申請停用"
         }
       ]
     },

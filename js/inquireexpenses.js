@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $('detail-modal-title').textContent = `支出管理 / 活動、聯誼金支出查詢 / ${record.type}明細（${record.name}）`;
     const extraTopGridHtml = `
-      <div class="claim-grid-4" style="margin-top: 16px; margin-bottom: 0;">
+      <div class="claim-grid-4 u-s-628437ad">
         <div class="claim-field">
           <label>年度</label>
           <input type="text" class="claim-control" value="${escapeAttr(record.year || '2026')}" readonly>

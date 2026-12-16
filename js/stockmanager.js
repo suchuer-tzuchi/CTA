@@ -60,16 +60,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const hintEl = $('dirty-status-hint');
     if (!hasActive) {
       hintEl.textContent = '請先於右側選擇倉庫並點擊「查詢」';
-      hintEl.style.color = '#64748b';
-      hintEl.style.fontWeight = '400';
+      hintEl.classList.remove('is-dirty-primary');
     } else if (dirty) {
       hintEl.textContent = '您已調整倉庫管理員名單，請點擊「儲存」生效。';
-      hintEl.style.color = '#0869ed';
-      hintEl.style.fontWeight = '600';
+      hintEl.classList.add('is-dirty-primary');
     } else {
       hintEl.textContent = '目前尚未有未儲存的變更';
-      hintEl.style.color = '#64748b';
-      hintEl.style.fontWeight = '400';
+      hintEl.classList.remove('is-dirty-primary');
     }
   };
 
@@ -80,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!activeWarehouse) {
       badgeEl.textContent = '尚未查詢';
-      badgeEl.style.color = '#64748b';
+      badgeEl.classList.remove('is-active-primary');
       countEl.textContent = '0';
       tbody.innerHTML = '<tr><td colspan="3" class="empty">請於右側選擇倉庫後點擊「查詢」</td></tr>';
       syncFooterAndEditorState();
@@ -91,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `${getTierLabel(activeTier)}｜${activeRelay} - ${activeWarehouse}`
       : `${getTierLabel(activeTier)}｜${activeWarehouse}`;
     badgeEl.textContent = displayLabel;
-    badgeEl.style.color = '#0869ed';
+    badgeEl.classList.add('is-active-primary');
     countEl.textContent = String(draftManagers.length);
 
     if (draftManagers.length === 0) {
@@ -103,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = draftManagers.map((person, idx) => `
       <tr>
         <td class="center">${idx + 1}</td>
-        <td style="font-weight: 600; color: #14264b;">${escapeAttr(person.name)}</td>
+        <td class="u-s-9d74ecf8">${escapeAttr(person.name)}</td>
         <td class="center">
           <button type="button" class="btn btn-danger-solid small btn-del-mgr" data-idx="${idx}">刪除</button>
         </td>

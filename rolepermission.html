@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>系統設定｜權限分級設定</title>
-<link rel="stylesheet" href="css/style.css?v=1989">
+<link rel="stylesheet" href="css/style.css?v=1999">
 <link rel="icon" href="images/logo.png" type="image/png">
 </head>
 <body>
@@ -34,7 +34,7 @@
     <section class="panel filters" aria-label="權限層級查詢條件">
       <div class="field">
         <label for="role-search-input">層級名稱 / 說明</label>
-        <input type="text" id="role-search-input" class="filter-input" style="width: 280px;" autocomplete="off" placeholder="請輸入層級名稱或業務說明...">
+        <input type="text" id="role-search-input" class="filter-input u-s-a9e2535a" autocomplete="off" placeholder="請輸入層級名稱或業務說明...">
       </div>
       <div class="field">
         <label for="role-status-filter">狀態</label>
@@ -54,7 +54,7 @@
       <div id="role-loading" class="block-loading hidden"><div class="spinner"></div></div>
 
       <div class="u-s-78a50b30">
-        <div class="u-s-6b70e610" style="font-size: 15px;">
+        <div class="u-s-6b70e610 u-s-d347eedf">
           權限層級共 <span id="role-total-count" class="u-s-4fe49d50">0</span> 個
         </div>
       </div>
@@ -63,12 +63,12 @@
         <table class="detail-table elder-tier-table" id="tier-list-table">
           <thead>
             <tr>
-              <th class="center" style="width: 72px;">序</th>
-              <th style="width: 280px;">權限層級名稱</th>
+              <th class="center u-s-2dd1f77a">序</th>
+              <th class="u-s-a9e2535a">權限層級名稱</th>
               <th>說明</th>
-              <th class="center" style="width: 110px;">套用人數</th>
-              <th class="center" style="width: 100px;">狀態</th>
-              <th class="center" style="width: 150px;">操作</th>
+              <th class="center u-s-e8220092">套用人數</th>
+              <th class="center u-s-b3a15a8a">狀態</th>
+              <th class="center u-s-d9900c66">操作</th>
             </tr>
           </thead>
           <tbody id="tier-list-tbody"></tbody>
@@ -95,18 +95,18 @@
   <div id="tier-detail-view" class="hidden">
     <section class="panel claim-form-panel" aria-label="權限層級設定明細">
       <!-- 基本資訊欄位（大字體清晰排列） -->
-      <div style="display: grid; grid-template-columns: 1.2fr 2fr auto; gap: 16px; align-items: end; margin-bottom: 20px; background: #f8fafc; padding: 16px 18px; border-radius: 10px; border: 1px solid #e2e8f0;">
-        <div class="claim-field" style="margin: 0;">
-          <label for="detail-role-name" style="font-size: 15px;">層級名稱 <b>*</b></label>
-          <input type="text" id="detail-role-name" class="claim-control" style="height: 42px; font-size: 15px;" placeholder="例如：南區財務窗口、北區物資幹事">
+      <div class="u-s-98f26a99">
+        <div class="claim-field u-s-1c244e6b">
+          <label class="u-s-d347eedf" for="detail-role-name">層級名稱 <b>*</b></label>
+          <input type="text" id="detail-role-name" class="claim-control u-s-c06ac3a4" placeholder="例如：南區財務窗口、北區物資幹事">
         </div>
-        <div class="claim-field" style="margin: 0;">
-          <label for="detail-role-desc" style="font-size: 15px;">說明</label>
-          <input type="text" id="detail-role-desc" class="claim-control" style="height: 42px; font-size: 15px;" placeholder="請簡述此權限層級的適用對象與負責業務...">
+        <div class="claim-field u-s-1c244e6b">
+          <label class="u-s-d347eedf" for="detail-role-desc">說明</label>
+          <input type="text" id="detail-role-desc" class="claim-control u-s-c06ac3a4" placeholder="請簡述此權限層級的適用對象與負責業務...">
         </div>
-        <div class="claim-field" style="margin: 0;" id="detail-status-field">
-          <label style="font-size: 15px;">狀態</label>
-          <div class="choice" style="height: 42px; display: flex; align-items: center; gap: 14px; font-size: 15px;">
+        <div class="claim-field u-s-1c244e6b" id="detail-status-field">
+          <label class="u-s-d347eedf">狀態</label>
+          <div class="choice u-s-ed8f012f">
             <label><input type="radio" name="detail-role-status" value="啟用" checked>啟用</label>
             <label><input type="radio" name="detail-role-status" value="停用">停用</label>
           </div>
@@ -114,7 +114,7 @@
       </div>
 
       <!-- 模組分頁切換（一次看一個模組，長者閱讀不眼花） -->
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid #e1e7f0;">
+      <div class="u-s-420749f2">
         <div class="sub-tabs-bar" id="elder-module-tabs" role="tablist" aria-label="權限模組頁籤">
           <button type="button" class="sub-tab-btn active" role="tab" aria-selected="true" data-mod="ALL">顯示全部</button>
           <button type="button" class="sub-tab-btn" role="tab" aria-selected="false" data-mod="收入管理">收入管理</button>
@@ -124,13 +124,13 @@
           <button type="button" class="sub-tab-btn" role="tab" aria-selected="false" data-mod="系統設定">系統設定</button>
         </div>
 
-        <div id="detail-quick-actions" style="display: flex; gap: 8px; padding-bottom: 6px;">
+        <div class="u-s-e571bc87" id="detail-quick-actions">
           <button type="button" class="btn small" id="btn-check-all-view">本頁僅勾選「檢視」</button>
           <button type="button" class="btn small" id="btn-uncheck-all">本頁全部取消</button>
         </div>
       </div>
 
-      <div id="super-admin-lock-hint" class="hidden" style="margin-bottom: 14px; font-size: 14.5px; color: #0369a1; background: #e0f2fe; padding: 10px 14px; border-radius: 8px;">
+      <div id="super-admin-lock-hint" class="hidden u-s-581b68a4">
         總管理員預設全站功能全開，不可取消勾選（如需建立類似層級，請返回列表點擊該層級右側「複製」）。
       </div>
 
@@ -143,8 +143,8 @@
       </div>
 
       <!-- 底部操作列（統一同全站表單順序：儲存 -> 返回列表 -> 刪除） -->
-      <div class="stockmgr-footer" style="margin-top: 20px; padding-top: 16px;">
-        <div id="role-dirty-hint" style="font-size: 14.5px; color: #64748b;">請勾選所需功能權限後點擊「儲存」</div>
+      <div class="stockmgr-footer u-s-4a21363d">
+        <div class="u-s-025af019" id="role-dirty-hint">請勾選所需功能權限後點擊「儲存」</div>
         <div class="u-s-b512c985">
           <button type="button" class="btn primary" id="btn-detail-save">儲存</button>
           <button type="button" class="btn" id="btn-detail-cancel">離開</button>
@@ -155,10 +155,10 @@
   </div>
 </main>
 
-<script src="js/navbar.js?v=1989"></script>
-<script src="js/common.js?v=1989"></script>
-<script src="js/permissions_guard.js?v=1989"></script>
-<script src="js/rolepermission.js?v=1989"></script>
+<script src="js/navbar.js?v=1999"></script>
+<script src="js/common.js?v=1999"></script>
+<script src="js/permissions_guard.js?v=1999"></script>
+<script src="js/rolepermission.js?v=1999"></script>
 
 </body>
 </html>

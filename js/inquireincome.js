@@ -58,18 +58,16 @@ const renderMemberStatusBadges = (m) => {
     const kpiRow = kpiPeopleEl ? kpiPeopleEl.closest('.kpi-row') : null;
     if (kpiRow && !$('inquire-show-inactive-checkbox')) {
       const choiceHtml = `
-        <div class="choice" style="margin-left:auto; display:inline-flex; align-items:center; gap:12px;">
-          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; font-weight:600; color:#334155;">
-            <input type="checkbox" id="inquire-filter-paid-checkbox" style="width:17px;height:17px;accent-color:#0869ed;cursor:pointer;margin:0;">顯示本次繳款
+        <div class="choice u-s-cd58030b">
+          <label class="u-s-f38e5d8d">
+            <input class="u-s-cd2010ed" type="checkbox" id="inquire-filter-paid-checkbox">顯示本次繳款
           </label>
-          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; font-weight:600; color:#334155;">
-            <input type="checkbox" id="inquire-show-inactive-checkbox" checked style="width:17px;height:17px;accent-color:#0869ed;cursor:pointer;margin:0;">顯示停用
+          <label class="u-s-f38e5d8d">
+            <input class="u-s-cd2010ed" type="checkbox" id="inquire-show-inactive-checkbox" checked>顯示停用
           </label>
         </div>
       `;
-      kpiRow.style.display = 'flex';
-      kpiRow.style.alignItems = 'center';
-      kpiRow.style.flexWrap = 'wrap';
+      kpiRow.classList.add('kpi-row-flex');
       kpiRow.insertAdjacentHTML('beforeend', choiceHtml);
       $('inquire-filter-paid-checkbox')?.addEventListener('change', renderMemberTable);
       $('inquire-show-inactive-checkbox')?.addEventListener('change', renderMemberTable);
@@ -193,7 +191,7 @@ const renderMemberStatusBadges = (m) => {
       unitLabel: formatXieliLabel(unitObj),
       heqiFieldLabel: '和氣名稱',
       unitFieldLabel: '組別名稱',
-      subheaderHtml: `<span style="font-size: 14px; color: #556477; font-weight: 500;">繳交 ${stats.times} 次 ／ 合計 NT$ ${money(stats.totalAmount)}</span>`
+      subheaderHtml: `<span class="u-s-5a6911a9">繳交 ${stats.times} 次 ／ 合計 NT$ ${money(stats.totalAmount)}</span>`
     });
     const historyBtn = $('btn-member-history');
     if (historyBtn) {
@@ -326,9 +324,9 @@ const renderMemberStatusBadges = (m) => {
     const totalPill = $('unit-total-pill');
     if (filteredUnits.length > 0) {
       totalPill.textContent = `總金額 NT$ ${money(totalSum)}`;
-      totalPill.style.display = 'inline-block';
+      totalPill.classList.remove('hidden');
     } else {
-      totalPill.style.display = 'none';
+      totalPill.classList.add('hidden');
     }
 
     if (filteredUnits.length === 0) {
@@ -474,7 +472,7 @@ const renderMemberStatusBadges = (m) => {
     pager.render(0, 1, 1);
     buildComboOptions();
     $('unit-count-pill').textContent = '查詢結果，0 筆';
-    $('unit-total-pill').style.display = 'none';
+    $('unit-total-pill').classList.add('hidden');
     $('unit-summary-tbody').innerHTML = '<tr><td colspan="6" class="empty">請選擇條件搜尋</td></tr>';
   });
 });

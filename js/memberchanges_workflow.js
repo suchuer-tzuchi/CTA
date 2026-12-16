@@ -22,6 +22,7 @@
   const getChangeCategory = (type) => {
     const t = cleanTrim(type);
     if (t === '其他異動' || t === '其他') return '其他異動';
+    if (t === '停用異動' || t === '停用' || t === '正常' || t === '復用' || t === '啟用') return '停用異動';
     if (t === '存歿異動' || t === '往生' || t === '存' || t === '歿') return '存歿異動';
     return '組隊異動';
   };
@@ -32,6 +33,8 @@
     if (t === '轉出' || t === '組隊異動') return '<span class="status-badge remit-wait">轉出</span>';
     if (t === '存' || t === '健在') return '<span class="status-badge approved">健在</span>';
     if (t === '往生' || t === '歿' || t === '存歿異動') return '<span class="status-badge draft">往生</span>';
+    if (t === '停用' || t === '停用異動') return '<span class="status-badge inactive">停用</span>';
+    if (t === '正常' || t === '復用' || t === '啟用') return '<span class="status-badge approved">正常</span>';
     if (t === '其他異動' || t === '其他') return '<span class="status-badge pending">其他異動</span>';
     return `<span class="status-badge revise">${escapeHtml(t || '組隊異動')}</span>`;
   };
@@ -121,6 +124,7 @@
       const unitType = cleanTrim(m.unitType) || (charity ? '隊' : '組');
       const heqi = cleanTrim(m.heqi);
       const xieli = resolveFullXieli(baseDatasets, heqi, unitType, m.teamName, name, member, charity);
+      const isInact = window.CTA.isMemberInactive(m);
       pushUnique({
         name,
         dharmaName: cleanTrim(m.dharmaName) || '—',
@@ -128,6 +132,8 @@
         charity,
         unitType,
         alive: cleanTrim(m.alive) || '存',
+        inactive: isInact,
+        memberStatus: isInact ? '停用' : '正常',
         heqi,
         xieli,
         teamName: formatUnitFull(heqi, xieli, unitType)
@@ -144,12 +150,16 @@
         const member = cleanTrim(r.member);
         const charity = cleanTrim(r.charity);
         if (!name || (!member && !charity)) return;
+        const isInactRow = window.CTA.isMemberInactive(r);
         pushUnique({
           name,
           dharmaName: cleanTrim(r.dharmaName) || '—',
           member,
           charity,
           unitType,
+          alive: cleanTrim(r.alive) || '存',
+          inactive: isInactRow,
+          memberStatus: isInactRow ? '停用' : '正常',
           heqi,
           xieli,
           teamName: formatUnitFull(heqi, xieli, unitType)
@@ -243,6 +253,35 @@
         applicant: '蘇2',
         reviewer: '王4',
         rejectReason: '轉入協力組別有誤，請確認為「仁愛互愛 仁中協力」後重新送審。'
+      },
+      {
+        id: 3055,
+        year: '2025',
+        changeCategory: '停用異動',
+        changeType: '停用',
+        inactiveStatus: '停用',
+        prevInactive: '正常',
+        unit: '隊',
+        heqi: '三民和氣一',
+        xieli: '互愛一 協力一',
+        fromHeqi: '三民和氣一',
+        fromXieli: '互愛一 協力一',
+        toHeqi: '',
+        toXieli: '',
+        applyDate: '2025/06/28',
+        requestedDate: '2025/07/01',
+        effectiveDate: '2025/07/01',
+        reviewDate: '2025/06/30',
+        name: '張6',
+        dharmaName: '濟安',
+        code: '07341',
+        member: '',
+        charity: '07341',
+        detail: '因個人因素暫停參與，自 2025/07/01 起停用',
+        status: '已核可',
+        applicant: '蘇2',
+        reviewer: '王4',
+        rejectReason: ''
       },
       {
         id: 3049,
@@ -652,6 +691,38 @@
           m.alive = nextAlive;
         }
       });
+    } else if (cType === '停用異動' || cType === '停用' || cType === '正常' || cType === '復用' || cType === '啟用') {
+      const nextStatus = cleanTrim(app.inactiveStatus) || ((cType === '正常' || cType === '復用' || cType === '啟用') ? '正常' : '停用');
+      const nextInactive = nextStatus === '停用';
+      const targetDs = findOrCreateDataset(app.heqi, app.xieli, unit);
+      const idx = targetDs.rows.findIndex(matchPersonRow);
+      const effectiveDateStr = app.requestedDate || app.effectiveDate || '';
+      const unitFullStr = formatUnitFull(app.heqi, app.xieli, unit);
+      const inactiveHistory = {
+        id: app.id,
+        date: effectiveDateStr,
+        type: '停用異動',
+        fromUnit: unitFullStr,
+        toUnit: nextInactive ? '狀態變更：停用' : '狀態變更：正常',
+        detail: app.detail || ''
+      };
+
+      if (idx !== -1) {
+        targetDs.rows[idx].inactive = nextInactive;
+        targetDs.rows[idx].memberStatus = nextInactive ? '停用' : '正常';
+        if (app.detail) targetDs.rows[idx].remark = app.detail;
+        if (!Array.isArray(targetDs.rows[idx].changeHistory)) targetDs.rows[idx].changeHistory = [];
+        if (!targetDs.rows[idx].changeHistory.some(h => h.id === app.id)) {
+          targetDs.rows[idx].changeHistory.unshift(inactiveHistory);
+        }
+      }
+      state.dbMembers.forEach(m => {
+        if (m.name === app.name && m.unitType === unit &&
+            ((app.member && m.member === app.member) || (app.charity && m.charity === app.charity))) {
+          m.inactive = nextInactive;
+          m.memberStatus = nextInactive ? '停用' : '正常';
+        }
+      });
     }
 
     app.dbApplied = true;
@@ -684,6 +755,14 @@
 
     if (stored) {
       stored.applications = stored.applications.filter(a => a && !a.autoGenerated);
+      let backfilled = false;
+      if (!stored.applications.some(a => a && (a.id === 3055 || (a.name === '張6' && a.code === '07341' && getChangeCategory(a.changeType) === '停用異動')))) {
+        const seed3055 = seedInitialApplications().find(a => a.id === 3055);
+        if (seed3055) {
+          stored.applications.push(seed3055);
+          backfilled = true;
+        }
+      }
       if (Array.isArray(stored.dbDatasets)) {
         await window.CTA.hydratePayloadByPath('json/data.json', { datasets: stored.dbDatasets });
       }
@@ -693,6 +772,11 @@
         dbMembers: Array.isArray(stored.dbMembers) ? stored.dbMembers : directory,
         unitCatalog
       };
+      if (backfilled) {
+        const app3055 = cachedState.applications.find(a => a.id === 3055);
+        if (app3055) applyApprovedChangeToDatabase(cachedState, app3055);
+        saveWorkflowState(cachedState);
+      }
     } else {
       const initialApps = seedInitialApplications();
       cachedState = {

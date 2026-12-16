@@ -233,16 +233,16 @@
         `
       : `
           <colgroup>
-            <col style="width:3.0%;">
-            <col style="width:7.5%;">
-            <col style="width:8.3%;">
-            <col style="width:7.2%;">
-            <col style="width:4.3%;"><col style="width:4.3%;"><col style="width:4.3%;"><col style="width:4.3%;">
-            <col style="width:4.3%;"><col style="width:4.3%;"><col style="width:4.3%;"><col style="width:4.3%;">
-            <col style="width:4.3%;"><col style="width:4.3%;"><col style="width:4.3%;"><col style="width:4.3%;">
-            <col style="width:5.2%;">
-            <col style="width:8.6%;">
-            <col style="width:8.6%;">
+            <col class="u-s-55386770">
+            <col class="u-s-16c513ae">
+            <col class="u-s-2bb8645a">
+            <col class="u-s-61b9235d">
+            <col class="u-s-43d7e827"><col class="u-s-43d7e827"><col class="u-s-43d7e827"><col class="u-s-43d7e827">
+            <col class="u-s-43d7e827"><col class="u-s-43d7e827"><col class="u-s-43d7e827"><col class="u-s-43d7e827">
+            <col class="u-s-43d7e827"><col class="u-s-43d7e827"><col class="u-s-43d7e827"><col class="u-s-43d7e827">
+            <col class="u-s-c6287576">
+            <col class="u-s-b4f3afc3">
+            <col class="u-s-b4f3afc3">
           </colgroup>
         `;
 

@@ -138,7 +138,7 @@
               <td class="c">${formatRatio(m.paid, m.total)}</td>
               <td class="c">${money(m.amt)}</td>
             </tr>`).join('')
-        : `<tr><td colspan="5" class="c" style="color:#64748b; padding:14px;">查無資料</td></tr>`;
+        : `<tr><td colspan="5" class="c u-s-a9614a4f">查無資料</td></tr>`;
 
       const subtotalRowHtml = `
         <tr class="hexin-stat-subtotal-row">
@@ -154,7 +154,7 @@
 
     const contentRowsHtml = bodyBlocksHtml.length > 0
       ? bodyBlocksHtml.join('')
-      : `<tr><td colspan="5" class="c" style="color:#64748b; padding:18px;">查無繳款金額資料</td></tr>`;
+      : `<tr><td colspan="5" class="c u-s-80549292">查無繳款金額資料</td></tr>`;
 
     const grandRowHtml = isRegionMode
       ? `<tr class="hexin-stat-grand-row">
@@ -186,11 +186,11 @@
         <table class="hexin-stat-table">
           <thead>
             <tr>
-              <th style="width: 28%;">組別名稱</th>
-              <th style="width: 24%;">總人數</th>
-              <th style="width: 16%;">總繳款</th>
-              <th style="width: 16%;">繳款比率</th>
-              <th style="width: 16%;">CTA收入</th>
+              <th class="u-s-116a4e3a">組別名稱</th>
+              <th class="u-s-7868a798">總人數</th>
+              <th class="u-s-f7c4e501">總繳款</th>
+              <th class="u-s-f7c4e501">繳款比率</th>
+              <th class="u-s-f7c4e501">CTA收入</th>
             </tr>
           </thead>
           <tbody>

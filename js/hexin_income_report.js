@@ -157,7 +157,7 @@
             <td class="c">${window.CTA.formatHeadcountDisplay(r.rowBd)}</td>
             <td class="c">${money(r.totalAmount)}</td>
           </tr>`).join('')
-      : `<tr><td colspan="8" class="c" style="color:#64748b; padding:18px;">查無繳款金額資料</td></tr>`;
+      : `<tr><td colspan="8" class="c u-s-80549292">查無繳款金額資料</td></tr>`;
 
     return `
       <div class="hexin-header-banner">
@@ -179,14 +179,14 @@
         <table class="hexin-summary-table">
           <thead>
             <tr>
-              <th style="width: 8%;">序號</th>
-              <th style="width: 26%;">和氣組隊別</th>
-              <th style="width: 10%;">人數</th>
-              <th style="width: 12%;">(隊) 金額</th>
-              <th style="width: 10%;">人數</th>
-              <th style="width: 12%;">(組) 金額</th>
-              <th style="width: 10%;">總人數</th>
-              <th style="width: 12%;">總金額</th>
+              <th class="u-s-e1b03814">序號</th>
+              <th class="u-s-832e23ed">和氣組隊別</th>
+              <th class="u-s-828e8eb9">人數</th>
+              <th class="u-s-e6e185a0">(隊) 金額</th>
+              <th class="u-s-828e8eb9">人數</th>
+              <th class="u-s-e6e185a0">(組) 金額</th>
+              <th class="u-s-828e8eb9">總人數</th>
+              <th class="u-s-e6e185a0">總金額</th>
             </tr>
           </thead>
           <tbody>

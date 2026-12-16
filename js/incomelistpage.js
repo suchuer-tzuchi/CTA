@@ -54,14 +54,14 @@ document.addEventListener("DOMContentLoaded", () => {
           <td>${escapeHtml(r.area)}</td>
           <td>${escapeHtml(r.unit)}</td>
           <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
-          <td class="center" style="color: #556477;">${escapeHtml(r.date)}</td>
+          <td class="center u-s-9964cf53">${escapeHtml(r.date)}</td>
           <td>${escapeHtml(r.name)}</td>
           <td>${escapeHtml(r.bankCode && !String(r.bank || '').startsWith(r.bankCode) ? `${r.bankCode} ${r.bank || ''}` : (r.bank || ''))}</td>
           <td>${escapeHtml(maskAccountLast5(r.account))}</td>
           <td class="center"><button type="button" class="btn small btn-remark" data-id="${r.id}">查看</button></td>
           <td class="num-col">${r.amount > 0 ? money(r.amount) : '<span class="blank">0</span>'}</td>
           <td class="center">
-            <div style="display: inline-flex; gap: 6px; justify-content: center; align-items: center;">
+            <div class="u-s-5adadb8f">
               <button type="button" class="btn small btn-no ${noClass}" data-id="${r.id}" ${isApproved ? 'disabled' : ''}>否</button>
               <button type="button" class="btn small btn-yes ${yesClass}" data-id="${r.id}" ${isRejected ? 'disabled' : ''}>是</button>
             </div>

@@ -192,7 +192,7 @@ const renderMemberStatusBadges = (m) => {
         <td class="center">${startIndex + idx + 1}</td>
         <td class="center">${escapeHtml(r.name)}</td>
         <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.statusText)}">${escapeHtml(r.statusText)}</span></td>
-        <td class="center" style="color: #556477;">${r.date || '<span class="blank">—</span>'}</td>
+        <td class="center u-s-9964cf53">${r.date || '<span class="blank">—</span>'}</td>
         <td class="center">${r.people > 0 ? r.people : '<span class="blank">0</span>'}</td>
         <td class="center">${r.teamAmount > 0 ? money(r.teamAmount) : '<span class="blank">NT$ 0</span>'}</td>
         <td class="center">${r.groupAmount > 0 ? money(r.groupAmount) : '<span class="blank">NT$ 0</span>'}</td>
@@ -339,11 +339,13 @@ const renderMemberStatusBadges = (m) => {
     if (amount > 0) {
       row.classList.remove('no-payment');
       row.classList.add('has-payment');
-      row.cells[4].style.color = 'var(--blue)';
+      row.cells[4].classList.add('has-pay-text');
+      row.cells[4].classList.remove('no-pay-text');
     } else {
       row.classList.remove('has-payment');
       row.classList.add('no-payment');
-      row.cells[4].style.color = '#6a7994';
+      row.cells[4].classList.add('no-pay-text');
+      row.cells[4].classList.remove('has-pay-text');
     }
   };
 
@@ -467,7 +469,7 @@ const renderMemberStatusBadges = (m) => {
       year: ctx.year,
       heqiName: ctx.heqiName,
       unitLabel: ctx.unitLabel,
-      subheaderHtml: `<span style="font-size: 13px; color: #556477; font-weight: 500;">已繳 ${member.paid} 次 ／ 本次繳交 ${member.times} 次</span>`
+      subheaderHtml: `<span class="u-s-22a11feb">已繳 ${member.paid} 次 ／ 本次繳交 ${member.times} 次</span>`
     });
     $('member-detail-modal').classList.remove('hidden');
   };
@@ -491,7 +493,7 @@ const renderMemberStatusBadges = (m) => {
 
     tbody.innerHTML = list.map((m, idx) => {
       const origIndex = currentUnitMembers.indexOf(m);
-      const amtStyle = m.amount > 0 ? 'color:var(--blue); font-weight:600;' : 'color:#6a7994;';
+      const amtCls = m.amount > 0 ? 'center has-pay-text' : 'center no-pay-text';
       return `
         <tr>
           <td class="center">${idx + 1}</td>
@@ -500,7 +502,7 @@ const renderMemberStatusBadges = (m) => {
           <td class="center">${m.charity ? escapeHtml(m.charity) : '<span class="blank">—</span>'}</td>
           <td class="center">${m.paid}</td>
           <td class="center">${m.times}</td>
-          <td class="center" style="${amtStyle}">${money(m.amount)}</td>
+          <td class="${amtCls}">${money(m.amount)}</td>
           <td class="center"><button type="button" class="btn primary small member-detail-btn" data-index="${origIndex}">詳細</button></td>
         </tr>
       `;
@@ -645,14 +647,14 @@ const renderMemberStatusBadges = (m) => {
 
       const rowsHtml = entries.map((ent, idx) => {
         const hasPay = ent.amount > 0;
-        const amtColor = hasPay ? 'var(--blue)' : '#6a7994';
+        const amtCellCls = hasPay ? 'center has-pay-text' : 'center no-pay-text';
         return `
           <tr class="${hasPay ? 'has-payment' : 'no-payment hidden'}" data-members='${escapeHtml(JSON.stringify(ent.members))}'>
             <td class="center">${idx + 1}</td>
             <td>${escapeHtml(ent.label)}</td>
             <td class="center">${ent.paidCount}</td>
             <td class="center">${String(ent.totalHeadcount)}</td>
-            <td class="center" style="color:${amtColor};">${money(ent.amount)}</td>
+            <td class="${amtCellCls}">${money(ent.amount)}</td>
             <td class="center"><button type="button" class="btn primary small">詳細</button></td>
           </tr>
         `;
@@ -681,14 +683,14 @@ const renderMemberStatusBadges = (m) => {
     toggleRows();
 
     if(dataset.status === 'pending') {
-      btnApprove.style.display = 'inline-flex';
-      btnReject.style.display = 'inline-flex';
+      btnApprove.classList.remove('hidden');
+      btnReject.classList.remove('hidden');
       remark.value = '';
       remark.placeholder = '可選填備註...';
       remark.disabled = false;
     } else if (dataset.status === 'approved') {
-      btnApprove.style.display = 'none';
-      btnReject.style.display = 'none';
+      btnApprove.classList.add('hidden');
+      btnReject.classList.add('hidden');
       const rawDate = item ? (item.date || item.updatedAtStr || '') : '';
       const approvedDate = rawDate ? rawDate.slice(0, 16) : '';
       remark.value = (item && item.remark)
@@ -696,8 +698,8 @@ const renderMemberStatusBadges = (m) => {
         : (approvedDate ? `${approvedDate} 已由${window.CTA.getOperatorName()}核可。` : `已由${window.CTA.getOperatorName()}核可。`);
       remark.disabled = true;
     } else if (dataset.status === 'revise') {
-      btnApprove.style.display = 'none';
-      btnReject.style.display = 'none';
+      btnApprove.classList.add('hidden');
+      btnReject.classList.add('hidden');
       const rawDate = item ? (item.date || item.updatedAtStr || '') : '';
       const reviseDate = rawDate ? rawDate.slice(0, 16) : '';
       remark.value = (item && item.remark)
@@ -705,20 +707,20 @@ const renderMemberStatusBadges = (m) => {
         : (reviseDate ? `${reviseDate} 已由${window.CTA.getOperatorName()}退回修正。` : `已由${window.CTA.getOperatorName()}退回修正。`);
       remark.disabled = true;
     } else {
-      btnApprove.style.display = 'none';
-      btnReject.style.display = 'none';
+      btnApprove.classList.add('hidden');
+      btnReject.classList.add('hidden');
       remark.value = '';
       remark.placeholder = '尚未送出編輯資料';
       remark.disabled = true;
     }
 
     $('review-modal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden'; // 防止背景滾動
+    document.body.classList.add('modal-open-lock'); // 防止背景滾動
   };
 
   const closeReviewModal = () => {
     $('review-modal').classList.add('hidden');
-    document.body.style.overflow = '';
+    document.body.classList.remove('modal-open-lock');
   };
   $('close-review').addEventListener('click', closeReviewModal);
   $('btn-modal-close').addEventListener('click', closeReviewModal);
