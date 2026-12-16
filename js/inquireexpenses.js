@@ -22,11 +22,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const dataReady = window.CTA.loadExpensesWorkflowState()
-    .then(json => {
+    .then(async json => {
       if (json && typeof json === 'object') {
         if (json.inquireDatasets && typeof json.inquireDatasets === 'object') {
           inquireDatasets = json.inquireDatasets;
-          heqiOptions = Object.keys(inquireDatasets);
+          heqiOptions = await window.CTA.getUnifiedHeqiKeyOptions(Object.keys(inquireDatasets));
         }
         if (json.expenseItemsByCategory && typeof json.expenseItemsByCategory === 'object') {
           expenseItemsByCategory = json.expenseItemsByCategory;

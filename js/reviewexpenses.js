@@ -11,10 +11,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentDetailId = null;
 
   const dataReady = window.CTA.loadExpensesWorkflowState()
-    .then(json => {
+    .then(async json => {
       if (json && json.reviewDatasets && typeof json.reviewDatasets === 'object') {
         reviewDatasets = json.reviewDatasets;
-        heqiOptions = Object.keys(reviewDatasets);
+        heqiOptions = await window.CTA.getUnifiedHeqiKeyOptions(Object.keys(reviewDatasets));
         if (typeof window.CTA.syncRecordedFloorMs === 'function') {
           window.CTA.syncRecordedFloorMs(Object.values(reviewDatasets).flat());
         }

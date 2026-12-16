@@ -1,25 +1,27 @@
 {
-  "version": "V235",
-  "description": "慈濟收入與支出管理系統｜唯一法親基本資料主檔表（供聯誼金委員號／慈誠號查詢及測試比對使用）",
-  "totalCount": 221,
+  "version": "V236",
+  "description": "慈濟收入與支出管理系統｜唯一法親基本資料主檔表（已依女眾僅委員號、男眾具慈誠號／委員號、夫妻同委員號規則定型）",
+  "totalCount": 223,
   "members": [
     {
       "memberId": "M001",
       "name": "王1",
+      "gender": "女",
       "dharmaName": "慈玉",
       "unitType": "組",
       "member": "04102",
-      "charity": "00898",
+      "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "林1",
-      "note": "夫妻同修（輸入 04102 或 00898 列出雙筆選擇）",
       "certYear": "1999",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 04102）"
     },
     {
       "memberId": "M002",
       "name": "林1",
+      "gender": "男",
       "dharmaName": "濟鎮",
       "unitType": "隊",
       "member": "04102",
@@ -27,27 +29,29 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "王1",
-      "note": "夫妻同修（輸入 04102 或 00898 列出雙筆選擇）",
       "certYear": "1998",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 04102）"
     },
     {
       "memberId": "M003",
       "name": "陳1",
+      "gender": "女",
       "dharmaName": "慈英",
       "unitType": "組",
       "member": "10124",
-      "charity": "04119",
+      "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "謝1",
-      "note": "夫妻同修（輸入 10124 或 04119 列出雙筆選擇）",
       "certYear": "2004",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 10124）"
     },
     {
       "memberId": "M004",
       "name": "謝1",
+      "gender": "男",
       "dharmaName": "濟治",
       "unitType": "隊",
       "member": "10124",
@@ -55,27 +59,29 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "陳1",
-      "note": "夫妻同修（輸入 10124 或 04119 列出雙筆選擇）",
       "certYear": "2003",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 10124）"
     },
     {
       "memberId": "M005",
       "name": "林2",
+      "gender": "女",
       "dharmaName": "慈珍",
       "unitType": "組",
       "member": "12349",
-      "charity": "05258",
+      "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "楊1",
-      "note": "夫妻同修（輸入 12349 或 05258 列出雙筆選擇）",
       "certYear": "2006",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 12349）"
     },
     {
       "memberId": "M006",
       "name": "楊1",
+      "gender": "男",
       "dharmaName": "濟旭",
       "unitType": "隊",
       "member": "12349",
@@ -83,13 +89,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "林2",
-      "note": "夫妻同修（輸入 12349 或 05258 列出雙筆選擇）",
       "certYear": "2005",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 12349）"
     },
     {
       "memberId": "M007",
       "name": "蔡1",
+      "gender": "女",
       "dharmaName": "慈燕",
       "unitType": "組",
       "member": "03934",
@@ -97,13 +104,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一委員（僅委員號 03934）",
       "certYear": "2008",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員（僅委員號 03934）"
     },
     {
       "memberId": "M008",
       "name": "張1",
+      "gender": "女",
       "dharmaName": "心銀",
       "unitType": "組",
       "member": "23109",
@@ -111,13 +119,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M009",
       "name": "潘1",
+      "gender": "男",
       "dharmaName": "濟祥",
       "unitType": "隊",
       "member": "",
@@ -125,13 +134,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2002",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M010",
       "name": "吳1",
+      "gender": "男",
       "dharmaName": "濟龍",
       "unitType": "隊",
       "member": "",
@@ -139,13 +149,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2008",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M011",
       "name": "許1",
+      "gender": "男",
       "dharmaName": "濟標",
       "unitType": "隊",
       "member": "",
@@ -153,13 +164,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M012",
       "name": "黃1",
+      "gender": "男",
       "dharmaName": "濟發",
       "unitType": "隊",
       "member": "",
@@ -167,13 +179,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M013",
       "name": "黃2",
+      "gender": "男",
       "dharmaName": "濟輝",
       "unitType": "隊",
       "member": "",
@@ -181,13 +194,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2014",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M014",
       "name": "李明德",
+      "gender": "男",
       "dharmaName": "濟雄",
       "unitType": "隊",
       "member": "",
@@ -195,13 +209,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M015",
       "name": "陳2",
+      "gender": "男",
       "dharmaName": "濟宏",
       "unitType": "隊",
       "member": "",
@@ -209,13 +224,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2009",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M016",
       "name": "林3",
+      "gender": "男",
       "dharmaName": "濟強",
       "unitType": "隊",
       "member": "",
@@ -223,13 +239,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2009",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M017",
       "name": "張2",
+      "gender": "男",
       "dharmaName": "濟宗",
       "unitType": "隊",
       "member": "",
@@ -237,13 +254,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2011",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M018",
       "name": "王2",
+      "gender": "男",
       "dharmaName": "濟德",
       "unitType": "隊",
       "member": "",
@@ -251,13 +269,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2011",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M019",
       "name": "劉1",
+      "gender": "男",
       "dharmaName": "濟賢",
       "unitType": "隊",
       "member": "",
@@ -265,13 +284,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M020",
       "name": "蔡2",
+      "gender": "男",
       "dharmaName": "濟河",
       "unitType": "隊",
       "member": "",
@@ -279,13 +299,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M021",
       "name": "鄭1",
+      "gender": "男",
       "dharmaName": "濟彬",
       "unitType": "隊",
       "member": "",
@@ -293,13 +314,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M022",
       "name": "郭1",
+      "gender": "男",
       "dharmaName": "濟華",
       "unitType": "隊",
       "member": "",
@@ -307,13 +329,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2015",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M023",
       "name": "蘇1",
+      "gender": "男",
       "dharmaName": "濟財",
       "unitType": "隊",
       "member": "",
@@ -321,13 +344,14 @@
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2016",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M024",
       "name": "吳2",
+      "gender": "男",
       "dharmaName": "濟哲",
       "unitType": "隊",
       "member": "",
@@ -335,13 +359,14 @@
       "heqi": "仁德和氣",
       "teamName": "保安協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2007",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M025",
       "name": "周1",
+      "gender": "男",
       "dharmaName": "濟昌",
       "unitType": "隊",
       "member": "",
@@ -349,13 +374,14 @@
       "heqi": "仁德和氣",
       "teamName": "保安協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2008",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M026",
       "name": "徐1",
+      "gender": "男",
       "dharmaName": "濟棟",
       "unitType": "隊",
       "member": "",
@@ -363,13 +389,14 @@
       "heqi": "仁德和氣",
       "teamName": "保安協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M027",
       "name": "孫1",
+      "gender": "男",
       "dharmaName": "濟啟",
       "unitType": "隊",
       "member": "",
@@ -377,13 +404,14 @@
       "heqi": "仁德和氣",
       "teamName": "保安協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M028",
       "name": "胡1",
+      "gender": "男",
       "dharmaName": "濟志",
       "unitType": "隊",
       "member": "",
@@ -391,13 +419,14 @@
       "heqi": "仁德和氣",
       "teamName": "保安協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M029",
       "name": "高1",
+      "gender": "男",
       "dharmaName": "濟正",
       "unitType": "隊",
       "member": "",
@@ -405,13 +434,14 @@
       "heqi": "仁德和氣",
       "teamName": "保安協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2014",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M030",
       "name": "梁1",
+      "gender": "男",
       "dharmaName": "濟世",
       "unitType": "隊",
       "member": "",
@@ -419,13 +449,14 @@
       "heqi": "仁德和氣",
       "teamName": "保安協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2015",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M031",
       "name": "莊1",
+      "gender": "男",
       "dharmaName": "濟順",
       "unitType": "隊",
       "member": "",
@@ -433,13 +464,14 @@
       "heqi": "仁德和氣",
       "teamName": "保安協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2017",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M032",
       "name": "洪1",
+      "gender": "男",
       "dharmaName": "濟泉",
       "unitType": "隊",
       "member": "",
@@ -447,13 +479,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2006",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M033",
       "name": "曾1",
+      "gender": "男",
       "dharmaName": "濟建",
       "unitType": "隊",
       "member": "",
@@ -461,13 +494,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2009",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M034",
       "name": "彭1",
+      "gender": "男",
       "dharmaName": "濟龍",
       "unitType": "隊",
       "member": "",
@@ -475,13 +509,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2011",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M035",
       "name": "董1",
+      "gender": "男",
       "dharmaName": "濟豪",
       "unitType": "隊",
       "member": "",
@@ -489,13 +524,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M036",
       "name": "葉1",
+      "gender": "男",
       "dharmaName": "濟傑",
       "unitType": "隊",
       "member": "",
@@ -503,13 +539,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M037",
       "name": "詹1",
+      "gender": "男",
       "dharmaName": "濟銘",
       "unitType": "隊",
       "member": "",
@@ -517,13 +554,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2014",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M038",
       "name": "廖1",
+      "gender": "男",
       "dharmaName": "濟賢",
       "unitType": "隊",
       "member": "",
@@ -531,13 +569,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2015",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M039",
       "name": "蔡3",
+      "gender": "男",
       "dharmaName": "濟憲",
       "unitType": "隊",
       "member": "",
@@ -545,13 +584,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2016",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M040",
       "name": "賴1",
+      "gender": "男",
       "dharmaName": "濟華",
       "unitType": "隊",
       "member": "",
@@ -559,13 +599,14 @@
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2018",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M041",
       "name": "鍾1",
+      "gender": "男",
       "dharmaName": "濟宏",
       "unitType": "隊",
       "member": "",
@@ -573,13 +614,14 @@
       "heqi": "仁德和氣",
       "teamName": "一甲協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2008",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M042",
       "name": "簡1",
+      "gender": "男",
       "dharmaName": "濟文",
       "unitType": "隊",
       "member": "",
@@ -587,13 +629,14 @@
       "heqi": "仁德和氣",
       "teamName": "一甲協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M043",
       "name": "羅1",
+      "gender": "男",
       "dharmaName": "濟昌",
       "unitType": "隊",
       "member": "",
@@ -601,13 +644,14 @@
       "heqi": "仁德和氣",
       "teamName": "一甲協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2015",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M044",
       "name": "蕭1",
+      "gender": "男",
       "dharmaName": "濟民",
       "unitType": "隊",
       "member": "",
@@ -615,13 +659,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2007",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M045",
       "name": "魏1",
+      "gender": "男",
       "dharmaName": "濟彬",
       "unitType": "隊",
       "member": "",
@@ -629,13 +674,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2009",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M046",
       "name": "譚1",
+      "gender": "男",
       "dharmaName": "濟華",
       "unitType": "隊",
       "member": "",
@@ -643,13 +689,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M047",
       "name": "嚴1",
+      "gender": "男",
       "dharmaName": "濟豪",
       "unitType": "隊",
       "member": "",
@@ -657,13 +704,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M048",
       "name": "顧1",
+      "gender": "男",
       "dharmaName": "濟德",
       "unitType": "隊",
       "member": "",
@@ -671,13 +719,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M049",
       "name": "龔1",
+      "gender": "男",
       "dharmaName": "濟雄",
       "unitType": "隊",
       "member": "",
@@ -685,13 +734,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2014",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M050",
       "name": "方1",
+      "gender": "男",
       "dharmaName": "濟龍",
       "unitType": "隊",
       "member": "",
@@ -699,13 +749,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2015",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M051",
       "name": "江1",
+      "gender": "男",
       "dharmaName": "濟賢",
       "unitType": "隊",
       "member": "",
@@ -713,13 +764,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2016",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M052",
       "name": "余1",
+      "gender": "男",
       "dharmaName": "濟祥",
       "unitType": "隊",
       "member": "",
@@ -727,13 +779,14 @@
       "heqi": "仁德和氣",
       "teamName": "義林協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2017",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M053",
       "name": "呂1",
+      "gender": "男",
       "dharmaName": "濟昌",
       "unitType": "隊",
       "member": "",
@@ -741,13 +794,14 @@
       "heqi": "仁德和氣",
       "teamName": "正義協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2008",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M054",
       "name": "宋1",
+      "gender": "男",
       "dharmaName": "濟華",
       "unitType": "隊",
       "member": "",
@@ -755,13 +809,14 @@
       "heqi": "仁德和氣",
       "teamName": "正義協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2011",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M055",
       "name": "杜1",
+      "gender": "男",
       "dharmaName": "濟棟",
       "unitType": "隊",
       "member": "",
@@ -769,13 +824,14 @@
       "heqi": "仁德和氣",
       "teamName": "正義協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M056",
       "name": "沈1",
+      "gender": "男",
       "dharmaName": "濟啟",
       "unitType": "隊",
       "member": "",
@@ -783,13 +839,14 @@
       "heqi": "仁德和氣",
       "teamName": "正義協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2014",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M057",
       "name": "汪1",
+      "gender": "男",
       "dharmaName": "濟河",
       "unitType": "隊",
       "member": "",
@@ -797,13 +854,14 @@
       "heqi": "仁德和氣",
       "teamName": "正義協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2016",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M058",
       "name": "阮1",
+      "gender": "男",
       "dharmaName": "濟哲",
       "unitType": "隊",
       "member": "",
@@ -811,13 +869,14 @@
       "heqi": "仁德和氣",
       "teamName": "太子協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M059",
       "name": "卓1",
+      "gender": "男",
       "dharmaName": "濟傑",
       "unitType": "隊",
       "member": "",
@@ -825,13 +884,14 @@
       "heqi": "仁德和氣",
       "teamName": "太子協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M060",
       "name": "邱1",
+      "gender": "男",
       "dharmaName": "濟銘",
       "unitType": "隊",
       "member": "",
@@ -839,13 +899,14 @@
       "heqi": "仁德和氣",
       "teamName": "太子協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2016",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M061",
       "name": "林4",
+      "gender": "女",
       "dharmaName": "慈芬",
       "unitType": "組",
       "member": "14890",
@@ -853,13 +914,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2011",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M062",
       "name": "張3",
+      "gender": "女",
       "dharmaName": "慈惠",
       "unitType": "組",
       "member": "17322",
@@ -867,13 +929,14 @@
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M063",
       "name": "慈濟人1",
+      "gender": "女",
       "dharmaName": "慈一",
       "unitType": "組",
       "member": "00234",
@@ -881,13 +944,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M064",
       "name": "慈濟人2",
+      "gender": "女",
       "dharmaName": "慈二",
       "unitType": "組",
       "member": "02271",
@@ -895,13 +959,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M065",
       "name": "陳3",
+      "gender": "男",
       "dharmaName": "濟成",
       "unitType": "隊",
       "member": "",
@@ -909,13 +974,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2009",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M066",
       "name": "林5",
+      "gender": "男",
       "dharmaName": "濟志",
       "unitType": "隊",
       "member": "",
@@ -923,13 +989,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M067",
       "name": "張4",
+      "gender": "女",
       "dharmaName": "慈芬",
       "unitType": "組",
       "member": "13405",
@@ -937,13 +1004,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2011",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M068",
       "name": "林6",
+      "gender": "男",
       "dharmaName": "濟宏",
       "unitType": "隊",
       "member": "",
@@ -951,13 +1019,14 @@
       "heqi": "大里和氣一",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2011",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M069",
       "name": "陳4",
+      "gender": "男",
       "dharmaName": "濟文",
       "unitType": "隊",
       "member": "",
@@ -965,13 +1034,14 @@
       "heqi": "大里和氣一",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2014",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M070",
       "name": "王3",
+      "gender": "女",
       "dharmaName": "慈貞",
       "unitType": "組",
       "member": "12840",
@@ -979,13 +1049,14 @@
       "heqi": "大里和氣一",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M071",
       "name": "黃3",
+      "gender": "男",
       "dharmaName": "濟棟",
       "unitType": "隊",
       "member": "",
@@ -993,13 +1064,14 @@
       "heqi": "安南和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M072",
       "name": "蔡4",
+      "gender": "男",
       "dharmaName": "濟哲",
       "unitType": "隊",
       "member": "",
@@ -1007,13 +1079,14 @@
       "heqi": "安南和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2015",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M073",
       "name": "李2",
+      "gender": "女",
       "dharmaName": "慈玲",
       "unitType": "組",
       "member": "15022",
@@ -1021,13 +1094,14 @@
       "heqi": "安南和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M074",
       "name": "張5",
+      "gender": "男",
       "dharmaName": "濟龍",
       "unitType": "隊",
       "member": "",
@@ -1035,13 +1109,14 @@
       "heqi": "市中和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2009",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M075",
       "name": "周2",
+      "gender": "女",
       "dharmaName": "慈雯",
       "unitType": "組",
       "member": "16488",
@@ -1049,13 +1124,14 @@
       "heqi": "市中和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2013",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M076",
       "name": "吳3",
+      "gender": "男",
       "dharmaName": "濟賢",
       "unitType": "隊",
       "member": "",
@@ -1063,13 +1139,14 @@
       "heqi": "市南和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M077",
       "name": "許2",
+      "gender": "女",
       "dharmaName": "慈如",
       "unitType": "組",
       "member": "17891",
@@ -1077,13 +1154,14 @@
       "heqi": "市南和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2014",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M078",
       "name": "劉2",
+      "gender": "女",
       "dharmaName": "慈惠",
       "unitType": "組",
       "member": "15630",
@@ -1091,13 +1169,14 @@
       "heqi": "三峽和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M079",
       "name": "劉3",
+      "gender": "男",
       "dharmaName": "濟國",
       "unitType": "隊",
       "member": "",
@@ -1105,13 +1184,14 @@
       "heqi": "市中和氣",
       "teamName": "協力",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M080",
       "name": "慈濟人3",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "02291",
@@ -1119,13 +1199,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M081",
       "name": "慈濟人4",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "02912",
@@ -1133,13 +1214,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M082",
       "name": "慈濟人5",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "03826",
@@ -1147,13 +1229,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M083",
       "name": "慈濟人6",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04338",
@@ -1161,13 +1244,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M084",
       "name": "慈濟人7",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04363",
@@ -1175,13 +1259,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M085",
       "name": "慈濟人8",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "08495",
@@ -1189,27 +1274,29 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M086",
       "name": "慈濟人9",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "08544",
-      "charity": "10343",
+      "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "慈濟人10",
-      "note": "夫妻同修（輸入 08544 或 10343 列出雙筆選擇）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 08544）"
     },
     {
       "memberId": "M087",
       "name": "慈濟人10",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "08544",
@@ -1217,13 +1304,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "慈濟人9",
-      "note": "夫妻同修（輸入 08544 或 10343 列出雙筆選擇）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 08544）"
     },
     {
       "memberId": "M088",
       "name": "測試人員10",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88800",
@@ -1231,13 +1319,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M089",
       "name": "測試人員11",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88801",
@@ -1245,13 +1334,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M090",
       "name": "測試人員12",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88802",
@@ -1259,13 +1349,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M091",
       "name": "測試人員13",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88803",
@@ -1273,13 +1364,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M092",
       "name": "測試人員14",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88804",
@@ -1287,13 +1379,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M093",
       "name": "測試人員15",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88805",
@@ -1301,13 +1394,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M094",
       "name": "測試人員16",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88806",
@@ -1315,13 +1409,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M095",
       "name": "測試人員17",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88807",
@@ -1329,13 +1424,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M096",
       "name": "測試人員18",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88808",
@@ -1343,13 +1439,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M097",
       "name": "測試人員19",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88809",
@@ -1357,13 +1454,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M098",
       "name": "測試人員20",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88810",
@@ -1371,13 +1469,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M099",
       "name": "測試人員21",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88811",
@@ -1385,13 +1484,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M100",
       "name": "測試人員22",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88812",
@@ -1399,13 +1499,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M101",
       "name": "測試人員23",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88813",
@@ -1413,13 +1514,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M102",
       "name": "測試人員24",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88814",
@@ -1427,13 +1529,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M103",
       "name": "測試人員25",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88815",
@@ -1441,13 +1544,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M104",
       "name": "測試人員26",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88816",
@@ -1455,13 +1559,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M105",
       "name": "測試人員27",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88817",
@@ -1469,13 +1574,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M106",
       "name": "測試人員28",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88818",
@@ -1483,13 +1589,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M107",
       "name": "測試人員29",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "88819",
@@ -1497,13 +1604,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M108",
       "name": "慈濟人11",
+      "gender": "男",
       "dharmaName": "本馨",
       "unitType": "隊",
       "member": "",
@@ -1511,27 +1619,29 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "1997",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M109",
       "name": "慈濟人12",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "13064",
-      "charity": "03748",
+      "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "慈濟人13",
-      "note": "夫妻同修（輸入 13064 或 03748 列出雙筆選擇）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 13064）"
     },
     {
       "memberId": "M110",
       "name": "慈濟人13",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "13064",
@@ -1539,13 +1649,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "慈濟人12",
-      "note": "夫妻同修（輸入 13064 或 03748 列出雙筆選擇）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 13064）"
     },
     {
       "memberId": "M111",
       "name": "慈濟人14",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1553,27 +1664,29 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M112",
       "name": "慈濟人15",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "16717",
-      "charity": "06818",
+      "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "慈濟人16",
-      "note": "夫妻同修（輸入 16717 或 06818 列出雙筆選擇）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 16717）"
     },
     {
       "memberId": "M113",
       "name": "慈濟人16",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "16717",
@@ -1581,13 +1694,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "慈濟人15",
-      "note": "夫妻同修（輸入 16717 或 06818 列出雙筆選擇）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 16717）"
     },
     {
       "memberId": "M114",
       "name": "慈濟人17",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1595,27 +1709,29 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M115",
       "name": "慈濟人18",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "14287",
-      "charity": "10344",
+      "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "慈濟人19",
-      "note": "夫妻同修（輸入 14287 或 10344 列出雙筆選擇）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 14287）"
     },
     {
       "memberId": "M116",
       "name": "慈濟人19",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "14287",
@@ -1623,13 +1739,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "慈濟人18",
-      "note": "夫妻同修（輸入 14287 或 10344 列出雙筆選擇）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 14287）"
     },
     {
       "memberId": "M117",
       "name": "慈濟人20",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1637,13 +1754,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M118",
       "name": "慈濟人21",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1651,13 +1769,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M119",
       "name": "測試人員10",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1665,13 +1784,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M120",
       "name": "測試人員11",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1679,13 +1799,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M121",
       "name": "測試人員12",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1693,13 +1814,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M122",
       "name": "測試人員13",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1707,13 +1829,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M123",
       "name": "測試人員14",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1721,13 +1844,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M124",
       "name": "測試人員15",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1735,13 +1859,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M125",
       "name": "測試人員16",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1749,13 +1874,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M126",
       "name": "測試人員17",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1763,13 +1889,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M127",
       "name": "測試人員18",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1777,13 +1904,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M128",
       "name": "測試人員19",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1791,13 +1919,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M129",
       "name": "測試人員20",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1805,13 +1934,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M130",
       "name": "測試人員21",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1819,13 +1949,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M131",
       "name": "測試人員22",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1833,13 +1964,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M132",
       "name": "測試人員23",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1847,13 +1979,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M133",
       "name": "測試人員24",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1861,13 +1994,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M134",
       "name": "測試人員25",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1875,13 +2009,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M135",
       "name": "測試人員26",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1889,13 +2024,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M136",
       "name": "測試人員27",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1903,13 +2039,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M137",
       "name": "測試人員28",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1917,13 +2054,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M138",
       "name": "測試人員29",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -1931,13 +2069,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M139",
       "name": "慈濟人22",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "03824",
@@ -1945,13 +2084,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M140",
       "name": "慈濟人23",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04280",
@@ -1959,13 +2099,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M141",
       "name": "慈濟人24",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "10794",
@@ -1973,13 +2114,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M142",
       "name": "慈濟人25",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "10956",
@@ -1987,13 +2129,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M143",
       "name": "慈濟人26",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "13062",
@@ -2001,13 +2144,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M144",
       "name": "慈濟人27",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "13063",
@@ -2015,13 +2159,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M145",
       "name": "慈濟人28",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "14285",
@@ -2029,13 +2174,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M146",
       "name": "慈濟人29",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "14286",
@@ -2043,13 +2189,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M147",
       "name": "慈濟人30",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "14289",
@@ -2057,13 +2204,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M148",
       "name": "測試人員10",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77700",
@@ -2071,13 +2219,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M149",
       "name": "測試人員11",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77701",
@@ -2085,13 +2234,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M150",
       "name": "測試人員12",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77702",
@@ -2099,13 +2249,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M151",
       "name": "測試人員13",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77703",
@@ -2113,13 +2264,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M152",
       "name": "測試人員14",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77704",
@@ -2127,13 +2279,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M153",
       "name": "測試人員15",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77705",
@@ -2141,13 +2294,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M154",
       "name": "測試人員16",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77706",
@@ -2155,13 +2309,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M155",
       "name": "測試人員17",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77707",
@@ -2169,13 +2324,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M156",
       "name": "測試人員18",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77708",
@@ -2183,13 +2339,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M157",
       "name": "測試人員19",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77709",
@@ -2197,13 +2354,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M158",
       "name": "測試人員20",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77710",
@@ -2211,13 +2369,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M159",
       "name": "測試人員21",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77711",
@@ -2225,13 +2384,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M160",
       "name": "測試人員22",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77712",
@@ -2239,13 +2399,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M161",
       "name": "測試人員23",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77713",
@@ -2253,13 +2414,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M162",
       "name": "測試人員24",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77714",
@@ -2267,13 +2429,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M163",
       "name": "測試人員25",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77715",
@@ -2281,13 +2444,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M164",
       "name": "測試人員26",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77716",
@@ -2295,13 +2459,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M165",
       "name": "測試人員27",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77717",
@@ -2309,13 +2474,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M166",
       "name": "測試人員28",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77718",
@@ -2323,13 +2489,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M167",
       "name": "測試人員29",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "77719",
@@ -2337,13 +2504,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M168",
       "name": "測試人員B1",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2351,13 +2519,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M169",
       "name": "測試人員B2",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2365,13 +2534,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M170",
       "name": "測試人員B3",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2379,13 +2549,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M171",
       "name": "測試人員B4",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2393,13 +2564,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M172",
       "name": "測試人員B5",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2407,13 +2579,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M173",
       "name": "測試人員B6",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2421,13 +2594,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M174",
       "name": "測試人員B7",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2435,13 +2609,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M175",
       "name": "測試人員B8",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2449,13 +2624,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M176",
       "name": "測試人員B9",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2463,13 +2639,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M177",
       "name": "測試人員B10",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2477,13 +2654,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M178",
       "name": "測試人員B11",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2491,13 +2669,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M179",
       "name": "測試人員B12",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2505,13 +2684,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M180",
       "name": "測試人員B13",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2519,13 +2699,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M181",
       "name": "測試人員B14",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2533,13 +2714,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M182",
       "name": "測試人員B15",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2547,13 +2729,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M183",
       "name": "測試人員B16",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2561,13 +2744,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M184",
       "name": "測試人員B17",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "",
@@ -2575,13 +2759,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "編輯收入測試人員",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M185",
       "name": "李1",
+      "gender": "男",
       "dharmaName": "濟明",
       "unitType": "隊",
       "member": "05412",
@@ -2589,27 +2774,29 @@
       "heqi": "三民和氣一",
       "teamName": "協力一",
       "spouseName": "王2",
-      "note": "夫妻同修",
       "certYear": "2001",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 05412）"
     },
     {
       "memberId": "M186",
       "name": "王2",
+      "gender": "女",
       "dharmaName": "慈慧",
       "unitType": "組",
       "member": "05412",
-      "charity": "24343",
+      "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力一",
       "spouseName": "李1",
-      "note": "夫妻同修",
       "certYear": "2001",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 05412）"
     },
     {
       "memberId": "M187",
       "name": "陳5",
+      "gender": "男",
       "dharmaName": "濟宏",
       "unitType": "隊",
       "member": "08912",
@@ -2617,27 +2804,29 @@
       "heqi": "三民和氣一",
       "teamName": "協力一",
       "spouseName": "林7",
-      "note": "夫妻同修",
       "certYear": "2004",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 08912）"
     },
     {
       "memberId": "M188",
       "name": "林7",
+      "gender": "女",
       "dharmaName": "慈芬",
       "unitType": "組",
       "member": "08912",
-      "charity": "04218",
+      "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力一",
       "spouseName": "陳5",
-      "note": "夫妻同修",
       "certYear": "2004",
-      "alive": "存"
+      "alive": "存",
+      "note": "夫妻同修（共用委員號 08912）"
     },
     {
       "memberId": "M189",
       "name": "黃6",
+      "gender": "男",
       "dharmaName": "濟誠",
       "unitType": "隊",
       "member": "",
@@ -2645,13 +2834,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2006",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M190",
       "name": "張6",
+      "gender": "男",
       "dharmaName": "濟安",
       "unitType": "隊",
       "member": "",
@@ -2659,13 +2849,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2008",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M191",
       "name": "吳4",
+      "gender": "女",
       "dharmaName": "慈貞",
       "unitType": "組",
       "member": "11205",
@@ -2673,13 +2864,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2009",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M192",
       "name": "蔡5",
+      "gender": "女",
       "dharmaName": "慈華",
       "unitType": "組",
       "member": "13488",
@@ -2687,13 +2879,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2011",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M193",
       "name": "鄭2",
+      "gender": "男",
       "dharmaName": "濟德",
       "unitType": "隊",
       "member": "",
@@ -2701,13 +2894,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2007",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M194",
       "name": "郭2",
+      "gender": "男",
       "dharmaName": "濟仁",
       "unitType": "隊",
       "member": "",
@@ -2715,13 +2909,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M195",
       "name": "蘇3",
+      "gender": "男",
       "dharmaName": "濟智",
       "unitType": "隊",
       "member": "",
@@ -2729,13 +2924,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一慈誠",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一慈誠"
     },
     {
       "memberId": "M196",
       "name": "許3",
+      "gender": "女",
       "dharmaName": "慈宣",
       "unitType": "組",
       "member": "09814",
@@ -2743,13 +2939,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2008",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M197",
       "name": "周3",
+      "gender": "女",
       "dharmaName": "慈敏",
       "unitType": "組",
       "member": "14520",
@@ -2757,13 +2954,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2012",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M198",
       "name": "徐2",
+      "gender": "女",
       "dharmaName": "慈柔",
       "unitType": "組",
       "member": "16902",
@@ -2771,13 +2969,14 @@
       "heqi": "三民和氣一",
       "teamName": "協力二",
       "spouseName": "",
-      "note": "單一委員",
       "certYear": "2014",
-      "alive": "存"
+      "alive": "存",
+      "note": "單一委員"
     },
     {
       "memberId": "M199",
       "name": "慈濟人23",
+      "gender": "男",
       "dharmaName": "濟明",
       "unitType": "隊",
       "member": "",
@@ -2785,13 +2984,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "資料異動範例（往生）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "資料異動範例（往生）"
     },
     {
       "memberId": "M200",
       "name": "慈濟人30",
+      "gender": "女",
       "dharmaName": "慈安",
       "unitType": "組",
       "member": "01982",
@@ -2799,14 +2999,15 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "資料異動範例（往生）",
       "certYear": "2010",
       "alive": "歿",
-      "deceasedDate": "2026/07/12"
+      "deceasedDate": "2026/07/12",
+      "note": "資料異動範例（往生）"
     },
     {
       "memberId": "M201",
       "name": "慈濟人22",
+      "gender": "男",
       "dharmaName": "濟宏",
       "unitType": "隊",
       "member": "",
@@ -2814,13 +3015,14 @@
       "heqi": "三民和氣二",
       "teamName": "協力一",
       "spouseName": "",
-      "note": "資料異動範例（轉出）",
       "certYear": "2010",
-      "alive": "存"
+      "alive": "存",
+      "note": "資料異動範例（轉出）"
     },
     {
       "memberId": "M202",
       "name": "林9",
+      "gender": "男",
       "dharmaName": "濟明",
       "unitType": "隊",
       "member": "",
@@ -2835,6 +3037,7 @@
     {
       "memberId": "M203",
       "name": "黃8",
+      "gender": "男",
       "dharmaName": "濟誠",
       "unitType": "隊",
       "member": "",
@@ -2849,6 +3052,7 @@
     {
       "memberId": "M204",
       "name": "慈濟人31",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "11204",
@@ -2863,6 +3067,7 @@
     {
       "memberId": "M205",
       "name": "慈濟人32",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "11589",
@@ -2877,6 +3082,7 @@
     {
       "memberId": "M206",
       "name": "慈濟人33",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "12031",
@@ -2891,6 +3097,7 @@
     {
       "memberId": "M207",
       "name": "慈濟人34",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "03115",
@@ -2905,6 +3112,7 @@
     {
       "memberId": "M208",
       "name": "慈濟人35",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "03482",
@@ -2919,6 +3127,7 @@
     {
       "memberId": "M209",
       "name": "慈濟人36",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "14102",
@@ -2933,6 +3142,7 @@
     {
       "memberId": "M210",
       "name": "慈濟人37",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "14290",
@@ -2947,6 +3157,7 @@
     {
       "memberId": "M211",
       "name": "慈濟人38",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "14511",
@@ -2961,6 +3172,7 @@
     {
       "memberId": "M212",
       "name": "慈濟人39",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "15023",
@@ -2975,6 +3187,7 @@
     {
       "memberId": "M213",
       "name": "慈濟人40",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "15388",
@@ -2989,6 +3202,7 @@
     {
       "memberId": "M214",
       "name": "慈濟人41",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04120",
@@ -3003,6 +3217,7 @@
     {
       "memberId": "M215",
       "name": "慈濟人42",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04519",
@@ -3017,6 +3232,7 @@
     {
       "memberId": "M216",
       "name": "慈濟人43",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "04877",
@@ -3031,6 +3247,7 @@
     {
       "memberId": "M217",
       "name": "慈濟人44",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "17205",
@@ -3045,6 +3262,7 @@
     {
       "memberId": "M218",
       "name": "慈濟人45",
+      "gender": "男",
       "dharmaName": "—",
       "unitType": "隊",
       "member": "17490",
@@ -3059,6 +3277,7 @@
     {
       "memberId": "M219",
       "name": "黃5",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "26255",
@@ -3073,20 +3292,22 @@
     {
       "memberId": "M220",
       "name": "陳6",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
-      "member": "12349",
+      "member": "26256",
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M221",
       "name": "謝2",
+      "gender": "女",
       "dharmaName": "—",
       "unitType": "組",
       "member": "06526",
@@ -3097,6 +3318,36 @@
       "certYear": "2010",
       "alive": "存",
       "note": ""
+    },
+    {
+      "memberId": "M222",
+      "name": "慈濟人46",
+      "gender": "男",
+      "dharmaName": "—",
+      "unitType": "隊",
+      "member": "16720",
+      "charity": "",
+      "heqi": "三民和氣二",
+      "teamName": "協力一",
+      "spouseName": "",
+      "certYear": "2010",
+      "alive": "存",
+      "note": "單一委員（男眾僅委員號）"
+    },
+    {
+      "memberId": "M223",
+      "name": "慈濟人47",
+      "gender": "男",
+      "dharmaName": "—",
+      "unitType": "隊",
+      "member": "14366",
+      "charity": "",
+      "heqi": "三民和氣二",
+      "teamName": "協力一",
+      "spouseName": "",
+      "certYear": "2010",
+      "alive": "存",
+      "note": "單一委員（男眾僅委員號）"
     }
   ]
 }

@@ -3,13 +3,11 @@
 
   const esc = (s) => (window.CTA && window.CTA.escapeHtml ? window.CTA.escapeHtml(s) : String(s || ''));
 
-  const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
-
   let allDatasetList = [];
   let heqiOptionsList = [];
   let baseContext = {
     year: '2026',
-    heqi: '三民和氣二',
+    heqi: '',
     unit: '隊'
   };
   let renderedSheets = [];
@@ -119,7 +117,7 @@
         item.heqi === heqi &&
         (item.unit || '組') === targetUnit
       )
-      .sort((a, b) => strokeCollator.compare(String(a.xieli || ''), String(b.xieli || '')));
+      .sort((a, b) => window.CTA.compareStroke(String(a.xieli || ''), String(b.xieli || '')));
 
     if (matchedList.length === 0) {
       const fallbackLogs = getManagedChangeLogs(year, heqi, '', targetUnit) || [];
@@ -142,7 +140,7 @@
         xieli: item.xieli,
         unit: targetUnit,
         title: formatSheetTitle(item.year || year, item.heqi, item.xieli, targetUnit),
-        rows: sortRowsByUnit((Array.isArray(item.rows) ? item.rows : []).filter(r => String(r && r.alive || '').trim() !== '歿' && !(r && r.transferredOut)), targetUnit),
+        rows: sortRowsByUnit((Array.isArray(item.rows) ? item.rows : []).filter(r => String(r && r.alive || '').trim() !== '歿' && !(r && r.transferredOut) && !window.CTA.isMemberInactive(r)), targetUnit),
         changeLogs: managedLogs !== null ? managedLogs : (Array.isArray(item.changeLogs) ? item.changeLogs : [])
       };
     });
@@ -464,30 +462,34 @@
       allDatasetList = [];
     }
 
-    const memberNoToName = new Map();
+    const groupMemberNoToName = new Map();
+    const teamMemberNoToName = new Map();
     memberMasterList.forEach(m => {
       const memNo = String(m.member || '').trim();
-      if (memNo && m.unitType === '組') memberNoToName.set(memNo, String(m.name || '').trim());
-    });
-    memberMasterList.forEach(m => {
-      const memNo = String(m.member || '').trim();
-      if (memNo && !memberNoToName.has(memNo)) memberNoToName.set(memNo, String(m.name || '').trim());
-    });
-    allDatasetList.forEach(ds => {
-      if ((ds.unit || '組') === '組') {
-        (ds.rows || []).forEach(r => {
-          const memNo = String(r.member || '').trim();
-          if (memNo && !memberNoToName.has(memNo)) memberNoToName.set(memNo, String(r.name || '').trim());
-        });
-      }
+      const nm = String(m.name || '').trim();
+      if (!memNo || !nm) return;
+      if (m.unitType === '組' && !groupMemberNoToName.has(memNo)) groupMemberNoToName.set(memNo, nm);
+      if (m.unitType === '隊' && !teamMemberNoToName.has(memNo)) teamMemberNoToName.set(memNo, nm);
     });
     allDatasetList.forEach(ds => {
-      if ((ds.unit || '組') === '隊' && Array.isArray(ds.rows)) {
+      const u = ds.unit || '組';
+      (ds.rows || []).forEach(r => {
+        const memNo = String(r.member || '').trim();
+        const nm = String(r.name || '').trim();
+        if (!memNo || !nm) return;
+        if (u === '組' && !groupMemberNoToName.has(memNo)) groupMemberNoToName.set(memNo, nm);
+        if (u === '隊' && !teamMemberNoToName.has(memNo)) teamMemberNoToName.set(memNo, nm);
+      });
+    });
+    allDatasetList.forEach(ds => {
+      const u = ds.unit || '組';
+      if (Array.isArray(ds.rows)) {
         ds.rows = ds.rows.map(r => {
           const sp = String(r.spouseName || '').trim();
           const memNo = String(r.member || '').trim();
-          if ((!sp || sp === '—') && memNo && memberNoToName.has(memNo)) {
-            return { ...r, spouseName: memberNoToName.get(memNo) };
+          const lookupMap = u === '隊' ? groupMemberNoToName : teamMemberNoToName;
+          if ((!sp || sp === '—') && memNo && lookupMap.has(memNo)) {
+            return { ...r, spouseName: lookupMap.get(memNo) };
           }
           return r;
         });
@@ -498,11 +500,13 @@
     if (sessionPayload && Array.isArray(sessionPayload.heqiOptions)) {
       sessionPayload.heqiOptions.forEach(h => { if (h) heqiSet.add(String(h).trim()); });
     }
-    ['三民和氣二', '三民和氣一'].forEach(h => heqiSet.add(h));
     allDatasetList.forEach(item => {
       if (item.heqi) heqiSet.add(String(item.heqi).trim());
     });
-    heqiOptionsList = Array.from(heqiSet).sort((a, b) => strokeCollator.compare(a, b));
+    const compareHeqiOrder = (window.CTA && window.CTA.ReportHelper && window.CTA.ReportHelper.compareHeqiByRegionAndStroke)
+      ? (a, b) => window.CTA.ReportHelper.compareHeqiByRegionAndStroke(a, b)
+      : (a, b) => window.CTA.compareStroke(a, b);
+    heqiOptionsList = Array.from(heqiSet).sort(compareHeqiOrder);
 
     const heqiSelect = document.getElementById('heqi-select');
     heqiSelect.innerHTML = `<option value="" selected disabled>請選擇</option>` +
@@ -586,6 +590,98 @@
     baseContext.unit = '隊';
     hidePreviewPanel();
   });
+
+  const ensureXlsxExporterLoaded = () => new Promise((resolve) => {
+    if (window.CTA && typeof window.CTA.exportStyledXlsx === 'function') {
+      resolve(true);
+      return;
+    }
+    const existing = document.querySelector('script[src*="xlsx_export.js"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(window.CTA && window.CTA.exportStyledXlsx)));
+      existing.addEventListener('error', () => resolve(false));
+      return;
+    }
+    const sc = document.createElement('script');
+    const ver = (window.CTA && window.CTA.ASSET_VERSION) || '1963';
+    sc.src = `js/xlsx_export.js?v=${ver}`;
+    sc.onload = () => resolve(Boolean(window.CTA && window.CTA.exportStyledXlsx));
+    sc.onerror = () => resolve(false);
+    document.head.appendChild(sc);
+  });
+
+  const exportGroupCollectionXlsx = async () => {
+    if (!renderedSheets || renderedSheets.length === 0) return;
+    const ready = await ensureXlsxExporterLoaded();
+    if (!ready || typeof window.CTA.exportStyledXlsx !== 'function') return;
+
+    const isTeam = baseContext.unit === '隊';
+    const headers = isTeam
+      ? ['協力組隊別', '序', '慈誠編號', '委員編號', '慈誠姓名', '同修姓名', '收款金額', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '小計', '繳款方式', '收據編號']
+      : ['協力組隊別', '序', '委員編號', '委員姓名', '收款金額', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '小計', '繳款方式', '收據編號'];
+
+    const xlsxRows = [];
+    renderedSheets.forEach(sheet => {
+      const unitLabel = sheet.xieli ? `${sheet.xieli} (${sheet.unit})` : `${sheet.heqi} (${sheet.unit})`;
+      const rows = Array.isArray(sheet.rows) ? sheet.rows : [];
+      rows.forEach((r, idx) => {
+        if (isTeam) {
+          const spouseName = (r.spouseName && r.spouseName !== '—') ? r.spouseName : '';
+          xlsxRows.push({
+            type: 'data',
+            cells: [
+              { v: unitLabel, fmt: 'text' },
+              { v: idx + 1, fmt: 'int' },
+              { v: r.charity || '', fmt: 'text' },
+              { v: r.member || '', fmt: 'text' },
+              { v: r.name || '', fmt: 'text' },
+              { v: spouseName, fmt: 'text' },
+              '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''
+            ]
+          });
+        } else {
+          xlsxRows.push({
+            type: 'data',
+            cells: [
+              { v: unitLabel, fmt: 'text' },
+              { v: idx + 1, fmt: 'int' },
+              { v: r.member || '', fmt: 'text' },
+              { v: r.name || '', fmt: 'text' },
+              '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''
+            ]
+          });
+        }
+      });
+    });
+
+    const colWidths = isTeam
+      ? [22, 6, 12, 12, 14, 14, 12, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 12, 12, 14]
+      : [22, 6, 12, 14, 12, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 12, 12, 14];
+
+    window.CTA.exportStyledXlsx({
+      filename: `聯誼金收款表_${window.CTA.getExportTimestamp()}.xlsx`,
+      sheetName: '聯誼金收款表',
+      titleText: `聯誼金收款表｜${baseContext.year}年 - ${baseContext.heqi} (${baseContext.unit})`,
+      headers,
+      rows: xlsxRows,
+      colWidths,
+      footerNote: '註：名單已排除往生、轉出及停用人員。'
+    });
+  };
+
+  const ensureGroupSheetExcelButton = () => {
+    const printBtn = document.getElementById('btn-print-pdf');
+    if (printBtn && printBtn.parentElement && !document.getElementById('btn-export-excel')) {
+      const excelBtn = document.createElement('button');
+      excelBtn.type = 'button';
+      excelBtn.id = 'btn-export-excel';
+      excelBtn.className = 'btn';
+      excelBtn.textContent = '匯出 Excel';
+      excelBtn.addEventListener('click', exportGroupCollectionXlsx);
+      printBtn.parentElement.insertBefore(excelBtn, printBtn);
+    }
+  };
+  ensureGroupSheetExcelButton();
 
   document.getElementById('btn-print-pdf').addEventListener('click', () => {
     document.title = `聯誼金收款表_${window.CTA.getExportTimestamp()}`;

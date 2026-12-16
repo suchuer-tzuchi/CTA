@@ -1,5 +1,25 @@
 document.addEventListener("DOMContentLoaded", () => {
   const { $, cleanTrim, money, escapeAttr , escapeHtml } = window.CTA;
+const renderMemberStatusBadges = (m) => {
+  if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
+    return window.CTA.buildMemberStatusBadgesHtml(m);
+  }
+  if (!m || typeof m !== 'object') return '';
+  const badges = [];
+  if (String(m.alive || '').trim() === '歿') badges.push('<span class="status-badge member-tag draft">往生</span>');
+  if (window.CTA && typeof window.CTA.isMemberInactive === 'function' && window.CTA.isMemberInactive(m)) badges.push('<span class="status-badge member-tag inactive">停用</span>');
+  if (m.transferredOut) badges.push('<span class="status-badge member-tag remit-wait">已轉出</span>');
+  else if (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入'))) badges.push('<span class="status-badge member-tag new-apply">轉入</span>');
+  const memNo = String(m.member || '').trim();
+  const spName = String(m.spouseName || '').trim();
+  if (memNo && memNo !== '—' && spName && spName !== '—') {
+    const chars = Array.from(spName);
+    const maskedSp = chars.length === 1 ? 'X' : chars.slice(0, -1).join('') + 'X';
+    badges.push(`<span class="status-badge member-tag pending" title="配偶：${escapeHtml(maskedSp)}">同修</span>`);
+  }
+  return badges.join('');
+};
+
   const { sortMembersByUnit } = window.CTA;
   const formatXieliLabel = (u) => {
     if (!u) return '';
@@ -20,7 +40,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const xieli = formatXieliLabel(u);
     return [heqi, xieli].filter(Boolean).join(' - ');
   };
-  const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
   let inquireData = [];
   let filteredUnits = [];
   let currentUnitObj = null;
@@ -34,8 +53,34 @@ document.addEventListener("DOMContentLoaded", () => {
   $('btn-unit-detail-ok').addEventListener('click', closeUnitDetailModal);
   window.CTA.registerModalEsc('unit-detail-modal', closeUnitDetailModal);
 
+  const ensureUnitDetailFilterControls = () => {
+    const kpiPeopleEl = $('kpi-people');
+    const kpiRow = kpiPeopleEl ? kpiPeopleEl.closest('.kpi-row') : null;
+    if (kpiRow && !$('inquire-show-inactive-checkbox')) {
+      const choiceHtml = `
+        <div class="choice" style="margin-left:auto; display:inline-flex; align-items:center; gap:12px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; font-weight:600; color:#334155;">
+            <input type="checkbox" id="inquire-filter-paid-checkbox" style="width:17px;height:17px;accent-color:#0869ed;cursor:pointer;margin:0;">顯示本次繳款
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; font-weight:600; color:#334155;">
+            <input type="checkbox" id="inquire-show-inactive-checkbox" checked style="width:17px;height:17px;accent-color:#0869ed;cursor:pointer;margin:0;">顯示停用
+          </label>
+        </div>
+      `;
+      kpiRow.style.display = 'flex';
+      kpiRow.style.alignItems = 'center';
+      kpiRow.style.flexWrap = 'wrap';
+      kpiRow.insertAdjacentHTML('beforeend', choiceHtml);
+      $('inquire-filter-paid-checkbox')?.addEventListener('change', renderMemberTable);
+      $('inquire-show-inactive-checkbox')?.addEventListener('change', renderMemberTable);
+    }
+  };
+
   const openUnitDetailModal = (unitObj) => {
     currentUnitObj = unitObj;
+    ensureUnitDetailFilterControls();
+    if ($('inquire-filter-paid-checkbox')) $('inquire-filter-paid-checkbox').checked = false;
+    if ($('inquire-show-inactive-checkbox')) $('inquire-show-inactive-checkbox').checked = true;
     renderMemberTable();
     $('unit-detail-modal').classList.remove('hidden');
   };
@@ -64,9 +109,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (xLbl) xieliSet.add(xLbl);
     });
 
+    const compareHeqiOrder = (window.CTA && window.CTA.ReportHelper && window.CTA.ReportHelper.compareHeqiByRegionAndStroke)
+      ? (a, b) => window.CTA.ReportHelper.compareHeqiByRegionAndStroke(a, b)
+      : (a, b) => window.CTA.compareStroke(a, b);
     const list = [];
-    heqiSet.forEach(h => list.push({ value: h, tag: '組別' }));
-    xieliSet.forEach(x => list.push({ value: x, tag: '互愛協力' }));
+    Array.from(heqiSet).sort(compareHeqiOrder).forEach(h => list.push({ value: h, tag: '組別' }));
+    Array.from(xieliSet).sort(compareHeqiOrder).forEach(x => list.push({ value: x, tag: '互愛協力' }));
     comboOptions = list;
   };
 
@@ -98,8 +146,12 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // 從唯一收入帳務總表 json/data.json 載入資料（並即時合併跨頁異動快取）
-  const dataReady = window.CTA.fetchJson('json/data.json')
-    .then(incomeMaster => {
+  const dataReady = (async () => {
+    if (window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.loadWorkflowState === 'function') {
+      await window.CTA.MemberChangesWorkflow.loadWorkflowState();
+    }
+    return window.CTA.fetchJson('json/data.json');
+  })().then(incomeMaster => {
       baseIncomeMasterJson = incomeMaster;
       refreshInquireData();
     })
@@ -143,7 +195,6 @@ document.addEventListener("DOMContentLoaded", () => {
       unitFieldLabel: '組別名稱',
       subheaderHtml: `<span style="font-size: 14px; color: #556477; font-weight: 500;">繳交 ${stats.times} 次 ／ 合計 NT$ ${money(stats.totalAmount)}</span>`
     });
-    const paidMonthsCount = new Set(payments.map(p => Number(p.month)).filter(m => m >= 1 && m <= 12)).size;
     const historyBtn = $('btn-member-history');
     if (historyBtn) {
       historyBtn.onclick = () => {
@@ -158,56 +209,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         window.open(`historypayment.html?${qs.toString()}`, '_blank');
       };
-    }
-    const goPayBtn = $('btn-member-go-pay');
-    if (goPayBtn) {
-      const isDeceasedMember = String(member.alive || '').trim() === '歿';
-      if (paidMonthsCount < 12 && !isDeceasedMember) {
-        goPayBtn.classList.remove('hidden');
-        goPayBtn.onclick = () => {
-          const cleanXieli = formatXieliLabel(unitObj).replace(/\s*\((?:隊|組)\)\s*$/, '').trim();
-          const payload = {
-            year: String(unitObj.year || $('filter-year').value || '2026'),
-            heqi: String(unitObj.heqi || '').trim(),
-            xieli: cleanXieli,
-            unit: String(unitObj.unitType || '隊').trim(),
-            member: String(member.member || '').trim(),
-            charity: String(member.charity || '').trim(),
-            name: String(member.name || '').trim(),
-            memberRecord: {
-              name: member.name || '',
-              member: member.member || '',
-              charity: member.charity || '',
-              certYear: member.certYear || '',
-              dharmaName: member.dharmaName || '',
-              alive: member.alive || '存',
-              spouseId: member.spouseId || member.charity || '—',
-              spouseName: member.spouseName || '—',
-              spouseDharma: member.spouseDharma || '—',
-              spouseAlive: member.spouseAlive || '—',
-              remark: member.remark || '',
-              payments: Array.isArray(member.payments) ? member.payments : []
-            }
-          };
-          try {
-            sessionStorage.setItem('cta_goto_edit_income_detail', JSON.stringify(payload));
-          } catch (_) {}
-          const qs = new URLSearchParams({
-            year: payload.year,
-            heqi: payload.heqi,
-            xieli: payload.xieli,
-            unit: payload.unit,
-            member: payload.member,
-            charity: payload.charity,
-            name: payload.name,
-            openDetail: '1'
-          });
-          window.location.href = `searchincome.html?${qs.toString()}`;
-        };
-      } else {
-        goPayBtn.classList.add('hidden');
-        goPayBtn.onclick = null;
-      }
     }
     $('member-detail-modal').classList.remove('hidden');
   };
@@ -227,19 +228,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $('selected-unit-title').textContent = `${unitObj.year} 年度｜${formatFullUnitTitle(unitObj)}`;
 
+    const isShowInactive = !$('inquire-show-inactive-checkbox') || $('inquire-show-inactive-checkbox').checked;
+    const isFilterPaidOnly = Boolean($('inquire-filter-paid-checkbox') && $('inquire-filter-paid-checkbox').checked);
+
     let displayMembers = allMembers;
     if (hasMemberFilter) {
-      displayMembers = allMembers.filter(m => 
+      displayMembers = displayMembers.filter(m => 
         (m.name || '').toLowerCase().includes(qKeyword) ||
         (m.member || '').toLowerCase().includes(qKeyword) ||
         (m.charity || '').toLowerCase().includes(qKeyword)
       );
     }
+    if (!isShowInactive) {
+      displayMembers = displayMembers.filter(m => !window.CTA.isMemberInactive(m));
+    }
+    if (isFilterPaidOnly) {
+      displayMembers = displayMembers.filter(m => calcMemberStats(m).totalAmount > 0);
+    }
     
     // Update KPI inside modal to reflect the displayed (filtered) members with headcount breakdown
     const filteredPeopleDisplay = window.CTA.formatHeadcountDisplay(displayMembers, unitObj.year);
     const filteredAmount = displayMembers.reduce((sum, m) => sum + calcMemberStats(m).totalAmount, 0);
-    $('kpi-people').textContent = filteredPeopleDisplay;
+    $('kpi-people').innerHTML = filteredPeopleDisplay;
     $('kpi-amount').textContent = money(filteredAmount);
 
     if (displayMembers.length === 0) {
@@ -258,7 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr class="${isMatched ? 'matched-member' : ''}">
           <td class="center">${idx + 1}</td>
-          <td>${escapeHtml(m.name)}${String(m.alive || '').trim() === '歿' ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}${m.transferredOut ? ' <span class="status-badge remit-wait" style="margin-left:4px;font-size:12px;padding:1px 6px;">已轉出</span>' : ''}${(!m.transferredOut && (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入')))) ? ' <span class="status-badge new-apply" style="margin-left:4px;font-size:12px;padding:1px 6px;">轉入</span>' : ''}</td>
+          <td>${escapeHtml(m.name)}${renderMemberStatusBadges(m)}</td>
           <td>${escapeHtml(m.member || '')}</td>
           <td>${escapeHtml(m.charity || '')}</td>
           <td class="center">${stats.times}</td>
@@ -276,6 +286,32 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   };
+
+  const normalizeInquireHeadcountLabels = () => {
+    document.querySelectorAll('th, .kpi-item, .kpi-row, label, span, div').forEach(el => {
+      if (el.childNodes && el.childNodes.length) {
+        el.childNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE && node.nodeValue && /總人數[（(]含[^）)]*[）)]/.test(node.nodeValue)) {
+            node.nodeValue = node.nodeValue.replace(/總人數[（(]含[^）)]*[）)]/g, '總人數');
+          }
+        });
+      }
+    });
+  };
+
+  const ensureInquireHeadcountNotes = () => {
+    normalizeInquireHeadcountLabels();
+    const sumTbl = $('unit-summary-table');
+    const sumPanel = sumTbl ? sumTbl.closest('.panel') : null;
+    if (sumPanel && !sumPanel.querySelector('.headcount-footnote')) {
+      sumPanel.insertAdjacentHTML('beforeend', '<div class="headcount-footnote">註：總人數包含轉出、轉入、歿、停用。</div>');
+    }
+    const modalBody = $('unit-detail-modal') ? $('unit-detail-modal').querySelector('.modal-body') : null;
+    if (modalBody && !modalBody.querySelector('.headcount-footnote')) {
+      modalBody.insertAdjacentHTML('beforeend', '<div class="headcount-footnote in-modal">註：總人數包含轉出、轉入、歿、停用。</div>');
+    }
+  };
+  ensureInquireHeadcountNotes();
 
   const pager = window.CTA.createPagination({
     onChange: () => renderUnitSummaryTable()
@@ -398,10 +434,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const rankB = b.unitType === '隊' ? 0 : 1;
       if (rankA !== rankB) return rankA - rankB;
 
-      const heqiCmp = strokeCollator.compare(String(a.heqi || ''), String(b.heqi || ''));
+      const compareHeqiOrder = (window.CTA && window.CTA.ReportHelper && window.CTA.ReportHelper.compareHeqiByRegionAndStroke)
+        ? (x, y) => window.CTA.ReportHelper.compareHeqiByRegionAndStroke(x, y)
+        : (x, y) => window.CTA.compareStroke(x, y);
+      const heqiCmp = compareHeqiOrder(String(a.heqi || ''), String(b.heqi || ''));
       if (heqiCmp !== 0) return heqiCmp;
 
-      return strokeCollator.compare(getXieliBaseText(a), getXieliBaseText(b));
+      return window.CTA.compareStroke(getXieliBaseText(a), getXieliBaseText(b));
     });
   };
 

@@ -30,9 +30,9 @@
           "payments": [
             {
               "month": 11,
-              "amount": 300,
+              "amount": 200,
               "date": "2026/11/09",
-              "settleDate": "",
+              "settleDate": "2026/12/31",
               "ledgerDate": "",
               "paidUnit": "三民和氣二 - 互愛一 協力一 (組)"
             }
@@ -85,7 +85,16 @@
           "memberId": "M086",
           "id": 9,
           "paid": 0,
-          "payments": [],
+          "payments": [
+            {
+              "month": 11,
+              "amount": 300,
+              "date": "2026/11/09",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "三民和氣二 - 互愛一 協力一 (組)"
+            }
+          ],
           "year": "2026"
         },
         {
@@ -445,7 +454,16 @@
           "memberId": "M087",
           "id": 6,
           "paid": 0,
-          "payments": [],
+          "payments": [
+            {
+              "month": 11,
+              "amount": 300,
+              "date": "2026/11/09",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "三民和氣二 - 互愛一 協力一 (隊)"
+            }
+          ],
           "year": "2026"
         },
         {
@@ -642,11 +660,25 @@
               "month": 4,
               "amount": 200,
               "date": "2026/04/18",
-              "settleDate": "",
+              "settleDate": "2026/06/30",
               "ledgerDate": "",
               "paidUnit": "三民和氣二 - 互愛一 協力一 (隊)"
             }
           ],
+          "year": "2026"
+        },
+        {
+          "memberId": "M222",
+          "id": 31,
+          "paid": 0,
+          "payments": [],
+          "year": "2026"
+        },
+        {
+          "memberId": "M223",
+          "id": 32,
+          "paid": 0,
+          "payments": [],
           "year": "2026"
         }
       ],
@@ -676,7 +708,7 @@
               "month": 7,
               "amount": 200,
               "date": "2026/07/06",
-              "settleDate": "",
+              "settleDate": "2026/09/30",
               "ledgerDate": "",
               "paidUnit": "三民和氣二 - 互愛一 協力二 (組)"
             }
@@ -1883,7 +1915,7 @@
               "month": 10,
               "amount": 200,
               "date": "2025/12/15",
-              "settleDate": "",
+              "settleDate": "2025/12/31",
               "ledgerDate": "",
               "paidUnit": "三民和氣二 - 互愛一 協力一 (隊)"
             },
@@ -1891,7 +1923,7 @@
               "month": 11,
               "amount": 200,
               "date": "2025/12/15",
-              "settleDate": "",
+              "settleDate": "2025/12/31",
               "ledgerDate": "",
               "paidUnit": "三民和氣二 - 互愛一 協力一 (隊)"
             },
@@ -1899,7 +1931,7 @@
               "month": 12,
               "amount": 200,
               "date": "2025/12/15",
-              "settleDate": "",
+              "settleDate": "2025/12/31",
               "ledgerDate": "",
               "paidUnit": "三民和氣二 - 互愛一 協力一 (隊)"
             }
@@ -2063,6 +2095,20 @@
         {
           "memberId": "M138",
           "id": 29,
+          "paid": 0,
+          "payments": [],
+          "year": "2025"
+        },
+        {
+          "memberId": "M222",
+          "id": 30,
+          "paid": 0,
+          "payments": [],
+          "year": "2025"
+        },
+        {
+          "memberId": "M223",
+          "id": 31,
           "paid": 0,
           "payments": [],
           "year": "2025"
@@ -2442,7 +2488,9 @@
           "id": 4,
           "paid": 0,
           "payments": [],
-          "year": "2026"
+          "year": "2026",
+          "inactive": true,
+          "memberStatus": "停用"
         }
       ],
       "changeLogs": [
@@ -2802,6 +2850,64 @@
               "date": "2025/12/15",
               "settleDate": "2025/03/31",
               "ledgerDate": "2025/04/10",
+              "paidUnit": "三民和氣一 - 互愛一 協力一 (隊)"
+            }
+          ],
+          "year": "2025"
+        },
+        {
+          "memberId": "M190",
+          "id": 3,
+          "paid": 6,
+          "inactive": true,
+          "memberStatus": "停用",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2025/01/15",
+              "settleDate": "2025/03/31",
+              "ledgerDate": "2025/04/10",
+              "paidUnit": "三民和氣一 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2025/02/15",
+              "settleDate": "2025/03/31",
+              "ledgerDate": "2025/04/10",
+              "paidUnit": "三民和氣一 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2025/03/15",
+              "settleDate": "2025/03/31",
+              "ledgerDate": "2025/04/10",
+              "paidUnit": "三民和氣一 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2025/04/15",
+              "settleDate": "2025/06/30",
+              "ledgerDate": "2025/07/10",
+              "paidUnit": "三民和氣一 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2025/05/15",
+              "settleDate": "2025/06/30",
+              "ledgerDate": "2025/07/10",
+              "paidUnit": "三民和氣一 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 6,
+              "amount": 200,
+              "date": "2025/06/15",
+              "settleDate": "2025/06/30",
+              "ledgerDate": "2025/07/10",
               "paidUnit": "三民和氣一 - 互愛一 協力一 (隊)"
             }
           ],
@@ -3541,7 +3647,7 @@
           "payments": [
             {
               "month": 1,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/01/15",
               "settleDate": "2026/01/25",
               "ledgerDate": "2026/01/28",
@@ -3549,7 +3655,7 @@
             },
             {
               "month": 2,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/02/15",
               "settleDate": "2026/02/25",
               "ledgerDate": "2026/02/28",
@@ -3557,7 +3663,7 @@
             },
             {
               "month": 3,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/03/15",
               "settleDate": "2026/03/25",
               "ledgerDate": "2026/03/28",
@@ -3565,7 +3671,7 @@
             },
             {
               "month": 4,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/04/15",
               "settleDate": "2026/04/25",
               "ledgerDate": "2026/04/28",
@@ -3573,7 +3679,7 @@
             },
             {
               "month": 5,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/05/15",
               "settleDate": "2026/05/25",
               "ledgerDate": "2026/05/28",
@@ -3581,7 +3687,7 @@
             },
             {
               "month": 6,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/06/15",
               "settleDate": "2026/06/25",
               "ledgerDate": "2026/06/28",
@@ -3589,7 +3695,7 @@
             },
             {
               "month": 7,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/07/15",
               "settleDate": "2026/07/25",
               "ledgerDate": "2026/07/28",
@@ -3597,7 +3703,7 @@
             },
             {
               "month": 8,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/08/15",
               "settleDate": "2026/08/25",
               "ledgerDate": "2026/08/28",
@@ -3605,7 +3711,7 @@
             },
             {
               "month": 9,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/09/15",
               "settleDate": "2026/09/25",
               "ledgerDate": "2026/09/28",
@@ -3613,7 +3719,7 @@
             },
             {
               "month": 10,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/10/15",
               "settleDate": "2026/10/25",
               "ledgerDate": "2026/10/28",
@@ -3621,7 +3727,7 @@
             },
             {
               "month": 11,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/11/15",
               "settleDate": "2026/11/25",
               "ledgerDate": "2026/11/28",
@@ -3629,7 +3735,7 @@
             },
             {
               "month": 12,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/12/15",
               "settleDate": "2026/12/25",
               "ledgerDate": "2026/12/28",
@@ -3642,11 +3748,11 @@
         },
         {
           "memberId": "M009",
-          "remark": "單期 300 元，共繳 3 期",
+          "remark": "單期 200 元，共繳 3 期",
           "payments": [
             {
               "month": 1,
-              "amount": 300,
+              "amount": 200,
               "date": "2026/01/15",
               "settleDate": "2026/01/25",
               "ledgerDate": "2026/01/28",
@@ -3654,7 +3760,7 @@
             },
             {
               "month": 2,
-              "amount": 300,
+              "amount": 200,
               "date": "2026/02/15",
               "settleDate": "2026/02/25",
               "ledgerDate": "2026/02/28",
@@ -3662,7 +3768,7 @@
             },
             {
               "month": 3,
-              "amount": 300,
+              "amount": 200,
               "date": "2026/03/15",
               "settleDate": "2026/03/25",
               "ledgerDate": "2026/03/28",
@@ -4140,111 +4246,6 @@
             }
           ],
           "id": 8,
-          "year": "2026",
-          "paid": 12
-        },
-        {
-          "memberId": "M185",
-          "remark": "",
-          "payments": [
-            {
-              "month": 1,
-              "amount": 200,
-              "date": "2026/01/15",
-              "settleDate": "2026/01/25",
-              "ledgerDate": "2026/01/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 2,
-              "amount": 200,
-              "date": "2026/02/15",
-              "settleDate": "2026/02/25",
-              "ledgerDate": "2026/02/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 3,
-              "amount": 200,
-              "date": "2026/03/15",
-              "settleDate": "2026/03/25",
-              "ledgerDate": "2026/03/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 4,
-              "amount": 200,
-              "date": "2026/04/15",
-              "settleDate": "2026/04/25",
-              "ledgerDate": "2026/04/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 5,
-              "amount": 200,
-              "date": "2026/05/15",
-              "settleDate": "2026/05/25",
-              "ledgerDate": "2026/05/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 6,
-              "amount": 200,
-              "date": "2026/06/15",
-              "settleDate": "2026/06/25",
-              "ledgerDate": "2026/06/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 7,
-              "amount": 200,
-              "date": "2026/07/15",
-              "settleDate": "2026/07/25",
-              "ledgerDate": "2026/07/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 8,
-              "amount": 200,
-              "date": "2026/08/15",
-              "settleDate": "2026/08/25",
-              "ledgerDate": "2026/08/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 9,
-              "amount": 200,
-              "date": "2026/09/15",
-              "settleDate": "2026/09/25",
-              "ledgerDate": "2026/09/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 10,
-              "amount": 200,
-              "date": "2026/10/15",
-              "settleDate": "2026/10/25",
-              "ledgerDate": "2026/10/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 11,
-              "amount": 200,
-              "date": "2026/11/15",
-              "settleDate": "2026/11/25",
-              "ledgerDate": "2026/11/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            },
-            {
-              "month": 12,
-              "amount": 200,
-              "date": "2026/12/15",
-              "settleDate": "2026/12/25",
-              "ledgerDate": "2026/12/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (隊)"
-            }
-          ],
-          "id": 9,
           "year": "2026",
           "paid": 12
         }
@@ -9156,7 +9157,7 @@
           "payments": [
             {
               "month": 1,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/01/15",
               "settleDate": "2026/01/25",
               "ledgerDate": "2026/01/28",
@@ -9164,7 +9165,7 @@
             },
             {
               "month": 2,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/02/15",
               "settleDate": "2026/02/25",
               "ledgerDate": "2026/02/28",
@@ -9172,7 +9173,7 @@
             },
             {
               "month": 3,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/03/15",
               "settleDate": "2026/03/25",
               "ledgerDate": "2026/03/28",
@@ -9180,7 +9181,7 @@
             },
             {
               "month": 4,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/04/15",
               "settleDate": "2026/04/25",
               "ledgerDate": "2026/04/28",
@@ -9188,7 +9189,7 @@
             },
             {
               "month": 5,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/05/15",
               "settleDate": "2026/05/25",
               "ledgerDate": "2026/05/28",
@@ -9196,7 +9197,7 @@
             },
             {
               "month": 6,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/06/15",
               "settleDate": "2026/06/25",
               "ledgerDate": "2026/06/28",
@@ -9204,7 +9205,7 @@
             },
             {
               "month": 7,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/07/15",
               "settleDate": "2026/07/25",
               "ledgerDate": "2026/07/28",
@@ -9212,7 +9213,7 @@
             },
             {
               "month": 8,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/08/15",
               "settleDate": "2026/08/25",
               "ledgerDate": "2026/08/28",
@@ -9220,7 +9221,7 @@
             },
             {
               "month": 9,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/09/15",
               "settleDate": "2026/09/25",
               "ledgerDate": "2026/09/28",
@@ -9228,7 +9229,7 @@
             },
             {
               "month": 10,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/10/15",
               "settleDate": "2026/10/25",
               "ledgerDate": "2026/10/28",
@@ -9236,7 +9237,7 @@
             },
             {
               "month": 11,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/11/15",
               "settleDate": "2026/11/25",
               "ledgerDate": "2026/11/28",
@@ -9244,7 +9245,7 @@
             },
             {
               "month": 12,
-              "amount": 200,
+              "amount": 300,
               "date": "2026/12/15",
               "settleDate": "2026/12/25",
               "ledgerDate": "2026/12/28",
@@ -9798,169 +9799,114 @@
       "heqi": "大里和氣一",
       "xieli": "互愛一 協力",
       "unit": "隊",
-      "submitted": false,
+      "submitted": true,
       "rows": [
         {
           "memberId": "M068",
+          "id": 1,
+          "year": "2026",
+          "paid": 0,
           "remark": "",
           "payments": [
             {
               "month": 1,
               "amount": 200,
-              "date": "2026/01/15",
-              "settleDate": "2026/01/25",
-              "ledgerDate": "2026/01/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
             },
             {
               "month": 2,
               "amount": 200,
-              "date": "2026/02/15",
-              "settleDate": "2026/02/25",
-              "ledgerDate": "2026/02/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
             },
             {
               "month": 3,
               "amount": 200,
-              "date": "2026/03/15",
-              "settleDate": "2026/03/25",
-              "ledgerDate": "2026/03/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 4,
-              "amount": 200,
-              "date": "2026/04/15",
-              "settleDate": "2026/04/25",
-              "ledgerDate": "2026/04/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 5,
-              "amount": 200,
-              "date": "2026/05/15",
-              "settleDate": "2026/05/25",
-              "ledgerDate": "2026/05/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 6,
-              "amount": 200,
-              "date": "2026/06/15",
-              "settleDate": "2026/06/25",
-              "ledgerDate": "2026/06/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 7,
-              "amount": 200,
-              "date": "2026/07/15",
-              "settleDate": "2026/07/25",
-              "ledgerDate": "2026/07/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 8,
-              "amount": 200,
-              "date": "2026/08/15",
-              "settleDate": "2026/08/25",
-              "ledgerDate": "2026/08/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 9,
-              "amount": 200,
-              "date": "2026/09/15",
-              "settleDate": "2026/09/25",
-              "ledgerDate": "2026/09/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 10,
-              "amount": 200,
-              "date": "2026/10/15",
-              "settleDate": "2026/10/25",
-              "ledgerDate": "2026/10/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 11,
-              "amount": 200,
-              "date": "2026/11/15",
-              "settleDate": "2026/11/25",
-              "ledgerDate": "2026/11/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 12,
-              "amount": 200,
-              "date": "2026/12/15",
-              "settleDate": "2026/12/25",
-              "ledgerDate": "2026/12/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
             }
-          ],
-          "id": 1,
-          "year": "2026",
-          "paid": 12
+          ]
         },
         {
           "memberId": "M069",
+          "id": 2,
+          "year": "2026",
+          "paid": 0,
           "remark": "",
           "payments": [
             {
               "month": 1,
               "amount": 200,
-              "date": "2026/01/15",
-              "settleDate": "2026/01/25",
-              "ledgerDate": "2026/01/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
             },
             {
               "month": 2,
               "amount": 200,
-              "date": "2026/02/15",
-              "settleDate": "2026/02/25",
-              "ledgerDate": "2026/02/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
+            }
+          ]
+        },
+        {
+          "memberId": "M206",
+          "id": 3,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
             },
             {
               "month": 3,
               "amount": 200,
-              "date": "2026/03/15",
-              "settleDate": "2026/03/25",
-              "ledgerDate": "2026/03/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
             },
             {
               "month": 4,
               "amount": 200,
-              "date": "2026/04/15",
-              "settleDate": "2026/04/25",
-              "ledgerDate": "2026/04/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
             },
             {
               "month": 5,
               "amount": 200,
-              "date": "2026/05/15",
-              "settleDate": "2026/05/25",
-              "ledgerDate": "2026/05/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
-            },
-            {
-              "month": 6,
-              "amount": 200,
-              "date": "2026/06/15",
-              "settleDate": "2026/06/25",
-              "ledgerDate": "2026/06/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (隊)"
             }
-          ],
-          "id": 2,
-          "year": "2026",
-          "paid": 6
+          ]
         }
       ]
     },
@@ -9969,112 +9915,105 @@
       "heqi": "大里和氣一",
       "xieli": "互愛一 協力",
       "unit": "組",
-      "submitted": false,
+      "submitted": true,
       "rows": [
         {
           "memberId": "M070",
+          "id": 1,
+          "year": "2026",
+          "paid": 0,
           "remark": "",
           "payments": [
             {
               "month": 1,
               "amount": 200,
-              "date": "2026/01/15",
-              "settleDate": "2026/01/25",
-              "ledgerDate": "2026/01/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
             },
             {
               "month": 2,
               "amount": 200,
-              "date": "2026/02/15",
-              "settleDate": "2026/02/25",
-              "ledgerDate": "2026/02/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
             },
             {
               "month": 3,
               "amount": 200,
-              "date": "2026/03/15",
-              "settleDate": "2026/03/25",
-              "ledgerDate": "2026/03/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
             },
             {
               "month": 4,
               "amount": 200,
-              "date": "2026/04/15",
-              "settleDate": "2026/04/25",
-              "ledgerDate": "2026/04/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
             },
             {
               "month": 5,
               "amount": 200,
-              "date": "2026/05/15",
-              "settleDate": "2026/05/25",
-              "ledgerDate": "2026/05/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
-            },
-            {
-              "month": 6,
-              "amount": 200,
-              "date": "2026/06/15",
-              "settleDate": "2026/06/25",
-              "ledgerDate": "2026/06/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
-            },
-            {
-              "month": 7,
-              "amount": 200,
-              "date": "2026/07/15",
-              "settleDate": "2026/07/25",
-              "ledgerDate": "2026/07/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
-            },
-            {
-              "month": 8,
-              "amount": 200,
-              "date": "2026/08/15",
-              "settleDate": "2026/08/25",
-              "ledgerDate": "2026/08/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
-            },
-            {
-              "month": 9,
-              "amount": 200,
-              "date": "2026/09/15",
-              "settleDate": "2026/09/25",
-              "ledgerDate": "2026/09/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
-            },
-            {
-              "month": 10,
-              "amount": 200,
-              "date": "2026/10/15",
-              "settleDate": "2026/10/25",
-              "ledgerDate": "2026/10/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
-            },
-            {
-              "month": 11,
-              "amount": 200,
-              "date": "2026/11/15",
-              "settleDate": "2026/11/25",
-              "ledgerDate": "2026/11/28",
-              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
-            },
-            {
-              "month": 12,
-              "amount": 200,
-              "date": "2026/12/15",
-              "settleDate": "2026/12/25",
-              "ledgerDate": "2026/12/28",
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
               "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
             }
-          ],
-          "id": 1,
+          ]
+        },
+        {
+          "memberId": "M207",
+          "id": 2,
           "year": "2026",
-          "paid": 12
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2026/11/10",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣一 - 互愛一 協力 (組)"
+            }
+          ]
         }
       ]
     },
@@ -12019,6 +11958,20 @@
           "id": 1,
           "year": "2024",
           "paid": 12
+        },
+        {
+          "memberId": "M222",
+          "id": 2,
+          "paid": 0,
+          "payments": [],
+          "year": "2024"
+        },
+        {
+          "memberId": "M223",
+          "id": 3,
+          "paid": 0,
+          "payments": [],
+          "year": "2024"
         }
       ]
     },
@@ -12363,6 +12316,581 @@
           "paid": 12
         }
       ]
+    },
+    {
+      "year": "2026",
+      "heqi": "南花蓮和氣",
+      "xieli": "互愛一 協力一",
+      "unit": "隊",
+      "submitted": false,
+      "rejected": true,
+      "rows": [
+        {
+          "memberId": "M217",
+          "id": 1,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/09",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "南花蓮和氣 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/09",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "南花蓮和氣 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/09",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "南花蓮和氣 - 互愛一 協力一 (隊)"
+            }
+          ]
+        },
+        {
+          "memberId": "M218",
+          "id": 2,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/09",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "南花蓮和氣 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/09",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "南花蓮和氣 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/09",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "南花蓮和氣 - 互愛一 協力一 (隊)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": "2026",
+      "heqi": "南花蓮和氣",
+      "xieli": "互愛一 協力一",
+      "unit": "組",
+      "submitted": false,
+      "rejected": false,
+      "rows": []
+    },
+    {
+      "year": "2026",
+      "heqi": "大里和氣二",
+      "xieli": "互愛一 協力一",
+      "unit": "隊",
+      "submitted": false,
+      "rejected": false,
+      "rows": [
+        {
+          "memberId": "M209",
+          "id": 1,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            }
+          ]
+        },
+        {
+          "memberId": "M210",
+          "id": 2,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            }
+          ]
+        },
+        {
+          "memberId": "M211",
+          "id": 3,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (隊)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": "2026",
+      "heqi": "大里和氣二",
+      "xieli": "互愛一 協力二",
+      "unit": "隊",
+      "submitted": false,
+      "rejected": false,
+      "rows": [
+        {
+          "memberId": "M212",
+          "id": 1,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            }
+          ]
+        },
+        {
+          "memberId": "M213",
+          "id": 2,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力二 (隊)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": "2026",
+      "heqi": "大里和氣二",
+      "xieli": "互愛一 協力一",
+      "unit": "組",
+      "submitted": false,
+      "rejected": false,
+      "rows": [
+        {
+          "memberId": "M214",
+          "id": 1,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 6,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 7,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            }
+          ]
+        },
+        {
+          "memberId": "M215",
+          "id": 2,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 6,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 7,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            }
+          ]
+        },
+        {
+          "memberId": "M216",
+          "id": 3,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": [
+            {
+              "month": 1,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 2,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 3,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 4,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 5,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            },
+            {
+              "month": 6,
+              "amount": 200,
+              "date": "2026/11/08",
+              "settleDate": "2026/12/31",
+              "ledgerDate": "",
+              "paidUnit": "大里和氣二 - 互愛一 協力一 (組)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": "2026",
+      "heqi": "三峽和氣",
+      "xieli": "互愛一 協力",
+      "unit": "組",
+      "submitted": false,
+      "rejected": false,
+      "rows": [
+        {
+          "memberId": "M078",
+          "id": 1,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": []
+        }
+      ]
+    },
+    {
+      "year": "2026",
+      "heqi": "學甲和氣",
+      "xieli": "和美互愛 將軍協力",
+      "unit": "組",
+      "submitted": false,
+      "rejected": false,
+      "rows": [
+        {
+          "memberId": "M221",
+          "id": 1,
+          "year": "2026",
+          "paid": 0,
+          "remark": "",
+          "payments": []
+        }
+      ]
     }
   ],
   "reviewData": {
@@ -12375,10 +12903,10 @@
         "statusText": "待審核",
         "date": "2026/11/10 09:30",
         "updatedAtStr": "2026/11/10 09:30:00.000",
-        "people": 3,
-        "teamAmount": 1000,
-        "groupAmount": 500,
-        "amount": 1500
+        "people": 5,
+        "teamAmount": 1300,
+        "groupAmount": 700,
+        "amount": 2000
       },
       {
         "id": 102,
@@ -12389,9 +12917,9 @@
         "date": "2026/11/10 10:15",
         "updatedAtStr": "2026/11/10 10:15:00.000",
         "people": 5,
-        "teamAmount": 2500,
+        "teamAmount": 2000,
         "groupAmount": 2000,
-        "amount": 4500
+        "amount": 4000
       },
       {
         "id": 103,
@@ -12410,8 +12938,8 @@
         "id": 104,
         "year": "2026",
         "name": "大里和氣二",
-        "status": "approved",
-        "statusText": "待列帳",
+        "status": "pending",
+        "statusText": "待審核",
         "date": "2026/11/08 11:30",
         "updatedAtStr": "2026/11/08 11:30:00.000",
         "people": 8,
@@ -12627,12 +13155,12 @@
           {
             "rowIndex": 1,
             "people": 1,
-            "amount": 1500,
+            "amount": 1000,
             "members": [
               {
                 "memberId": "M206",
                 "times": 5,
-                "amount": 1500,
+                "amount": 1000,
                 "date": "2026/11/10"
               }
             ]
@@ -12660,105 +13188,6 @@
           }
         ]
       },
-      "2026|大里和氣二": {
-        "team": [
-          {
-            "rowIndex": 0,
-            "people": 3,
-            "amount": 2800,
-            "members": [
-              {
-                "memberId": "M209",
-                "times": 5,
-                "amount": 1000,
-                "date": "2026/11/08"
-              },
-              {
-                "memberId": "M210",
-                "times": 5,
-                "amount": 1000,
-                "date": "2026/11/08"
-              },
-              {
-                "memberId": "M211",
-                "times": 4,
-                "amount": 800,
-                "date": "2026/11/08"
-              }
-            ]
-          },
-          {
-            "rowIndex": 1,
-            "people": 2,
-            "amount": 2000,
-            "members": [
-              {
-                "memberId": "M212",
-                "times": 5,
-                "amount": 1000,
-                "date": "2026/11/08"
-              },
-              {
-                "memberId": "M213",
-                "times": 5,
-                "amount": 1000,
-                "date": "2026/11/08"
-              }
-            ]
-          }
-        ],
-        "group": [
-          {
-            "rowIndex": 0,
-            "people": 3,
-            "amount": 4000,
-            "members": [
-              {
-                "memberId": "M214",
-                "times": 5,
-                "amount": 1500,
-                "date": "2026/11/08"
-              },
-              {
-                "memberId": "M215",
-                "times": 5,
-                "amount": 1500,
-                "date": "2026/11/08"
-              },
-              {
-                "memberId": "M216",
-                "times": 5,
-                "amount": 1000,
-                "date": "2026/11/08"
-              }
-            ]
-          }
-        ]
-      },
-      "2026|南花蓮和氣": {
-        "team": [
-          {
-            "rowIndex": 0,
-            "people": 2,
-            "amount": 1200,
-            "members": [
-              {
-                "memberId": "M217",
-                "times": 3,
-                "amount": 600,
-                "date": "2026/11/09"
-              },
-              {
-                "memberId": "M218",
-                "times": 3,
-                "amount": 600,
-                "date": "2026/11/09"
-              }
-            ]
-          }
-        ],
-        "group": []
-      },
       "2026|三民和氣二": {
         "team": [
           {
@@ -12778,11 +13207,17 @@
         "group": [
           {
             "rowIndex": 0,
-            "people": 1,
-            "amount": 300,
+            "people": 2,
+            "amount": 500,
             "members": [
               {
                 "memberId": "M064",
+                "times": 1,
+                "amount": 200,
+                "date": "2026/11/09"
+              },
+              {
+                "memberId": "M086",
                 "times": 1,
                 "amount": 300,
                 "date": "2026/11/09"
@@ -12824,177 +13259,5 @@
       }
     }
   },
-  "ledgerData": [
-    {
-      "id": 1,
-      "year": "2026",
-      "area": "北",
-      "unit": "三峽和氣",
-      "status": "待列帳",
-      "statusClass": "pending",
-      "date": "2026-10-29",
-      "name": "李3",
-      "bank": "008 華南商業銀行",
-      "account": "191200407208",
-      "remark": "三峽和氣10/29匯200(組)",
-      "amount": 200,
-      "updatedAtStr": "2026-10-29 08:02:01.113",
-      "updatedAtMs": 1793232121113,
-      "createdAtStr": "2026-10-29 08:02:01.113",
-      "createdAtMs": 1793232121113,
-      "bankCode": "008"
-    },
-    {
-      "id": 2,
-      "year": "2026",
-      "area": "北",
-      "unit": "大里和氣一",
-      "status": "待列帳",
-      "statusClass": "pending",
-      "date": "2026-10-19",
-      "name": "賴2",
-      "bank": "806 元大商業銀行",
-      "account": "20022000004958",
-      "remark": "北中市一10/20匯2400(組)",
-      "amount": 2400,
-      "updatedAtStr": "2026-10-19 08:01:47.656",
-      "updatedAtMs": 1792368107656,
-      "createdAtStr": "2026-10-19 08:01:47.656",
-      "createdAtMs": 1792368107656,
-      "bankCode": "806"
-    },
-    {
-      "id": 3,
-      "year": "2026",
-      "area": "北",
-      "unit": "三民和氣二",
-      "status": "待列帳",
-      "statusClass": "pending",
-      "date": "2026-10-12",
-      "name": "葉2",
-      "bank": "008 華南商業銀行",
-      "account": "422200806851",
-      "remark": "補繳10月會費",
-      "amount": 300,
-      "updatedAtStr": "2026-10-12 08:01:34.199",
-      "updatedAtMs": 1791763294199,
-      "createdAtStr": "2026-10-12 08:01:34.199",
-      "createdAtMs": 1791763294199,
-      "bankCode": "008"
-    },
-    {
-      "id": 4,
-      "year": "2026",
-      "area": "北",
-      "unit": "大里和氣二",
-      "status": "待列帳",
-      "statusClass": "pending",
-      "date": "2026-10-07",
-      "name": "謝3",
-      "bank": "006 合作金庫商業銀行",
-      "account": "5573765349280",
-      "remark": "無備註內容",
-      "amount": 2400,
-      "updatedAtStr": "2026-10-07 08:01:20.742",
-      "updatedAtMs": 1791331280742,
-      "createdAtStr": "2026-10-07 08:01:20.742",
-      "createdAtMs": 1791331280742,
-      "bankCode": "006"
-    },
-    {
-      "id": 5,
-      "year": "2026",
-      "area": "中",
-      "unit": "西屯和氣一",
-      "status": "待列帳",
-      "statusClass": "pending",
-      "date": "2026-10-22",
-      "name": "陳8",
-      "bank": "004 臺灣銀行",
-      "account": "010004582910",
-      "remark": "中區10/22匯1800(隊)",
-      "amount": 1800,
-      "updatedAtStr": "2026-10-22 08:01:07.285",
-      "updatedAtMs": 1792627267285,
-      "createdAtStr": "2026-10-22 08:01:07.285",
-      "createdAtMs": 1792627267285,
-      "bankCode": "004"
-    },
-    {
-      "id": 6,
-      "year": "2026",
-      "area": "南",
-      "unit": "三民和氣二",
-      "status": "待列帳",
-      "statusClass": "pending",
-      "date": "2026-11-10",
-      "name": "潘1",
-      "bank": "007 第一商業銀行",
-      "account": "701502849102",
-      "remark": "三民和氣二11/10匯1500",
-      "amount": 1500,
-      "updatedAtStr": "2026-11-10 08:00:53.828",
-      "updatedAtMs": 1794268853828,
-      "createdAtStr": "2026-11-10 08:00:53.828",
-      "createdAtMs": 1794268853828,
-      "bankCode": "007"
-    },
-    {
-      "id": 7,
-      "year": "2026",
-      "area": "東",
-      "unit": "花蓮和氣一",
-      "status": "待列帳",
-      "statusClass": "pending",
-      "date": "2026-10-25",
-      "name": "林10",
-      "bank": "005 土地銀行",
-      "account": "018005193847",
-      "remark": "東區10/25匯600(組)",
-      "amount": 600,
-      "updatedAtStr": "2026-10-25 08:00:40.371",
-      "updatedAtMs": 1792886440371,
-      "createdAtStr": "2026-10-25 08:00:40.371",
-      "createdAtMs": 1792886440371,
-      "bankCode": "005"
-    },
-    {
-      "id": 8,
-      "year": "2025",
-      "area": "北",
-      "unit": "三峽和氣",
-      "status": "已列帳",
-      "statusClass": "approved",
-      "date": "2025-12-18",
-      "name": "李3",
-      "bank": "008 華南商業銀行",
-      "account": "191200407208",
-      "remark": "2025年度結算列帳",
-      "amount": 1200,
-      "updatedAtStr": "2025-12-18 08:00:26.914",
-      "updatedAtMs": 1766016026914,
-      "createdAtStr": "2025-12-18 08:00:26.914",
-      "createdAtMs": 1766016026914,
-      "bankCode": "008"
-    },
-    {
-      "id": 9,
-      "year": "2025",
-      "area": "北",
-      "unit": "三重和氣一",
-      "status": "待列帳",
-      "statusClass": "pending",
-      "date": "2025-12-20",
-      "name": "黃6",
-      "bank": "009 彰化商業銀行",
-      "account": "501200394812",
-      "remark": "2025年度補登列帳",
-      "amount": 900,
-      "updatedAtStr": "2025-12-20 08:00:13.457",
-      "updatedAtMs": 1766188813457,
-      "createdAtStr": "2025-12-20 08:00:13.457",
-      "createdAtMs": 1766188813457,
-      "bankCode": "009"
-    }
-  ]
+  "ledgerData": []
 }

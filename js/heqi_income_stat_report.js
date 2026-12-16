@@ -16,6 +16,7 @@
   let syncYearWidth = () => {};
   let syncUnitWidth = () => {};
 
+  let lastHeqiStatContext = null;
   const getUnitValue = () => ($('heqi-stat-unit-select')?.value || '全部').trim();
   const setUnitValue = (val) => {
     const el = $('heqi-stat-unit-select');
@@ -49,22 +50,22 @@
     let totalPeople = 0, paidPeople = 0, ctaIncome = 0;
     let teamTotalPeople = 0, teamPaidPeople = 0, teamAmount = 0;
     let groupTotalPeople = 0, groupPaidPeople = 0, groupAmount = 0;
-    const totalBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
-    const teamBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
-    const groupBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
+    const totalBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
+    const teamBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
+    const groupBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
 
     matched.forEach(ds => {
       const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
       const rows = Array.isArray(ds.rows) ? ds.rows : [];
       const bd = window.CTA.calcHeadcountBreakdown(rows, year);
       totalPeople += bd.total;
-      totalBreakdown.total += bd.total; totalBreakdown.deceased += bd.deceased; totalBreakdown.transferredOut += bd.transferredOut; totalBreakdown.transferredIn += bd.transferredIn;
+      totalBreakdown.total += bd.total; totalBreakdown.deceased += bd.deceased; totalBreakdown.transferredOut += bd.transferredOut; totalBreakdown.transferredIn += bd.transferredIn; totalBreakdown.inactive += bd.inactive;
       if (dsUnit === '隊') {
         teamTotalPeople += bd.total;
-        teamBreakdown.total += bd.total; teamBreakdown.deceased += bd.deceased; teamBreakdown.transferredOut += bd.transferredOut; teamBreakdown.transferredIn += bd.transferredIn;
+        teamBreakdown.total += bd.total; teamBreakdown.deceased += bd.deceased; teamBreakdown.transferredOut += bd.transferredOut; teamBreakdown.transferredIn += bd.transferredIn; teamBreakdown.inactive += bd.inactive;
       } else {
         groupTotalPeople += bd.total;
-        groupBreakdown.total += bd.total; groupBreakdown.deceased += bd.deceased; groupBreakdown.transferredOut += bd.transferredOut; groupBreakdown.transferredIn += bd.transferredIn;
+        groupBreakdown.total += bd.total; groupBreakdown.deceased += bd.deceased; groupBreakdown.transferredOut += bd.transferredOut; groupBreakdown.transferredIn += bd.transferredIn; groupBreakdown.inactive += bd.inactive;
       }
 
       rows.forEach(r => {
@@ -81,9 +82,9 @@
 
     return {
       matchedCount: matched.length,
-      totalPeople, totalPeopleDisplay: window.CTA.formatHeadcountDisplay(totalBreakdown), paidPeople, ratioText: formatRatio(paidPeople, totalPeople), ctaIncome,
-      teamTotalPeople, teamTotalPeopleDisplay: window.CTA.formatHeadcountDisplay(teamBreakdown), teamPaidPeople, teamRatioText: formatRatio(teamPaidPeople, teamTotalPeople), teamAmount,
-      groupTotalPeople, groupTotalPeopleDisplay: window.CTA.formatHeadcountDisplay(groupBreakdown), groupPaidPeople, teamRatioText: formatRatio(groupPaidPeople, groupTotalPeople), groupAmount
+      totalPeople, totalPeopleDisplay: window.CTA.formatHeadcountDisplay(totalBreakdown), totalPeopleText: window.CTA.formatHeadcountText(totalBreakdown), paidPeople, ratioText: formatRatio(paidPeople, totalPeople), ctaIncome,
+      teamTotalPeople, teamTotalPeopleDisplay: window.CTA.formatHeadcountDisplay(teamBreakdown), teamTotalPeopleText: window.CTA.formatHeadcountText(teamBreakdown), teamPaidPeople, teamRatioText: formatRatio(teamPaidPeople, teamTotalPeople), teamAmount,
+      groupTotalPeople, groupTotalPeopleDisplay: window.CTA.formatHeadcountDisplay(groupBreakdown), groupTotalPeopleText: window.CTA.formatHeadcountText(groupBreakdown), groupPaidPeople, groupRatioText: formatRatio(groupPaidPeople, groupTotalPeople), groupAmount
     };
   };
 
@@ -103,11 +104,11 @@
       ? `<table class="heqi-stat-table">
           <thead>
             <tr>
-              <th style="width: 16%;">組 / 隊</th>
-              <th style="width: 21%;">總人數</th>
-              <th style="width: 21%;">總繳款</th>
-              <th style="width: 21%;">繳款比率</th>
-              <th style="width: 21%;">CTA收入</th>
+              <th style="width: 14%;">組 / 隊</th>
+              <th style="width: 26%;">總人數</th>
+              <th style="width: 20%;">總繳款</th>
+              <th style="width: 20%;">繳款比率</th>
+              <th style="width: 20%;">CTA收入</th>
             </tr>
           </thead>
           <tbody>
@@ -119,10 +120,10 @@
       : `<table class="heqi-stat-table">
           <thead>
             <tr>
-              <th style="width: 25%;">總人數</th>
-              <th style="width: 25%;">總繳款</th>
-              <th style="width: 25%;">繳款比率</th>
-              <th style="width: 25%;">CTA收入</th>
+              <th style="width: 31%;">總人數</th>
+              <th style="width: 23%;">總繳款</th>
+              <th style="width: 23%;">繳款比率</th>
+              <th style="width: 23%;">CTA收入</th>
             </tr>
           </thead>
           <tbody>
@@ -142,7 +143,7 @@
           <span class="pill success">統計</span>
         </div>
       </div>
-      <div class="heqi-stat-table-scroll">${tableHtml}</div>`;
+      <div class="heqi-stat-table-scroll">${tableHtml}</div><div class="headcount-footnote">註：總人數包含轉出、轉入、歿、停用。</div>`;
   };
 
   const hidePreview = () => {
@@ -186,7 +187,8 @@
     loading.classList.remove('hidden');
 
     setTimeout(() => {
-      $('heqi-stat-sheet-container').innerHTML = renderStatReportHtml({ year, quarterKey, heqi, unit, stats });
+      lastHeqiStatContext = { year, quarterKey, heqi, unit, stats };
+      $('heqi-stat-sheet-container').innerHTML = renderStatReportHtml(lastHeqiStatContext);
       $('heqi-stat-export-actions').classList.remove('hidden');
       document.title = `和氣收入統計總表_${window.CTA.getExportTimestamp()}`;
       loading.classList.add('hidden');
@@ -255,6 +257,84 @@
     syncYearWidth();
     hidePreview();
   });
+  const exportHeqiStatXlsx = () => {
+    if (!lastHeqiStatContext || typeof window.CTA.exportStyledXlsx !== 'function') return;
+    const { year, quarterKey, heqi, unit, stats } = lastHeqiStatContext;
+    const settleTitle = formatSettleDateTitle(year, quarterKey);
+    const fullHeader = `${settleTitle} ${heqi} 和氣區 和氣收入統計總表 (${unit})`;
+    const isAllUnit = unit === '全部';
+
+    const formatPeopleCell = (disp) => (/^\d+$/.test(String(disp)) ? { v: Number(disp), fmt: 'int' } : { v: String(disp), fmt: 'text' });
+
+    if (isAllUnit) {
+      const xlsxRows = [
+        {
+          type: 'data',
+          cells: [
+            { v: '隊', fmt: 'text' },
+            formatPeopleCell(stats.teamTotalPeopleText),
+            { v: Number(stats.teamPaidPeople || 0), fmt: 'int' },
+            { v: stats.teamTotalPeople > 0 ? (stats.teamPaidPeople / stats.teamTotalPeople) : 0, fmt: 'pct' },
+            { v: Number(stats.teamAmount || 0), fmt: 'int' }
+          ]
+        },
+        {
+          type: 'data',
+          cells: [
+            { v: '組', fmt: 'text' },
+            formatPeopleCell(stats.groupTotalPeopleText),
+            { v: Number(stats.groupPaidPeople || 0), fmt: 'int' },
+            { v: stats.groupTotalPeople > 0 ? (stats.groupPaidPeople / stats.groupTotalPeople) : 0, fmt: 'pct' },
+            { v: Number(stats.groupAmount || 0), fmt: 'int' }
+          ]
+        },
+        {
+          type: 'grand',
+          cells: [
+            { v: '合計', fmt: 'text' },
+            formatPeopleCell(stats.totalPeopleText),
+            { v: Number(stats.paidPeople || 0), fmt: 'int' },
+            { v: stats.totalPeople > 0 ? (stats.paidPeople / stats.totalPeople) : 0, fmt: 'pct' },
+            { v: Number(stats.ctaIncome || 0), fmt: 'cta' }
+          ]
+        }
+      ];
+      const titleBanner = `和氣收入統計總表\n${fullHeader}\n(隊) 金額：${money(stats.teamAmount)} ｜ (組) 金額：${money(stats.groupAmount)} ｜ CTA收入：${money(stats.ctaIncome)}`;
+      window.CTA.exportStyledXlsx({
+        filename: `和氣收入統計總表_${window.CTA.getExportTimestamp()}.xlsx`,
+        sheetName: '和氣收入統計總表',
+        titleText: titleBanner,
+        headers: ['組 / 隊', '總人數', '總繳款', '繳款比率', 'CTA收入'],
+        rows: xlsxRows,
+        colWidths: [14, 30, 16, 16, 18],
+        footerNote: '註：總人數包含轉出、轉入、歿、停用。'
+      });
+    } else {
+      const xlsxRows = [
+        {
+          type: 'grand',
+          cells: [
+            formatPeopleCell(stats.totalPeopleText),
+            { v: Number(stats.paidPeople || 0), fmt: 'int' },
+            { v: stats.totalPeople > 0 ? (stats.paidPeople / stats.totalPeople) : 0, fmt: 'pct' },
+            { v: Number(stats.ctaIncome || 0), fmt: 'cta' }
+          ]
+        }
+      ];
+      const titleBanner = `和氣收入統計總表\n${fullHeader}\n總繳款 / 總人數：${stats.paidPeople} / ${stats.totalPeopleText} ｜ CTA收入：${money(stats.ctaIncome)}`;
+      window.CTA.exportStyledXlsx({
+        filename: `和氣收入統計總表_${window.CTA.getExportTimestamp()}.xlsx`,
+        sheetName: '和氣收入統計總表',
+        titleText: titleBanner,
+        headers: ['總人數', '總繳款', '繳款比率', 'CTA收入'],
+        rows: xlsxRows,
+        colWidths: [32, 18, 18, 20],
+        footerNote: '註：總人數包含轉出、轉入、歿、停用。'
+      });
+    }
+  };
+
+  $('btn-heqi-stat-excel')?.addEventListener('click', exportHeqiStatXlsx);
   $('btn-heqi-stat-print').addEventListener('click', () => {
     document.title = `和氣收入統計總表_${window.CTA.getExportTimestamp()}`;
     window.print();

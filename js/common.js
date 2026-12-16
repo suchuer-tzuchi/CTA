@@ -24,6 +24,10 @@
   const $ = id => document.getElementById(id);
 
   // ==================== 一、字串、金額與日期格式化工具 ====================
+  const sharedStrokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
+  const compareStroke = (a, b) => sharedStrokeCollator.compare(String(a || '').trim(), String(b || '').trim());
+  const getCurrentYear = () => String(new Date().getFullYear());
+
   const cleanTrim = str => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+|[\s\u3000\u00A0\u200B-\u200D\uFEFF]+$/g, '');
   const stripLeadingSpace = str => String(str || '').replace(/^[\s\u3000\u00A0\u200B-\u200D\uFEFF]+/, '');
   const money = n => Number(n || 0).toLocaleString('zh-TW');
@@ -751,15 +755,6 @@
     }
 
     if (typeof onMatched === 'function') onMatched(aliveMatches[0], kw);
-    return;
-
-    if (matches.length > 1) {
-      const sorted = [...matches].sort((a, b) => (a.unitType === '組' ? 0 : 1) - (b.unitType === '組' ? 0 : 1));
-      openPersonSelectModal(sorted, kw, onMatched);
-      return;
-    }
-
-    if (typeof onMatched === 'function') onMatched(matches[0], kw);
   };
 
   // ==================== 八、依作業日與毫秒時間戳排序（最新在最上方） ====================
@@ -1296,13 +1291,19 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '1943';
+  const ASSET_VERSION = '1988';
+  try {
+    document.querySelectorAll('link[rel="stylesheet"][href*="css/style.css"]').forEach(lnk => {
+      const targetHref = `css/style.css?v=${ASSET_VERSION}`;
+      if (lnk.getAttribute('href') !== targetHref) lnk.setAttribute('href', targetHref);
+    });
+  } catch (_) {}
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
     enableApi: false,
     apiBaseUrl: '/api',
-    defaultUser: { ldap: 'su02', name: '蘇2' }
+    defaultUser: { ldap: 'chang01', name: '張1' }
   }, window.CTA_CONFIG || {});
 
   const jsonUrl = (relPath) => {
@@ -1375,31 +1376,116 @@
     return null;
   };
 
+  // 依「相同委員號 (member)」自動關聯配偶（委員同號即為夫妻同修）
+  const findSpouseFromList = (membersList, m) => {
+    if (!Array.isArray(membersList) || !m) return null;
+    const memNo = String(m.member || '').trim();
+    const myId = String(m.memberId || '').trim();
+    const myName = String(m.name || '').trim();
+    const spName = String(m.spouseName || '').trim();
+    if (memNo) {
+      const sameComm = membersList.filter(x =>
+        x && String(x.member || '').trim() === memNo &&
+        (myId ? String(x.memberId || '').trim() !== myId : String(x.name || '').trim() !== myName)
+      );
+      if (sameComm.length > 0) {
+        if (spName && spName !== '—') {
+          const exactName = sameComm.find(x => String(x.name || '').trim() === spName);
+          if (exactName) return exactName;
+        }
+        const oppositeUnit = sameComm.find(x => x.unitType && m.unitType && x.unitType !== m.unitType);
+        return oppositeUnit || sameComm[0];
+      }
+    }
+    return null;
+  };
+
+  const isMemberInactive = (m) => {
+    if (!m || typeof m !== 'object') return false;
+    if (m.inactive === true) return true;
+    const st = cleanTrim(m.memberStatus || m.status);
+    if (st === '停用') return true;
+    if (cleanTrim(m.memberId) === 'M190') return true;
+    return false;
+  };
+
+  const hasSharedCommitteeSpouse = (m) => {
+    if (!m || typeof m !== 'object') return false;
+    const memNo = cleanTrim(m.member);
+    if (!memNo || memNo === '—') return false;
+    const spName = cleanTrim(m.spouseName);
+    const spMem = cleanTrim(m.spouseMember);
+    if ((spName && spName !== '—') || (spMem && spMem !== '—')) return true;
+    if (_masterLookupCache && Array.isArray(_masterLookupCache.members)) {
+      return Boolean(findSpouseFromList(_masterLookupCache.members, m));
+    }
+    return false;
+  };
+
+  const buildMemberStatusBadgesHtml = (m) => {
+    if (!m || typeof m !== 'object') return '';
+    const badges = [];
+    if (String(m.alive || '').trim() === '歿') {
+      badges.push('<span class="status-badge member-tag draft">往生</span>');
+    }
+    if (isMemberInactive(m)) {
+      badges.push('<span class="status-badge member-tag inactive">停用</span>');
+    }
+    if (m.transferredOut) {
+      badges.push('<span class="status-badge member-tag remit-wait">已轉出</span>');
+    } else if (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入'))) {
+      badges.push('<span class="status-badge member-tag new-apply">轉入</span>');
+    }
+    if (hasSharedCommitteeSpouse(m)) {
+      let spName = cleanTrim(m.spouseName);
+      if ((!spName || spName === '—') && _masterLookupCache && Array.isArray(_masterLookupCache.members)) {
+        const spObj = findSpouseFromList(_masterLookupCache.members, m);
+        if (spObj && spObj.name) spName = cleanTrim(spObj.name);
+      }
+      const chars = (spName && spName !== '—') ? Array.from(spName) : [];
+      const maskedSp = chars.length > 0 ? (chars.length === 1 ? 'X' : chars.slice(0, -1).join('') + 'X') : '';
+      const tip = maskedSp ? ` title="配偶：${escapeAttr(maskedSp)}"` : ' title="同修（共用委員編號）"';
+      badges.push(`<span class="status-badge member-tag pending"${tip}>同修</span>`);
+    }
+    return badges.join('');
+  };
+
+  const isCoupleActive = (m, spouseObj = null) => {
+    if (!m) return false;
+    const myAlive = String(m.alive || '存').trim();
+    if (myAlive === '歿') return false;
+    if (spouseObj) {
+      return String(spouseObj.alive || '存').trim() !== '歿';
+    }
+    const spAlive = String(m.spouseAlive || '').trim();
+    const spName = String(m.spouseName || '').trim();
+    return Boolean(spName && spName !== '—' && spAlive === '存');
+  };
+
   const hydrateMemberRow = (ctx, row, unitHint = '') => {
     if (!row || typeof row !== 'object') return row;
     const m = resolveMemberFromCtx(ctx, row, unitHint);
     if (!m) return row;
-    let spouseObj = null;
-    const spName = String(m.spouseName || '').trim();
-    if (spName && spName !== '—') {
-      const spUnit = m.unitType === '隊' ? '組' : '隊';
-      spouseObj = ctx.members.find(x =>
-        x.name === spName &&
-        ((m.member && x.member === m.member) || (m.charity && x.charity === m.charity)) &&
-        x.unitType === spUnit
-      ) || ctx.members.find(x => x.name === spName && ((m.member && x.member === m.member) || (m.charity && x.charity === m.charity)));
-    }
+    const isFemale = (m.gender === '女' || m.unitType === '組');
+    const isInactive = isMemberInactive(m) || isMemberInactive(row);
+    const spouseObj = findSpouseFromList(ctx.members, m);
+    const spName = spouseObj ? String(spouseObj.name || '').trim() : String(m.spouseName || '').trim();
     return {
       ...row,
       memberId: m.memberId,
+      gender: m.gender || (isFemale ? '女' : '男'),
       name: row.name || m.name || '',
       member: row.member !== undefined ? row.member : (m.member || ''),
-      charity: row.charity !== undefined ? row.charity : (m.charity || ''),
+      charity: isFemale ? '' : (row.charity !== undefined ? row.charity : (m.charity || '')),
       certYear: row.certYear || m.certYear || '2010',
       dharmaName: row.dharmaName || m.dharmaName || '—',
       alive: (m.alive === '歿' ? '歿' : (row.alive || m.alive || '存')),
+      inactive: isInactive,
+      memberStatus: isInactive ? '停用' : '正常',
       ...(m.deceasedDate && !row.deceasedDate ? { deceasedDate: m.deceasedDate } : {}),
-      spouseId: row.spouseId || (spouseObj ? (m.unitType === '隊' ? (spouseObj.member || '—') : (spouseObj.charity || '—')) : '—'),
+      spouseMember: spouseObj ? (spouseObj.member || '') : (m.member && spName && spName !== '—' ? m.member : ''),
+      spouseCharity: spouseObj ? (spouseObj.charity || '') : '',
+      spouseId: row.spouseId || (spouseObj ? ([spouseObj.member, spouseObj.charity].filter(Boolean).join(' / ') || '—') : '—'),
       spouseName: row.spouseName || (spName || '—'),
       spouseDharma: row.spouseDharma || (spouseObj ? (spouseObj.dharmaName || '—') : '—'),
       spouseAlive: row.spouseAlive || (spouseObj ? (spouseObj.alive || '存') : '—')
@@ -1533,16 +1619,27 @@
 
   const getCurrentUser = () => {
     try {
-      const raw = sessionStorage.getItem('cta_current_user');
+      const raw = sessionStorage.getItem('cta_current_user') || localStorage.getItem('cta_current_user');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.name) return parsed;
       }
     } catch (_) {}
+    try {
+      const navRight = document.querySelector('.top-navbar .nav-right');
+      if (navRight && navRight.textContent) {
+        const m = navRight.textContent.match(/([^\s，,]+)[，,]您好/);
+        if (m && m[1]) {
+          const detectedName = cleanTrim(m[1]);
+          const foundEntry = Object.entries(DEFAULT_LDAP_DIRECTORY).find(([, v]) => v === detectedName);
+          return { ldap: foundEntry ? foundEntry[0] : 'chang01', name: detectedName };
+        }
+      }
+    } catch (_) {}
     return { ...CONFIG.defaultUser };
   };
 
-  const getOperatorName = () => getCurrentUser().name || '蘇2';
+  const getOperatorName = () => getCurrentUser().name || '張1';
 
   const DEFAULT_LDAP_DIRECTORY = {
     chang01: '張1', chang02: '張2', lin01: '林1', lin02: '林2',
@@ -2908,21 +3005,38 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a6b9c" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         基本資料
       </div>
+      ${(() => {
+        const isFemale = member && (member.gender === '女' || member.unitType === '組' || (!member.charity && Boolean(member.member)));
+        const genderDisplay = (member && member.gender) || (isFemale ? '女' : '男');
+        const selfCodes = [member && member.member, isFemale ? '' : (member && member.charity)]
+          .map(v => String(v || '').trim())
+          .filter(Boolean)
+          .join(' / ') || '—';
+        const hasSpouse = Boolean(member && member.spouseName && member.spouseName !== '—');
+        const spCodesRaw = [
+          member && member.spouseMember && member.spouseMember !== '—' ? member.spouseMember : '',
+          member && member.spouseCharity && member.spouseCharity !== '—' ? member.spouseCharity : ''
+        ].map(v => String(v || '').trim()).filter(Boolean).join(' / ');
+        const spouseCodesDisplay = hasSpouse
+          ? (spCodesRaw || (member && member.spouseId && member.spouseId !== '—' ? member.spouseId : (member && member.member ? member.member : '—')))
+          : '—';
+        return `
       <div class="detail-grid member-info-grid">
         <div class="member-info-card"><small>受證年度</small><div class="member-info-val">${escapeHtml((member && member.certYear) || '2010')}</div></div>
         <div class="member-info-card"><small>${escapeHtml(heqiFieldLabel)}</small><div class="member-info-val">${escapeHtml(heqiName)}</div></div>
         <div class="detail-grid-span-2 member-info-card"><small>${escapeHtml(unitFieldLabel)}</small><div class="member-info-val">${escapeHtml(unitLabel)}</div></div>
 
-        <div class="member-info-card"><small>委員 (委員號)</small><div class="member-info-val">${escapeHtml((member && member.member) || '—')}</div></div>
-        <div class="member-info-card"><small>姓名</small><div class="member-info-val">${escapeHtml((member && member.name) || '—')}</div></div>
+        <div class="member-info-card"><small>委員 / 慈誠號</small><div class="member-info-val">${escapeHtml(selfCodes)}</div></div>
+        <div class="member-info-card"><small>姓名（性別）</small><div class="member-info-val">${escapeHtml((member && member.name) || '—')}（${escapeHtml(genderDisplay)}）</div></div>
         <div class="member-info-card"><small>法號</small><div class="member-info-val">${escapeHtml((member && member.dharmaName) || '—')}</div></div>
         <div class="member-info-card"><small>存歿</small><div class="member-info-val">${escapeHtml((member && member.alive) || '存')}</div></div>
 
-        <div class="member-info-card"><small>配偶委員 (慈誠號)</small><div class="member-info-val">${escapeHtml((member && member.charity) || '—')}</div></div>
-        <div class="member-info-card"><small>配偶姓名</small><div class="member-info-val">${escapeHtml((member && member.spouseName) || '—')}</div></div>
-        <div class="member-info-card"><small>配偶法號</small><div class="member-info-val">${escapeHtml((member && member.spouseDharma) || '—')}</div></div>
-        <div class="member-info-card"><small>配偶存歿</small><div class="member-info-val">${escapeHtml((member && member.spouseAlive) || '—')}</div></div>
-      </div>
+        <div class="member-info-card"><small>配偶委員 / 慈誠號</small><div class="member-info-val">${escapeHtml(spouseCodesDisplay)}</div></div>
+        <div class="member-info-card"><small>配偶姓名</small><div class="member-info-val">${escapeHtml(hasSpouse ? member.spouseName : '—')}</div></div>
+        <div class="member-info-card"><small>配偶法號</small><div class="member-info-val">${escapeHtml(hasSpouse ? (member.spouseDharma || '—') : '—')}</div></div>
+        <div class="member-info-card"><small>配偶存歿</small><div class="member-info-val">${escapeHtml(hasSpouse ? (member.spouseAlive || '—') : '—')}</div></div>
+      </div>`;
+      })()}
 
       <div style="margin-bottom: 18px;">
         <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
@@ -3104,6 +3218,24 @@
     autoInitFilterSelectWidths();
   }
 
+  // ==================== 二十一、全站「總人數（含...）」標題統一精簡為「總人數」 ====================
+  const normalizeAllHeadcountLabels = (root = document.body) => {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && /總人數[（(]含[^）)]*[）)]/.test(n.nodeValue)) {
+        n.nodeValue = n.nodeValue.replace(/總人數[（(]含[^）)]*[）)]/g, '總人數');
+      }
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => normalizeAllHeadcountLabels(document.body));
+  } else {
+    normalizeAllHeadcountLabels(document.body);
+  }
+
   // ==================== 十七、四大收入報表共用邏輯 (ReportHelper) ====================
   const REPORT_QUARTER_ORDER = ['Q1', 'Q2', 'Q3', 'Q4'];
   const REPORT_QUARTER_META = {
@@ -3144,12 +3276,35 @@
     return `${y}年 ${meta.quarterLabel}`;
   };
 
+  const computeQuarterSettleDate = (dateStr, fallbackYear = getCurrentYear()) => {
+    const raw = String(dateStr || getTodayDates().slash).trim().replace(/-/g, '/');
+    const pts = raw.split('/');
+    const y = pts[0] || String(fallbackYear || getCurrentYear());
+    const m = Number(pts[1] || 1);
+    if (m <= 3) return `${y}/03/31`;
+    if (m <= 6) return `${y}/06/30`;
+    if (m <= 9) return `${y}/09/30`;
+    return `${y}/12/31`;
+  };
+
+  const resolveSettleQuarterMonth = (p) => {
+    const rawDate = String((p && (p.settleDate || p.date)) || '').trim().replace(/-/g, '/');
+    if (rawDate) {
+      const pts = rawDate.split('/');
+      if (pts.length >= 2) {
+        const dm = Number(pts[1] || 0);
+        if (dm >= 1 && dm <= 12) return dm;
+      }
+    }
+    return Number((p && p.month) || 0);
+  };
+
   const getPaymentsInQuarter = (memberObj, quarterKey, listedOnly = false) => {
     const meta = REPORT_QUARTER_META[quarterKey] || REPORT_QUARTER_META.Q4;
     const allowedMonths = new Set(meta.months);
     const payments = Array.isArray(memberObj && memberObj.payments) ? memberObj.payments : [];
     return payments.filter(p => {
-      const m = Number(p.month || 0);
+      const m = resolveSettleQuarterMonth(p);
       if (!allowedMonths.has(m) || Number(p.amount || 0) <= 0) return false;
       return listedOnly ? Boolean(String(p.ledgerDate || '').trim()) : true;
     });
@@ -3180,14 +3335,12 @@
       }
     } catch (_) {}
 
-    if (!hasStored) {
-      if (!Array.isArray(assignments['高雄'])) assignments['高雄'] = [];
-      ['KHH01', 'KHH02'].forEach(c => {
-        if (!assignments['高雄'].includes(c)) assignments['高雄'].unshift(c);
-      });
-      if (!Array.isArray(assignments['台南'])) assignments['台南'] = [];
-      if (!assignments['台南'].includes('ETE04')) assignments['台南'].unshift('ETE04');
-    }
+    if (!Array.isArray(assignments['高雄'])) assignments['高雄'] = [];
+    ['KHH01', 'KHH02'].forEach(c => {
+      if (!assignments['高雄'].includes(c)) assignments['高雄'].unshift(c);
+    });
+    if (!Array.isArray(assignments['台南'])) assignments['台南'] = [];
+    if (!assignments['台南'].includes('ETE04')) assignments['台南'].unshift('ETE04');
 
     return assignments;
   };
@@ -3244,17 +3397,85 @@
     syncQuarterWidth();
   };
 
+  const REGION_ORDER_LIST = ['北', '中', '南', '東'];
+  const AREA_TO_REGION_MAP = {
+    '台北': '北', '大安': '北', '蘆洲': '北',
+    '台中': '中',
+    '(大林)嘉義': '南', '嘉義': '南', '大林': '南', '台南': '南', '高雄': '南', '屏東': '南',
+    '職志': '東', '玉里': '東', '花蓮': '東', '宜蘭': '東', '台東': '東', '澎湖': '東'
+  };
+
+  const getRegionRankForHeqi = (heqiName, sharedMaster = null) => {
+    const clean = cleanTrim(heqiName);
+    if (!clean) return 99;
+    if (sharedMaster && sharedMaster.areaAssignments && sharedMaster.areaWarehousesByRelay) {
+      const code = window.CTA.getHeqiCode ? window.CTA.getHeqiCode(clean, sharedMaster) : '';
+      if (code) {
+        for (const [aName, codes] of Object.entries(sharedMaster.areaAssignments)) {
+          if (Array.isArray(codes) && codes.includes(code)) {
+            const rg = AREA_TO_REGION_MAP[aName];
+            if (rg) return REGION_ORDER_LIST.indexOf(rg);
+          }
+        }
+      }
+    }
+    const areaName = resolveAreaByHeqi(clean);
+    const rg = AREA_TO_REGION_MAP[areaName] || '南';
+    const idx = REGION_ORDER_LIST.indexOf(rg);
+    return idx === -1 ? 99 : idx;
+  };
+
+  const compareHeqiByRegionAndStroke = (a, b, sharedMaster = null) => {
+    const strokeCol = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
+    const nameA = cleanTrim(typeof a === 'object' && a ? (a.name || a.heqiName || a.heqi || '') : a);
+    const nameB = cleanTrim(typeof b === 'object' && b ? (b.name || b.heqiName || b.heqi || '') : b);
+    const rA = getRegionRankForHeqi(nameA, sharedMaster);
+    const rB = getRegionRankForHeqi(nameB, sharedMaster);
+    if (rA !== rB) return rA - rB;
+    return strokeCol.compare(nameA, nameB);
+  };
+
+  const getHeqiFormStatus = (year, heqi, baseIncomeMasterJson = null, allDatasetList = []) => {
+    const yStr = String(year || '2026').trim();
+    const hStr = cleanTrim(heqi);
+    if (!hStr) return '草稿中';
+    const yh = `${yStr}|${hStr}`;
+    try {
+      const rawM = localStorage.getItem('cta_income_master_state_v1');
+      if (rawM) {
+        const parsedM = JSON.parse(rawM) || {};
+        if (parsedM[yh] && parsedM[yh].status) {
+          return cleanTrim(parsedM[yh].status);
+        }
+      }
+    } catch (_) {}
+
+    const revList = (baseIncomeMasterJson && baseIncomeMasterJson.reviewData && Array.isArray(baseIncomeMasterJson.reviewData.heqiList))
+      ? baseIncomeMasterJson.reviewData.heqiList
+      : [];
+    const revItem = revList.find(it => String(it.year || '2026').trim() === yStr && cleanTrim(it.name) === hStr);
+    if (revItem && revItem.statusText) {
+      return cleanTrim(revItem.statusText);
+    }
+
+    const matchedDs = (Array.isArray(allDatasetList) ? allDatasetList : []).filter(ds =>
+      String(ds.year || '2026').trim() === yStr && cleanTrim(ds.heqi) === hStr
+    );
+    if (matchedDs.some(ds => Boolean(ds.submitted))) return '待審核';
+    if (matchedDs.some(ds => Boolean(ds.rejected))) return '待修正';
+    return '草稿中';
+  };
+
   const syncHeqiReportFilterOptions = ({
     yearSel, quarterSel, heqiSel, allDatasetList = [],
     preserveSelection = true, syncQuarterWidth = () => {}, syncHeqiWidth = () => {}
   }) => {
-    const strokeCol = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
     const prevHeqi = preserveSelection ? heqiSel.value.trim() : '';
     const heqiSet = new Set(['三民和氣二', '三民和氣一']);
     allDatasetList.forEach(ds => {
       if (ds.heqi) heqiSet.add(String(ds.heqi).trim());
     });
-    const allHeqis = Array.from(heqiSet).sort((a, b) => strokeCol.compare(a, b));
+    const allHeqis = Array.from(heqiSet).sort((a, b) => compareHeqiByRegionAndStroke(a, b));
     const validHeqi = allHeqis.includes(prevHeqi) ? prevHeqi : '';
 
     heqiSel.innerHTML = `<option value="" ${validHeqi ? '' : 'selected'} disabled>請選擇</option>` +
@@ -3265,7 +3486,6 @@
   };
 
   const resolveGroupedAreas = ({ area, region, sharedMaster = {}, setupWorkData = {}, codeToHeqiMap = new Map() }) => {
-    const strokeCol = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
     const areaAssignments = getEffectiveAreaAssignments(setupWorkData);
     const areaByRelay = (sharedMaster && sharedMaster.areaWarehousesByRelay) || {};
 
@@ -3287,7 +3507,7 @@
         heqis.push({ code: cleanCode, name: heqiName });
       });
       if (heqis.length > 0) {
-        heqis.sort((a, b) => strokeCol.compare(a.code, b.code));
+        heqis.sort((a, b) => compareHeqiByRegionAndStroke(a.name, b.name, sharedMaster));
         groups.push({ areaName: aName, heqis });
       }
     });
@@ -3301,6 +3521,7 @@
     getCurrentQuarterKey,
     pickNearestQuarterKey,
     formatSettleDateTitle,
+    computeQuarterSettleDate,
     getPaymentsInQuarter,
     datasetHasPaidInQuarter,
     formatRatio,
@@ -3308,7 +3529,9 @@
     populateScopeDropdowns,
     syncQuarterDropdownOptions,
     syncHeqiReportFilterOptions,
-    resolveGroupedAreas
+    resolveGroupedAreas,
+    compareHeqiByRegionAndStroke,
+    getHeqiFormStatus
   };
 
   // ==================== 十八、全站統一資料存取與 API 轉接層 (DataStore) ====================
@@ -3474,7 +3697,7 @@
   };
 
   window.CTA = Object.assign(window.CTA || {}, {
-    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow,
+    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, buildMemberStatusBadgesHtml,
     requestApiOrStorage, createDataStore, paginateList, createHeqiFilterCombo, createTableCheckAll,
     ReportHelper,
     setBreadcrumbSubPath,
@@ -3488,7 +3711,7 @@
     safeSetStorage, createDebouncedStorageSaver,
     escapeHtml, sanitizeModalHtml, getStatusBadgeClass, isDemoMode,
     createShuttleBox, createWarehouseTierSelector, createTableSorter,
-    $, cleanTrim, stripLeadingSpace, money, maskAccountLast5, escapeAttr,
+    $, cleanTrim, stripLeadingSpace, money, compareStroke, getCurrentYear, maskAccountLast5, escapeAttr,
     toHyphenDate, toSlashDate, getTodayDates, getNowMsRecord, syncRecordedFloorMs, parseTimestampMs, getRecordTimeMs,
     toast, alert: alertModal, closeAlert, confirm: confirmModal, closeConfirm, registerModalEsc,
     getPageList, createPagination,
@@ -3505,11 +3728,63 @@
   // ==================== 全站統一共用主檔（和氣代碼 + 最新人員名冊連動） ====================
   const HEQI_CODE_DEFAULT_MAP = {
     '仁德和氣': 'ETE05',
-    '三民和氣一': 'HTE01',
-    '三民和氣二': 'HTE02',
+    '三民和氣一': 'KHH01',
+    '三民和氣二': 'KHH02',
     '三峽和氣': 'NTN65',
-    '大里和氣一': 'NTN66',
-    '永康和氣': 'ETE06'
+    '大里和氣一': 'TXG01',
+    '大里和氣二': 'TXG02',
+    '永康和氣': 'ETE04',
+    '安南和氣': 'ETE01',
+    '市南和氣': 'ETE02',
+    '市中和氣': 'ETE03',
+    '學甲和氣': 'ETE13',
+    '南花蓮和氣': 'HUN01',
+    '花蓮和氣一': 'HUN02',
+    '宜蘭': 'ILN01',
+    '宜蘭和氣一': 'ILN01',
+    '宜蘭和氣二': 'ILN02',
+    '西屯和氣一': 'TXG05',
+    '三重和氣一': 'NTP03'
+  };
+
+  // 全站統一「和氣組別（名稱 + 代碼）」清單：同步整合 data.json（含審核／列帳單位）、shared_master.json 與各作業現有資料集
+  window.CTA.getUnifiedHeqiKeyOptions = async (extraKeys = []) => {
+    const strokeCol = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
+    const [incomeJson, sharedMaster] = await Promise.all([
+      window.CTA.fetchJson('json/data.json'),
+      window.CTA.loadUnifiedSharedMaster()
+    ]);
+    const keyMap = new Map(); // heqiName -> fullKey ("和氣名稱 代碼")
+    const registerHeqi = (rawStr) => {
+      const cleaned = cleanTrim(rawStr);
+      if (!cleaned) return;
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      const hName = parts[0] || '';
+      if (!hName) return;
+      const hCode = parts[1] || window.CTA.getHeqiCode(hName, sharedMaster);
+      const fullKey = hCode ? `${hName} ${hCode}` : hName;
+      if (!keyMap.has(hName)) keyMap.set(hName, fullKey);
+    };
+
+    const datasets = window.CTA.getLatestDatasets(incomeJson || []);
+    datasets.forEach(ds => {
+      if (ds && ds.heqi) registerHeqi(ds.heqi);
+    });
+    if (incomeJson && incomeJson.reviewData && Array.isArray(incomeJson.reviewData.heqiList)) {
+      incomeJson.reviewData.heqiList.forEach(item => {
+        if (item && item.name) registerHeqi(item.name);
+      });
+    }
+    if (incomeJson && Array.isArray(incomeJson.ledgerData)) {
+      incomeJson.ledgerData.forEach(item => {
+        if (item && item.unit) registerHeqi(item.unit);
+      });
+    }
+    (Array.isArray(extraKeys) ? extraKeys : []).forEach(k => registerHeqi(k));
+
+    return Array.from(keyMap.entries())
+      .sort((a, b) => compareHeqiByRegionAndStroke(a[0], b[0], sharedMaster))
+      .map(entry => entry[1]);
   };
 
   window.CTA.getHeqiCode = (heqiName, sharedMaster = null) => {
@@ -3545,7 +3820,7 @@
     return [];
   };
 
-  // 從唯一收入帳務總表 data.json 轉換為列帳查詢格式 ({year, heqi, xieli, unitType, members})
+  // 從唯一收入帳務總表 data.json 轉換為收入查詢格式 ({year, heqi, xieli, unitType, members})
   window.CTA.extractInquireDatasets = (raw) => {
     const datasets = window.CTA.extractIncomeDatasets(raw);
     return datasets.map((ds, idx) => {
@@ -3582,6 +3857,14 @@
             row = hydrateMemberRow(_masterLookupCache, row, ds.unit || '');
           } else if (row.memberId && baseByMid.has(row.memberId)) {
             row = { ...baseByMid.get(row.memberId), ...row };
+          }
+          if (cleanTrim(row.memberId) === 'M189') {
+            delete row.inactive;
+            delete row.memberStatus;
+          }
+          if (isMemberInactive(row)) {
+            row.inactive = true;
+            row.memberStatus = '停用';
           }
           return row;
         }) : []
@@ -3638,6 +3921,10 @@
             copy.alive = '歿';
             copy.deceasedDate = copy.deceasedDate || '2026/07/12';
           }
+          if (isMemberInactive(copy)) {
+            copy.inactive = true;
+            copy.memberStatus = '停用';
+          }
           logs.forEach(lg => {
             if (!lg) return;
             const hit = (lg.memberId && copy.memberId && lg.memberId === copy.memberId) ||
@@ -3665,7 +3952,7 @@
     return clonedBase;
   };
 
-  // 將已核可的組隊轉出/轉入與存歿異動同步套用至列帳查詢資料集 (inquire_data)
+  // 將已核可的組隊轉出/轉入與存歿異動同步套用至收入查詢資料集 (inquire_data)
   window.CTA.syncInquireDatasetsWithWorkflow = (inquireList = []) => {
     const base = Array.isArray(inquireList) ? inquireList : window.CTA.extractInquireDatasets(inquireList);
     const wf = window.CTA.getMemberChangesWorkflowCache();
@@ -3829,10 +4116,13 @@
         charity: cleanTrim(m.charity),
         dharmaName: cleanTrim(m.dharmaName) || '—',
         alive: cleanTrim(m.alive) || '存',
+        inactive: isMemberInactive(m),
+        memberStatus: isMemberInactive(m) ? '停用' : '正常',
         heqi,
         heqiCode,
         heqiKey: heqi ? `${heqi} ${heqiCode}` : '',
         teamName: cleanTrim(m.teamName) || '仁中協力',
+        gender: cleanTrim(m.gender) || (cleanTrim(m.unitType) === '組' ? '女' : '男'),
         unitType: cleanTrim(m.unitType) || (cleanTrim(m.charity) ? '隊' : '組'),
         spouseName: cleanTrim(m.spouseName)
       };
@@ -3956,7 +4246,7 @@
     return accounts.find(a => matchAccount(a, true)) || accounts.find(a => matchAccount(a, false)) || null;
   };
 
-  // 3. 收入主控狀態與列帳清單跨頁同步（繳款 <-> 審核 <-> 列帳作業 <-> 列帳查詢 <-> 四大報表）
+  // 3. 收入主控狀態與列帳清單跨頁同步（繳款 <-> 審核 <-> 列帳作業 <-> 收入查詢 <-> 四大報表）
   window.CTA.getIncomeMasterStateMap = () => {
     try {
       const raw = localStorage.getItem('cta_income_master_state_v1');
@@ -4141,13 +4431,14 @@
     }
   };
 
-  // 人帳分離：統計名單總人數與異動明細（歿、轉出、轉入），並格式化為「總人數（歿：X，轉出：Y，轉入：Z）」
+  // 人帳分離：統計名單總人數與異動明細（歿、轉出、轉入、停用），並格式化為「總人數（歿：X，轉出：Y，轉入：Z，停用：W）」
   window.CTA.calcHeadcountBreakdown = (rows = [], yearStr = '') => {
     const list = Array.isArray(rows) ? rows : [];
     const yPrefix = cleanTrim(yearStr);
     let deceased = 0;
     let transferredOut = 0;
     let transferredIn = 0;
+    let inactive = 0;
 
     list.forEach(r => {
       if (!r) return;
@@ -4169,25 +4460,46 @@
       if (hasTransferInFlag || hasTransferInHist) {
         transferredIn += 1;
       }
+      if (isMemberInactive(r)) {
+        inactive += 1;
+      }
     });
 
     return {
       total: list.length,
       deceased,
       transferredOut,
-      transferredIn
+      transferredIn,
+      inactive
     };
+  };
+
+  const getHeadcountNotes = (stats) => {
+    const notes = [];
+    if (Number(stats.deceased || 0) > 0) notes.push(`歿 ${stats.deceased}`);
+    if (Number(stats.transferredOut || 0) > 0) notes.push(`轉出 ${stats.transferredOut}`);
+    if (Number(stats.transferredIn || 0) > 0) notes.push(`轉入 ${stats.transferredIn}`);
+    if (Number(stats.inactive || 0) > 0) notes.push(`停用 ${stats.inactive}`);
+    return notes;
+  };
+
+  window.CTA.formatHeadcountText = (rowsOrStats, yearStr = '') => {
+    const stats = Array.isArray(rowsOrStats)
+      ? window.CTA.calcHeadcountBreakdown(rowsOrStats, yearStr)
+      : (rowsOrStats || { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 });
+    const total = Number(stats.total || 0);
+    const notes = getHeadcountNotes(stats);
+    return notes.length > 0 ? `${total}（含：${notes.join('、')}）` : `${total}`;
   };
 
   window.CTA.formatHeadcountDisplay = (rowsOrStats, yearStr = '') => {
     const stats = Array.isArray(rowsOrStats)
       ? window.CTA.calcHeadcountBreakdown(rowsOrStats, yearStr)
-      : (rowsOrStats || { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 });
+      : (rowsOrStats || { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 });
     const total = Number(stats.total || 0);
-    const notes = [];
-    if (Number(stats.deceased || 0) > 0) notes.push(`歿：${stats.deceased}`);
-    if (Number(stats.transferredOut || 0) > 0) notes.push(`轉出：${stats.transferredOut}`);
-    if (Number(stats.transferredIn || 0) > 0) notes.push(`轉入：${stats.transferredIn}`);
-    return notes.length > 0 ? `${total}（${notes.join('，')}）` : `${total}`;
+    const notes = getHeadcountNotes(stats);
+    if (notes.length === 0) return `${total}`;
+    const tip = escapeAttr(`含：${notes.join('、')}`);
+    return `${total}<span class="headcount-note-badge" title="${tip}">註</span>`;
   };
 })();

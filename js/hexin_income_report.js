@@ -3,7 +3,6 @@
 
   const { $, money, escapeHtml, fetchJson, alert: openAlertModal, bindSelectAutoWidth, mergeIncomeDatasets, buildHeqiMappings, ReportHelper } = window.CTA;
   const { QUARTER_META, getPaymentsInQuarter, populateScopeDropdowns, syncQuarterDropdownOptions, resolveGroupedAreas } = ReportHelper;
-  const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
 
   let baseIncomeMasterJson = null;
   let allDatasetList = [];
@@ -45,36 +44,57 @@
     const yStr = String(year || '2026').trim();
 
     return targetHeqis.map(hq => {
-      const matchedDatasets = allDatasetList.filter(ds =>
-        String(ds.year || '2026') === yStr && String(ds.heqi || '').trim() === hq.name
-      );
+      const formStatus = ReportHelper.getHeqiFormStatus
+        ? ReportHelper.getHeqiFormStatus(yStr, hq.name, baseIncomeMasterJson, allDatasetList)
+        : '待列帳';
 
-      let groupPeople = 0, groupAmount = 0, groupTotalHeadcount = 0;
-      let teamPeople = 0, teamAmount = 0, teamTotalHeadcount = 0;
+      const matchedDatasets = (formStatus === '待列帳')
+        ? allDatasetList.filter(ds =>
+            String(ds.year || '2026') === yStr && String(ds.heqi || '').trim() === hq.name
+          )
+        : [];
+
+      let groupPeople = 0, groupAmount = 0;
+      let teamPeople = 0, teamAmount = 0;
+      const groupPaidRows = [];
+      const teamPaidRows = [];
 
       matchedDatasets.forEach(ds => {
         const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
         const rows = Array.isArray(ds.rows) ? ds.rows : [];
-        if (dsUnit === '組') groupTotalHeadcount += rows.length;
-        else teamTotalHeadcount += rows.length;
 
         rows.forEach(r => {
           const pays = getPaymentsInQuarter(r, quarterKey);
           const amt = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
           if (pays.length > 0 && amt > 0) {
-            if (dsUnit === '組') { groupPeople += 1; groupAmount += amt; }
-            else { teamPeople += 1; teamAmount += amt; }
+            if (dsUnit === '組') { groupPeople += 1; groupAmount += amt; groupPaidRows.push(r); }
+            else { teamPeople += 1; teamAmount += amt; teamPaidRows.push(r); }
           }
         });
       });
+
+      const groupBd = window.CTA.calcHeadcountBreakdown(groupPaidRows, year);
+      const teamBd = window.CTA.calcHeadcountBreakdown(teamPaidRows, year);
+      const groupTotalHeadcount = groupBd.total;
+      const teamTotalHeadcount = teamBd.total;
+
+      const totalBd = {
+        total: groupBd.total + teamBd.total,
+        deceased: groupBd.deceased + teamBd.deceased,
+        transferredOut: groupBd.transferredOut + teamBd.transferredOut,
+        transferredIn: groupBd.transferredIn + teamBd.transferredIn,
+        inactive: groupBd.inactive + teamBd.inactive
+      };
 
       return {
         code: hq.code,
         heqiName: hq.name,
         displayLabel: hq.code && hq.code !== hq.name ? `${hq.code} ${hq.name}` : hq.name,
-        groupPeople, groupAmount, groupTotalHeadcount,
-        teamPeople, teamAmount, teamTotalHeadcount,
-        totalPeople: groupPeople + teamPeople,
+        groupPeople, groupAmount, groupTotalHeadcount, groupBd,
+        teamPeople, teamAmount, teamTotalHeadcount, teamBd,
+        totalPaidPeople: groupPeople + teamPeople,
+        totalPeople: groupTotalHeadcount + teamTotalHeadcount,
+        totalBd,
         totalAmount: groupAmount + teamAmount
       };
     });
@@ -86,16 +106,32 @@
     const isTeamOnly = unit === '隊';
     const isGroupOnly = unit === '組';
 
+    const emptyBd = () => ({ total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 });
+    const addBd = (t, s) => {
+      if (!s) return;
+      t.total += Number(s.total || 0);
+      t.deceased += Number(s.deceased || 0);
+      t.transferredOut += Number(s.transferredOut || 0);
+      t.transferredIn += Number(s.transferredIn || 0);
+      t.inactive += Number(s.inactive || 0);
+    };
+
     const normalizedRows = rows.map(r => {
       const gPeople = isTeamOnly ? 0 : r.groupPeople;
       const gAmt = isTeamOnly ? 0 : r.groupAmount;
       const tPeople = isGroupOnly ? 0 : r.teamPeople;
       const tAmt = isGroupOnly ? 0 : r.teamAmount;
+      const rowBd = emptyBd();
+      if (!isTeamOnly) addBd(rowBd, r.groupBd);
+      if (!isGroupOnly) addBd(rowBd, r.teamBd);
       return {
         ...r,
         groupPeople: gPeople, groupAmount: gAmt,
         teamPeople: tPeople, teamAmount: tAmt,
-        totalPeople: gPeople + tPeople, totalAmount: gAmt + tAmt
+        totalPaidPeople: gPeople + tPeople,
+        totalPeople: rowBd.total,
+        rowBd,
+        totalAmount: gAmt + tAmt
       };
     });
 
@@ -106,18 +142,20 @@
     const sumTeamAmt = normalizedRows.reduce((s, r) => s + r.teamAmount, 0);
     const sumAllPeople = normalizedRows.reduce((s, r) => s + r.totalPeople, 0);
     const sumAllAmt = normalizedRows.reduce((s, r) => s + r.totalAmount, 0);
+    const sumAllBd = emptyBd();
+    normalizedRows.forEach(r => addBd(sumAllBd, r.rowBd));
 
     const rowsHtml = displayRows.length > 0
       ? displayRows.map((r, idx) => `
           <tr>
             <td class="c">${idx + 1}</td>
-            <td class="l">${escapeHtml(r.displayLabel)}</td>
-            <td class="r">${r.teamPeople}</td>
-            <td class="r">${money(r.teamAmount)}</td>
-            <td class="r">${r.groupPeople}</td>
-            <td class="r">${money(r.groupAmount)}</td>
-            <td class="r">${r.totalPeople}</td>
-            <td class="r">${money(r.totalAmount)}</td>
+            <td class="c">${escapeHtml(r.displayLabel)}</td>
+            <td class="c">${r.teamPeople}</td>
+            <td class="c">${money(r.teamAmount)}</td>
+            <td class="c">${r.groupPeople}</td>
+            <td class="c">${money(r.groupAmount)}</td>
+            <td class="c">${window.CTA.formatHeadcountDisplay(r.rowBd)}</td>
+            <td class="c">${money(r.totalAmount)}</td>
           </tr>`).join('')
       : `<tr><td colspan="8" class="c" style="color:#64748b; padding:18px;">查無繳款金額資料</td></tr>`;
 
@@ -155,13 +193,13 @@
             ${rowsHtml}
             <tr class="hexin-total-row">
               <td></td><td class="c">合計</td>
-              <td class="r">${sumTeamPeople}</td><td class="r">${money(sumTeamAmt)}</td>
-              <td class="r">${sumGroupPeople}</td><td class="r">${money(sumGroupAmt)}</td>
-              <td class="r">${sumAllPeople}</td><td class="r">${money(sumAllAmt)}</td>
+              <td class="c">${sumTeamPeople}</td><td class="c">${money(sumTeamAmt)}</td>
+              <td class="c">${sumGroupPeople}</td><td class="c">${money(sumGroupAmt)}</td>
+              <td class="c">${window.CTA.formatHeadcountDisplay(sumAllBd)}</td><td class="c">${money(sumAllAmt)}</td>
             </tr>
           </tbody>
         </table>
-      </div>`;
+      </div><div class="headcount-footnote">註：總人數包含轉出、轉入、歿、停用。</div>`;
   };
 
   const hidePreview = () => {
@@ -201,7 +239,11 @@
 
     const scopeLabel = area ? `${area}作業區` : `${region}區管理作業區`;
     const areaGroups = resolveGroupedAreas({ area, region, sharedMaster, setupWorkData, codeToHeqiMap });
-    const targetHeqis = areaGroups.flatMap(g => g.heqis).sort((a, b) => strokeCollator.compare(a.name, b.name));
+    const targetHeqis = areaGroups.flatMap(g => g.heqis).sort((a, b) =>
+      ReportHelper.compareHeqiByRegionAndStroke
+        ? ReportHelper.compareHeqiByRegionAndStroke(a.name, b.name, sharedMaster)
+        : window.CTA.compareStroke(a.name, b.name)
+    );
 
     if (!targetHeqis.length) {
       hidePreview();
@@ -296,6 +338,94 @@
     syncRegionWidth();
     hidePreview();
   });
+  const exportHexinSummaryXlsx = () => {
+    if (!lastQueryContext || typeof window.CTA.exportStyledXlsx !== 'function') return;
+    const { year, quarterKey, scopeLabel, unit, rows } = lastQueryContext;
+    const meta = QUARTER_META[quarterKey] || QUARTER_META.Q4;
+    const fullHeader = `${year}年 ${meta.quarterLabel} ${scopeLabel} 聯誼活動金收入彙總表 (${unit})`;
+    const isTeamOnly = unit === '隊';
+    const isGroupOnly = unit === '組';
+
+    const emptyBd = () => ({ total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 });
+    const addBd = (t, s) => {
+      if (!s) return;
+      t.total += Number(s.total || 0);
+      t.deceased += Number(s.deceased || 0);
+      t.transferredOut += Number(s.transferredOut || 0);
+      t.transferredIn += Number(s.transferredIn || 0);
+      t.inactive += Number(s.inactive || 0);
+    };
+    const formatPeopleCell = (bd) => {
+      const disp = window.CTA.formatHeadcountText(bd);
+      return /^\d+$/.test(disp) ? { v: Number(disp), fmt: 'int' } : { v: disp, fmt: 'text' };
+    };
+
+    const normalizedRows = rows.map(r => {
+      const gPeople = isTeamOnly ? 0 : r.groupPeople;
+      const gAmt = isTeamOnly ? 0 : r.groupAmount;
+      const tPeople = isGroupOnly ? 0 : r.teamPeople;
+      const tAmt = isGroupOnly ? 0 : r.teamAmount;
+      const rowBd = emptyBd();
+      if (!isTeamOnly) addBd(rowBd, r.groupBd);
+      if (!isGroupOnly) addBd(rowBd, r.teamBd);
+      return {
+        ...r,
+        groupPeople: gPeople, groupAmount: gAmt,
+        teamPeople: tPeople, teamAmount: tAmt,
+        rowBd, totalAmount: gAmt + tAmt
+      };
+    });
+
+    const displayRows = filterPaidOnly ? normalizedRows.filter(r => r.totalAmount > 0) : normalizedRows;
+    const sumGroupPeople = normalizedRows.reduce((s, r) => s + r.groupPeople, 0);
+    const sumGroupAmt = normalizedRows.reduce((s, r) => s + r.groupAmount, 0);
+    const sumTeamPeople = normalizedRows.reduce((s, r) => s + r.teamPeople, 0);
+    const sumTeamAmt = normalizedRows.reduce((s, r) => s + r.teamAmount, 0);
+    const sumAllAmt = normalizedRows.reduce((s, r) => s + r.totalAmount, 0);
+    const sumAllBd = emptyBd();
+    normalizedRows.forEach(r => addBd(sumAllBd, r.rowBd));
+
+    const xlsxRows = displayRows.map((r, idx) => ({
+      type: 'data',
+      cells: [
+        { v: idx + 1, fmt: 'int' },
+        { v: r.displayLabel, fmt: 'text' },
+        { v: Number(r.teamPeople || 0), fmt: 'int' },
+        { v: Number(r.teamAmount || 0), fmt: 'int' },
+        { v: Number(r.groupPeople || 0), fmt: 'int' },
+        { v: Number(r.groupAmount || 0), fmt: 'int' },
+        formatPeopleCell(r.rowBd),
+        { v: Number(r.totalAmount || 0), fmt: 'int' }
+      ]
+    }));
+
+    xlsxRows.push({
+      type: 'grand',
+      cells: [
+        { v: '', fmt: 'text' },
+        { v: '合計', fmt: 'text' },
+        { v: Number(sumTeamPeople || 0), fmt: 'int' },
+        { v: Number(sumTeamAmt || 0), fmt: 'int' },
+        { v: Number(sumGroupPeople || 0), fmt: 'int' },
+        { v: Number(sumGroupAmt || 0), fmt: 'int' },
+        formatPeopleCell(sumAllBd),
+        { v: Number(sumAllAmt || 0), fmt: 'cta' }
+      ]
+    });
+
+    const titleBanner = `合心收入彙總表\n${fullHeader}\n(隊) 金額：${money(sumTeamAmt)} ｜ (組) 金額：${money(sumGroupAmt)} ｜ 總金額：${money(sumAllAmt)}`;
+    window.CTA.exportStyledXlsx({
+      filename: `合心收入彙總表_${window.CTA.getExportTimestamp()}.xlsx`,
+      sheetName: '合心收入彙總表',
+      titleText: titleBanner,
+      headers: ['序號', '和氣組隊別', '人數', '(隊) 金額', '人數', '(組) 金額', '總人數', '總金額'],
+      rows: xlsxRows,
+      colWidths: [10, 26, 12, 16, 12, 16, 26, 18],
+      footerNote: '註：總人數包含轉出、轉入、歿、停用。'
+    });
+  };
+
+  $('btn-hexin-excel')?.addEventListener('click', exportHexinSummaryXlsx);
   $('btn-hexin-print').addEventListener('click', () => {
     document.title = `合心收入彙總表_${window.CTA.getExportTimestamp()}`;
     window.print();

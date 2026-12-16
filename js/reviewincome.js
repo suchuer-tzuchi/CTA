@@ -1,27 +1,39 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { $, toast , escapeHtml } = window.CTA;
-  const { sortMembersByUnit } = window.CTA;
+  const { $, toast, escapeHtml, sortMembersByUnit, getCurrentYear } = window.CTA;
+const renderMemberStatusBadges = (m) => {
+  if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
+    return window.CTA.buildMemberStatusBadgesHtml(m);
+  }
+  if (!m || typeof m !== 'object') return '';
+  const badges = [];
+  if (String(m.alive || '').trim() === '歿') badges.push('<span class="status-badge member-tag draft">往生</span>');
+  if (window.CTA && typeof window.CTA.isMemberInactive === 'function' && window.CTA.isMemberInactive(m)) badges.push('<span class="status-badge member-tag inactive">停用</span>');
+  if (m.transferredOut) badges.push('<span class="status-badge member-tag remit-wait">已轉出</span>');
+  else if (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入'))) badges.push('<span class="status-badge member-tag new-apply">轉入</span>');
+  const memNo = String(m.member || '').trim();
+  const spName = String(m.spouseName || '').trim();
+  if (memNo && memNo !== '—' && spName && spName !== '—') {
+    const chars = Array.from(spName);
+    const maskedSp = chars.length === 1 ? 'X' : chars.slice(0, -1).join('') + 'X';
+    badges.push(`<span class="status-badge member-tag pending" title="配偶：${escapeHtml(maskedSp)}">同修</span>`);
+  }
+  return badges.join('');
+};
+
   const money = n => 'NT$ ' + window.CTA.money(n);
-  const getCurrentYear = () => String(new Date().getFullYear());
+  const normalizeRemarkFormat = (rawRem) => String(rawRem || '')
+    .replace(/^(\d{4}[/-]\d{1,2}[/-]\d{1,2}\s+\d{1,2}:\d{2})\s+已由([^：]+)(退回修正|核可)：(.+)$/, '$1 $4 - 由$2$3')
+    .replace(/^(\d{4}[/-]\d{1,2}[/-]\d{1,2}\s+\d{1,2}:\d{2})\s+(.+?)\(由([^)]+?)(退回修正|核可)\)$/, '$1 $2 - 由$3$4');
   
   const toTimestampMs = window.CTA.parseTimestampMs;
 
   let heqiData = [];
   let unitOverridesMap = {};
 
-  const syncGroupSpouseCharity = (memberObj, teamMembers = []) => {
-    if (!memberObj || memberObj.charity) return;
-    const sp = String(memberObj.spouseId || '').trim();
-    const charityPart = sp.includes('/')
-      ? sp.split('/').map(s => s.trim()).find(s => s && s !== '—') || ''
-      : (sp !== '—' ? sp : '');
-    if (charityPart) {
-      memberObj.charity = charityPart;
-      return;
-    }
-    if (memberObj.member && Array.isArray(teamMembers)) {
-      const matched = teamMembers.find(t => t.member === memberObj.member && t.charity);
-      if (matched) memberObj.charity = matched.charity;
+  const syncGroupSpouseCharity = (memberObj) => {
+    if (!memberObj) return;
+    if (memberObj.gender === '女' || memberObj.unitType === '組') {
+      memberObj.charity = '';
     }
   };
 
@@ -44,8 +56,12 @@ document.addEventListener("DOMContentLoaded", () => {
       unitRecordsMap[key] = rows;
     });
   };
-  const reviewDataReady = window.CTA.fetchJson('json/data.json')
-    .then((incomeMaster) => {
+  const reviewDataReady = (async () => {
+    if (window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.loadWorkflowState === 'function') {
+      await window.CTA.MemberChangesWorkflow.loadWorkflowState();
+    }
+    return window.CTA.fetchJson('json/data.json');
+  })().then((incomeMaster) => {
       const revJson = (incomeMaster && incomeMaster.reviewData) ? incomeMaster.reviewData : {};
       if (revJson && Array.isArray(revJson.heqiList)) {
         heqiData = revJson.heqiList.map(item => ({
@@ -103,6 +119,13 @@ document.addEventListener("DOMContentLoaded", () => {
           else if (mState.status === '待列帳') { item.status = 'approved'; item.statusText = '待列帳'; }
           else if (mState.status === '草稿中') { item.status = 'draft'; item.statusText = '草稿中'; }
         }
+        if (mState && mState.remark) {
+          item.remark = normalizeRemarkFormat(mState.remark);
+        }
+        if (mState && mState.updatedAtStr) {
+          item.date = mState.updatedAtStr;
+          item.updatedAt = toTimestampMs(mState.updatedAtStr) || item.updatedAt;
+        }
       });
 
       Object.keys(dynamicStatsByYH).forEach((yh, idx) => {
@@ -112,14 +135,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!heqiData.some(d => d.year === y && d.name === h) && st.amount > 0) {
           const statusLabel = (mState && mState.status) ? mState.status : '草稿中';
           const statusCode = statusLabel === '待審核' ? 'pending' : (statusLabel === '待修正' ? 'revise' : (statusLabel === '待列帳' ? 'approved' : 'draft'));
+          const savedDateStr = (mState && mState.updatedAtStr) ? mState.updatedAtStr : window.CTA.getTodayDates().display;
           heqiData.push({
             id: 900 + idx,
             year: y,
             name: h,
             status: statusCode,
             statusText: statusLabel,
-            date: window.CTA.getTodayDates().display,
-            updatedAt: Date.now(),
+            date: savedDateStr,
+            updatedAt: toTimestampMs(savedDateStr) || Date.now(),
+            remark: (mState && mState.remark) ? normalizeRemarkFormat(mState.remark) : '',
             people: st.people,
             teamAmount: st.teamAmount,
             groupAmount: st.groupAmount,
@@ -165,13 +190,13 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = pageData.map((r, idx) => `
       <tr>
         <td class="center">${startIndex + idx + 1}</td>
-        <td>${escapeHtml(r.name)}</td>
+        <td class="center">${escapeHtml(r.name)}</td>
         <td class="center"><span class="status-badge ${window.CTA.getStatusBadgeClass(r.statusText)}">${escapeHtml(r.statusText)}</span></td>
         <td class="center" style="color: #556477;">${r.date || '<span class="blank">—</span>'}</td>
-        <td class="num-col">${r.people > 0 ? r.people : '<span class="blank">0</span>'}</td>
-        <td class="num-col">${r.teamAmount > 0 ? money(r.teamAmount) : '<span class="blank">NT$ 0</span>'}</td>
-        <td class="num-col">${r.groupAmount > 0 ? money(r.groupAmount) : '<span class="blank">NT$ 0</span>'}</td>
-        <td class="num-col">${r.amount > 0 ? money(r.amount) : '<span class="blank">NT$ 0</span>'}</td>
+        <td class="center">${r.people > 0 ? r.people : '<span class="blank">0</span>'}</td>
+        <td class="center">${r.teamAmount > 0 ? money(r.teamAmount) : '<span class="blank">NT$ 0</span>'}</td>
+        <td class="center">${r.groupAmount > 0 ? money(r.groupAmount) : '<span class="blank">NT$ 0</span>'}</td>
+        <td class="center">${r.amount > 0 ? money(r.amount) : '<span class="blank">NT$ 0</span>'}</td>
         <td class="center">
           <button type="button" class="btn primary small review-btn" data-id="${r.id}" data-name="${escapeHtml(r.name)}" data-status="${r.status}" data-statustext="${escapeHtml(r.statusText)}">詳細</button>
         </td>
@@ -341,23 +366,37 @@ document.addEventListener("DOMContentLoaded", () => {
         const paidCount = postedCount;
         const currentTimes = unposted.length;
         const currentAmt = unposted.reduce((s, p) => s + Number(p.amount || 0), 0);
+        const isFemaleRow = r.gender === '女' || unit === '組' || (!r.charity && Boolean(r.member));
         return {
           id: r.id || (idx + 1),
+          memberId: r.memberId || '',
+          gender: r.gender || (isFemaleRow ? '女' : '男'),
+          unitType: unit,
           name: r.name || `慈濟人${idx + 1}`,
           member: r.member || '',
-          charity: r.charity || '',
+          charity: isFemaleRow ? '' : (r.charity || ''),
           paid: paidCount,
           times: currentTimes,
           amount: currentAmt,
           certYear: r.certYear || (r.charity === '02410' ? '1997' : '2010'),
           dharmaName: r.dharmaName || (r.charity === '02410' ? '本馨' : '—'),
           alive: r.alive || '存',
+          ...(r.deceasedDate ? { deceasedDate: r.deceasedDate } : {}),
+          ...(r.transferredOut ? { transferredOut: true } : {}),
+          ...(r.transferredInFromUnit ? { transferredInFromUnit: r.transferredInFromUnit } : {}),
+          ...(Array.isArray(r.changeHistory) ? { changeHistory: r.changeHistory } : {}),
+          spouseMember: r.spouseMember || '',
+          spouseCharity: r.spouseCharity || '',
           spouseId: r.spouseId || '—',
           spouseName: r.spouseName || '—',
           spouseDharma: r.spouseDharma || '—',
           spouseAlive: r.spouseAlive || '—',
           remark: r.remark || '',
-          payments: payments
+          payments: payments.map(p => (
+            (p && !String(p.settleDate || '').trim() && p.date)
+              ? { ...p, settleDate: window.CTA.ReportHelper.computeQuarterSettleDate(p.date, year) }
+              : p
+          ))
         };
       }), unit);
     }
@@ -456,12 +495,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <tr>
           <td class="center">${idx + 1}</td>
-          <td>${escapeHtml(m.name)}${String(m.alive || '').trim() === '歿' ? ' <span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>' : ''}${m.transferredOut ? ' <span class="status-badge remit-wait" style="margin-left:4px;font-size:12px;padding:1px 6px;">已轉出</span>' : ''}${(!m.transferredOut && (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入')))) ? ' <span class="status-badge new-apply" style="margin-left:4px;font-size:12px;padding:1px 6px;">轉入</span>' : ''}</td>
-          <td>${m.member ? escapeHtml(m.member) : '<span class="blank">—</span>'}</td>
-          <td>${m.charity ? escapeHtml(m.charity) : '<span class="blank">—</span>'}</td>
+          <td class="center">${escapeHtml(m.name)}${renderMemberStatusBadges(m)}</td>
+          <td class="center">${m.member ? escapeHtml(m.member) : '<span class="blank">—</span>'}</td>
+          <td class="center">${m.charity ? escapeHtml(m.charity) : '<span class="blank">—</span>'}</td>
           <td class="center">${m.paid}</td>
           <td class="center">${m.times}</td>
-          <td class="num-col" style="${amtStyle}">${money(m.amount)}</td>
+          <td class="center" style="${amtStyle}">${money(m.amount)}</td>
           <td class="center"><button type="button" class="btn primary small member-detail-btn" data-index="${origIndex}">詳細</button></td>
         </tr>
       `;
@@ -494,7 +533,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentUnitMembers = buildUnitMembersList(year, heqiName, unitLabel, totalCount, paidOverrides);
 
     $('unit-detail-title').textContent = `${year} 年度｜${heqiName} - ${unitLabel}`;
-    $('unit-detail-people').textContent = `${paidCount} / ${currentUnitMembers.length}`;
+    $('unit-detail-people').innerHTML = `${paidCount} / ${window.CTA.formatHeadcountDisplay(currentUnitMembers, year)}`;
     $('unit-detail-amount').textContent = amtText;
     $('unit-filter-paid').checked = false;
 
@@ -544,23 +583,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const isDraft = dataset.status === 'draft';
     updateKpiDisplay();
 
-    // 依各單位實際隊/組金額與人數配置明細列（總和與外層列表及 KPI 完全一致）
-    const teamRows = tableTeam.querySelectorAll('tr:not(.empty-row)');
-    const groupRows = tableGroup.querySelectorAll('tr:not(.empty-row)');
-    teamRows.forEach(r => setRowState(r, 0, 0, []));
-    groupRows.forEach(r => setRowState(r, 0, 0, []));
-
-    if (!isDraft && item) {
-      const prefix = `${item.year}|${item.name}|`;
-      const matchingKeys = Object.keys(unitRecordsMap).filter(k => k.startsWith(prefix));
-      if (matchingKeys.length > 0) {
-        const applyDynamicRows = (domRows, unitType) => {
-          domRows.forEach(tr => {
-            const label = tr.cells[1] ? tr.cells[1].textContent.trim() : '';
-            const { xieli } = parseUnitLabel(label);
-            const k = `${item.year}|${item.name}|${xieli}|${unitType}`;
+    // 依各單位實際隊/組動態產生互愛協力明細列（總和與外層列表及 KPI 完全一致）
+    const renderDynamicUnitRows = (tbodyEl, unitType) => {
+      const strokeCol = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
+      const entries = [];
+      if (!isDraft && item) {
+        const prefix = `${item.year}|${item.name}|`;
+        const suffix = `|${unitType}`;
+        const matchingKeys = Object.keys(unitRecordsMap)
+          .filter(k => k.startsWith(prefix) && k.endsWith(suffix))
+          .sort((a, b) => strokeCol.compare(a.split('|')[2] || '', b.split('|')[2] || ''));
+        if (matchingKeys.length > 0) {
+          matchingKeys.forEach(k => {
+            const xieliName = k.split('|')[2] || '';
             const rows = unitRecordsMap[k] || [];
-            tr.cells[3].textContent = rows.length > 0 ? window.CTA.formatHeadcountDisplay(rows, item.year) : tr.cells[3].textContent;
             let pCount = 0;
             let amtSum = 0;
             rows.forEach(r => {
@@ -570,26 +606,78 @@ document.addEventListener("DOMContentLoaded", () => {
                 amtSum += unp.reduce((s, p) => s + Number(p.amount || 0), 0);
               }
             });
-            setRowState(tr, pCount, amtSum, []);
-          });
-        };
-        applyDynamicRows(teamRows, '隊');
-        applyDynamicRows(groupRows, '組');
-      } else {
-        const ov = unitOverridesMap[`${item.year}|${item.name}`];
-        if (ov) {
-          (ov.team || []).forEach(entry => {
-            setRowState(teamRows[entry.rowIndex], entry.people, entry.amount, entry.members || []);
-          });
-          (ov.group || []).forEach(entry => {
-            setRowState(groupRows[entry.rowIndex], entry.people, entry.amount, entry.members || []);
+            entries.push({
+              label: `${xieliName} (${unitType})`,
+              paidCount: pCount,
+              totalHeadcount: rows.length > 0 ? window.CTA.formatHeadcountDisplay(rows, item.year) : '0',
+              amount: amtSum,
+              members: []
+            });
           });
         } else {
-          setRowState(teamRows[0], item.people, item.teamAmount, []);
-          if (item.groupAmount > 0) setRowState(groupRows[0], 1, item.groupAmount, []);
+          const ov = unitOverridesMap[`${item.year}|${item.name}`];
+          const ovList = ov ? (unitType === '隊' ? (ov.team || []) : (ov.group || [])) : [];
+          if (ovList.length > 0) {
+            ovList.forEach((entry, i) => {
+              entries.push({
+                label: `互愛一 協力${i + 1} (${unitType})`,
+                paidCount: entry.people || 0,
+                totalHeadcount: String(Math.max(Number(entry.people) || 0, (entry.members || []).length || 10)),
+                amount: entry.amount || 0,
+                members: entry.members || []
+              });
+            });
+          } else {
+            const amt = unitType === '隊' ? (item.teamAmount || 0) : (item.groupAmount || 0);
+            const ppl = unitType === '隊' ? (item.people || 0) : (amt > 0 ? 1 : 0);
+            if (amt > 0 || ppl > 0) {
+              entries.push({
+                label: `互愛一 協力 (${unitType})`,
+                paidCount: ppl,
+                totalHeadcount: String(Math.max(ppl, 10)),
+                amount: amt,
+                members: []
+              });
+            }
+          }
         }
       }
-    }
+
+      const rowsHtml = entries.map((ent, idx) => {
+        const hasPay = ent.amount > 0;
+        const amtColor = hasPay ? 'var(--blue)' : '#6a7994';
+        return `
+          <tr class="${hasPay ? 'has-payment' : 'no-payment hidden'}" data-members='${escapeHtml(JSON.stringify(ent.members))}'>
+            <td class="center">${idx + 1}</td>
+            <td>${escapeHtml(ent.label)}</td>
+            <td class="center">${ent.paidCount}</td>
+            <td class="center">${String(ent.totalHeadcount)}</td>
+            <td class="center" style="color:${amtColor};">${money(ent.amount)}</td>
+            <td class="center"><button type="button" class="btn primary small">詳細</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      tbodyEl.innerHTML = `${rowsHtml}
+        <tr class="empty-row ${entries.some(e => e.amount > 0) ? 'hidden' : ''}">
+          <td colspan="6" class="empty">查無符合條件的資料</td>
+        </tr>`;
+
+      tbodyEl.querySelectorAll('tr:not(.empty-row) button').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const row = e.target.closest('tr');
+          if (row) openUnitDetailModal(row);
+        });
+      });
+      return entries.length;
+    };
+
+    const teamTabCount = renderDynamicUnitRows(tableTeam, '隊');
+    const groupTabCount = renderDynamicUnitRows(tableGroup, '組');
+    tabs.forEach(t => {
+      if (t.dataset.target === 'team') t.textContent = `隊 (${teamTabCount})`;
+      if (t.dataset.target === 'group') t.textContent = `組 (${groupTabCount})`;
+    });
     toggleRows();
 
     if(dataset.status === 'pending') {
@@ -602,19 +690,19 @@ document.addEventListener("DOMContentLoaded", () => {
       btnApprove.style.display = 'none';
       btnReject.style.display = 'none';
       const rawDate = item ? (item.date || item.updatedAtStr || '') : '';
-      const approvedDate = rawDate ? rawDate.split(' ')[0] : '';
+      const approvedDate = rawDate ? rawDate.slice(0, 16) : '';
       remark.value = (item && item.remark)
-        ? item.remark
-        : (approvedDate ? `已於 ${approvedDate} 由王4核可。` : '已由王4核可。');
+        ? normalizeRemarkFormat(item.remark)
+        : (approvedDate ? `${approvedDate} 已由${window.CTA.getOperatorName()}核可。` : `已由${window.CTA.getOperatorName()}核可。`);
       remark.disabled = true;
     } else if (dataset.status === 'revise') {
       btnApprove.style.display = 'none';
       btnReject.style.display = 'none';
       const rawDate = item ? (item.date || item.updatedAtStr || '') : '';
-      const reviseDate = rawDate ? rawDate.split(' ')[0] : '';
+      const reviseDate = rawDate ? rawDate.slice(0, 16) : '';
       remark.value = (item && item.remark)
-        ? item.remark
-        : (reviseDate ? `${reviseDate} 已由王4退回修正。` : '已由王4退回修正。');
+        ? normalizeRemarkFormat(item.remark)
+        : (reviseDate ? `${reviseDate} 已由${window.CTA.getOperatorName()}退回修正。` : `已由${window.CTA.getOperatorName()}退回修正。`);
       remark.disabled = true;
     } else {
       btnApprove.style.display = 'none';
@@ -654,12 +742,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 
-  const syncMasterStatusStorage = async (year, heqiName, statusText, amount = 0, remark = '') => {
+  const syncMasterStatusStorage = async (year, heqiName, statusText, amount = 0, remark = '', actionDateStr = '') => {
     try {
       const raw = localStorage.getItem('cta_income_master_state_v1');
       const map = raw ? (JSON.parse(raw) || {}) : {};
       const yh = `${year}|${heqiName}`;
-      map[yh] = Object.assign({}, map[yh], { status: statusText, totalAmount: amount, remark });
+      const tsStr = actionDateStr || window.CTA.getNowMsRecord().display;
+      map[yh] = Object.assign({}, map[yh], { status: statusText, totalAmount: amount, remark, updatedAtStr: tsStr });
       window.CTA.safeSetStorage('cta_income_master_state_v1', map);
     } catch (_) {}
     if (window.CTA && typeof window.CTA.syncIncomeApprovalToLedger === 'function') {
@@ -688,13 +777,14 @@ document.addEventListener("DOMContentLoaded", () => {
       () => {
         const remarkVal = $('remark').value.trim();
         const nowRec = getNowRecord();
+        const opName = window.CTA.getOperatorName();
         item.status = 'approved';
         item.statusText = '待列帳';
         item.date = nowRec.display;
         item.fullDate = nowRec.fullMs;
         item.updatedAt = nowRec.updatedAt;
-        item.remark = remarkVal || `已於 ${item.date} 由王4核可。`;
-        syncMasterStatusStorage(item.year, item.name, '待列帳', item.amount, item.remark);
+        item.remark = remarkVal ? `${item.date} ${remarkVal} - 由${opName}核可` : `${item.date} 已由${opName}核可。`;
+        syncMasterStatusStorage(item.year, item.name, '待列帳', item.amount, item.remark, item.date);
 
         toast('已成功核可該筆收入明細並送交列帳。');
         closeReviewModal();
@@ -714,13 +804,14 @@ document.addEventListener("DOMContentLoaded", () => {
       () => {
         const remarkVal = $('remark').value.trim();
         const nowRec = getNowRecord();
+        const opName = window.CTA.getOperatorName();
         item.status = 'revise';
         item.statusText = '待修正';
         item.date = nowRec.display;
         item.fullDate = nowRec.fullMs;
         item.updatedAt = nowRec.updatedAt;
-        item.remark = remarkVal || `${item.date} 已由王4退回修正。`;
-        syncMasterStatusStorage(item.year, item.name, '待修正', item.amount, item.remark);
+        item.remark = remarkVal ? `${item.date} ${remarkVal} - 由${opName}退回修正` : `${item.date} 已由${opName}退回修正。`;
+        syncMasterStatusStorage(item.year, item.name, '待修正', item.amount, item.remark, item.date);
 
         toast('已將該筆明細退回修正。');
         closeReviewModal();

@@ -14,11 +14,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const dataReady = window.CTA.loadGoodsWorkflowState()
-    .then(json => {
+    .then(async json => {
       if (json && typeof json === 'object') {
         if (json.inquireDatasets && typeof json.inquireDatasets === 'object') {
           inquireDatasets = json.inquireDatasets;
-          heqiOptions = Object.keys(inquireDatasets);
+          heqiOptions = await window.CTA.getUnifiedHeqiKeyOptions(Object.keys(inquireDatasets));
         }
         if (Array.isArray(json.goodsItemOptions) && json.goodsItemOptions.length > 0) {
           goodsItemOptions = json.goodsItemOptions;

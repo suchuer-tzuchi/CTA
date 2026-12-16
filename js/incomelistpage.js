@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
             item.updatedAtMs = nowRec.ms;
             window.CTA.saveUnifiedLedgerData(ledgerData);
             await window.CTA.syncIncomeLedgerCompletion({ year: item.year, heqiName: item.unit, ledgerStatus: '已列帳' });
-            toast('已完成列帳，並同步更新列帳查詢與報表。');
+            toast('已完成列帳，並同步更新收入查詢與報表。');
             executeSearch(false);
           }
         );

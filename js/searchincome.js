@@ -4,8 +4,27 @@
 // ==========================================
 // 一、DOM 捷徑、常數設定與狀態管理
 // ==========================================
-const { $, cleanTrim, money, toast, escapeHtml } = window.CTA;
-const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
+const { $, cleanTrim, money, toast, escapeHtml, compareStroke, getCurrentYear } = window.CTA;
+const renderMemberStatusBadges = (m) => {
+  if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
+    return window.CTA.buildMemberStatusBadgesHtml(m);
+  }
+  if (!m || typeof m !== 'object') return '';
+  const badges = [];
+  if (String(m.alive || '').trim() === '歿') badges.push('<span class="status-badge member-tag draft">往生</span>');
+  if (window.CTA && typeof window.CTA.isMemberInactive === 'function' && window.CTA.isMemberInactive(m)) badges.push('<span class="status-badge member-tag inactive">停用</span>');
+  if (m.transferredOut) badges.push('<span class="status-badge member-tag remit-wait">已轉出</span>');
+  else if (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入'))) badges.push('<span class="status-badge member-tag new-apply">轉入</span>');
+  const memNo = String(m.member || '').trim();
+  const spName = String(m.spouseName || '').trim();
+  if (memNo && memNo !== '—' && spName && spName !== '—') {
+    const chars = Array.from(spName);
+    const maskedSp = chars.length === 1 ? 'X' : chars.slice(0, -1).join('') + 'X';
+    badges.push(`<span class="status-badge member-tag pending" title="配偶：${escapeHtml(maskedSp)}">同修</span>`);
+  }
+  return badges.join('');
+};
+
 
 const DEFINITIONS_UNIT = [
   ['id', '序'],
@@ -84,7 +103,7 @@ function persistIncomeDatasetsToWorkflow() {
     }
     const masterSnapshot = {};
     Object.keys(heqiMasterState).forEach(mk => {
-      masterSnapshot[mk] = { ...heqiMasterState[mk] };
+      masterSnapshot[mk] = Object.assign({}, masterSnapshot[mk], heqiMasterState[mk]);
     });
     window.CTA.safeSetStorage('cta_income_master_state_v1', masterSnapshot);
   } catch (err) {
@@ -101,8 +120,6 @@ function initHeqiMasterFromRecords(year, heqi) {
   let paidCount = 0;
   let anySubmitted = false;
   let anyRejected = false;
-  let anyDraft = false;
-  let anyHistorical = false;
 
   Object.keys(records).forEach(k => {
     if (!k.startsWith(prefix)) return;
@@ -110,7 +127,6 @@ function initHeqiMasterFromRecords(year, heqi) {
     const s = records[k];
     if (s.submitted) anySubmitted = true;
     if (s.rejected) anyRejected = true;
-    if (s.draft) anyDraft = true;
     (s.rows || []).forEach(r => {
       const unposted = (r.payments || []).filter(p => !p.ledgerDate);
       if (unposted.length > 0) {
@@ -119,7 +135,6 @@ function initHeqiMasterFromRecords(year, heqi) {
         if (unit === '隊') teamAmount += amt;
         else if (unit === '組') groupAmount += amt;
       }
-      if ((r.payments || []).some(p => p.ledgerDate)) anyHistorical = true;
     });
   });
 
@@ -127,8 +142,6 @@ function initHeqiMasterFromRecords(year, heqi) {
   let status = '草稿中';
   if (anySubmitted) status = '待審核';
   else if (anyRejected) status = '待修正';
-  else if (anyDraft || totalAmount > 0) status = '草稿中';
-  else if (anyHistorical) status = '已列帳';
 
   heqiMasterState[mKey] = { status, totalAmount, teamAmount, groupAmount, paidCount };
   return heqiMasterState[mKey];
@@ -163,7 +176,6 @@ function adjustHeqiAmountDirect(year, heqi, unit, deltaAmount, deltaPaidCount = 
 }
 
 const isGlobalSearch = () => activeKey.startsWith('GLOBAL|');
-const getCurrentYear = () => String(new Date().getFullYear());
 const getUnit = () => document.querySelector('input[name="unit"]:checked').value;
 const getKey = () => [getCurrentYear(), $('heqi').value, $('xieli').value, getUnit()].join('|');
 
@@ -196,17 +208,6 @@ function getTableState(customYear, customHeqi, customKey) {
   return master ? master.status : '草稿中';
 }
 
-function sortDropdownByStroke(id) {
-  const select = $(id);
-  const options = Array.from(select.options);
-  const placeholder = options.filter(opt => !opt.value);
-  const choices = options
-    .filter(opt => opt.value)
-    .sort((a, b) => strokeCollator.compare(a.textContent.trim(), b.textContent.trim()));
-  select.replaceChildren(...placeholder, ...choices);
-  select.value = '';
-}
-
 function formatMonthsRange(monthsArr) {
   const sorted = [...new Set(monthsArr.map(Number).filter(n => n >= 1 && n <= 12))].sort((a, b) => a - b);
   if (sorted.length === 0) return '';
@@ -232,7 +233,7 @@ function collectExternalUnitPayments(year, person, currentDetailKey) {
   const extList = [];
   const seenKey = new Set();
   const prefix = `${year}|`;
-  const personUnit = person.charity && !person.member ? '隊' : (person.member && !person.charity ? '組' : '');
+  const personUnit = person.unitType || (person.gender === '女' ? '組' : (person.gender === '男' || person.charity ? '隊' : ''));
 
   const scanDatasetRows = (k, rowsArr) => {
     if (!k.startsWith(prefix) || k === currentDetailKey) return;
@@ -300,7 +301,7 @@ const dataReady = (async () => {
       records[key] = {
         rows: sortMembersByUnit(rows, item.unit),
         submitted: Boolean(item.submitted),
-        rejected: Boolean(item.rejected) || (y === '2026' && item.heqi === '三民和氣二' && rows.some(r => (r.payments || []).some(p => !p.ledgerDate)))
+        rejected: Boolean(item.rejected)
       };
     });
     const seenHeqi = new Set();
@@ -312,13 +313,40 @@ const dataReady = (async () => {
         initHeqiMasterFromRecords(y, h);
       }
     });
+    const revList = (list && list.reviewData && Array.isArray(list.reviewData.heqiList)) ? list.reviewData.heqiList : [];
+    revList.forEach(item => {
+      const yStr = String(item.year || '2026');
+      const hStr = cleanTrim(item.name);
+      const yh = `${yStr}|${hStr}`;
+      const st = cleanTrim(item.statusText);
+      if (heqiMasterState[yh] && ['待審核', '待修正', '待列帳'].includes(st)) {
+        heqiMasterState[yh].status = st;
+        if (item.date) heqiMasterState[yh].updatedAtStr = cleanTrim(item.date);
+        if (item.remark) {
+          heqiMasterState[yh].remark = cleanTrim(item.remark);
+        } else if (st === '待修正') {
+          const dStr = cleanTrim(item.date || item.updatedAtStr || '').slice(0, 16);
+          heqiMasterState[yh].remark = dStr
+            ? `${dStr} 已由${window.CTA.getOperatorName()}退回修正。`
+            : `已由${window.CTA.getOperatorName()}退回修正。`;
+        }
+        Object.keys(records).forEach(rk => {
+          if (rk.startsWith(`${yh}|`)) {
+            records[rk].submitted = (st === '待審核');
+            records[rk].rejected = (st === '待修正');
+          }
+        });
+      }
+    });
     try {
       const savedMasterRaw = localStorage.getItem('cta_income_master_state_v1');
       if (savedMasterRaw) {
         const savedMaster = JSON.parse(savedMasterRaw);
         Object.keys(savedMaster || {}).forEach(mk => {
           if (heqiMasterState[mk] && savedMaster[mk] && savedMaster[mk].status) {
-            heqiMasterState[mk].status = savedMaster[mk].status;
+            const st = savedMaster[mk].status;
+            heqiMasterState[mk].status = (st === '已列帳') ? '草稿中' : st;
+            if (savedMaster[mk].remark) heqiMasterState[mk].remark = cleanTrim(savedMaster[mk].remark);
           }
         });
       }
@@ -402,11 +430,54 @@ function setupCustomSelect(triggerId, optionsId, hiddenInputId, textId) {
 // ==========================================
 // 五、主畫面狀態列、分頁與表格渲染
 // ==========================================
+function ensureInactiveStatusControls() {
+  const paidCb = $('filter-paid-checkbox');
+  if (paidCb && !$('show-inactive-checkbox')) {
+    const paidLabel = paidCb.closest('label');
+    if (paidLabel && paidLabel.parentElement) {
+      const wrapLabel = document.createElement('label');
+      wrapLabel.className = paidLabel.className || '';
+      wrapLabel.style.marginLeft = '12px';
+      wrapLabel.style.display = 'inline-flex';
+      wrapLabel.style.alignItems = 'center';
+      wrapLabel.style.gap = '6px';
+      wrapLabel.style.cursor = 'pointer';
+      wrapLabel.innerHTML = '<input type="checkbox" id="show-inactive-checkbox" checked style="width:17px;height:17px;accent-color:#0869ed;cursor:pointer;margin:0;">顯示停用';
+      paidLabel.insertAdjacentElement('afterend', wrapLabel);
+      const cb = $('show-inactive-checkbox');
+      if (cb) {
+        cb.addEventListener('change', () => {
+          currentPage = 1;
+          withTableLoading(render, 150);
+        });
+      }
+    }
+  }
+  const statusBar = $('income-status');
+  if (statusBar) {
+    const walker = document.createTreeWalker(statusBar, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue) {
+        n.nodeValue = n.nodeValue
+          .replace('總人數（含歿、轉出、轉入、停用）', '總人數')
+          .replace('總人數（含歿、轉出、轉入）', '總人數');
+      }
+    }
+  }
+  const tblPanel = document.querySelector('.table-panel');
+  if (tblPanel && !tblPanel.querySelector('.headcount-footnote')) {
+    tblPanel.insertAdjacentHTML('beforeend', '<div class="headcount-footnote">註：總人數包含轉出、轉入、歿、停用。</div>');
+  }
+}
+
 function renderStatusAndSubmit() {
+  ensureInactiveStatusControls();
   const pill = $('status-label');
   const currentYear = getCurrentYear();
 
   if (isGlobalSearch()) {
+    if ($('revise-reason-banner')) $('revise-reason-banner').classList.add('hidden');
     const parts = activeKey.split('|');
     const kw = parts[2] || '';
     const scopeTag = parts[3] || '';
@@ -420,7 +491,7 @@ function renderStatusAndSubmit() {
     pill.removeAttribute('title');
     pill.onclick = null;
 
-    $('paid-count').textContent = `${filtered.filter(r => currentPayments(r).length > 0).length} / ${window.CTA.formatHeadcountDisplay(filtered, currentYear)}`;
+    $('paid-count').innerHTML = `${filtered.filter(r => currentPayments(r).length > 0).length} / ${window.CTA.formatHeadcountDisplay(filtered, currentYear)}`;
     $('paid-sum').textContent = money(filtered.reduce((sum, r) => sum + total(r), 0));
 
     $('submit').disabled = true;
@@ -431,13 +502,14 @@ function renderStatusAndSubmit() {
   const set = getSet();
   const currentState = getTableState();
   const currentHeqi = $('heqi').value;
+  const masterObj = getHeqiMaster(currentYear, currentHeqi);
   $('section-title').textContent = `${currentYear} 年度｜${currentHeqi} - ${$('xieli').value} (${getUnit()})`;
   pill.textContent = currentState;
   pill.className = 'pill ' + (
     currentState === '草稿中' ? 'remit-wait' :
     currentState === '待修正' ? 'warning' :
     currentState === '待審核' ? 'info' :
-    currentState === '已列帳' ? 'success' : ''
+    currentState === '待列帳' ? 'new-apply' : ''
   );
 
   pill.removeAttribute('href');
@@ -445,10 +517,40 @@ function renderStatusAndSubmit() {
   pill.removeAttribute('title');
   pill.onclick = null;
 
-  $('paid-count').textContent = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${window.CTA.formatHeadcountDisplay(set.rows, currentYear)}`;
+  const statusBar = $('income-status');
+  if (statusBar) {
+    let revBanner = $('revise-reason-banner');
+    let reviseRemark = '';
+    if (currentState === '待修正') {
+      reviseRemark = (masterObj && masterObj.remark) ? cleanTrim(masterObj.remark) : '';
+      if (!reviseRemark) {
+        const dStr = (masterObj && masterObj.updatedAtStr) ? cleanTrim(masterObj.updatedAtStr).slice(0, 16) : '';
+        reviseRemark = dStr
+          ? `${dStr} 已由${window.CTA.getOperatorName()}退回修正。`
+          : `已由${window.CTA.getOperatorName()}退回修正。`;
+      } else if (!/^\d{4}[/-]\d{1,2}[/-]\d{1,2}/.test(reviseRemark) && masterObj && masterObj.updatedAtStr) {
+        reviseRemark = `${cleanTrim(masterObj.updatedAtStr).slice(0, 16)} ${reviseRemark}`;
+      }
+      reviseRemark = reviseRemark
+        .replace(/^(\d{4}[/-]\d{1,2}[/-]\d{1,2}\s+\d{1,2}:\d{2})\s+已由([^：]+)(退回修正|核可)：(.+)$/, '$1 $4 - 由$2$3')
+        .replace(/^(\d{4}[/-]\d{1,2}[/-]\d{1,2}\s+\d{1,2}:\d{2})\s+(.+?)\(由([^)]+?)(退回修正|核可)\)$/, '$1 $2 - 由$3$4');
+    }
+    if (reviseRemark) {
+      if (!revBanner) {
+        statusBar.insertAdjacentHTML('afterend', '<div id="revise-reason-banner" style="margin:8px 0 12px;padding:10px 14px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;color:#991b1b;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;"></div>');
+        revBanner = $('revise-reason-banner');
+      }
+      revBanner.innerHTML = `<span style="background:#fee2e2;color:#dc2626;padding:2px 8px;border-radius:4px;font-size:12.5px;font-weight:700;flex-shrink:0;">待修正</span><span>${escapeHtml(reviseRemark)}</span>`;
+      revBanner.classList.remove('hidden');
+    } else if (revBanner) {
+      revBanner.classList.add('hidden');
+    }
+  }
+
+  $('paid-count').innerHTML = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${window.CTA.formatHeadcountDisplay(set.rows, currentYear)}`;
   $('paid-sum').textContent = money(set.rows.reduce((sum, r) => sum + total(r), 0));
 
-  const canShowSubmit = Boolean(currentHeqi) && currentState !== '待審核' && currentState !== '已列帳';
+  const canShowSubmit = Boolean(currentHeqi) && (currentState === '草稿中' || currentState === '待修正');
   $('submit').disabled = !canShowSubmit;
   $('submit').classList.toggle('hidden', !canShowSubmit);
 }
@@ -489,19 +591,22 @@ function render() {
     renderStatusAndSubmit();
   } else {
     $('submit').classList.add('hidden');
+    if ($('revise-reason-banner')) $('revise-reason-banner').classList.add('hidden');
   }
 
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
   const isFilterPaid = !globalMode && $('filter-paid-checkbox').checked;
+  const isShowInactive = !$('show-inactive-checkbox') || $('show-inactive-checkbox').checked;
   const activeUnit = globalMode ? '組' : (activeKey ? activeKey.split('|')[3] : getUnit());
   const sortedFiltered = globalMode
     ? [...filtered].sort((a, b) =>
-        strokeCollator.compare(String(a.unitLabel || ''), String(b.unitLabel || '')) ||
+        compareStroke(String(a.unitLabel || ''), String(b.unitLabel || '')) ||
         window.CTA.compareIdAsc(a.member || a.charity, b.member || b.charity)
       )
     : sortMembersByUnit(filtered, activeUnit);
 
   const displayData = sortedFiltered.filter(r => {
+    if (!isShowInactive && window.CTA.isMemberInactive(r)) return false;
     const hasUnposted = total(r) > 0;
     if (isFilterPaid && !hasUnposted) return false;
     return true;
@@ -523,12 +628,10 @@ function render() {
     const isDeceasedRow = String(r.alive || '').trim() === '歿';
     const isTransferredOutRow = Boolean(r.transferredOut);
     const isTransferredInRow = Boolean(r.transferredInFromUnit);
-    const trStyle = (isDeceasedRow || isTransferredOutRow) ? ' style="background:#f8fafc;color:#64748b;"' : '';
+    const isInactiveRow = window.CTA.isMemberInactive(r);
+    const trStyle = (isDeceasedRow || isTransferredOutRow || isInactiveRow) ? ' style="background:#f8fafc;color:#64748b;"' : '';
 
-    const badges = [];
-    if (isDeceasedRow) badges.push('<span class="status-badge draft" style="margin-left:4px;font-size:12px;padding:1px 6px;">往生</span>');
-    if (isTransferredOutRow) badges.push('<span class="status-badge remit-wait" style="margin-left:4px;font-size:12px;padding:1px 6px;">已轉出</span>');
-    if (isTransferredInRow && !isTransferredOutRow) badges.push('<span class="status-badge new-apply" style="margin-left:4px;font-size:12px;padding:1px 6px;">轉入</span>');
+    const badgesHtml = renderMemberStatusBadges(r);
 
     return `<tr${trStyle}>${defs.map(([key]) => {
       const setAttr = r._setKey ? ` data-set-key="${escapeHtml(r._setKey)}"` : '';
@@ -536,7 +639,7 @@ function render() {
         ? r.payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length
         : (Number(r.paid) || 0);
       let v = key === 'id' ? (startIndex + idx + 1) :
-              key === 'name' ? `${escapeHtml(r.name)}${badges.join('')}` :
+              key === 'name' ? `${escapeHtml(r.name)}${badgesHtml}` :
               key === 'paid' ? (postedCount > 0 ? postedCount : '') :
               key === 'times' ? currentPayments(r).length :
               key === 'amount' ? money(total(r)) :
@@ -567,7 +670,7 @@ function render() {
 // ==========================================
 // 六、詳細明細彈窗 (Payment Detail Modal - 人帳分離＋異動警示＋可收合歷年異動表)
 // ==========================================
-function payment(id, detailYear, customSetKey) {
+function payment(id, detailYear, customSetKey, existingSession = null) {
   const baseKey = customSetKey || (isGlobalSearch() ? '' : getKey());
   const set = getSet(baseKey);
   const r = set.rows.find(row => row.id === id);
@@ -586,19 +689,32 @@ function payment(id, detailYear, customSetKey) {
   const dharmaName = r.dharmaName || (r.charity === '02410' ? '本馨' : '—');
   const isAlive = String(r.alive || '存').trim() || '存';
   const isDeceased = isAlive === '歿';
+  const isInactive = window.CTA.isMemberInactive(r);
   const isTransferredOut = Boolean(r.transferredOut);
+  const isFemale = r.gender === '女' || unit === '組' || (!r.charity && Boolean(r.member));
+  const genderDisplay = r.gender || (isFemale ? '女' : '男');
+  const selfCodesDisplay = [r.member, isFemale ? '' : r.charity]
+    .map(v => String(v || '').trim())
+    .filter(Boolean)
+    .join(' / ') || '—';
   const spouseName = r.spouseName || '—';
   const hasSpouse = Boolean(spouseName && spouseName !== '—');
-  const spouseId = r.charity || '—';
-  const spouseDharma = r.spouseDharma || '—';
-  const spouseAlive = r.spouseAlive || (hasSpouse ? '存' : '—');
+  const spCodesRaw = [
+    r.spouseMember && r.spouseMember !== '—' ? r.spouseMember : '',
+    r.spouseCharity && r.spouseCharity !== '—' ? r.spouseCharity : ''
+  ].map(v => String(v || '').trim()).filter(Boolean).join(' / ');
+  const spouseCodesDisplay = hasSpouse
+    ? (spCodesRaw || (r.spouseId && r.spouseId !== '—' ? r.spouseId : (r.member || '—')))
+    : '—';
+  const spouseDharma = hasSpouse ? (r.spouseDharma || '—') : '—';
+  const spouseAlive = hasSpouse ? (r.spouseAlive || '存') : '—';
 
   const detailKey = [currentDetailYear, heqi, xieli, unit].join('|');
   const detailSet = records[detailKey];
   const detailRow = detailSet ? detailSet.rows.find(row =>
     (r.memberId && row.memberId === r.memberId) ||
-    (r.charity && row.charity === r.charity) ||
-    (r.member && row.member === r.member) ||
+    (r.charity && row.charity === r.charity && (!r.name || row.name === r.name)) ||
+    (r.member && row.member === r.member && (!r.name || row.name === r.name)) ||
     row.id === r.id
   ) : null;
   const detailPayments = detailRow ? detailRow.payments : [];
@@ -606,7 +722,7 @@ function payment(id, detailYear, customSetKey) {
   const heqiState = getTableState(currentDetailYear, heqi, detailKey);
   // 舊區已轉出時：不可再新增，但若尚有「無列帳日」的未列帳款項，仍允許刪除或退件
   const hasUnpostedLocal = detailPayments.some(p => !p.ledgerDate);
-  const isClosedAll = heqiState === '待審核' || isDeceased;
+  const isClosedAll = heqiState === '待審核' || heqiState === '待列帳' || isDeceased || isInactive;
   const canDeleteHere = !isClosedAll && (!isTransferredOut || hasUnpostedLocal);
 
   // 跨區比對：檢查同年度在「其他組隊」已登錄（含未列帳與已列帳）的繳款月份
@@ -657,6 +773,9 @@ function payment(id, detailYear, customSetKey) {
   const bannerList = [];
   if (isDeceased) {
     bannerList.push(`<div style="background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; padding:10px 14px; border-radius:6px; font-size:14px; font-weight:600;">此法親已往生${r.deceasedDate ? `（${escapeHtml(r.deceasedDate)}）` : ''}，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
+  }
+  if (isInactive) {
+    bannerList.push(`<div style="background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; padding:10px 14px; border-radius:6px; font-size:14px; font-weight:600;">此法親已停用，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
   }
   const hasFrozenRows = !isTransferredOut && externalPayments.length > 0;
   const frozenFootnoteHtml = hasFrozenRows
@@ -717,20 +836,20 @@ function payment(id, detailYear, customSetKey) {
       <div class="member-info-card"><small>和氣名稱</small><div class="member-info-val">${heqi}</div></div>
       <div class="detail-grid-span-2 member-info-card"><small>組別名稱</small><div class="member-info-val">${unitName}</div></div>
 
-      <div class="member-info-card"><small>委員 (委員號)</small><div class="member-info-val">${escapeHtml(r.member || '—')}</div></div>
-      <div class="member-info-card"><small>姓名</small><div class="member-info-val">${escapeHtml(r.name)}</div></div>
+      <div class="member-info-card"><small>委員 / 慈誠號</small><div class="member-info-val">${escapeHtml(selfCodesDisplay)}</div></div>
+      <div class="member-info-card"><small>姓名（性別）</small><div class="member-info-val">${escapeHtml(r.name)}（${escapeHtml(genderDisplay)}）</div></div>
       <div class="member-info-card"><small>法號</small><div class="member-info-val">${escapeHtml(dharmaName)}</div></div>
       <div class="member-info-card"><small>存歿</small><div class="member-info-val">${isAlive}</div></div>
 
-      <div class="member-info-card"><small>配偶委員 (慈誠號)</small><div class="member-info-val">${escapeHtml(spouseId)}</div></div>
-      <div class="member-info-card"><small>配偶姓名</small><div class="member-info-val">${spouseName}</div></div>
-      <div class="member-info-card"><small>配偶法號</small><div class="member-info-val">${spouseDharma}</div></div>
-      <div class="member-info-card"><small>配偶存歿</small><div class="member-info-val">${spouseAlive}</div></div>
+      <div class="member-info-card"><small>配偶委員 / 慈誠號</small><div class="member-info-val">${escapeHtml(spouseCodesDisplay)}</div></div>
+      <div class="member-info-card"><small>配偶姓名</small><div class="member-info-val">${escapeHtml(hasSpouse ? spouseName : '—')}</div></div>
+      <div class="member-info-card"><small>配偶法號</small><div class="member-info-val">${escapeHtml(spouseDharma)}</div></div>
+      <div class="member-info-card"><small>配偶存歿</small><div class="member-info-val">${escapeHtml(spouseAlive)}</div></div>
     </div>
 
     <div style="margin-bottom: 24px;">
       <label style="display:block; color:#3d5176; margin-bottom:4px; font-size:14px; font-weight:700;">備註：</label>
-      <input type="text" id="remark-input" class="remark-input" placeholder="${isDeceased ? '無備註內容' : '請輸入備註內容...'}" value="${escapeHtml(r.remark || '')}" ${isDeceased ? 'disabled' : ''}>
+      <input type="text" id="remark-input" class="remark-input" placeholder="${(isDeceased || isInactive) ? '無備註內容' : '請輸入備註內容...'}" value="${escapeHtml(r.remark || '')}" ${(isDeceased || isInactive) ? 'disabled' : ''}>
     </div>
 
     <div class="bottom-split-grid">
@@ -757,7 +876,7 @@ function payment(id, detailYear, customSetKey) {
               ...(!isTransferredOut ? externalPayments.map(p => ({ ...p, _isFrozenExternal: true })) : [])
             ].sort((a, b) => Number(b.month) - Number(a.month)).map(p => p._isFrozenExternal
               ? `<tr style="background:#f1f5f9; color:#64748b;" title="此筆為原單位【${escapeHtml(p.paidUnit || '')}】繳納紀錄，已凍結不可異動">
-                  <td style="color:#64748b;">${escapeHtml(p.month)} 月 <span class="status-badge draft" style="margin-left:4px; font-size:12px; padding:1px 6px; background:#e2e8f0; color:#475569;">凍結</span></td>
+                  <td style="color:#64748b;">${escapeHtml(p.month)} 月 <span class="status-badge member-tag draft">凍結</span></td>
                   <td class="pay-date-cell" style="color:#64748b;">${escapeHtml(p.date)}</td>
                   <td class="pay-date-cell" style="color:#64748b;">${escapeHtml(p.settleDate || '')}</td>
                   <td class="pay-date-cell" style="color:#64748b;">${escapeHtml(p.ledgerDate || '')}</td>
@@ -794,10 +913,15 @@ function payment(id, detailYear, customSetKey) {
             </div>
             <div class="elegant-select-options hidden" id="options-amount">
               <div class="elegant-option" data-value="200">200 / 月</div>
-              <div class="elegant-option" data-value="300">300 / 月</div>
+              ${(hasSpouse && !isDeceased && spouseAlive === '存') ? '<div class="elegant-option" data-value="300">300 / 月（夫妻合繳）</div>' : ''}
             </div>
           </div>
         </div>
+        ${(hasSpouse && !isDeceased && spouseAlive === '存' && canBatchAdd)
+          ? `<div style="background:#eff6ff; border-left:3.5px solid #2563eb; color:#1e40af; font-size:13px; line-height:1.5; padding:8px 11px; border-radius:4px;">
+              <strong>符合夫妻同修資格：</strong>可選擇 300 / 月（夫妻合繳）。
+            </div>`
+          : ''}
 
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
           <button class="btn elegant-btn-add" id="savepay" ${!canBatchAdd ? 'disabled' : ''}>批次新增</button>
@@ -829,6 +953,14 @@ function payment(id, detailYear, customSetKey) {
     };
   }
 
+  const activeTargetList = detailRow ? detailRow.payments : r.payments;
+  const session = existingSession || {
+    initialPaymentsJson: JSON.stringify(activeTargetList),
+    initialMasterState: JSON.parse(JSON.stringify(getHeqiMaster(activeYear, heqi) || {}))
+  };
+
+  const computeQuarterSettleDate = (dateStr) => window.CTA.ReportHelper.computeQuarterSettleDate(dateStr, activeYear);
+
   const initialRemark = (r.remark || '').trim();
   const isDetailModalDirty = () => {
     const ov = $('overlay');
@@ -838,13 +970,26 @@ function payment(id, detailYear, customSetKey) {
     const curStartMonth = !hasAnyOccupiedMonth && $('payment-start-month') ? $('payment-start-month').value.trim() : '';
     const curCount = $('payment-count') ? $('payment-count').value.trim() : '';
     const curAmount = $('payment-amount') ? $('payment-amount').value.trim() : '';
-    return curRemark !== initialRemark || Boolean(curStartMonth) || Boolean(curCount) || Boolean(curAmount);
+    const paymentsChanged = JSON.stringify(activeTargetList) !== session.initialPaymentsJson;
+    return curRemark !== initialRemark || paymentsChanged || Boolean(curStartMonth) || Boolean(curCount) || Boolean(curAmount);
+  };
+
+  const rollbackUnsavedSession = () => {
+    if (JSON.stringify(activeTargetList) !== session.initialPaymentsJson) {
+      const restored = JSON.parse(session.initialPaymentsJson);
+      activeTargetList.splice(0, activeTargetList.length, ...restored);
+      if (session.initialMasterState && session.initialMasterState.status) {
+        heqiMasterState[`${activeYear}|${heqi}`] = JSON.parse(JSON.stringify(session.initialMasterState));
+      }
+    }
   };
 
   const requestCloseDetailModal = () => {
     if (isDetailModalDirty()) {
       window.CTA.confirm('你的資料尚未儲存，確定要離開嗎？', '確定', () => {
+        rollbackUnsavedSession();
         hideModal();
+        render();
       });
     } else {
       hideModal();
@@ -861,9 +1006,15 @@ function payment(id, detailYear, customSetKey) {
         const nextRemark = $('remark-input').value.trim();
         if (nextRemark !== initialRemark) {
           r.remark = nextRemark;
-          setHeqiStatusDirect(activeYear, heqi, '草稿中');
         }
       }
+      // 只要繳款單【儲存】後，不論目前是否仍為「草稿中」，一律為所有尚未印上結帳日的繳款紀錄押上結帳日
+      activeTargetList.forEach(p => {
+        if (p && !String(p.settleDate || '').trim()) {
+          p.settleDate = computeQuarterSettleDate(p.date);
+        }
+      });
+      setHeqiStatusDirect(activeYear, heqi, '草稿中');
       persistIncomeDatasetsToWorkflow();
       toast('已儲存更新');
       hideModal();
@@ -873,6 +1024,10 @@ function payment(id, detailYear, customSetKey) {
   $('savepay').onclick = () => {
     if (isDeceased) {
       window.CTA.alert('此法親已往生，不可進行繳款作業！');
+      return;
+    }
+    if (isInactive) {
+      window.CTA.alert('此法親已停用，不可進行繳款作業！');
       return;
     }
     if (isTransferredOut) {
@@ -900,17 +1055,21 @@ function payment(id, detailYear, customSetKey) {
       return;
     }
     if (!amt) {
-      window.CTA.alert('請先選擇繳款金額（200 / 月 或 300 / 月）！');
+      window.CTA.alert('請先選擇繳款金額！');
+      return;
+    }
+    const isEligibleCouple = Boolean(hasSpouse && !isDeceased && spouseAlive === '存');
+    if (amt === 300 && !isEligibleCouple) {
+      window.CTA.alert('僅「夫妻同修（雙方皆存）」可選擇 300 / 月，單身或同修已往生僅能選擇 200 / 月！');
       return;
     }
     const todaySlash = window.CTA.getTodayDates().slash;
-    const targetList = detailRow ? detailRow.payments : r.payments;
-    const wasUnpaid = targetList.filter(p => !p.ledgerDate).length === 0;
+    const wasUnpaid = activeTargetList.filter(p => !p.ledgerDate).length === 0;
     let addedTotal = 0;
     for (let i = 0; i < cnt; i++) {
       const m = startM + i;
       if (m > 12 || allOccupiedMonthsSet.has(m)) continue;
-      targetList.push({
+      activeTargetList.push({
         month: m,
         amount: amt,
         date: todaySlash,
@@ -922,18 +1081,16 @@ function payment(id, detailYear, customSetKey) {
     }
     if (addedTotal > 0) {
       adjustHeqiAmountDirect(activeYear, heqi, unit, addedTotal, wasUnpaid ? 1 : 0);
-      persistIncomeDatasetsToWorkflow();
-      toast(`已批次新增 ${cnt} 筆繳款（共 ${money(addedTotal)} 元）`);
+      toast(`已批次新增 ${cnt} 筆繳款（共 ${money(addedTotal)} 元），請點擊「儲存」完成存檔`);
     }
-    payment(id, activeYear, baseKey);
+    payment(id, activeYear, baseKey, session);
     render();
   };
   $('deletepay').onclick = () => {
     if (!canDeleteHere) return;
-    const targetList = detailRow ? detailRow.payments : r.payments;
     let targetIdx = -1;
     let maxUnpostedMonth = -1;
-    targetList.forEach((p, idx) => {
+    activeTargetList.forEach((p, idx) => {
       if (!p.ledgerDate && Number(p.month) >= maxUnpostedMonth) {
         maxUnpostedMonth = Number(p.month);
         targetIdx = idx;
@@ -943,18 +1100,19 @@ function payment(id, detailYear, customSetKey) {
       window.CTA.alert('目前無可刪除的未列帳繳款紀錄（已列帳項目不可刪除）！');
       return;
     }
-    const removedMonth = targetList[targetIdx].month;
-    const removedAmt = Number(targetList[targetIdx].amount || 0);
-    targetList.splice(targetIdx, 1);
-    const nowUnpaid = targetList.filter(p => !p.ledgerDate).length === 0;
+    const removedMonth = activeTargetList[targetIdx].month;
+    const removedAmt = Number(activeTargetList[targetIdx].amount || 0);
+    activeTargetList.splice(targetIdx, 1);
+    const nowUnpaid = activeTargetList.filter(p => !p.ledgerDate).length === 0;
     adjustHeqiAmountDirect(activeYear, heqi, unit, -removedAmt, nowUnpaid ? -1 : 0);
-    persistIncomeDatasetsToWorkflow();
-    toast(`已刪除 ${removedMonth} 月未列帳繳款紀錄`);
-    payment(id, activeYear, baseKey);
+    toast(`已刪除 ${removedMonth} 月未列帳繳款紀錄，請點擊「儲存」完成存檔`);
+    payment(id, activeYear, baseKey, session);
     render();
   };
   $('history').onclick = () => {
-    persistIncomeDatasetsToWorkflow();
+    if (JSON.stringify(activeTargetList) === session.initialPaymentsJson) {
+      persistIncomeDatasetsToWorkflow();
+    }
     const curYear = getCurrentYear();
     const qs = new URLSearchParams({
       code: r.member || r.charity || '',
@@ -1006,9 +1164,46 @@ function payment(id, detailYear, customSetKey) {
 // ==========================================
 // 七、事件綁定與初始化啟動
 // ==========================================
-['heqi', 'xieli'].forEach(sortDropdownByStroke);
 const syncHeqiWidth = window.CTA.bindSelectAutoWidth('heqi');
 const syncXieliWidth = window.CTA.bindSelectAutoWidth('xieli');
+
+const heqiXieliMap = new Map();
+const rebuildHeqiXieliSelects = () => {
+  const y = getCurrentYear();
+  heqiXieliMap.clear();
+  Object.keys(records).forEach(k => {
+    const [ry, rh, rx] = k.split('|');
+    if (ry !== y || !rh || !rx) return;
+    if (!heqiXieliMap.has(rh)) heqiXieliMap.set(rh, new Set());
+    heqiXieliMap.get(rh).add(rx);
+  });
+
+  const heqiSel = $('heqi');
+  const prevHeqi = heqiSel.value;
+  const compareHeqiOrder = (window.CTA && window.CTA.ReportHelper && window.CTA.ReportHelper.compareHeqiByRegionAndStroke)
+    ? (a, b) => window.CTA.ReportHelper.compareHeqiByRegionAndStroke(a, b)
+    : (a, b) => compareStroke(a, b);
+  const heqiList = Array.from(heqiXieliMap.keys()).sort(compareHeqiOrder);
+  heqiSel.innerHTML = `<option value="" ${prevHeqi && heqiList.includes(prevHeqi) ? '' : 'selected'} disabled>請選擇</option>` +
+    heqiList.map(h => `<option value="${escapeHtml(h)}" ${h === prevHeqi ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('');
+  syncHeqiWidth();
+  syncXieliOptionsForHeqi(heqiSel.value, true);
+};
+
+const syncXieliOptionsForHeqi = (selectedHeqi, preservePrev = false) => {
+  const xieliSel = $('xieli');
+  const prevXieli = preservePrev ? xieliSel.value : '';
+  const xSet = selectedHeqi && heqiXieliMap.has(selectedHeqi) ? heqiXieliMap.get(selectedHeqi) : new Set();
+  const xList = Array.from(xSet).sort((a, b) => compareStroke(a, b));
+  const validX = xList.includes(prevXieli) ? prevXieli : '';
+  xieliSel.innerHTML = `<option value="" ${validX ? '' : 'selected'} disabled>請選擇</option>` +
+    xList.map(x => `<option value="${escapeHtml(x)}" ${x === validX ? 'selected' : ''}>${escapeHtml(x)}</option>`).join('');
+  syncXieliWidth();
+};
+
+dataReady.then(() => {
+  rebuildHeqiXieliSelects();
+});
 
 $('search').onclick = () => {
   const heqi = $('heqi');
@@ -1081,15 +1276,15 @@ $('search').onclick = () => {
 $('reset').onclick = () => {
   withButtonLoading('reset', () => {
     $('heqi').value = '';
-    $('xieli').value = '';
+    syncXieliOptionsForHeqi('', false);
     syncHeqiWidth();
-    syncXieliWidth();
     $('heqi').classList.remove('highlight-error');
     $('xieli').classList.remove('highlight-error');
     document.querySelectorAll('input[name="unit"]').forEach(r => { delete r.dataset.userTouched; });
     document.querySelector('input[value="隊"]').checked = true;
     if ($('quick-search')) $('quick-search').value = '';
     $('filter-paid-checkbox').checked = false;
+    if ($('show-inactive-checkbox')) $('show-inactive-checkbox').checked = true;
     activeKey = '';
     filtered = [];
     render();
@@ -1104,7 +1299,7 @@ $('group-sheet').onclick = () => {
 
   dataReady.then(() => {
     const year = getCurrentYear();
-    const selectedHeqi = heqiEl.value || heqiOptionsList[0] || '三民和氣二';
+    const selectedHeqi = heqiEl.value || heqiOptionsList[0] || '';
     const unitVal = getUnit() || '隊';
 
     try {
@@ -1212,6 +1407,7 @@ $('total').onclick = () => {
       document.querySelectorAll('.sub-link').forEach(link => {
         link.onclick = e => {
           e.preventDefault();
+          syncXieliOptionsForHeqi(heqiValue, false);
           $('xieli').value = link.dataset.xieli;
           syncXieliWidth();
           document.querySelector(`input[name="unit"][value="${link.dataset.unit}"]`).checked = true;
@@ -1252,8 +1448,8 @@ $('submit').onclick = () => {
     window.CTA.alert(`「${h}」目前已送審（待審核），無需重複送審！`);
     return;
   }
-  if (master.status === '已列帳') {
-    window.CTA.alert(`「${h}」已完成列帳！`);
+  if (master.status === '待列帳') {
+    window.CTA.alert(`「${h}」目前已核可（待列帳），無需重複送審！`);
     return;
   }
   if (master.totalAmount <= 0) {
@@ -1280,8 +1476,9 @@ $('submit').onclick = () => {
 $('heqi').addEventListener('change', e => {
   e.target.classList.remove('highlight-error');
   const hVal = e.target.value;
+  syncXieliOptionsForHeqi(hVal, false);
   const hState = hVal ? getTableState(getCurrentYear(), hVal) : '';
-  const canShowSubmit = Boolean(hVal) && hState !== '待審核' && hState !== '已列帳';
+  const canShowSubmit = Boolean(hVal) && (hState === '草稿中' || hState === '待修正');
   $('submit').disabled = !canShowSubmit;
   $('submit').classList.toggle('hidden', !canShowSubmit);
   const xieli = $('xieli');
@@ -1319,8 +1516,11 @@ $('page-prev').onclick = () => {
 
 $('page-next').onclick = () => {
   const itemsPerPage = parseInt($('per-page-select').value, 10) || 20;
+  const isFilterPaid = !isGlobalSearch() && $('filter-paid-checkbox').checked;
+  const isShowInactive = !$('show-inactive-checkbox') || $('show-inactive-checkbox').checked;
   const displayCount = filtered.filter(r => {
-    if ($('filter-paid-checkbox').checked && total(r) <= 0) return false;
+    if (!isShowInactive && window.CTA.isMemberInactive(r)) return false;
+    if (isFilterPaid && total(r) <= 0) return false;
     return true;
   }).length;
   const totalPages = Math.ceil(displayCount / itemsPerPage);
@@ -1399,6 +1599,7 @@ document.addEventListener('click', () => {
     };
 
     ensureOption($('heqi'), h);
+    syncXieliOptionsForHeqi(h, false);
     ensureOption($('xieli'), x);
     syncHeqiWidth();
     syncXieliWidth();

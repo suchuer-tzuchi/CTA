@@ -40,9 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const map = new Map();
     const upsertPerson = (item) => {
       if (!item || !item.name) return;
-      const m = String(item.member || '').trim();
-      const c = String(item.charity || '').trim();
       const uType = item.unitType || item.unit || '組';
+      const isFemale = item.gender === '女' || uType === '組';
+      const m = String(item.member || '').trim();
+      const c = isFemale ? '' : String(item.charity || '').trim();
       const key = `${item.name}|${m}|${c}|${uType}`;
       if (!map.has(key)) {
         map.set(key, {
@@ -80,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isSamePerson = (r, dsUnit) => {
       if (!r) return false;
       if (person.unitType && dsUnit && person.unitType !== dsUnit) {
-        if (person.name && r.name && person.name !== r.name) return false;
+        return false;
       }
       if (person.member && r.member === person.member && (!person.name || r.name === person.name)) return true;
       if (person.charity && r.charity === person.charity && (!person.name || r.name === person.name)) return true;

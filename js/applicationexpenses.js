@@ -21,10 +21,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const dataReady = Promise.all([
     window.CTA.loadExpensesWorkflowState(),
     window.CTA.loadUnifiedMemberDirectory()
-  ]).then(([expData, unifiedMembers]) => {
+  ]).then(async ([expData, unifiedMembers]) => {
     if (expData && typeof expData === 'object') {
       expenseDatasets = expData.expenseDatasets && typeof expData.expenseDatasets === 'object' ? expData.expenseDatasets : {};
-      heqiOptions = Object.keys(expenseDatasets);
+      heqiOptions = await window.CTA.getUnifiedHeqiKeyOptions(Object.keys(expenseDatasets));
       if (typeof window.CTA.syncRecordedFloorMs === 'function') {
         window.CTA.syncRecordedFloorMs(Object.values(expenseDatasets).flat());
       }
@@ -366,7 +366,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const openClaimFormView = (mode, record = null, initialCat = null) => {
-    const targetHeqiKey = activeHeqiKey || resolveHeqiKey(heqiInput.value.trim()) || '仁德和氣 ETE05';
+    const targetHeqiKey = activeHeqiKey || resolveHeqiKey(heqiInput.value.trim()) || heqiOptions[0] || '仁德和氣 ETE05';
     activeHeqiKey = targetHeqiKey;
     heqiCombo.setValue(targetHeqiKey);
 

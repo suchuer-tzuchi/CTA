@@ -53,8 +53,8 @@
 
         let teamTotalPeople = 0, teamPaidPeople = 0, teamAmount = 0;
         let groupTotalPeople = 0, groupPaidPeople = 0, groupAmount = 0;
-        const teamBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
-        const groupBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
+        const teamBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
+        const groupBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
 
         matchedDatasets.forEach(ds => {
           const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
@@ -62,10 +62,10 @@
           const bd = window.CTA.calcHeadcountBreakdown(rows, year);
           if (dsUnit === '隊') {
             teamTotalPeople += bd.total;
-            teamBd.total += bd.total; teamBd.deceased += bd.deceased; teamBd.transferredOut += bd.transferredOut; teamBd.transferredIn += bd.transferredIn;
+            teamBd.total += bd.total; teamBd.deceased += bd.deceased; teamBd.transferredOut += bd.transferredOut; teamBd.transferredIn += bd.transferredIn; teamBd.inactive += bd.inactive;
           } else {
             groupTotalPeople += bd.total;
-            groupBd.total += bd.total; groupBd.deceased += bd.deceased; groupBd.transferredOut += bd.transferredOut; groupBd.transferredIn += bd.transferredIn;
+            groupBd.total += bd.total; groupBd.deceased += bd.deceased; groupBd.transferredOut += bd.transferredOut; groupBd.transferredIn += bd.transferredIn; groupBd.inactive += bd.inactive;
           }
 
           rows.forEach(r => {
@@ -97,8 +97,8 @@
 
     const getMetrics = (item) => (
       isGroupOnly
-        ? { total: item.groupTotalPeople, bd: item.groupBd || { total: item.groupTotalPeople, deceased: 0, transferredOut: 0, transferredIn: 0 }, paid: item.groupPaidPeople, amt: item.groupAmount }
-        : { total: item.teamTotalPeople, bd: item.teamBd || { total: item.teamTotalPeople, deceased: 0, transferredOut: 0, transferredIn: 0 }, paid: item.teamPaidPeople, amt: item.teamAmount }
+        ? { total: item.groupTotalPeople, bd: item.groupBd || { total: item.groupTotalPeople, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 }, paid: item.groupPaidPeople, amt: item.groupAmount }
+        : { total: item.teamTotalPeople, bd: item.teamBd || { total: item.teamTotalPeople, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 }, paid: item.teamPaidPeople, amt: item.teamAmount }
     );
 
     const addBd = (target, src) => {
@@ -106,22 +106,25 @@
       target.deceased += Number(src.deceased || 0);
       target.transferredOut += Number(src.transferredOut || 0);
       target.transferredIn += Number(src.transferredIn || 0);
+      target.inactive += Number(src.inactive || 0);
     };
 
     let grandTotalPeople = 0, grandPaidPeople = 0, grandAmount = 0;
-    const grandBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
+    const grandBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
     const bodyBlocksHtml = [];
 
     sections.forEach(sec => {
       let subTotalPeople = 0, subPaidPeople = 0, subAmount = 0;
-      const subBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0 };
+      const subBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
       const visibleItems = [];
 
       sec.items.forEach(item => {
         const m = getMetrics(item);
-        subTotalPeople += m.total; subPaidPeople += m.paid; subAmount += m.amt; addBd(subBd, m.bd);
-        grandTotalPeople += m.total; grandPaidPeople += m.paid; grandAmount += m.amt; addBd(grandBd, m.bd);
-        if (!filterPaidOnly || m.amt > 0) visibleItems.push({ item, m });
+        if (!filterPaidOnly || m.amt > 0) {
+          visibleItems.push({ item, m });
+          subTotalPeople += m.total; subPaidPeople += m.paid; subAmount += m.amt; addBd(subBd, m.bd);
+          grandTotalPeople += m.total; grandPaidPeople += m.paid; grandAmount += m.amt; addBd(grandBd, m.bd);
+        }
       });
 
       if (filterPaidOnly && visibleItems.length === 0) return;
@@ -129,21 +132,21 @@
       const rowsHtml = visibleItems.length > 0
         ? visibleItems.map(({ item, m }) => `
             <tr>
-              <td class="l">${escapeHtml(item.displayLabel)}</td>
-              <td class="r">${window.CTA.formatHeadcountDisplay(m.bd)}</td>
-              <td class="r">${money(m.paid)}</td>
-              <td class="r">${formatRatio(m.paid, m.total)}</td>
-              <td class="r">${money(m.amt)}</td>
+              <td class="c">${escapeHtml(item.displayLabel)}</td>
+              <td class="c">${window.CTA.formatHeadcountDisplay(m.bd)}</td>
+              <td class="c">${money(m.paid)}</td>
+              <td class="c">${formatRatio(m.paid, m.total)}</td>
+              <td class="c">${money(m.amt)}</td>
             </tr>`).join('')
         : `<tr><td colspan="5" class="c" style="color:#64748b; padding:14px;">查無資料</td></tr>`;
 
       const subtotalRowHtml = `
         <tr class="hexin-stat-subtotal-row">
           <td class="c">${escapeHtml(sec.areaName)} 小計</td>
-          <td class="r">${window.CTA.formatHeadcountDisplay(subBd)}</td>
-          <td class="r">${money(subPaidPeople)}</td>
-          <td class="r">${formatRatio(subPaidPeople, subTotalPeople)}</td>
-          <td class="r">${money(subAmount)}</td>
+          <td class="c">${window.CTA.formatHeadcountDisplay(subBd)}</td>
+          <td class="c">${money(subPaidPeople)}</td>
+          <td class="c">${formatRatio(subPaidPeople, subTotalPeople)}</td>
+          <td class="c">${money(subAmount)}</td>
         </tr>`;
 
       bodyBlocksHtml.push(rowsHtml + subtotalRowHtml);
@@ -156,10 +159,10 @@
     const grandRowHtml = isRegionMode
       ? `<tr class="hexin-stat-grand-row">
           <td class="c">${escapeHtml(grandLabel)}</td>
-          <td class="r">${window.CTA.formatHeadcountDisplay(grandBd)}</td>
-          <td class="r">${money(grandPaidPeople)}</td>
-          <td class="r">${formatRatio(grandPaidPeople, grandTotalPeople)}</td>
-          <td class="r stat-amt">${money(grandAmount)}</td>
+          <td class="c">${window.CTA.formatHeadcountDisplay(grandBd)}</td>
+          <td class="c">${money(grandPaidPeople)}</td>
+          <td class="c">${formatRatio(grandPaidPeople, grandTotalPeople)}</td>
+          <td class="c stat-amt">${money(grandAmount)}</td>
         </tr>`
       : '';
 
@@ -183,11 +186,11 @@
         <table class="hexin-stat-table">
           <thead>
             <tr>
-              <th style="width: 32%;">組別名稱</th>
-              <th style="width: 17%;">總人數</th>
-              <th style="width: 17%;">總繳款</th>
-              <th style="width: 17%;">繳款比率</th>
-              <th style="width: 17%;">CTA收入</th>
+              <th style="width: 28%;">組別名稱</th>
+              <th style="width: 24%;">總人數</th>
+              <th style="width: 16%;">總繳款</th>
+              <th style="width: 16%;">繳款比率</th>
+              <th style="width: 16%;">CTA收入</th>
             </tr>
           </thead>
           <tbody>
@@ -195,7 +198,7 @@
             ${grandRowHtml}
           </tbody>
         </table>
-      </div>`;
+      </div><div class="headcount-footnote">註：總人數包含轉出、轉入、歿、停用。</div>`;
   };
 
   const hidePreview = () => {
@@ -334,6 +337,104 @@
     syncRegionWidth();
     hidePreview();
   });
+  const exportHexinStatXlsx = () => {
+    if (!lastQueryContext || typeof window.CTA.exportStyledXlsx !== 'function') return;
+    const { year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly, sections } = lastQueryContext;
+    const meta = QUARTER_META[quarterKey] || QUARTER_META.Q4;
+    const listedSuffix = listedOnly ? '｜列帳完成' : '';
+    const fullHeader = `${year}年 ${meta.quarterLabel} ${scopeLabel} 合心收入統計總表 (${unit}${listedSuffix})`;
+    const isGroupOnly = unit === '組';
+
+    const getMetrics = (item) => (
+      isGroupOnly
+        ? { total: item.groupTotalPeople, bd: item.groupBd || { total: item.groupTotalPeople, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 }, paid: item.groupPaidPeople, amt: item.groupAmount }
+        : { total: item.teamTotalPeople, bd: item.teamBd || { total: item.teamTotalPeople, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 }, paid: item.teamPaidPeople, amt: item.teamAmount }
+    );
+
+    const addBd = (target, src) => {
+      target.total += Number(src.total || 0);
+      target.deceased += Number(src.deceased || 0);
+      target.transferredOut += Number(src.transferredOut || 0);
+      target.transferredIn += Number(src.transferredIn || 0);
+      target.inactive += Number(src.inactive || 0);
+    };
+
+    const formatPeopleCell = (bd) => {
+      const disp = window.CTA.formatHeadcountText(bd);
+      return /^\d+$/.test(disp) ? { v: Number(disp), fmt: 'int' } : { v: disp, fmt: 'text' };
+    };
+
+    const xlsxRows = [];
+    let grandTotalPeople = 0, grandPaidPeople = 0, grandAmount = 0;
+    const grandBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
+
+    sections.forEach(sec => {
+      let subTotalPeople = 0, subPaidPeople = 0, subAmount = 0;
+      const subBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
+      const visibleItems = [];
+
+      sec.items.forEach(item => {
+        const m = getMetrics(item);
+        if (!filterPaidOnly || m.amt > 0) {
+          visibleItems.push({ item, m });
+          subTotalPeople += m.total; subPaidPeople += m.paid; subAmount += m.amt; addBd(subBd, m.bd);
+          grandTotalPeople += m.total; grandPaidPeople += m.paid; grandAmount += m.amt; addBd(grandBd, m.bd);
+        }
+      });
+
+      if (filterPaidOnly && visibleItems.length === 0) return;
+
+      visibleItems.forEach(({ item, m }) => {
+        xlsxRows.push({
+          type: 'data',
+          cells: [
+            { v: item.displayLabel, fmt: 'text' },
+            formatPeopleCell(m.bd),
+            { v: Number(m.paid || 0), fmt: 'int' },
+            { v: m.total > 0 ? (m.paid / m.total) : 0, fmt: 'pct' },
+            { v: Number(m.amt || 0), fmt: 'int' }
+          ]
+        });
+      });
+
+      xlsxRows.push({
+        type: 'subtotal',
+        cells: [
+          { v: `${sec.areaName} 小計`, fmt: 'text' },
+          formatPeopleCell(subBd),
+          { v: Number(subPaidPeople || 0), fmt: 'int' },
+          { v: subTotalPeople > 0 ? (subPaidPeople / subTotalPeople) : 0, fmt: 'pct' },
+          { v: Number(subAmount || 0), fmt: 'int' }
+        ]
+      });
+    });
+
+    if (isRegionMode && xlsxRows.length > 0) {
+      xlsxRows.push({
+        type: 'grand',
+        cells: [
+          { v: grandLabel, fmt: 'text' },
+          formatPeopleCell(grandBd),
+          { v: Number(grandPaidPeople || 0), fmt: 'int' },
+          { v: grandTotalPeople > 0 ? (grandPaidPeople / grandTotalPeople) : 0, fmt: 'pct' },
+          { v: Number(grandAmount || 0), fmt: 'cta' }
+        ]
+      });
+    }
+
+    const titleBanner = `合心收入統計總表\n${fullHeader}\n總繳款 / 總人數：${money(grandPaidPeople)} / ${window.CTA.formatHeadcountText(grandBd)}\nCTA收入：${money(grandAmount)}`;
+    window.CTA.exportStyledXlsx({
+      filename: `合心收入統計總表_${window.CTA.getExportTimestamp()}.xlsx`,
+      sheetName: '合心收入統計總表',
+      titleText: titleBanner,
+      headers: ['組別名稱', '總人數', '總繳款', '繳款比率', 'CTA收入'],
+      rows: xlsxRows,
+      colWidths: [28, 30, 16, 16, 18],
+      footerNote: '註：總人數包含轉出、轉入、歿、停用。'
+    });
+  };
+
+  $('btn-hexin-stat-excel')?.addEventListener('click', exportHexinStatXlsx);
   $('btn-hexin-stat-print').addEventListener('click', () => {
     document.title = `合心收入統計總表_${window.CTA.getExportTimestamp()}`;
     window.print();

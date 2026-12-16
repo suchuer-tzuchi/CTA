@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function() {
             <li><a class="dropdown-item" href="searchincome.html">繳款作業</a></li>
             <li><a class="dropdown-item" href="reviewincome.html">審核作業</a></li>
             <li><a class="dropdown-item" href="incomelistpage.html">列帳作業</a></li>
-            <li><a class="dropdown-item" href="inquireincome.html">列帳查詢</a></li>
+            <li><a class="dropdown-item" href="inquireincome.html">收入查詢</a></li>
             <li class="dropdown-divider"></li>
             <li class="has-submenu">
               <a class="dropdown-item" href="#">報表 <span class="sub-arrow">▶</span></a>
