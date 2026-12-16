@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function() {
               <a class="dropdown-item" href="#">下載 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
                 <li><a class="dropdown-item" href="group_collection_sheet.html">聯誼金收款表</a></li>
-                <li><a class="dropdown-item" href="#">聯誼金收據單</a></li>
+                <li><a class="dropdown-item" href="file/聯誼金收入收據.pdf" download="聯誼金收入收據.pdf" target="_blank" rel="noopener">聯誼金收據單</a></li>
               </ul>
             </li>
           </ul>
@@ -114,9 +114,9 @@ document.addEventListener("DOMContentLoaded", function() {
             <li class="has-submenu">
               <a class="dropdown-item" href="#">下載 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
-                <li><a class="dropdown-item" href="#">活動金請領單</a></li>
-                <li><a class="dropdown-item" href="#">聯誼金請領單</a></li>
-                <li><a class="dropdown-item" href="#">聯誼物品請領單</a></li>
+                <li><a class="dropdown-item" href="file/活動金請領單.xls" download="活動金請領單.xls">活動金請領單</a></li>
+                <li><a class="dropdown-item" href="file/聯誼金請領單.doc" download="聯誼金請領單.doc">聯誼金請領單</a></li>
+                <li><a class="dropdown-item" href="file/聯誼物品請領單.doc" download="聯誼物品請領單.doc">聯誼物品請領單</a></li>
               </ul>
             </li>
           </ul>
@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded", function() {
             <li class="has-submenu">
               <a class="dropdown-item" href="#">下載 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
-                <li><a class="dropdown-item" href="#">聯誼物資表單</a></li>
+                <li><a class="dropdown-item" href="file/庫存管理_聯誼物資表單.ods" download="庫存管理_聯誼物資表單.ods">聯誼物資表單</a></li>
               </ul>
             </li>
           </ul>

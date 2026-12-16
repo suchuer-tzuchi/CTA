@@ -1291,7 +1291,7 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '1988';
+  const ASSET_VERSION = '1989';
   try {
     document.querySelectorAll('link[rel="stylesheet"][href*="css/style.css"]').forEach(lnk => {
       const targetHref = `css/style.css?v=${ASSET_VERSION}`;

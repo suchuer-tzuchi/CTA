@@ -240,7 +240,7 @@
     mainMenu.querySelectorAll('a.dropdown-item[href]').forEach(link => {
       const href = (link.getAttribute('href') || '').trim();
       const li = link.closest('li');
-      if (!href || href === '#') {
+      if (!href || href === '#' || href.startsWith('file/')) {
         if (li && !li.classList.contains('has-submenu')) {
           const itemLabel = (link.textContent || '').trim();
           const checker = PLACEHOLDER_MENU_PERM_CHECK[itemLabel];
