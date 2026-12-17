@@ -16,7 +16,11 @@
       "spouseName": "林1",
       "certYear": "1999",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 04102）"
+      "note": "夫妻同修（共用委員號 04102）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M002"
     },
     {
       "memberId": "M002",
@@ -31,7 +35,11 @@
       "spouseName": "王1",
       "certYear": "1998",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 04102）"
+      "note": "夫妻同修（共用委員號 04102）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M001"
     },
     {
       "memberId": "M003",
@@ -46,7 +54,11 @@
       "spouseName": "謝1",
       "certYear": "2004",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 10124）"
+      "note": "夫妻同修（共用委員號 10124）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M004"
     },
     {
       "memberId": "M004",
@@ -61,7 +73,11 @@
       "spouseName": "陳1",
       "certYear": "2003",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 10124）"
+      "note": "夫妻同修（共用委員號 10124）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M003"
     },
     {
       "memberId": "M005",
@@ -76,7 +92,11 @@
       "spouseName": "楊1",
       "certYear": "2006",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 12349）"
+      "note": "夫妻同修（共用委員號 12349）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M006"
     },
     {
       "memberId": "M006",
@@ -91,7 +111,11 @@
       "spouseName": "林2",
       "certYear": "2005",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 12349）"
+      "note": "夫妻同修（共用委員號 12349）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M005"
     },
     {
       "memberId": "M007",
@@ -106,7 +130,11 @@
       "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一委員（僅委員號 03934）"
+      "note": "單一委員（僅委員號 03934）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M008",
@@ -121,7 +149,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M009",
@@ -136,7 +168,11 @@
       "spouseName": "",
       "certYear": "2002",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M010",
@@ -151,7 +187,11 @@
       "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M011",
@@ -166,7 +206,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M012",
@@ -181,7 +225,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M013",
@@ -196,7 +244,11 @@
       "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M014",
@@ -211,7 +263,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M015",
@@ -226,7 +282,11 @@
       "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M016",
@@ -241,7 +301,11 @@
       "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M017",
@@ -256,7 +320,11 @@
       "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M018",
@@ -271,7 +339,11 @@
       "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M019",
@@ -286,7 +358,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M020",
@@ -301,7 +377,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M021",
@@ -316,7 +396,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M022",
@@ -331,7 +415,11 @@
       "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M023",
@@ -346,7 +434,11 @@
       "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M024",
@@ -361,7 +453,11 @@
       "spouseName": "",
       "certYear": "2007",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M025",
@@ -376,7 +472,11 @@
       "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M026",
@@ -391,7 +491,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M027",
@@ -406,7 +510,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M028",
@@ -421,7 +529,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M029",
@@ -436,7 +548,11 @@
       "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M030",
@@ -451,7 +567,11 @@
       "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M031",
@@ -466,7 +586,11 @@
       "spouseName": "",
       "certYear": "2017",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M032",
@@ -481,7 +605,11 @@
       "spouseName": "",
       "certYear": "2006",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M033",
@@ -496,7 +624,11 @@
       "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M034",
@@ -511,7 +643,11 @@
       "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M035",
@@ -526,7 +662,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M036",
@@ -541,7 +681,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M037",
@@ -556,7 +700,11 @@
       "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M038",
@@ -571,7 +719,11 @@
       "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M039",
@@ -586,7 +738,11 @@
       "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M040",
@@ -601,7 +757,11 @@
       "spouseName": "",
       "certYear": "2018",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M041",
@@ -616,7 +776,11 @@
       "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M042",
@@ -631,7 +795,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M043",
@@ -646,7 +814,11 @@
       "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M044",
@@ -661,7 +833,11 @@
       "spouseName": "",
       "certYear": "2007",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M045",
@@ -676,7 +852,11 @@
       "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M046",
@@ -691,7 +871,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M047",
@@ -706,7 +890,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M048",
@@ -721,7 +909,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M049",
@@ -736,7 +928,11 @@
       "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M050",
@@ -751,7 +947,11 @@
       "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M051",
@@ -766,7 +966,11 @@
       "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M052",
@@ -781,7 +985,11 @@
       "spouseName": "",
       "certYear": "2017",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M053",
@@ -796,7 +1004,11 @@
       "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M054",
@@ -811,7 +1023,11 @@
       "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M055",
@@ -826,7 +1042,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M056",
@@ -841,7 +1061,11 @@
       "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M057",
@@ -856,7 +1080,11 @@
       "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M058",
@@ -871,7 +1099,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M059",
@@ -886,7 +1118,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M060",
@@ -901,7 +1137,11 @@
       "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M061",
@@ -916,7 +1156,11 @@
       "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M062",
@@ -931,7 +1175,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M063",
@@ -946,7 +1194,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M064",
@@ -961,7 +1213,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M065",
@@ -976,7 +1232,11 @@
       "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M066",
@@ -991,7 +1251,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M067",
@@ -1006,7 +1270,11 @@
       "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M068",
@@ -1021,7 +1289,11 @@
       "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M069",
@@ -1036,7 +1308,11 @@
       "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M070",
@@ -1051,7 +1327,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M071",
@@ -1066,7 +1346,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M072",
@@ -1081,7 +1365,11 @@
       "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M073",
@@ -1096,7 +1384,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M074",
@@ -1111,7 +1403,11 @@
       "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M075",
@@ -1126,7 +1422,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M076",
@@ -1141,7 +1441,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M077",
@@ -1156,7 +1460,11 @@
       "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M078",
@@ -1171,7 +1479,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M079",
@@ -1186,7 +1498,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M080",
@@ -1201,7 +1517,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M081",
@@ -1216,7 +1536,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M082",
@@ -1231,7 +1555,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M083",
@@ -1246,7 +1574,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M084",
@@ -1261,7 +1593,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M085",
@@ -1276,7 +1612,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M086",
@@ -1291,7 +1631,11 @@
       "spouseName": "慈濟人10",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 08544）"
+      "note": "夫妻同修（共用委員號 08544）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M087"
     },
     {
       "memberId": "M087",
@@ -1306,7 +1650,11 @@
       "spouseName": "慈濟人9",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 08544）"
+      "note": "夫妻同修（共用委員號 08544）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M086"
     },
     {
       "memberId": "M088",
@@ -1321,7 +1669,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M089",
@@ -1336,7 +1688,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M090",
@@ -1351,7 +1707,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M091",
@@ -1366,7 +1726,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M092",
@@ -1381,7 +1745,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M093",
@@ -1396,7 +1764,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M094",
@@ -1411,7 +1783,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M095",
@@ -1426,7 +1802,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M096",
@@ -1441,7 +1821,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M097",
@@ -1456,7 +1840,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M098",
@@ -1471,7 +1859,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M099",
@@ -1486,7 +1878,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M100",
@@ -1501,7 +1897,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M101",
@@ -1516,7 +1916,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M102",
@@ -1531,7 +1935,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M103",
@@ -1546,7 +1954,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M104",
@@ -1561,7 +1973,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M105",
@@ -1576,7 +1992,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M106",
@@ -1591,7 +2011,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M107",
@@ -1606,7 +2030,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M108",
@@ -1621,7 +2049,11 @@
       "spouseName": "",
       "certYear": "1997",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M109",
@@ -1636,7 +2068,11 @@
       "spouseName": "慈濟人13",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 13064）"
+      "note": "夫妻同修（共用委員號 13064）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M110"
     },
     {
       "memberId": "M110",
@@ -1651,7 +2087,11 @@
       "spouseName": "慈濟人12",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 13064）"
+      "note": "夫妻同修（共用委員號 13064）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M109"
     },
     {
       "memberId": "M111",
@@ -1666,7 +2106,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M112",
@@ -1681,7 +2125,11 @@
       "spouseName": "慈濟人16",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 16717）"
+      "note": "夫妻同修（共用委員號 16717）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M113"
     },
     {
       "memberId": "M113",
@@ -1696,7 +2144,11 @@
       "spouseName": "慈濟人15",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 16717）"
+      "note": "夫妻同修（共用委員號 16717）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M112"
     },
     {
       "memberId": "M114",
@@ -1711,7 +2163,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M115",
@@ -1726,7 +2182,11 @@
       "spouseName": "慈濟人19",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 14287）"
+      "note": "夫妻同修（共用委員號 14287）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M116"
     },
     {
       "memberId": "M116",
@@ -1741,7 +2201,11 @@
       "spouseName": "慈濟人18",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 14287）"
+      "note": "夫妻同修（共用委員號 14287）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M115"
     },
     {
       "memberId": "M117",
@@ -1756,7 +2220,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M118",
@@ -1771,7 +2239,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M119",
@@ -1786,7 +2258,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M120",
@@ -1801,7 +2277,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M121",
@@ -1816,7 +2296,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M122",
@@ -1831,7 +2315,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M123",
@@ -1846,7 +2334,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M124",
@@ -1861,7 +2353,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M125",
@@ -1876,7 +2372,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M126",
@@ -1891,7 +2391,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M127",
@@ -1906,7 +2410,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M128",
@@ -1921,7 +2429,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M129",
@@ -1936,7 +2448,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M130",
@@ -1951,7 +2467,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M131",
@@ -1966,7 +2486,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M132",
@@ -1981,7 +2505,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M133",
@@ -1996,7 +2524,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M134",
@@ -2011,7 +2543,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M135",
@@ -2026,7 +2562,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M136",
@@ -2041,7 +2581,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M137",
@@ -2056,7 +2600,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M138",
@@ -2071,7 +2619,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M139",
@@ -2086,7 +2638,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M140",
@@ -2101,7 +2657,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M141",
@@ -2116,7 +2676,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M142",
@@ -2131,7 +2695,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M143",
@@ -2146,7 +2714,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M144",
@@ -2161,7 +2733,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M145",
@@ -2176,7 +2752,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M146",
@@ -2191,7 +2771,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M147",
@@ -2206,7 +2790,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M148",
@@ -2221,7 +2809,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M149",
@@ -2236,7 +2828,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M150",
@@ -2251,7 +2847,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M151",
@@ -2266,7 +2866,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M152",
@@ -2281,7 +2885,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M153",
@@ -2296,7 +2904,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M154",
@@ -2311,7 +2923,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M155",
@@ -2326,7 +2942,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M156",
@@ -2341,7 +2961,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M157",
@@ -2356,7 +2980,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M158",
@@ -2371,7 +2999,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M159",
@@ -2386,7 +3018,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M160",
@@ -2401,7 +3037,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M161",
@@ -2416,7 +3056,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M162",
@@ -2431,7 +3075,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M163",
@@ -2446,7 +3094,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M164",
@@ -2461,7 +3113,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M165",
@@ -2476,7 +3132,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M166",
@@ -2491,7 +3151,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M167",
@@ -2506,7 +3170,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M168",
@@ -2521,7 +3189,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M169",
@@ -2536,7 +3208,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M170",
@@ -2551,7 +3227,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M171",
@@ -2566,7 +3246,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M172",
@@ -2581,7 +3265,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M173",
@@ -2596,7 +3284,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M174",
@@ -2611,7 +3303,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M175",
@@ -2626,7 +3322,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M176",
@@ -2641,7 +3341,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M177",
@@ -2656,7 +3360,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M178",
@@ -2671,7 +3379,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M179",
@@ -2686,7 +3398,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M180",
@@ -2701,7 +3417,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M181",
@@ -2716,7 +3436,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M182",
@@ -2731,7 +3455,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M183",
@@ -2746,7 +3474,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M184",
@@ -2761,7 +3493,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員"
+      "note": "編輯收入測試人員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M185",
@@ -2776,7 +3512,11 @@
       "spouseName": "王2",
       "certYear": "2001",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 05412）"
+      "note": "夫妻同修（共用委員號 05412）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M186"
     },
     {
       "memberId": "M186",
@@ -2791,7 +3531,11 @@
       "spouseName": "李1",
       "certYear": "2001",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 05412）"
+      "note": "夫妻同修（共用委員號 05412）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M185"
     },
     {
       "memberId": "M187",
@@ -2806,7 +3550,11 @@
       "spouseName": "林7",
       "certYear": "2004",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 08912）"
+      "note": "夫妻同修（共用委員號 08912）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M188"
     },
     {
       "memberId": "M188",
@@ -2821,7 +3569,11 @@
       "spouseName": "陳5",
       "certYear": "2004",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 08912）"
+      "note": "夫妻同修（共用委員號 08912）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": true,
+      "spouseMemberId": "M187"
     },
     {
       "memberId": "M189",
@@ -2836,7 +3588,11 @@
       "spouseName": "",
       "certYear": "2006",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M190",
@@ -2853,7 +3609,9 @@
       "alive": "存",
       "note": "單一慈誠",
       "inactive": true,
-      "memberStatus": "停用"
+      "memberStatus": "停用",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M191",
@@ -2868,7 +3626,11 @@
       "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M192",
@@ -2883,7 +3645,11 @@
       "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M193",
@@ -2898,7 +3664,11 @@
       "spouseName": "",
       "certYear": "2007",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M194",
@@ -2913,7 +3683,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M195",
@@ -2928,7 +3702,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M196",
@@ -2943,7 +3721,11 @@
       "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M197",
@@ -2958,7 +3740,11 @@
       "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M198",
@@ -2973,7 +3759,11 @@
       "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M199",
@@ -2988,7 +3778,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "資料異動範例（往生）"
+      "note": "資料異動範例（往生）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M200",
@@ -3004,7 +3798,11 @@
       "certYear": "2010",
       "alive": "歿",
       "deceasedDate": "2026/07/12",
-      "note": "資料異動範例（往生）"
+      "note": "資料異動範例（往生）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M201",
@@ -3019,7 +3817,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "資料異動範例（轉出）"
+      "note": "資料異動範例（轉出）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M202",
@@ -3034,7 +3836,11 @@
       "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M203",
@@ -3049,7 +3855,11 @@
       "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠"
+      "note": "單一慈誠",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M204",
@@ -3064,7 +3874,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M205",
@@ -3079,7 +3893,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M206",
@@ -3094,7 +3912,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M207",
@@ -3109,7 +3931,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M208",
@@ -3124,7 +3950,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M209",
@@ -3139,7 +3969,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M210",
@@ -3154,7 +3988,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M211",
@@ -3169,7 +4007,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M212",
@@ -3184,7 +4026,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M213",
@@ -3199,7 +4045,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M214",
@@ -3214,7 +4064,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M215",
@@ -3229,7 +4083,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M216",
@@ -3244,7 +4102,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M217",
@@ -3259,7 +4121,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M218",
@@ -3274,7 +4140,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M219",
@@ -3289,7 +4159,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M220",
@@ -3304,7 +4178,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員"
+      "note": "單一委員",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M221",
@@ -3319,7 +4197,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": ""
+      "note": "",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M222",
@@ -3334,7 +4216,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員（男眾僅委員號）"
+      "note": "單一委員（男眾僅委員號）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     },
     {
       "memberId": "M223",
@@ -3349,7 +4235,11 @@
       "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員（男眾僅委員號）"
+      "note": "單一委員（男眾僅委員號）",
+      "inactive": false,
+      "memberStatus": "正常",
+      "isCouple": false,
+      "spouseMemberId": ""
     }
   ]
 }

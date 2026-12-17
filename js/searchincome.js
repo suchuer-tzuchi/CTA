@@ -282,7 +282,9 @@ function getLiveSpouseSnapshot(year, person) {
   const memNo = cleanTrim(person && person.member);
   const myId = cleanTrim(person && person.memberId);
   const myName = cleanTrim(person && person.name);
-  const hasSpouse = Boolean((spNameRaw && spNameRaw !== '—') || (memNo && memNo !== '—' && cleanTrim(person && person.spouseMember) && cleanTrim(person && person.spouseMember) !== '—'));
+  // 寫入時同步、讀取時單一來源：直接讀取委員自身的 isCouple 與 spouse* 欄位，不再反查 cta_couple_*
+  const manualSpId = '';
+  const hasSpouse = Boolean(person && person.isCouple);
 
   let spName = (spNameRaw && spNameRaw !== '—') ? spNameRaw : '';
   let spDharma = cleanTrim(person && person.spouseDharma) || '—';
@@ -297,9 +299,10 @@ function getLiveSpouseSnapshot(year, person) {
 
   const isSpouseRow = (row) => {
     if (!row || typeof row !== 'object') return false;
+    const rId = cleanTrim(row.memberId);
+    if (manualSpId && rId && rId === manualSpId) return true;
     const rMem = cleanTrim(row.member);
     if (!memNo || memNo === '—' || rMem !== memNo) return false;
-    const rId = cleanTrim(row.memberId);
     const rName = cleanTrim(row.name);
     if (myId && rId) return rId !== myId;
     if (myName && rName && rName === myName) return false;
@@ -332,50 +335,28 @@ function getLiveSpouseSnapshot(year, person) {
     });
   };
 
-  // 1. 先讀取最新 localStorage 工作流（即時捕捉另一分頁或剛剛核可的「資料異動」與繳款）
+  // 1. 同時讀取最新 localStorage 工作流與記憶體 records（不跳過任何一邊，以 pk 去重）
+  //    確保即使兩個瀏覽器分頁同時開啟，A 先儲存後（寫入 localStorage 並壓上結帳日），B 按「批次新增」與「儲存」時兩次檢核都能立即讀到最新狀態
   const wf = window.CTA.getMemberChangesWorkflowCache ? window.CTA.getMemberChangesWorkflowCache() : null;
   if (wf && Array.isArray(wf.dbDatasets)) {
     collectFromDatasetList(wf.dbDatasets, year);
   }
-  // 2. 補齊記憶體 records 中的最新未存/已存狀態（排除已在 wf 覆蓋的舊重複）
   Object.keys(records).forEach(k => {
     const [y, h, x, u] = k.split('|');
     if (String(y) !== String(year)) return;
     collectFromDatasetList([{ year: y, heqi: h, xieli: x, unit: u, rows: records[k].rows }], year);
   });
 
-  // 3. 檢查資料異動申請表中針對配偶的最新已核可異動時間與狀態（停用 / 往生）
-  if (wf && Array.isArray(wf.applications)) {
-    wf.applications.forEach(app => {
-      if (!app || app.status !== '已核可') return;
-      const appMem = cleanTrim(app.member);
-      const appName = cleanTrim(app.name);
-      const hitSpouse = (memNo && memNo !== '—' && appMem === memNo && appName && appName !== myName) ||
-                        (spName && appName === spName);
-      if (!hitSpouse) return;
-      const cType = cleanTrim(app.changeType);
-      const aStat = cleanTrim(app.aliveStatus);
-      const appTime = cleanTrim(app.reviewedAtStr || app.updatedAtStr || app.effectiveDate || app.requestedDate || '').slice(0, 16);
-      if (cType === '往生' || cType === '存歿異動' || aStat === '歿' || cType === '歿') {
-        if (aStat === '存' || cType === '存') {
-          spAlive = '存';
-        } else {
-          spAlive = '歿';
-          if (appTime && appTime > changeTime) changeTime = appTime;
-        }
-      } else if (cType === '停用' || aStat === '停用' || String(app.detail || '').includes('停用')) {
-        spInactive = true;
-        if (appTime && appTime > changeTime) changeTime = appTime;
-      }
-    });
-  }
+  // 配偶同修資格統一以【同修設定】狀態為準，不直接反查【資料異動】申請表
 
   if ((spAlive === '歿' || spInactive) && !changeTime) {
     changeTime = window.CTA.getNowMsRecord().display;
   }
 
-  const effectiveHasSpouse = Boolean(hasSpouse && spName && spName !== '—');
-  // 規則：配偶往生或停用時暫停夫妻同修資格（僅可 200/月）；配偶轉出至他區但仍健在未停用時仍保留夫妻同修資格
+  const effectiveHasSpouse = (typeof person.isCouple === 'boolean')
+    ? Boolean(person.isCouple)
+    : Boolean(hasSpouse && spName && spName !== '—');
+  // 規則：優先採用委員自身 isCouple 狀態，且配偶仍健在未停用時才具 300/月 同修資格
   const eligibleCouple = Boolean(effectiveHasSpouse && spAlive === '存' && !spInactive);
 
   const reasons = [];
@@ -413,17 +394,25 @@ function validateSpouseMonthConflict(spSnap, targetMonths, targetAmt) {
   const matched = (spSnap.payments || []).filter(p => monthSet.has(Number(p.month)));
   if (matched.length === 0) return { ok: true };
 
-  // 1. 配偶在目標月份已有 300 / 月（夫妻合繳）：無論是否已列帳，另一方皆不可重複繳款
-  const couplePaidMonths = matched.filter(p => Number(p.amount) === 300).map(p => Number(p.month));
-  if (couplePaidMonths.length > 0) {
-    const mStr = formatCompactMonths(couplePaidMonths);
+  // 1. 配偶在目標月份已有 300 / 月（夫妻合繳）：優先判斷【結帳日】是否有值（代表已儲存），無論是否已列帳，另一方皆不可重複繳款
+  const coupleSavedMonths = matched.filter(p => Number(p.amount) === 300 && Boolean(String(p.settleDate || '').trim())).map(p => Number(p.month));
+  if (coupleSavedMonths.length > 0) {
+    const mStr = formatCompactMonths(coupleSavedMonths);
+    return {
+      ok: false,
+      message: `配偶（${spSnap.name}）${mStr}月已儲存 300 / 月（夫妻合繳），請勿重複繳款！`
+    };
+  }
+  const coupleDraftMonths = matched.filter(p => Number(p.amount) === 300 && !String(p.settleDate || '').trim()).map(p => Number(p.month));
+  if (coupleDraftMonths.length > 0) {
+    const mStr = formatCompactMonths(coupleDraftMonths);
     return {
       ok: false,
       message: `配偶（${spSnap.name}）${mStr}月已以 300 / 月（夫妻合繳）登錄，無需重複繳款！`
     };
   }
 
-  // 2. 本次欲以 300 / 月（夫妻合繳）登錄，但配偶在目標月份已有 200 / 月個人繳款紀錄
+  // 2. 本次欲以 300 / 月（夫妻合繳）登錄，但配偶在目標月份已有 200 / 月個人繳款紀錄（優先判斷【結帳日】代表已儲存）
   if (Number(targetAmt) === 300) {
     const posted200 = matched.filter(p => Number(p.amount) === 200 && Boolean(String(p.ledgerDate || '').trim())).map(p => Number(p.month));
     if (posted200.length > 0) {
@@ -431,6 +420,14 @@ function validateSpouseMonthConflict(spSnap, targetMonths, targetAmt) {
       return {
         ok: false,
         message: `配偶${mStr}月200已入帳，無法使用同修 300 / 月優惠。`
+      };
+    }
+    const settled200 = matched.filter(p => Number(p.amount) === 200 && Boolean(String(p.settleDate || '').trim())).map(p => Number(p.month));
+    if (settled200.length > 0) {
+      const mStr = formatCompactMonths(settled200);
+      return {
+        ok: false,
+        message: `配偶（${spSnap.name}）${mStr}月已儲存 200 / 月個人繳款紀錄（已有結帳日），請先通知配偶端退件或刪除後，再使用同修 300 / 月優惠！`
       };
     }
     const unposted200 = matched.filter(p => Number(p.amount) === 200 && !String(p.ledgerDate || '').trim()).map(p => Number(p.month));
@@ -920,21 +917,19 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     return `<div class="elegant-option" data-value="${m}">${m} 月</div>`;
   }).join('');
 
-  const startMonthFieldHtml = !hasAnyOccupiedMonth
-    ? `<div class="inline-underline-field custom-select-group ${!canBatchAdd ? 'disabled' : ''}">
+  const startMonthFieldHtml = `<div class="inline-underline-field custom-select-group ${!canBatchAdd ? 'disabled' : ''}">
           <label>起始月份：</label>
           <div class="elegant-select" id="wrapper-start-month">
-            <input type="hidden" id="payment-start-month" value="">
+            <input type="hidden" id="payment-start-month" value="${canBatchAdd ? (hasAnyOccupiedMonth ? autoNextStartMonth : '') : ''}">
             <div class="elegant-select-trigger ${!canBatchAdd ? 'disabled' : ''}" id="trigger-start-month">
-              <span id="text-start-month"></span>
+              <span id="text-start-month">${canBatchAdd && hasAnyOccupiedMonth ? `${autoNextStartMonth} 月` : ''}</span>
               <span class="elegant-select-arrow">▾</span>
             </div>
             <div class="elegant-select-options hidden" id="options-start-month">
               ${startMonthOptionsHtml}
             </div>
           </div>
-        </div>`
-    : `<input type="hidden" id="payment-start-month" value="${canBatchAdd ? autoNextStartMonth : ''}">`;
+        </div>`;
 
   // 彈窗最下方：僅保留往生法親提示；帳務凍結與異動轉入橫幅已移除
   const bannerList = [];
@@ -1084,15 +1079,24 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
             </div>
           </div>
         </div>
-        ${(!isDeceased && isSpouseEligibleAtOpen && canBatchAdd)
-          ? `<div class="u-s-8cdc18e0">
-              <strong>符合夫妻同修資格：</strong>可選擇 300 / 月（夫妻合繳）。
-            </div>`
-          : (hasSpouse && liveSpouse.inactive && !isDeceased && canBatchAdd
-              ? `<div class="u-s-8a7c9370">
-                  配偶（${escapeHtml(spouseName)}）目前已停用，夫妻同修暫停，僅可選擇 200 / 月個人繳納。
-                </div>`
-              : '')}
+        ${(() => {
+          if (!hasSpouse || isDeceased) return '';
+          const sp300Months = (liveSpouse.payments || []).filter(p => Number(p.amount) === 300).map(p => Number(p.month));
+          const sp200Months = (liveSpouse.payments || []).filter(p => Number(p.amount) === 200).map(p => Number(p.month));
+          const spHints = [];
+          if (sp300Months.length > 0) {
+            spHints.push(`<div class="u-s-ba2de285"><strong>配偶已合繳提醒：</strong>配偶（${escapeHtml(spouseName)}）${escapeHtml(formatMonthsRange(sp300Months))} 已以 300 / 月（夫妻合繳）登錄，該月份不可再重複繳款。</div>`);
+          }
+          if (sp200Months.length > 0) {
+            spHints.push(`<div class="u-s-8a7c9370"><strong>配偶個人繳款提醒：</strong>配偶（${escapeHtml(spouseName)}）${escapeHtml(formatMonthsRange(sp200Months))} 已有 200 / 月個人繳款，該月份僅能選擇 200 / 月各自繳納，不可使用 300 / 月合繳。</div>`);
+          }
+          if (isSpouseEligibleAtOpen && canBatchAdd) {
+            spHints.unshift(`<div class="u-s-8cdc18e0"><strong>符合夫妻同修資格：</strong>可選擇 300 / 月（夫妻合繳）或 200 / 月（個人繳納）。</div>`);
+          } else if (liveSpouse.inactive && canBatchAdd) {
+            spHints.unshift(`<div class="u-s-8a7c9370">配偶（${escapeHtml(spouseName)}）目前已停用，夫妻同修暫停，僅可選擇 200 / 月個人繳納。</div>`);
+          }
+          return spHints.join('');
+        })()}
 
         <div class="u-s-01195d1f">
           <button class="btn elegant-btn-add" id="savepay" ${!canBatchAdd ? 'disabled' : ''}>批次新增</button>
@@ -1244,9 +1248,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       return;
     }
     if (!canBatchAdd) return;
-    const startM = hasAnyOccupiedMonth
-      ? autoNextStartMonth
-      : parseInt($('payment-start-month') ? $('payment-start-month').value : '', 10);
+    const startM = parseInt($('payment-start-month') ? $('payment-start-month').value : '', 10) || (hasAnyOccupiedMonth ? autoNextStartMonth : NaN);
     if (!Number.isFinite(startM) || startM < 1 || startM > 12) {
       window.CTA.alert('請先選擇起始月份！');
       return;

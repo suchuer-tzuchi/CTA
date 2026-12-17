@@ -1,0 +1,628 @@
+(() => {
+  'use strict';
+
+  const { $, cleanTrim, escapeHtml, escapeAttr, toast, alert, confirm, createPagination, safeSetStorage } = window.CTA;
+  const COUPLE_STORAGE_KEY = 'cta_couple_bindings_v1';
+  const COUPLE_DISABLED_SYS_KEY = 'cta_couple_disabled_sys_v1';
+  const COUPLE_SYS_REMARKS_KEY = 'cta_couple_sys_remarks_v1';
+
+  let allMembers = [];
+  let manualBindings = [];
+  let disabledSysIds = new Set();
+  let sysRemarksMap = {};
+  let activeDetailItem = null;
+  let activeDetailInitialRemark = '';
+  let combinedList = [];
+  let filteredList = [];
+
+  const pager = createPagination({
+    containerId: 'couple-pagination',
+    perPageId: 'couple-per-page-select',
+    prevId: 'couple-page-prev',
+    nextId: 'couple-page-next',
+    numbersId: 'couple-page-numbers',
+    totalPagesId: 'couple-total-pages',
+    totalItemsId: 'couple-total-items',
+    onChange: () => renderTable()
+  });
+
+  const padCode = (raw) => {
+    const s = cleanTrim(raw);
+    const digits = s.replace(/\D/g, '');
+    return (digits && digits.length < 5) ? digits.padStart(5, '0') : s;
+  };
+  const getMemberDeceasedOrInactiveInfo = (m) => {
+    if (!m) return { blocked: false, reason: '', time: '' };
+    const isDead = cleanTrim(m.alive) === '歿';
+    const isInact = window.CTA.isMemberInactive ? window.CTA.isMemberInactive(m) : (m.inactive === true || cleanTrim(m.memberStatus || m.status) === '停用');
+    if (!isDead && !isInact) return { blocked: false, reason: '', time: '' };
+
+    const reason = isDead && isInact ? '往生 / 停用' : (isDead ? '往生' : '停用');
+    let time = cleanTrim(m.deceasedDate || '');
+
+    // 寫入時同步、讀取時單一來源：直接採用委員本身的 deceasedDate，不再跨模組掃描 applications
+
+    if (!time) time = window.CTA.getNowMsRecord().display;
+    return { blocked: true, isDead, isInact, reason, time };
+  };
+
+
+  const findMembersByCommittee = (code) => {
+    const c = padCode(code);
+    if (!c) return [];
+    return allMembers.filter(m => cleanTrim(m.member) === c);
+  };
+
+  const formatMemberLabel = (m) => {
+    if (!m) return '—';
+    const parts = [m.name || '—'];
+    if (m.member) parts.push(m.member);
+    return parts.join(' / ');
+  };
+
+  const loadManualBindings = async () => {
+    try {
+      const raw = localStorage.getItem(COUPLE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.couples)) return parsed.couples;
+      }
+    } catch (_) {}
+    const json = await window.CTA.fetchJson('json/couple_master.json');
+    return (json && Array.isArray(json.couples)) ? json.couples : [];
+  };
+
+  const saveManualBindings = (list) => {
+    manualBindings = Array.isArray(list) ? list : [];
+    safeSetStorage(COUPLE_STORAGE_KEY, { couples: manualBindings });
+  };
+
+  const loadDisabledSysIds = () => {
+    try {
+      const raw = localStorage.getItem(COUPLE_DISABLED_SYS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.disabledIds)) return new Set(parsed.disabledIds);
+      }
+    } catch (_) {}
+    return new Set();
+  };
+
+  const saveDisabledSysIds = (set) => {
+    disabledSysIds = set instanceof Set ? set : new Set();
+    safeSetStorage(COUPLE_DISABLED_SYS_KEY, { disabledIds: Array.from(disabledSysIds) });
+  };
+
+  const loadSysRemarksMap = () => {
+    try {
+      const raw = localStorage.getItem(COUPLE_SYS_REMARKS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return {};
+  };
+
+  const saveSysRemarksMap = (mapObj) => {
+    sysRemarksMap = (mapObj && typeof mapObj === 'object') ? mapObj : {};
+    safeSetStorage(COUPLE_SYS_REMARKS_KEY, sysRemarksMap);
+  };
+
+  const buildCombinedList = () => {
+    const rows = [];
+    const seenPair = new Set();
+    const byId = new Map(allMembers.map(m => [m.memberId, m]));
+
+    // 1. 系統（共用委員號）
+    const byComm = new Map();
+    allMembers.forEach(m => {
+      const comm = cleanTrim(m.member);
+      if (!comm || comm === '—') return;
+      if (!byComm.has(comm)) byComm.set(comm, []);
+      byComm.get(comm).push(m);
+    });
+    byComm.forEach((group, comm) => {
+      if (group.length >= 2) {
+        const a = group[0];
+        const b = group[1];
+        const pk = (a.memberId && b.memberId)
+          ? [a.memberId, b.memberId].sort().join('|')
+          : `SYS-${comm}`;
+        if (!seenPair.has(pk)) {
+          seenPair.add(pk);
+          const sysId = `SYS-${comm}`;
+          const isDisabled = disabledSysIds.has(sysId);
+          const baseRemark = sysRemarksMap[sysId] !== undefined ? sysRemarksMap[sysId] : `共用委員號 ${comm}`;
+          rows.push({
+            coupleId: sysId,
+            bindType: 'shared_committee',
+            sourceLabel: '系統',
+            memberA: a,
+            memberB: b,
+            status: isDisabled ? '已解除' : '啟用',
+            remark: baseRemark,
+            isManual: false,
+            isSysDisabled: isDisabled
+          });
+        }
+      }
+    });
+
+    // 2. 設定（雙委員號綁定）
+    manualBindings.forEach(b => {
+      if (!b || !b.memberAId || !b.memberBId) return;
+      const mA = byId.get(b.memberAId);
+      const mB = byId.get(b.memberBId);
+      if (!mA || !mB) return;
+      const pk = [mA.memberId, mB.memberId].sort().join('|');
+      if (seenPair.has(pk)) return;
+      seenPair.add(pk);
+      const effStatus = b.status || '啟用';
+      rows.push({
+        coupleId: b.coupleId || pk,
+        bindType: 'separate_committee',
+        sourceLabel: '人工',
+        memberA: mA,
+        memberB: mB,
+        status: effStatus,
+        remark: b.remark || '雙委員號綁定',
+        isManual: true,
+        isSysDisabled: effStatus === '已解除'
+      });
+    });
+
+    combinedList = rows;
+  };
+
+  const applyFilter = () => {
+    const src = $('couple-filter-source') ? $('couple-filter-source').value : 'ALL';
+    const kw = cleanTrim($('couple-filter-keyword') ? $('couple-filter-keyword').value : '').toLowerCase();
+
+    filteredList = combinedList.filter(item => {
+      if (src !== 'ALL' && item.bindType !== src) return false;
+      if (!kw) return true;
+      const a = item.memberA || {};
+      const b = item.memberB || {};
+      const hay = [
+        a.name, a.member, a.charity, a.dharmaName, a.heqi, a.teamName,
+        b.name, b.member, b.charity, b.dharmaName, b.heqi, b.teamName,
+        item.remark, item.sourceLabel
+      ].map(v => String(v || '').toLowerCase()).join(' ');
+      return hay.includes(kw);
+    });
+
+    pager.setPage(1);
+    renderTable();
+  };
+
+  const renderTable = () => {
+    const tbody = $('couple-list-tbody');
+    const countEl = $('couple-total-count');
+    if (countEl) countEl.textContent = String(filteredList.length);
+    if (!tbody) return;
+
+    const perPage = pager.getPerPage();
+    const totalPages = Math.max(1, Math.ceil(filteredList.length / perPage));
+    const page = Math.min(Math.max(1, pager.getPage()), totalPages);
+    const start = (page - 1) * perPage;
+    const pageData = filteredList.slice(start, start + perPage);
+    pager.render(filteredList.length, totalPages, page);
+
+    if (pageData.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">查無符合條件的同修資料</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = pageData.map((item, idx) => {
+      const badgeCls = item.isManual ? 'new-apply' : 'pending';
+      const statusBadgeCls = item.isSysDisabled ? 'revise' : 'approved';
+      let actionHtml = '';
+      if (item.isManual) {
+        actionHtml = `<button type="button" class="btn btn-danger-solid small btn-del-couple" data-id="${escapeAttr(item.coupleId)}">解除</button>`;
+      } else if (item.isSysDisabled) {
+        actionHtml = `<button type="button" class="btn primary small btn-restore-sys" data-id="${escapeAttr(item.coupleId)}">同修</button>`;
+      } else {
+        actionHtml = `<button type="button" class="btn btn-danger-solid small btn-disable-sys" data-id="${escapeAttr(item.coupleId)}">解除</button>`;
+      }
+      return `
+        <tr>
+          <td class="center">${start + idx + 1}</td>
+          <td class="center"><span class="status-badge ${badgeCls}">${escapeHtml(item.sourceLabel)}</span></td>
+          <td>${escapeHtml(formatMemberLabel(item.memberA))}</td>
+          <td>${escapeHtml(formatMemberLabel(item.memberB))}</td>
+          <td class="center"><span class="status-badge ${statusBadgeCls}">${escapeHtml(item.status)}</span></td>
+          <td>${escapeHtml(item.remark || '—')}</td>
+          <td class="center"><button type="button" class="btn primary small btn-detail-couple" data-id="${escapeAttr(item.coupleId)}">詳細</button></td>
+          <td class="center">${actionHtml}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('.btn-del-couple').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.id;
+        confirm('確定要解除此筆同修綁定設定嗎？', { title: '解除確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
+          const targetItem = combinedList.find(x => String(x.coupleId) === String(cid));
+          const next = manualBindings.filter(b => String(b.coupleId) !== String(cid));
+          saveManualBindings(next);
+          if (targetItem && window.CTA.syncCoupleStatusToWorkflow) {
+            window.CTA.syncCoupleStatusToWorkflow(targetItem.memberA.memberId, targetItem.memberB.memberId, { isCouple: false });
+          }
+          buildCombinedList();
+          applyFilter();
+          toast('已解除同修綁定設定');
+        });
+      });
+    });
+
+    tbody.querySelectorAll('.btn-disable-sys').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sid = btn.dataset.id;
+        confirm('確定要解除此筆系統配對的同修關係嗎？（之後仍可點擊「同修」恢復）', { title: '解除同修確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
+          const next = new Set(disabledSysIds);
+          next.add(sid);
+          saveDisabledSysIds(next);
+          const targetItem = combinedList.find(x => String(x.coupleId) === String(sid));
+          if (targetItem && window.CTA.syncCoupleStatusToWorkflow) {
+            window.CTA.syncCoupleStatusToWorkflow(targetItem.memberA.memberId, targetItem.memberB.memberId, {
+              isCouple: false,
+              commNo: String(sid).replace(/^SYS-/, '')
+            });
+          }
+          buildCombinedList();
+          applyFilter();
+          toast('已解除系統配對同修關係');
+        });
+      });
+    });
+
+    tbody.querySelectorAll('.btn-restore-sys').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sid = btn.dataset.id;
+        confirm('確定要恢復此筆系統配對的同修關係嗎？', { title: '恢復同修確認', okClass: 'btn primary', okText: '確定恢復' }, () => {
+          const next = new Set(disabledSysIds);
+          next.delete(sid);
+          saveDisabledSysIds(next);
+          const targetItem = combinedList.find(x => String(x.coupleId) === String(sid));
+          if (targetItem && window.CTA.syncCoupleStatusToWorkflow) {
+            window.CTA.syncCoupleStatusToWorkflow(targetItem.memberA.memberId, targetItem.memberB.memberId, {
+              isCouple: true,
+              spouseA: targetItem.memberA,
+              spouseB: targetItem.memberB,
+              commNo: String(sid).replace(/^SYS-/, '')
+            });
+          }
+          buildCombinedList();
+          applyFilter();
+          toast('已恢復系統配對同修關係');
+        });
+      });
+    });
+
+    tbody.querySelectorAll('.btn-detail-couple').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.id;
+        const item = combinedList.find(x => String(x.coupleId) === String(cid));
+        if (item) openDetailModal(item);
+      });
+    });
+  };
+
+  const buildMemberInfoCardGrid = (m, titleLabel) => {
+    if (!m) return '';
+    const isFemale = m.gender === '女' || m.unitType === '組' || (!m.charity && Boolean(m.member));
+    const genderDisplay = m.gender || (isFemale ? '女' : '男');
+    const selfCodes = [m.member, isFemale ? '' : m.charity].map(v => String(v || '').trim()).filter(Boolean).join(' / ') || '—';
+    const unitDisplay = m.teamName || '—';
+    return `
+      <div class="member-section-title" style="margin-top:${titleLabel.includes('B') ? '14px' : '0'};">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a6b9c" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        ${escapeHtml(titleLabel)}
+      </div>
+      <div class="detail-grid member-info-grid">
+        <div class="member-info-card"><small>受證年度</small><div class="member-info-val">${escapeHtml(m.certYear || '2010')}</div></div>
+        <div class="member-info-card"><small>和氣名稱</small><div class="member-info-val">${escapeHtml(m.heqi || '—')}</div></div>
+        <div class="detail-grid-span-2 member-info-card"><small>組別名稱</small><div class="member-info-val">${escapeHtml(unitDisplay)}</div></div>
+        <div class="member-info-card"><small>委員 / 慈誠號</small><div class="member-info-val">${escapeHtml(selfCodes)}</div></div>
+        <div class="member-info-card"><small>姓名（性別）</small><div class="member-info-val">${escapeHtml(m.name || '—')}（${escapeHtml(genderDisplay)}）</div></div>
+        <div class="member-info-card"><small>法號</small><div class="member-info-val">${escapeHtml(m.dharmaName || '—')}</div></div>
+        <div class="member-info-card"><small>存歿</small><div class="member-info-val">${escapeHtml(m.alive || '存')}</div></div>
+      </div>
+    `;
+  };
+
+  const openDetailModal = (item) => {
+    activeDetailItem = item;
+    activeDetailInitialRemark = cleanTrim(item.remark || '');
+    const body = $('couple-detail-modal-body');
+    if (body) {
+      body.innerHTML = `
+        ${buildMemberInfoCardGrid(item.memberA, '基本資料（同修 A）')}
+        ${buildMemberInfoCardGrid(item.memberB, '基本資料（同修 B）')}
+        <div class="u-s-0d457351" style="margin-top:16px;">
+          <label class="u-s-137275e7" for="couple-detail-remark-input">備註：</label>
+          <input type="text" id="couple-detail-remark-input" class="remark-input" autocomplete="off" placeholder="請輸入備註內容..." value="${escapeAttr(item.remark || '')}">
+        </div>
+      `;
+    }
+    $('couple-detail-modal').classList.remove('hidden');
+  };
+
+  const closeDetailModalDirect = () => {
+    $('couple-detail-modal').classList.add('hidden');
+    activeDetailItem = null;
+    activeDetailInitialRemark = '';
+  };
+
+  const isDetailModalDirty = () => {
+    const ov = $('couple-detail-modal');
+    if (!ov || ov.classList.contains('hidden') || !activeDetailItem) return false;
+    const input = $('couple-detail-remark-input');
+    const curRemark = input ? cleanTrim(input.value) : activeDetailInitialRemark;
+    return curRemark !== activeDetailInitialRemark;
+  };
+
+  const requestCloseDetailModal = () => {
+    if (isDetailModalDirty()) {
+      confirm('你的資料尚未儲存，確定要離開嗎？', '確定', () => {
+        closeDetailModalDirect();
+      });
+    } else {
+      closeDetailModalDirect();
+    }
+  };
+
+  const handleDetailSave = () => {
+    if (!activeDetailItem) return;
+    const input = $('couple-detail-remark-input');
+    const nextRemark = input ? cleanTrim(input.value) : '';
+    const cid = activeDetailItem.coupleId;
+    if (activeDetailItem.isManual) {
+      const nextList = manualBindings.map(b =>
+        String(b.coupleId) === String(cid) ? { ...b, remark: nextRemark, updatedAt: window.CTA.getNowMsRecord().display } : b
+      );
+      saveManualBindings(nextList);
+    } else {
+      const nextMap = { ...sysRemarksMap, [cid]: nextRemark };
+      saveSysRemarksMap(nextMap);
+    }
+    buildCombinedList();
+    applyFilter();
+    closeDetailModalDirect();
+    toast('已儲存更新');
+  };
+
+  const openAddModal = () => {
+    $('couple-input-a').value = '';
+    $('couple-input-b').value = '';
+    $('couple-input-remark').value = '';
+    $('couple-preview-a').textContent = '';
+    $('couple-preview-b').textContent = '';
+    $('couple-add-modal').classList.remove('hidden');
+    setTimeout(() => $('couple-input-a').focus(), 0);
+  };
+
+  const closeAddModal = () => {
+    $('couple-add-modal').classList.add('hidden');
+  };
+
+  const updatePreview = (inputId, previewId) => {
+    const val = $(inputId).value;
+    const prev = $(previewId);
+    if (!cleanTrim(val)) {
+      prev.textContent = '';
+      return;
+    }
+    const hits = findMembersByCommittee(val);
+    if (hits.length === 0) {
+      prev.style.color = '#c0392b';
+      prev.textContent = '查無此委員號資料';
+    } else {
+      const blockedAny = hits.some(m => getMemberDeceasedOrInactiveInfo(m).blocked);
+      prev.style.color = blockedAny ? '#c0392b' : '#4a6b9c';
+      prev.textContent = hits.map(m => {
+        const uRole = (cleanTrim(m.unitType) === '隊' || cleanTrim(m.unitType) === '組') ? cleanTrim(m.unitType) : (cleanTrim(m.gender) === '女' ? '組' : '隊');
+        const gLabel = uRole === '隊' ? '隊 / 男' : '組 / 女';
+        const info = getMemberDeceasedOrInactiveInfo(m);
+        const tag = info.blocked ? `【${info.reason}，無法綁定】` : '';
+        return `${m.name}（${gLabel}｜${m.heqi || ''} ${m.teamName || ''}）${tag}`;
+      }).join('、');
+    }
+  };
+
+  const handleSave = () => {
+    const codeA = padCode($('couple-input-a').value);
+    const codeB = padCode($('couple-input-b').value);
+    const remark = cleanTrim($('couple-input-remark').value);
+
+    if (!codeA || !codeB) {
+      alert('請輸入雙方的委員號！');
+      return;
+    }
+    if (codeA === codeB) {
+      alert('兩個委員號相同，已屬系統自動關聯的共用委員號夫妻，無需重複新增。');
+      return;
+    }
+    const hitsA = findMembersByCommittee(codeA);
+    const hitsB = findMembersByCommittee(codeB);
+    if (hitsA.length === 0) {
+      alert(`查無委員號「${codeA}」之法親資料！`);
+      return;
+    }
+    if (hitsB.length === 0) {
+      alert(`查無委員號「${codeB}」之法親資料！`);
+      return;
+    }
+    const mA = hitsA[0];
+    const mB = hitsB[0];
+    if (mA.memberId === mB.memberId) {
+      alert('不可綁定同一人！');
+      return;
+    }
+    const infoA = getMemberDeceasedOrInactiveInfo(mA);
+    if (infoA.blocked) {
+      alert(`同修 A「${mA.name}」狀態為【${infoA.reason}】，無法新增同修設定！`);
+      return;
+    }
+    const infoB = getMemberDeceasedOrInactiveInfo(mB);
+    if (infoB.blocked) {
+      alert(`同修 B「${mB.name}」狀態為【${infoB.reason}】，無法新增同修設定！`);
+      return;
+    }
+    const getUnitRole = (m) => {
+      const u = cleanTrim(m.unitType);
+      if (u === '隊' || u === '組') return u;
+      return cleanTrim(m.gender) === '女' ? '組' : '隊';
+    };
+    const roleA = getUnitRole(mA);
+    const roleB = getUnitRole(mB);
+    if (roleA === roleB) {
+      const roleLabel = roleA === '隊' ? '隊（男）' : '組（女）';
+      alert(`同修設定必須為「隊（男）＋組（女）」，不可綁定兩位皆為「${roleLabel}」的成員！`);
+      return;
+    }
+    const pk = [mA.memberId, mB.memberId].sort().join('|');
+    const exists = combinedList.some(item => [item.memberA.memberId, item.memberB.memberId].sort().join('|') === pk);
+    if (exists) {
+      alert('此組同修關係已存在，請勿重複設定！');
+      return;
+    }
+
+    // 防呆：若同修 A 或同修 B 目前已在其他「啟用中」的同修關係裡，不可再進行人工綁定
+    const findActiveCoupleForMember = (memberId) => combinedList.find(item => {
+      if (!item || item.isSysDisabled || item.status !== '啟用') return false;
+      const aId = item.memberA && item.memberA.memberId;
+      const bId = item.memberB && item.memberB.memberId;
+      return aId === memberId || bId === memberId;
+    });
+    const activeA = findActiveCoupleForMember(mA.memberId);
+    if (activeA) {
+      const spNameA = (activeA.memberA.memberId === mA.memberId ? activeA.memberB.name : activeA.memberA.name) || '—';
+      alert(`同修 A「${mA.name}」目前已是【同修】狀態（對象：${spNameA}），不可重複綁定！`);
+      return;
+    }
+    const activeB = findActiveCoupleForMember(mB.memberId);
+    if (activeB) {
+      const spNameB = (activeB.memberA.memberId === mB.memberId ? activeB.memberB.name : activeB.memberA.name) || '—';
+      alert(`同修 B「${mB.name}」目前已是【同修】狀態（對象：${spNameB}），不可重複綁定！`);
+      return;
+    }
+
+    const next = [...manualBindings, {
+      coupleId: `C-${Date.now()}`,
+      bindType: 'separate_committee',
+      memberAId: mA.memberId,
+      memberBId: mB.memberId,
+      status: '啟用',
+      effectiveDate: window.CTA.getTodayDates().slash,
+      remark: remark || `雙委員號綁定（${codeA} / ${codeB}）`,
+      updatedAt: window.CTA.getNowMsRecord().display
+    }];
+    saveManualBindings(next);
+    if (window.CTA.syncCoupleStatusToWorkflow) {
+      window.CTA.syncCoupleStatusToWorkflow(mA.memberId, mB.memberId, {
+        isCouple: true,
+        spouseA: mA,
+        spouseB: mB
+      });
+    }
+    buildCombinedList();
+    applyFilter();
+    closeAddModal();
+    toast('已新增同修綁定設定');
+  };
+
+  let hasLoaded = false;
+  let hasSearched = false;
+
+  const ensureDataLoaded = async () => {
+    if (hasLoaded) return;
+    $('couple-loading').classList.remove('hidden');
+    try {
+      const [rawMembers, dataJson] = await Promise.all([
+        window.CTA.loadUnifiedMemberDirectory ? window.CTA.loadUnifiedMemberDirectory() : window.CTA.fetchJson('json/member_master.json').then(j => (j && j.members) || []),
+        window.CTA.fetchJson('json/data.json')
+      ]);
+      const datasets = window.CTA.extractIncomeDatasets ? window.CTA.extractIncomeDatasets(dataJson) : ((dataJson && dataJson.datasets) || []);
+      const fullTeamById = new Map();
+      datasets.forEach(ds => {
+        const h = cleanTrim(ds.heqi);
+        const x = cleanTrim(ds.xieli);
+        if (!h && !x) return;
+        (ds.rows || []).forEach(r => {
+          if (r && r.memberId && !fullTeamById.has(r.memberId)) {
+            fullTeamById.set(r.memberId, { heqi: h, xieli: x });
+          }
+        });
+      });
+      allMembers = rawMembers.map(m => {
+        const info = fullTeamById.get(m.memberId);
+        if (!info) return m;
+        return {
+          ...m,
+          heqi: info.heqi || m.heqi,
+          teamName: info.xieli || m.teamName
+        };
+      });
+      manualBindings = await loadManualBindings();
+      disabledSysIds = loadDisabledSysIds();
+      sysRemarksMap = loadSysRemarksMap();
+      buildCombinedList();
+      hasLoaded = true;
+    } finally {
+      $('couple-loading').classList.add('hidden');
+    }
+  };
+
+  const handleSearch = async () => {
+    await ensureDataLoaded();
+    hasSearched = true;
+    applyFilter();
+  };
+
+  const init = () => {
+    // 預設進入頁面不自動讀取，待點擊「查詢」後再顯示內容
+    const tbody = $('couple-list-tbody');
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">請選擇條件後點擊「查詢」</td></tr>';
+    }
+    const countEl = $('couple-total-count');
+    if (countEl) countEl.textContent = '0';
+  };
+
+  $('btn-couple-search').addEventListener('click', handleSearch);
+  $('btn-couple-reset').addEventListener('click', () => {
+    $('couple-filter-source').value = 'ALL';
+    $('couple-filter-keyword').value = '';
+    hasSearched = false;
+    filteredList = [];
+    pager.render(0, 1, 1);
+    const tbody = $('couple-list-tbody');
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">請選擇條件後點擊「查詢」</td></tr>';
+    }
+    const countEl = $('couple-total-count');
+    if (countEl) countEl.textContent = '0';
+  });
+  $('couple-filter-keyword').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); handleSearch(); }
+  });
+  $('btn-open-add-couple').addEventListener('click', async () => {
+    await ensureDataLoaded();
+    openAddModal();
+  });
+  $('close-couple-add-modal').addEventListener('click', closeAddModal);
+  $('btn-couple-modal-cancel').addEventListener('click', closeAddModal);
+  $('btn-couple-modal-save').addEventListener('click', handleSave);
+  $('couple-input-a').addEventListener('input', () => updatePreview('couple-input-a', 'couple-preview-a'));
+  $('couple-input-b').addEventListener('input', () => updatePreview('couple-input-b', 'couple-preview-b'));
+  $('close-couple-detail-modal').addEventListener('click', requestCloseDetailModal);
+  $('btn-couple-detail-close').addEventListener('click', requestCloseDetailModal);
+  $('btn-couple-detail-save').addEventListener('click', handleDetailSave);
+  window.CTA.registerModalEsc('couple-add-modal', closeAddModal);
+  window.CTA.registerModalEsc('couple-detail-modal', requestCloseDetailModal);
+  window.CTA.bindFormLeaveGuard({ isActive: isDetailModalDirty });
+
+  init();
+})();

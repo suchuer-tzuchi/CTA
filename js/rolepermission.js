@@ -121,7 +121,6 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.roles) && parsed.roles.length > 0) {
-            if (window.CTA && window.CTA.hydratePayloadByPath) await window.CTA.hydratePayloadByPath('json/role_permissions_data.json', parsed);
             loadedRoles = parsed.roles;
           }
           if (parsed && parsed.userOverrides && typeof parsed.userOverrides === 'object') {

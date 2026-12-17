@@ -697,7 +697,10 @@
   };
 
 
-  const lookupMemberByCode = ({ inputEl, directory = [], filterHeqi = '', onMatched, onClear }) => {
+  const lookupMemberByCode = ({ inputEl, directory = [], filterHeqi = '', onMatched, onClear, allowDeceased = false, allowInactive = false }) => {
+    const isMemberChangesPage = typeof window !== 'undefined' && window.location && /memberchanges/i.test(window.location.pathname || '');
+    const effectiveAllowDeceased = Boolean(allowDeceased || isMemberChangesPage);
+    const effectiveAllowInactive = Boolean(allowInactive || isMemberChangesPage);
     if (!inputEl) return;
     const rawKw = cleanTrim(inputEl.value);
     const digitsOnly = rawKw.replace(/\D/g, '');
@@ -755,7 +758,7 @@
       return;
     }
 
-    const aliveMatches = matches.filter(d => cleanTrim(d.alive) !== '歿');
+    const aliveMatches = effectiveAllowDeceased ? matches : matches.filter(d => cleanTrim(d.alive) !== '歿');
     if (aliveMatches.length === 0) {
       if (typeof onClear === 'function') onClear();
       inputEl.classList.add('highlight-error');
@@ -763,7 +766,7 @@
       return;
     }
 
-    const activeMatches = aliveMatches.filter(d => !isMemberInactive(d));
+    const activeMatches = effectiveAllowInactive ? aliveMatches : aliveMatches.filter(d => !isMemberInactive(d));
     if (activeMatches.length === 0) {
       if (typeof onClear === 'function') onClear();
       inputEl.classList.add('highlight-error');
@@ -1314,7 +1317,7 @@
   };
 
   const escapeHtml = escapeAttr;
-  const ASSET_VERSION = '1999';
+  const ASSET_VERSION = '2012';
   try {
     document.querySelectorAll('link[rel="stylesheet"][href*="css/style.css"]').forEach(lnk => {
       const targetHref = `css/style.css?v=${ASSET_VERSION}`;
@@ -1399,14 +1402,64 @@
     return null;
   };
 
-  // 依「相同委員號 (member)」自動關聯配偶（委員同號即為夫妻同修）
+  // 讀取手動雙委員號綁定的同修清單 (localStorage cta_couple_bindings_v1)
+  const getManualCoupleBindingsCache = () => {
+    try {
+      const raw = localStorage.getItem('cta_couple_bindings_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.couples)) return parsed.couples;
+      }
+    } catch (_) {}
+    return [];
+  };
+
+  // 依 memberId 查詢手動綁定之配偶 memberId
+  const findManualSpouseId = (memberId) => {
+    const myId = cleanTrim(memberId);
+    if (!myId) return '';
+    const list = getManualCoupleBindingsCache();
+    for (const b of list) {
+      if (!b || (b.status && b.status !== '啟用')) continue;
+      const aId = cleanTrim(b.memberAId);
+      const bId = cleanTrim(b.memberBId);
+      if (aId === myId && bId) return bId;
+      if (bId === myId && aId) return aId;
+    }
+    return '';
+  };
+
+  // 檢查共用委員號之系統配對是否已被手動解除
+  const isSysCoupleDisabled = (memberNo) => {
+    const c = cleanTrim(memberNo);
+    if (!c || c === '—') return false;
+    try {
+      const raw = localStorage.getItem('cta_couple_disabled_sys_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.disabledIds)) {
+          return parsed.disabledIds.includes(`SYS-${c}`);
+        }
+      }
+    } catch (_) {}
+    return false;
+  };
+
+  // 依「手動雙委員號綁定表」優先、再依「相同委員號 (member)」自動關聯配偶
   const findSpouseFromList = (membersList, m) => {
     if (!Array.isArray(membersList) || !m) return null;
-    const memNo = String(m.member || '').trim();
     const myId = String(m.memberId || '').trim();
+    if (myId) {
+      const manualSpId = findManualSpouseId(myId);
+      if (manualSpId) {
+        const exact = membersList.find(x => x && String(x.memberId || '').trim() === manualSpId);
+        if (exact) return exact;
+      }
+    }
+    const memNo = String(m.member || '').trim();
     const myName = String(m.name || '').trim();
     const spName = String(m.spouseName || '').trim();
-    if (memNo) {
+    if (memNo && !isSysCoupleDisabled(memNo)) {
       const sameComm = membersList.filter(x =>
         x && String(x.member || '').trim() === memNo &&
         (myId ? String(x.memberId || '').trim() !== myId : String(x.name || '').trim() !== myName)
@@ -1428,21 +1481,74 @@
     if (m.inactive === true) return true;
     const st = cleanTrim(m.memberStatus || m.status);
     if (st === '停用') return true;
-    if (cleanTrim(m.memberId) === 'M190') return true;
     return false;
+  };
+
+
+  // ==================== 寫入端同步：將同修關係直接寫回委員狀態 (isCouple / spouse*) ====================
+  const syncCoupleStatusToWorkflow = (memberAId, memberBId, { isCouple = false, spouseA = null, spouseB = null, commNo = '' } = {}) => {
+    try {
+      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v4');
+      if (!wfRaw) return false;
+      const wf = JSON.parse(wfRaw);
+      if (!wf || typeof wf !== 'object') return false;
+
+      const aId = cleanTrim(memberAId);
+      const bId = cleanTrim(memberBId);
+      const cNo = cleanTrim(commNo);
+      const matchPair = (obj) => {
+        if (!obj) return '';
+        const mid = cleanTrim(obj.memberId);
+        if (aId && mid === aId) return 'A';
+        if (bId && mid === bId) return 'B';
+        if (cNo && cleanTrim(obj.member) === cNo) return 'C';
+        return '';
+      };
+
+      const applyToObj = (obj, role) => {
+        obj.isCouple = Boolean(isCouple);
+        if (!isCouple) {
+          return;
+        }
+        const sp = role === 'A' ? spouseB : (role === 'B' ? spouseA : null);
+        if (sp) {
+          obj.spouseMember = cleanTrim(sp.member || '');
+          obj.spouseCharity = cleanTrim(sp.charity || '');
+          obj.spouseName = cleanTrim(sp.name || '—');
+          obj.spouseDharma = cleanTrim(sp.dharmaName || '—');
+          obj.spouseAlive = cleanTrim(sp.alive || '存');
+          obj.spouseId = [obj.spouseMember, obj.spouseCharity].filter(Boolean).join(' / ') || '—';
+        }
+      };
+
+      let changed = false;
+      if (Array.isArray(wf.dbMembers)) {
+        wf.dbMembers.forEach(m => {
+          const role = matchPair(m);
+          if (role) { applyToObj(m, role); changed = true; }
+        });
+      }
+      if (Array.isArray(wf.dbDatasets)) {
+        wf.dbDatasets.forEach(ds => {
+          (ds.rows || []).forEach(r => {
+            const role = matchPair(r);
+            if (role) { applyToObj(r, role); changed = true; }
+          });
+        });
+      }
+      if (changed) {
+        localStorage.setItem('cta_member_changes_workflow_v4', JSON.stringify(wf));
+      }
+      return changed;
+    } catch (_) {
+      return false;
+    }
   };
 
   const hasSharedCommitteeSpouse = (m) => {
     if (!m || typeof m !== 'object') return false;
-    const memNo = cleanTrim(m.member);
-    if (!memNo || memNo === '—') return false;
-    const spName = cleanTrim(m.spouseName);
-    const spMem = cleanTrim(m.spouseMember);
-    if ((spName && spName !== '—') || (spMem && spMem !== '—')) return true;
-    if (_masterLookupCache && Array.isArray(_masterLookupCache.members)) {
-      return Boolean(findSpouseFromList(_masterLookupCache.members, m));
-    }
-    return false;
+    // 單一來源：僅讀取委員自身的 isCouple 狀態，不再跨模組反查 cta_couple_*
+    return Boolean(m.isCouple);
   };
 
   const buildMemberStatusBadgesHtml = (m) => {
@@ -1490,7 +1596,9 @@
     const m = resolveMemberFromCtx(ctx, row, unitHint);
     if (!m) return row;
     const isFemale = (m.gender === '女' || m.unitType === '組');
-    const isInactive = isMemberInactive(m) || isMemberInactive(row);
+    const isInactive = (typeof row.inactive === 'boolean')
+      ? row.inactive
+      : (cleanTrim(row.memberStatus) === '正常' ? false : (cleanTrim(row.memberStatus) === '停用' ? true : isMemberInactive(m)));
     const spouseObj = findSpouseFromList(ctx.members, m);
     const spName = spouseObj ? String(spouseObj.name || '').trim() : String(m.spouseName || '').trim();
     return {
@@ -1502,9 +1610,10 @@
       charity: isFemale ? '' : (row.charity !== undefined ? row.charity : (m.charity || '')),
       certYear: row.certYear || m.certYear || '2010',
       dharmaName: row.dharmaName || m.dharmaName || '—',
-      alive: (m.alive === '歿' ? '歿' : (row.alive || m.alive || '存')),
+      alive: (cleanTrim(row.alive) === '存' || cleanTrim(row.alive) === '歿') ? cleanTrim(row.alive) : (m.alive || '存'),
       inactive: isInactive,
       memberStatus: isInactive ? '停用' : '正常',
+      isCouple: (typeof row.isCouple === 'boolean') ? row.isCouple : (typeof m.isCouple === 'boolean' ? m.isCouple : Boolean(spouseObj && m.alive !== '歿' && !isInactive && spouseObj.alive !== '歿' && !isMemberInactive(spouseObj))),
       ...(m.deceasedDate && !row.deceasedDate ? { deceasedDate: m.deceasedDate } : {}),
       spouseMember: spouseObj ? (spouseObj.member || '') : (m.member && spName && spName !== '—' ? m.member : ''),
       spouseCharity: spouseObj ? (spouseObj.charity || '') : '',
@@ -1727,15 +1836,8 @@
             }
           });
         });
-      } else if (key === 'cta_member_changes_workflow_v4' && Array.isArray(clone.dbDatasets)) {
-        const snapKeys = ['name', 'member', 'charity', 'certYear', 'dharmaName', 'alive', 'deceasedDate', 'spouseId', 'spouseName', 'spouseDharma', 'spouseAlive'];
-        clone.dbDatasets.forEach(ds => {
-          (ds.rows || []).forEach(r => {
-            if (r && r.memberId) {
-              snapKeys.forEach(k => delete r[k]);
-            }
-          });
-        });
+      } else if (key === 'cta_member_changes_workflow_v4') {
+        // 保留 dbDatasets 完整快照，避免讀取時依賴靜態 JSON hydrate 回填
       }
       return clone;
     } catch (_) {
@@ -1833,7 +1935,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.goodsDatasets && parsed.inquireDatasets) {
-          return await hydratePayloadByPath('json/goods_data.json', parsed);
+          return parsed;
         }
       }
     } catch (_) {}
@@ -2037,7 +2139,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.expenseDatasets && parsed.reviewDatasets && parsed.remitDatasets && parsed.inquireDatasets) {
-          await hydratePayloadByPath('json/expenses_data.json', parsed);
+          // 單一來源：已有 localStorage 快取時不再執行 hydratePayloadByPath
           let migrated = (parsed.workflowSchemaVersion !== 445);
           parsed.workflowSchemaVersion = 445;
           ['expenseDatasets', 'reviewDatasets', 'remitDatasets', 'inquireDatasets'].forEach(dsKey => {
@@ -3790,7 +3892,7 @@
   };
 
   window.CTA = Object.assign(window.CTA || {}, {
-    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, buildMemberStatusBadgesHtml,
+    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, getManualCoupleBindingsCache, findManualSpouseId, isSysCoupleDisabled, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, syncCoupleStatusToWorkflow, buildMemberStatusBadgesHtml,
     requestApiOrStorage, createDataStore, paginateList, createHeqiFilterCombo, createTableCheckAll,
     ReportHelper,
     setBreadcrumbSubPath,
@@ -3945,16 +4047,7 @@
       const merged = wf.dbDatasets.map(ds => ({
         ...ds,
         rows: Array.isArray(ds.rows) ? ds.rows.map(r => {
-          let row = { ...r };
-          if (_masterLookupCache) {
-            row = hydrateMemberRow(_masterLookupCache, row, ds.unit || '');
-          } else if (row.memberId && baseByMid.has(row.memberId)) {
-            row = { ...baseByMid.get(row.memberId), ...row };
-          }
-          if (cleanTrim(row.memberId) === 'M189') {
-            delete row.inactive;
-            delete row.memberStatus;
-          }
+          const row = { ...r };
           if (isMemberInactive(row)) {
             row.inactive = true;
             row.memberStatus = '停用';
@@ -3982,39 +4075,7 @@
           }
         });
       });
-      if (Array.isArray(wf.applications)) {
-        wf.applications.filter(a => a && a.status === '已核可' && !a.autoGenerated).forEach(app => {
-          const cType = cleanTrim(app.changeType);
-          if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
-            const nextAlive = cleanTrim(app.aliveStatus) || (cType === '存' ? '存' : '歿');
-            merged.forEach(ds => {
-              if (cleanTrim(ds.unit) !== cleanTrim(app.unit || '隊')) return;
-              ds.rows.forEach(r => {
-                const hit = (app.member && cleanTrim(r.member) === cleanTrim(app.member) && cleanTrim(r.name) === cleanTrim(app.name)) ||
-                            (app.charity && cleanTrim(r.charity) === cleanTrim(app.charity) && cleanTrim(r.name) === cleanTrim(app.name));
-                if (hit) {
-                  r.alive = nextAlive;
-                  if (nextAlive === '歿') r.deceasedDate = app.requestedDate || app.effectiveDate || '';
-                }
-              });
-            });
-          } else if (cType === '停用異動' || cType === '停用' || cType === '正常' || cType === '復用' || cType === '啟用') {
-            const nextStatus = cleanTrim(app.inactiveStatus) || ((cType === '正常' || cType === '復用' || cType === '啟用') ? '正常' : '停用');
-            const nextInact = nextStatus === '停用';
-            merged.forEach(ds => {
-              if (cleanTrim(ds.unit) !== cleanTrim(app.unit || '隊')) return;
-              ds.rows.forEach(r => {
-                const hit = (app.member && cleanTrim(r.member) === cleanTrim(app.member) && cleanTrim(r.name) === cleanTrim(app.name)) ||
-                            (app.charity && cleanTrim(r.charity) === cleanTrim(app.charity) && cleanTrim(r.name) === cleanTrim(app.name));
-                if (hit) {
-                  r.inactive = nextInact;
-                  r.memberStatus = nextInact ? '停用' : '正常';
-                }
-              });
-            });
-          }
-        });
-      }
+      // 寫入時同步、讀取時單一來源：所有已核可異動已於核可當下直接寫入 dbDatasets，不再讀取時重播 applications
       return merged;
     }
     // 尚未初始化工作流快取時，依 data.json 的 changeLogs 與預設已核可異動補齊每列狀態（往生、轉出、轉入）
@@ -4061,6 +4122,8 @@
 
   // 將已核可的組隊轉出/轉入與存歿異動同步套用至收入查詢資料集 (inquire_data)
   window.CTA.syncInquireDatasetsWithWorkflow = (inquireList = []) => {
+    // 寫入時同步、讀取時單一來源：dbDatasets 已包含最新核可狀態，不再於查詢時重播 applications
+    return Array.isArray(inquireList) ? inquireList : window.CTA.extractInquireDatasets(inquireList);
     const base = Array.isArray(inquireList) ? inquireList : window.CTA.extractInquireDatasets(inquireList);
     const wf = window.CTA.getMemberChangesWorkflowCache();
     if (!wf || !Array.isArray(wf.applications)) return base;
@@ -4164,11 +4227,8 @@
 
   // 取得最新人員主檔（優先讀取資料異動核可後的 localStorage 最新組別與存歿狀態，否則讀取 member_master.json）
   window.CTA.loadUnifiedMemberDirectory = async () => {
-    const [masterData, sharedMaster] = await Promise.all([
-      window.CTA.fetchJson('json/member_master.json'),
-      window.CTA.fetchJson('json/shared_master.json')
-    ]);
-    let rawMembers = (masterData && Array.isArray(masterData.members)) ? masterData.members : [];
+    const sharedMaster = await window.CTA.fetchJson('json/shared_master.json');
+    let rawMembers = null;
     try {
       const wfRaw = localStorage.getItem('cta_member_changes_workflow_v4');
       if (wfRaw) {
@@ -4176,39 +4236,12 @@
         if (parsed && Array.isArray(parsed.dbMembers) && parsed.dbMembers.length > 0) {
           rawMembers = parsed.dbMembers.map(m => ({ ...m }));
         }
-        if (parsed && Array.isArray(parsed.applications)) {
-          parsed.applications.forEach(app => {
-            if (!app || app.status !== '已核可' || app.autoGenerated) return;
-            const cType = cleanTrim(app.changeType);
-            const isMatch = (m) =>
-              (app.member && cleanTrim(m.member) === cleanTrim(app.member) && cleanTrim(m.name) === cleanTrim(app.name)) ||
-              (app.charity && cleanTrim(m.charity) === cleanTrim(app.charity) && cleanTrim(m.name) === cleanTrim(app.name)) ||
-              (cleanTrim(m.name) === cleanTrim(app.name) && (!app.code || cleanTrim(m.member) === cleanTrim(app.code) || cleanTrim(m.charity) === cleanTrim(app.code)));
-            if (cType === '轉出' || cType === '轉入') {
-              rawMembers.forEach(m => {
-                if (isMatch(m) && (!app.unit || cleanTrim(m.unitType) === cleanTrim(app.unit))) {
-                  if (app.toHeqi) m.heqi = cleanTrim(app.toHeqi);
-                  if (app.toXieli) m.teamName = cleanTrim(app.toXieli);
-                }
-              });
-            } else if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
-              const nextAlive = cleanTrim(app.aliveStatus) || (cType === '存' ? '存' : '歿');
-              rawMembers.forEach(m => {
-                if (isMatch(m)) m.alive = nextAlive;
-              });
-            } else if (cType === '停用異動' || cType === '停用' || cType === '正常' || cType === '復用' || cType === '啟用') {
-              const nextStatus = cleanTrim(app.inactiveStatus) || ((cType === '正常' || cType === '復用' || cType === '啟用') ? '正常' : '停用');
-              const nextInact = nextStatus === '停用';
-              rawMembers.forEach(m => {
-                if (isMatch(m)) {
-                  m.inactive = nextInact;
-                  m.memberStatus = nextInact ? '停用' : '正常';
-                }
-              });
-            }
-          });
-        }
-      } else {
+      }
+    } catch (_) {}
+    if (!rawMembers) {
+      const masterData = await window.CTA.fetchJson('json/member_master.json');
+      rawMembers = (masterData && Array.isArray(masterData.members)) ? masterData.members : [];
+      try {
         // 若尚未開啟過「資料異動」頁面初始化 localStorage，預設種子已核可異動（01982 慈濟人30 往生、11890 慈濟人22 轉出至三民和氣一）同步生效
         rawMembers = rawMembers.map(m => {
           const copy = { ...m };
@@ -4219,8 +4252,8 @@
           }
           return copy;
         });
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
 
     return rawMembers.map(m => {
       const heqi = cleanTrim(m.heqi);

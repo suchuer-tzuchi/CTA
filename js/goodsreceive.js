@@ -305,7 +305,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const dataReady = (async () => {
     const saved = loadReceiveFromStorage();
     if (saved && saved.receiveDatasets && typeof saved.receiveDatasets === 'object') {
-      await window.CTA.hydratePayloadByPath('json/goods_data.json', saved);
       receiveDatasets = saved.receiveDatasets;
       await mergeWorkflowPendingGoods();
       areaOptions = Object.keys(receiveDatasets);

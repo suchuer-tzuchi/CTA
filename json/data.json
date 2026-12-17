@@ -9184,108 +9184,11 @@
       "rows": [
         {
           "memberId": "M001",
-          "remark": "",
-          "payments": [
-            {
-              "month": 1,
-              "amount": 300,
-              "date": "2026/01/15",
-              "settleDate": "2026/01/25",
-              "ledgerDate": "2026/01/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 2,
-              "amount": 300,
-              "date": "2026/02/15",
-              "settleDate": "2026/02/25",
-              "ledgerDate": "2026/02/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 3,
-              "amount": 300,
-              "date": "2026/03/15",
-              "settleDate": "2026/03/25",
-              "ledgerDate": "2026/03/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 4,
-              "amount": 300,
-              "date": "2026/04/15",
-              "settleDate": "2026/04/25",
-              "ledgerDate": "2026/04/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 5,
-              "amount": 300,
-              "date": "2026/05/15",
-              "settleDate": "2026/05/25",
-              "ledgerDate": "2026/05/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 6,
-              "amount": 300,
-              "date": "2026/06/15",
-              "settleDate": "2026/06/25",
-              "ledgerDate": "2026/06/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 7,
-              "amount": 300,
-              "date": "2026/07/15",
-              "settleDate": "2026/07/25",
-              "ledgerDate": "2026/07/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 8,
-              "amount": 300,
-              "date": "2026/08/15",
-              "settleDate": "2026/08/25",
-              "ledgerDate": "2026/08/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 9,
-              "amount": 300,
-              "date": "2026/09/15",
-              "settleDate": "2026/09/25",
-              "ledgerDate": "2026/09/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 10,
-              "amount": 300,
-              "date": "2026/10/15",
-              "settleDate": "2026/10/25",
-              "ledgerDate": "2026/10/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 11,
-              "amount": 300,
-              "date": "2026/11/15",
-              "settleDate": "2026/11/25",
-              "ledgerDate": "2026/11/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            },
-            {
-              "month": 12,
-              "amount": 300,
-              "date": "2026/12/15",
-              "settleDate": "2026/12/25",
-              "ledgerDate": "2026/12/28",
-              "paidUnit": "仁德和氣 - 仁愛互愛 仁中協力 (組)"
-            }
-          ],
+          "remark": "配偶（林1 委員號 04102）已於隊端合繳 300/月",
+          "payments": [],
           "id": 1,
           "year": "2026",
-          "paid": 12
+          "paid": 0
         },
         {
           "memberId": "M003",

@@ -126,6 +126,7 @@
       const xieli = resolveFullXieli(baseDatasets, heqi, unitType, m.teamName, name, member, charity);
       const isInact = window.CTA.isMemberInactive(m);
       pushUnique({
+        memberId: cleanTrim(m.memberId),
         name,
         dharmaName: cleanTrim(m.dharmaName) || '—',
         member,
@@ -152,6 +153,7 @@
         if (!name || (!member && !charity)) return;
         const isInactRow = window.CTA.isMemberInactive(r);
         pushUnique({
+          memberId: cleanTrim(r.memberId),
           name,
           dharmaName: cleanTrim(r.dharmaName) || '—',
           member,
@@ -468,6 +470,106 @@
   };
 
   // ==================== 核心：人帳分離（金流不動、帳留原地）異動核可寫入 ====================
+  // 當【資料異動】核可為往生或停用時，主動更新【同修設定】解除關係並寫入紀錄警示
+  const syncCoupleBindingOnMemberChange = (state, app, statusReason) => {
+    if (!app || !statusReason) return;
+    const mMem = cleanTrim(app.member);
+    const mCha = cleanTrim(app.charity);
+    const mName = cleanTrim(app.name);
+    const mUnit = cleanTrim(app.unit);
+    const nowTime = cleanTrim(app.reviewedAtStr || app.updatedAtStr || '').slice(0, 16) || window.CTA.getNowMsRecord().display;
+    const alertRemark = `${nowTime} 狀態轉為【${statusReason}】狀態，系統同步解除。`;
+
+    // 0. 直接將狀態寫回 dbMembers 與 dbDatasets 中的 isCouple = false（含同委員號配偶）
+    const matchedMemberIds = new Set();
+    if (state && Array.isArray(state.dbMembers)) {
+      state.dbMembers.forEach(m => {
+        if (!m) return;
+        const hitSelf = (mMem && cleanTrim(m.member) === mMem && (!mName || cleanTrim(m.name) === mName)) ||
+                        (mCha && cleanTrim(m.charity) === mCha && (!mName || cleanTrim(m.name) === mName));
+        const hitSharedComm = Boolean(mMem && mMem !== '—' && cleanTrim(m.member) === mMem);
+        if (hitSelf || hitSharedComm) {
+          m.isCouple = false;
+        }
+      });
+    }
+    if (state && Array.isArray(state.dbDatasets)) {
+      state.dbDatasets.forEach(ds => {
+        (ds.rows || []).forEach(r => {
+          if (!r) return;
+          const hitSelf = (mMem && cleanTrim(r.member) === mMem && (!mName || cleanTrim(r.name) === mName)) ||
+                          (mCha && cleanTrim(r.charity) === mCha && (!mName || cleanTrim(r.name) === mName));
+          const hitSharedComm = Boolean(mMem && mMem !== '—' && cleanTrim(r.member) === mMem);
+          if (hitSelf || hitSharedComm) {
+            r.isCouple = false;
+          }
+        });
+      });
+    }
+    // 找出該員在 dbMembers 中的 memberId
+    if (state && Array.isArray(state.dbMembers)) {
+      state.dbMembers.forEach(m => {
+        if (!m || !m.memberId) return;
+        const hit =
+          (mMem && cleanTrim(m.member) === mMem && (!mName || cleanTrim(m.name) === mName)) ||
+          (mCha && cleanTrim(m.charity) === mCha && (!mName || cleanTrim(m.name) === mName));
+        if (hit && (!mUnit || cleanTrim(m.unitType) === mUnit)) {
+          matchedMemberIds.add(cleanTrim(m.memberId));
+        }
+      });
+    }
+
+    // 1. 若有共用委員號，主動解除系統配對 (cta_couple_disabled_sys_v1 & cta_couple_sys_remarks_v1)
+    if (mMem && mMem !== '—') {
+      const sysId = `SYS-${mMem}`;
+      try {
+        let disabledIds = [];
+        const rawDis = localStorage.getItem('cta_couple_disabled_sys_v1');
+        if (rawDis) {
+          const parsed = JSON.parse(rawDis);
+          if (parsed && Array.isArray(parsed.disabledIds)) disabledIds = parsed.disabledIds;
+        }
+        if (!disabledIds.includes(sysId)) {
+          disabledIds.push(sysId);
+          window.CTA.safeSetStorage('cta_couple_disabled_sys_v1', { disabledIds });
+        }
+
+        let remarksMap = {};
+        const rawRem = localStorage.getItem('cta_couple_sys_remarks_v1');
+        if (rawRem) {
+          const parsedRem = JSON.parse(rawRem);
+          if (parsedRem && typeof parsedRem === 'object') remarksMap = parsedRem;
+        }
+        remarksMap[sysId] = alertRemark;
+        window.CTA.safeSetStorage('cta_couple_sys_remarks_v1', remarksMap);
+      } catch (_) {}
+    }
+
+    // 2. 若有人工配對，主動將狀態改為「已解除」並寫入備註 (cta_couple_bindings_v1)
+    try {
+      const rawMan = localStorage.getItem('cta_couple_bindings_v1');
+      if (rawMan) {
+        const parsedMan = JSON.parse(rawMan);
+        if (parsedMan && Array.isArray(parsedMan.couples)) {
+          let changed = false;
+          const nextCouples = parsedMan.couples.map(b => {
+            if (!b) return b;
+            const aId = cleanTrim(b.memberAId);
+            const bId = cleanTrim(b.memberBId);
+            if (matchedMemberIds.has(aId) || matchedMemberIds.has(bId)) {
+              changed = true;
+              return { ...b, status: '已解除', remark: alertRemark, updatedAt: nowTime };
+            }
+            return b;
+          });
+          if (changed) {
+            window.CTA.safeSetStorage('cta_couple_bindings_v1', { couples: nextCouples });
+          }
+        }
+      }
+    } catch (_) {}
+  };
+
   const applyApprovedChangeToDatabase = (state, app) => {
     if (!state || !app || app.dbApplied) return;
     const year = String(app.year || '2026');
@@ -645,8 +747,23 @@
         detail: app.detail || ''
       };
 
+      let anyAliveUpdated = false;
+      state.dbDatasets.forEach(ds => {
+        if (cleanTrim(ds.unit) !== unit) return;
+        const rIdx = (ds.rows || []).findIndex(matchPersonRow);
+        if (rIdx !== -1) {
+          anyAliveUpdated = true;
+          ds.rows[rIdx].alive = nextAlive;
+          ds.rows[rIdx].deceasedDate = nextAlive === '歿' ? effectiveDateStr : '';
+          if (app.detail) ds.rows[rIdx].remark = app.detail;
+          if (!Array.isArray(ds.rows[rIdx].changeHistory)) ds.rows[rIdx].changeHistory = [];
+          if (!ds.rows[rIdx].changeHistory.some(h => h.id === app.id)) {
+            ds.rows[rIdx].changeHistory.unshift(aliveHistory);
+          }
+        }
+      });
       if (nextAlive === '歿') {
-        if (idx !== -1) {
+        if (idx !== -1 && !anyAliveUpdated) {
           targetDs.rows[idx].alive = '歿';
           targetDs.rows[idx].deceasedDate = effectiveDateStr;
           if (app.detail) targetDs.rows[idx].remark = app.detail;
@@ -656,7 +773,7 @@
           }
         }
       } else {
-        if (idx !== -1) {
+        if (idx !== -1 && !anyAliveUpdated) {
           targetDs.rows[idx].alive = '存';
           targetDs.rows[idx].deceasedDate = '';
           targetDs.rows[idx].remark = app.detail || '存歿狀態更新為「存」';
@@ -664,7 +781,7 @@
           if (!targetDs.rows[idx].changeHistory.some(h => h.id === app.id)) {
             targetDs.rows[idx].changeHistory.unshift(aliveHistory);
           }
-        } else {
+        } else if (!anyAliveUpdated) {
           const nextId = targetDs.rows.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
           targetDs.rows.push({
             id: nextId,
@@ -691,6 +808,9 @@
           m.alive = nextAlive;
         }
       });
+      if (nextAlive === '歿') {
+        syncCoupleBindingOnMemberChange(state, app, '往生');
+      }
     } else if (cType === '停用異動' || cType === '停用' || cType === '正常' || cType === '復用' || cType === '啟用') {
       const nextStatus = cleanTrim(app.inactiveStatus) || ((cType === '正常' || cType === '復用' || cType === '啟用') ? '正常' : '停用');
       const nextInactive = nextStatus === '停用';
@@ -707,15 +827,19 @@
         detail: app.detail || ''
       };
 
-      if (idx !== -1) {
-        targetDs.rows[idx].inactive = nextInactive;
-        targetDs.rows[idx].memberStatus = nextInactive ? '停用' : '正常';
-        if (app.detail) targetDs.rows[idx].remark = app.detail;
-        if (!Array.isArray(targetDs.rows[idx].changeHistory)) targetDs.rows[idx].changeHistory = [];
-        if (!targetDs.rows[idx].changeHistory.some(h => h.id === app.id)) {
-          targetDs.rows[idx].changeHistory.unshift(inactiveHistory);
+      state.dbDatasets.forEach(ds => {
+        if (cleanTrim(ds.unit) !== unit) return;
+        const rIdx = (ds.rows || []).findIndex(matchPersonRow);
+        if (rIdx !== -1) {
+          ds.rows[rIdx].inactive = nextInactive;
+          ds.rows[rIdx].memberStatus = nextInactive ? '停用' : '正常';
+          if (app.detail) ds.rows[rIdx].remark = app.detail;
+          if (!Array.isArray(ds.rows[rIdx].changeHistory)) ds.rows[rIdx].changeHistory = [];
+          if (!ds.rows[rIdx].changeHistory.some(h => h.id === app.id)) {
+            ds.rows[rIdx].changeHistory.unshift(inactiveHistory);
+          }
         }
-      }
+      });
       state.dbMembers.forEach(m => {
         if (m.name === app.name && m.unitType === unit &&
             ((app.member && m.member === app.member) || (app.charity && m.charity === app.charity))) {
@@ -723,6 +847,9 @@
           m.memberStatus = nextInactive ? '停用' : '正常';
         }
       });
+      if (nextInactive) {
+        syncCoupleBindingOnMemberChange(state, app, '停用');
+      }
     }
 
     app.dbApplied = true;
@@ -733,6 +860,31 @@
   const loadWorkflowState = async (forceReload = false) => {
     if (cachedState && !forceReload) return cachedState;
 
+    // 寫入時同步、讀取時單一來源：若 localStorage 已有完整模擬資料庫，直接讀取，跳過靜態 JSON 與 hydrate
+    let stored = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.applications) && Array.isArray(parsed.dbDatasets) && Array.isArray(parsed.dbMembers) && parsed.accountSeparationV1) {
+          stored = parsed;
+        }
+      }
+    } catch (_) {}
+
+    if (stored) {
+      stored.applications = stored.applications.filter(a => a && !a.autoGenerated);
+      const unitCatalog = buildUnitCatalog(stored.dbDatasets, stored.dbMembers);
+      cachedState = {
+        applications: stored.applications,
+        dbDatasets: stored.dbDatasets,
+        dbMembers: stored.dbMembers,
+        unitCatalog
+      };
+      syncApprovedToLegacyCollectionSheet(cachedState.applications);
+      return cachedState;
+    }
+
     const [dataRes, masterRes] = await Promise.all([
       window.CTA.fetchJson('json/data.json'),
       window.CTA.fetchJson('json/member_master.json')
@@ -742,52 +894,15 @@
     const directory = buildUnifiedMemberDirectory(baseDatasets, masterMembers);
     const unitCatalog = buildUnitCatalog(baseDatasets, masterMembers);
 
-    let stored = null;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.applications) && parsed.accountSeparationV1) {
-          stored = parsed;
-        }
-      }
-    } catch (_) {}
-
-    if (stored) {
-      stored.applications = stored.applications.filter(a => a && !a.autoGenerated);
-      let backfilled = false;
-      if (!stored.applications.some(a => a && (a.id === 3055 || (a.name === '張6' && a.code === '07341' && getChangeCategory(a.changeType) === '停用異動')))) {
-        const seed3055 = seedInitialApplications().find(a => a.id === 3055);
-        if (seed3055) {
-          stored.applications.push(seed3055);
-          backfilled = true;
-        }
-      }
-      if (Array.isArray(stored.dbDatasets)) {
-        await window.CTA.hydratePayloadByPath('json/data.json', { datasets: stored.dbDatasets });
-      }
-      cachedState = {
-        applications: stored.applications,
-        dbDatasets: Array.isArray(stored.dbDatasets) ? stored.dbDatasets : JSON.parse(JSON.stringify(baseDatasets)),
-        dbMembers: Array.isArray(stored.dbMembers) ? stored.dbMembers : directory,
-        unitCatalog
-      };
-      if (backfilled) {
-        const app3055 = cachedState.applications.find(a => a.id === 3055);
-        if (app3055) applyApprovedChangeToDatabase(cachedState, app3055);
-        saveWorkflowState(cachedState);
-      }
-    } else {
-      const initialApps = seedInitialApplications();
-      cachedState = {
-        applications: initialApps,
-        dbDatasets: JSON.parse(JSON.stringify(baseDatasets)),
-        dbMembers: directory,
-        unitCatalog
-      };
-      initialApps.filter(a => a.status === '已核可').forEach(a => applyApprovedChangeToDatabase(cachedState, a));
-      saveWorkflowState(cachedState);
-    }
+    const initialApps = seedInitialApplications();
+    cachedState = {
+      applications: initialApps,
+      dbDatasets: JSON.parse(JSON.stringify(baseDatasets)),
+      dbMembers: directory,
+      unitCatalog
+    };
+    initialApps.filter(a => a.status === '已核可').forEach(a => applyApprovedChangeToDatabase(cachedState, a));
+    saveWorkflowState(cachedState);
 
     syncApprovedToLegacyCollectionSheet(cachedState.applications);
     return cachedState;

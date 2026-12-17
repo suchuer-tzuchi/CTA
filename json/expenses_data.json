@@ -2,6 +2,68 @@
   "expenseDatasets": {
     "仁德和氣 ETE05": [
       {
+        "id": 9903,
+        "name": "一般",
+        "type": "活動金",
+        "applyDate": "2026/12/17",
+        "processDate": "2026/12/17",
+        "activityDate": "2026/12/17",
+        "receiptCount": 2,
+        "remark": "【測試單】仁德和氣一般活動支出（可送審→核可→匯款）",
+        "amount": 800,
+        "status": "新申請",
+        "items": [
+          {
+            "name": "伙食費",
+            "amount": 500
+          },
+          {
+            "name": "文具印刷費",
+            "amount": 300
+          }
+        ],
+        "createdAtStr": "2026/12/17 13:29:00.000",
+        "createdAtMs": 1797485340002,
+        "updatedAtStr": "2026/12/17 13:29:00.000",
+        "updatedAtMs": 1797485340002
+      },
+      {
+        "id": 9902,
+        "type": "聯誼金",
+        "applyDate": "2026/12/17",
+        "processDate": "2026/12/17",
+        "receiptCount": 1,
+        "remark": "【測試單】吳1（仁德和氣）父母香奠",
+        "fellowshipItem": "香奠",
+        "relation": "父母親",
+        "amount": 2000,
+        "status": "新申請",
+        "items": [],
+        "createdAtStr": "2026/12/17 13:29:00.000",
+        "createdAtMs": 1797485340001,
+        "updatedAtStr": "2026/12/17 13:29:00.000",
+        "updatedAtMs": 1797485340001,
+        "memberId": "M010"
+      },
+      {
+        "id": 9901,
+        "type": "聯誼金",
+        "applyDate": "2026/12/17",
+        "processDate": "2026/12/17",
+        "receiptCount": 1,
+        "remark": "【測試單】蔡1（仁德和氣）住院慰問",
+        "fellowshipItem": "住院慰問",
+        "relation": "本人",
+        "amount": 1000,
+        "status": "新申請",
+        "items": [],
+        "createdAtStr": "2026/12/17 13:29:00.000",
+        "createdAtMs": 1797485340000,
+        "updatedAtStr": "2026/12/17 13:29:00.000",
+        "updatedAtMs": 1797485340000,
+        "memberId": "M007"
+      },
+      {
         "id": 201,
         "name": "浴佛節專案",
         "type": "活動金",
@@ -784,6 +846,86 @@
   },
   "inquireDatasets": {
     "仁德和氣 ETE05": [
+      {
+        "id": 9903,
+        "name": "一般",
+        "type": "活動金",
+        "applyDate": "2026/12/17",
+        "processDate": "2026/12/17",
+        "activityDate": "2026/12/17",
+        "receiptCount": 2,
+        "remark": "【測試單】仁德和氣一般活動支出（可送審→核可→匯款）",
+        "amount": 800,
+        "status": "新申請",
+        "items": [
+          {
+            "name": "伙食費",
+            "amount": 500
+          },
+          {
+            "name": "文具印刷費",
+            "amount": 300
+          }
+        ],
+        "createdAtStr": "2026/12/17 13:29:00.000",
+        "createdAtMs": 1797485340002,
+        "updatedAtStr": "2026/12/17 13:29:00.000",
+        "updatedAtMs": 1797485340002,
+        "year": "2026",
+        "groupName": "仁德和氣",
+        "creator": "蘇2",
+        "remitDate": "",
+        "ledgerDate": "",
+        "activityName": "一般"
+      },
+      {
+        "id": 9902,
+        "type": "聯誼金",
+        "applyDate": "2026/12/17",
+        "processDate": "2026/12/17",
+        "receiptCount": 1,
+        "remark": "【測試單】吳1（仁德和氣）父母香奠",
+        "fellowshipItem": "香奠",
+        "relation": "父母親",
+        "amount": 2000,
+        "status": "新申請",
+        "items": [],
+        "createdAtStr": "2026/12/17 13:29:00.000",
+        "createdAtMs": 1797485340001,
+        "updatedAtStr": "2026/12/17 13:29:00.000",
+        "updatedAtMs": 1797485340001,
+        "memberId": "M010",
+        "year": "2026",
+        "groupName": "仁德和氣",
+        "creator": "蘇2",
+        "remitDate": "",
+        "ledgerDate": "",
+        "activityName": ""
+      },
+      {
+        "id": 9901,
+        "type": "聯誼金",
+        "applyDate": "2026/12/17",
+        "processDate": "2026/12/17",
+        "receiptCount": 1,
+        "remark": "【測試單】蔡1（仁德和氣）住院慰問",
+        "fellowshipItem": "住院慰問",
+        "relation": "本人",
+        "amount": 1000,
+        "status": "新申請",
+        "items": [],
+        "createdAtStr": "2026/12/17 13:29:00.000",
+        "createdAtMs": 1797485340000,
+        "updatedAtStr": "2026/12/17 13:29:00.000",
+        "updatedAtMs": 1797485340000,
+        "memberId": "M007",
+        "year": "2026",
+        "groupName": "仁德和氣",
+        "creator": "蘇2",
+        "remitDate": "",
+        "ledgerDate": "",
+        "activityName": ""
+      },
       {
         "year": "2026",
         "groupName": "仁德和氣",

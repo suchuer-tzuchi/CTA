@@ -141,6 +141,7 @@ document.addEventListener("DOMContentLoaded", function() {
               <a class="dropdown-item" href="#">組隊設定 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
                 <li><a class="dropdown-item" href="setupcrew.html">人員設定</a></li>
+                <li><a class="dropdown-item" href="couplebinding.html">同修設定</a></li>
                 <li><a class="dropdown-item" href="setupwork.html">作業區設定</a></li>
               </ul>
             </li>
