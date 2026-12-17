@@ -3,12 +3,12 @@
     {
       "coupleId": "C-TEST-001",
       "bindType": "separate_committee",
-      "memberAId": "M204",
-      "memberBId": "M007",
+      "memberAId": "M209",
+      "memberBId": "M214",
       "status": "啟用",
       "effectiveDate": "2026/12/17",
-      "remark": "【測試單】人工雙委員號綁定（11204 / 03934）",
-      "updatedAt": "2026/12/17 13:29"
+      "remark": "【測試單】人工雙委員號綁定（14102 / 04120，大里和氣二）",
+      "updatedAt": "2026/12/17 17:23"
     }
   ]
 }

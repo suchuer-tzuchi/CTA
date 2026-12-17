@@ -3966,14 +3966,14 @@
       "charity": "06110",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "",
+      "spouseName": "慈濟人41",
       "certYear": "2010",
       "alive": "存",
       "note": "",
       "inactive": false,
       "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "isCouple": true,
+      "spouseMemberId": "M214"
     },
     {
       "memberId": "M210",
@@ -4061,14 +4061,14 @@
       "charity": "",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "",
+      "spouseName": "慈濟人36",
       "certYear": "2010",
       "alive": "存",
       "note": "",
       "inactive": false,
       "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "isCouple": true,
+      "spouseMemberId": "M209"
     },
     {
       "memberId": "M215",
