@@ -377,7 +377,7 @@
     $('heqi-export-actions')?.classList.add('hidden');
     const container = $('heqi-sheet-container');
     if (container) container.innerHTML = '<div class="empty">請選擇結帳年度、結帳日 (季) 與和氣組別進行查詢</div>';
-    document.title = '收入管理｜和氣收入總表';
+    document.title = '收入管理｜和氣收入明細總表';
   };
 
   const executeQuery = (targetFilter = null) => {
@@ -447,7 +447,7 @@
     setTimeout(() => {
       renderPreviewContent();
       $('heqi-export-actions').classList.remove('hidden');
-      document.title = `和氣收入總表_${window.CTA.getExportTimestamp()}`;
+      document.title = `和氣收入明細總表_${window.CTA.getExportTimestamp()}`;
       loading.classList.add('hidden');
     }, 150);
   };
@@ -598,7 +598,7 @@
         ]
       });
 
-      const titleBanner = `和氣收入總表（明細）\n${fullHeader}\n繳交人數 / 總人數：${totalPaidPeople} / ${totalAllPeopleDisplay} ｜ 合計：${money(totalAllAmount)}`;
+      const titleBanner = `和氣收入明細總表（明細）\n${fullHeader}\n繳交人數 / 總人數：${totalPaidPeople} / ${totalAllPeopleDisplay} ｜ 合計：${money(totalAllAmount)}`;
       window.CTA.exportStyledXlsx({
         filename: `和氣收入明細總表_${window.CTA.getExportTimestamp()}.xlsx`,
         sheetName: '和氣收入明細總表',
@@ -658,10 +658,10 @@
         ]
       });
 
-      const titleBanner = `和氣收入總表（統計）\n${fullHeader}\n(隊) 總金額：${money(sumCichengAmt)} ｜ (組) 總金額：${money(sumCommitteeAmt)} ｜ 合計：${money(sumTotalAmt)}`;
+      const titleBanner = `和氣收入明細總表（統計）\n${fullHeader}\n(隊) 總金額：${money(sumCichengAmt)} ｜ (組) 總金額：${money(sumCommitteeAmt)} ｜ 合計：${money(sumTotalAmt)}`;
       window.CTA.exportStyledXlsx({
-        filename: `和氣收入總表_${window.CTA.getExportTimestamp()}.xlsx`,
-        sheetName: '和氣收入總表',
+        filename: `和氣收入明細總表_${window.CTA.getExportTimestamp()}.xlsx`,
+        sheetName: '和氣收入明細總表',
         titleText: titleBanner,
         headers: ['序', '協力組隊別', '人數', '委員金額', '人數', '慈誠金額', '總人數', '總金額'],
         rows: xlsxRows,
@@ -698,10 +698,10 @@
         ]
       });
 
-      const titleBanner = `和氣收入總表（統計）\n${fullHeader}\n繳交人數 / 總人數：${singlePaidPeople} / ${singleAllPeopleDisplay} ｜ 合計：${money(sumTotalAmt)}`;
+      const titleBanner = `和氣收入明細總表（統計）\n${fullHeader}\n繳交人數 / 總人數：${singlePaidPeople} / ${singleAllPeopleDisplay} ｜ 合計：${money(sumTotalAmt)}`;
       window.CTA.exportStyledXlsx({
-        filename: `和氣收入總表_${window.CTA.getExportTimestamp()}.xlsx`,
-        sheetName: '和氣收入總表',
+        filename: `和氣收入明細總表_${window.CTA.getExportTimestamp()}.xlsx`,
+        sheetName: '和氣收入明細總表',
         titleText: titleBanner,
         headers: ['序', '協力組隊別', '人數', roleAmountHeader, '總人數', '總金額'],
         rows: xlsxRows,
@@ -713,7 +713,7 @@
 
   $('btn-heqi-excel')?.addEventListener('click', exportHeqiReportXlsx);
   $('btn-heqi-print').addEventListener('click', () => {
-    document.title = `和氣收入總表_${window.CTA.getExportTimestamp()}`;
+    document.title = `和氣收入明細總表_${window.CTA.getExportTimestamp()}`;
     window.print();
   });
 

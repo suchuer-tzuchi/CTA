@@ -5,9 +5,9 @@
 // 一、DOM 捷徑、常數設定與狀態管理
 // ==========================================
 const { $, cleanTrim, money, toast, escapeHtml, compareStroke, getCurrentYear } = window.CTA;
-const renderMemberStatusBadges = (m) => {
+const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
   if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
-    return window.CTA.buildMemberStatusBadgesHtml(m);
+    return window.CTA.buildMemberStatusBadgesHtml(m, viewYear, ctx);
   }
   if (!m || typeof m !== 'object') return '';
   const badges = [];
@@ -793,7 +793,12 @@ function render() {
     const isInactiveRow = window.CTA.isMemberInactive(r);
     const trClass = (isDeceasedRow || isTransferredOutRow || isInactiveRow) ? ' class="row-muted-inactive"' : '';
 
-    const badgesHtml = renderMemberStatusBadges(r);
+    const activeRowSetParts = (r._setKey || activeKey || '').split('|');
+    const badgesHtml = renderMemberStatusBadges(r, activeRowSetParts[0] || getCurrentYear(), {
+      heqi: activeRowSetParts[1] || '',
+      xieli: activeRowSetParts[2] || '',
+      unit: activeRowSetParts[3] || ''
+    });
 
     return `<tr${trClass}>${defs.map(([key]) => {
       const setAttr = r._setKey ? ` data-set-key="${escapeHtml(r._setKey)}"` : '';

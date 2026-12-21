@@ -207,7 +207,7 @@
     $('hexin-export-actions')?.classList.add('hidden');
     const container = $('hexin-sheet-container');
     if (container) container.innerHTML = '<div class="empty">請選擇結帳年度、結帳日 (季) 與作業區條件進行查詢</div>';
-    document.title = '收入管理｜合心收入彙總表';
+    document.title = '收入管理｜合心收入明細彙總表';
   };
 
   const executeQuery = () => {
@@ -270,7 +270,7 @@
     setTimeout(() => {
       renderPreviewContent();
       $('hexin-export-actions').classList.remove('hidden');
-      document.title = `合心收入彙總表_${window.CTA.getExportTimestamp()}`;
+      document.title = `合心收入明細彙總表_${window.CTA.getExportTimestamp()}`;
       loading.classList.add('hidden');
     }, 150);
   };
@@ -413,10 +413,10 @@
       ]
     });
 
-    const titleBanner = `合心收入彙總表\n${fullHeader}\n(隊) 金額：${money(sumTeamAmt)} ｜ (組) 金額：${money(sumGroupAmt)} ｜ 總金額：${money(sumAllAmt)}`;
+    const titleBanner = `合心收入明細彙總表\n${fullHeader}\n(隊) 金額：${money(sumTeamAmt)} ｜ (組) 金額：${money(sumGroupAmt)} ｜ 總金額：${money(sumAllAmt)}`;
     window.CTA.exportStyledXlsx({
-      filename: `合心收入彙總表_${window.CTA.getExportTimestamp()}.xlsx`,
-      sheetName: '合心收入彙總表',
+      filename: `合心收入明細彙總表_${window.CTA.getExportTimestamp()}.xlsx`,
+      sheetName: '合心收入明細彙總表',
       titleText: titleBanner,
       headers: ['序號', '和氣組隊別', '人數', '(隊) 金額', '人數', '(組) 金額', '總人數', '總金額'],
       rows: xlsxRows,
@@ -427,7 +427,7 @@
 
   $('btn-hexin-excel')?.addEventListener('click', exportHexinSummaryXlsx);
   $('btn-hexin-print').addEventListener('click', () => {
-    document.title = `合心收入彙總表_${window.CTA.getExportTimestamp()}`;
+    document.title = `合心收入明細彙總表_${window.CTA.getExportTimestamp()}`;
     window.print();
   });
 

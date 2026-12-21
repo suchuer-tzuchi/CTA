@@ -413,15 +413,8 @@
           "year": "2026"
         },
         {
-          "memberId": "M111",
-          "id": 3,
-          "paid": 0,
-          "payments": [],
-          "year": "2026"
-        },
-        {
           "memberId": "M113",
-          "id": 4,
+          "id": 3,
           "paid": 2,
           "payments": [
             {
@@ -445,14 +438,14 @@
         },
         {
           "memberId": "M114",
-          "id": 5,
+          "id": 4,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M087",
-          "id": 6,
+          "id": 5,
           "paid": 0,
           "payments": [
             {
@@ -468,168 +461,168 @@
         },
         {
           "memberId": "M116",
-          "id": 7,
+          "id": 6,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M117",
-          "id": 8,
+          "id": 7,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M118",
-          "id": 9,
+          "id": 8,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M119",
-          "id": 10,
+          "id": 9,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M120",
-          "id": 11,
+          "id": 10,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M121",
-          "id": 12,
+          "id": 11,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M122",
-          "id": 13,
+          "id": 12,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M123",
-          "id": 14,
+          "id": 13,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M124",
-          "id": 15,
+          "id": 14,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M125",
-          "id": 16,
+          "id": 15,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M126",
-          "id": 17,
+          "id": 16,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M127",
-          "id": 18,
+          "id": 17,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M128",
-          "id": 19,
+          "id": 18,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M129",
-          "id": 20,
+          "id": 19,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M130",
-          "id": 21,
+          "id": 20,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M131",
-          "id": 22,
+          "id": 21,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M132",
-          "id": 23,
+          "id": 22,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M133",
-          "id": 24,
+          "id": 23,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M134",
-          "id": 25,
+          "id": 24,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M135",
-          "id": 26,
+          "id": 25,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M136",
-          "id": 27,
+          "id": 26,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M137",
-          "id": 28,
+          "id": 27,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M138",
-          "id": 29,
+          "id": 28,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M201",
-          "id": 30,
+          "id": 29,
           "paid": 3,
           "payments": [
             {
@@ -669,13 +662,20 @@
         },
         {
           "memberId": "M222",
-          "id": 31,
+          "id": 30,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
           "memberId": "M223",
+          "id": 31,
+          "paid": 0,
+          "payments": [],
+          "year": "2026"
+        },
+        {
+          "memberId": "M187",
           "id": 32,
           "paid": 0,
           "payments": [],
@@ -2470,22 +2470,15 @@
           "year": "2026"
         },
         {
-          "memberId": "M187",
+          "memberId": "M189",
           "id": 2,
           "paid": 0,
           "payments": [],
           "year": "2026"
         },
         {
-          "memberId": "M189",
-          "id": 3,
-          "paid": 0,
-          "payments": [],
-          "year": "2026"
-        },
-        {
           "memberId": "M190",
-          "id": 4,
+          "id": 3,
           "paid": 0,
           "payments": [],
           "year": "2026",
@@ -2501,6 +2494,13 @@
               "detail": "自 2025/07/01 起申請停用"
             }
           ]
+        },
+        {
+          "memberId": "M111",
+          "id": 4,
+          "paid": 0,
+          "payments": [],
+          "year": "2026"
         }
       ],
       "changeLogs": [

@@ -1,8 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const { $, cleanTrim, money, escapeAttr , escapeHtml } = window.CTA;
-const renderMemberStatusBadges = (m) => {
+const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
   if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
-    return window.CTA.buildMemberStatusBadgesHtml(m);
+    return window.CTA.buildMemberStatusBadgesHtml(m, viewYear, ctx);
   }
   if (!m || typeof m !== 'object') return '';
   const badges = [];
@@ -266,7 +266,7 @@ const renderMemberStatusBadges = (m) => {
       return `
         <tr class="${isMatched ? 'matched-member' : ''}">
           <td class="center">${idx + 1}</td>
-          <td>${escapeHtml(m.name)}${renderMemberStatusBadges(m)}</td>
+          <td>${escapeHtml(m.name)}${renderMemberStatusBadges(m, unitObj.year, { heqi: unitObj.heqi, xieli: unitObj.xieli, unit: unitObj.unitType })}</td>
           <td>${escapeHtml(m.member || '')}</td>
           <td>${escapeHtml(m.charity || '')}</td>
           <td class="center">${stats.times}</td>

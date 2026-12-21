@@ -1,8 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const { $, toast, escapeHtml, sortMembersByUnit, getCurrentYear } = window.CTA;
-const renderMemberStatusBadges = (m) => {
+const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
   if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
-    return window.CTA.buildMemberStatusBadgesHtml(m);
+    return window.CTA.buildMemberStatusBadgesHtml(m, viewYear, ctx);
   }
   if (!m || typeof m !== 'object') return '';
   const badges = [];
@@ -497,7 +497,7 @@ const renderMemberStatusBadges = (m) => {
       return `
         <tr>
           <td class="center">${idx + 1}</td>
-          <td class="center">${escapeHtml(m.name)}${renderMemberStatusBadges(m)}</td>
+          <td class="center">${escapeHtml(m.name)}${renderMemberStatusBadges(m, currentUnitContext ? currentUnitContext.year : getCurrentYear(), currentUnitContext ? { heqi: currentUnitContext.heqiName, xieli: parseUnitLabel(currentUnitContext.unitLabel).xieli, unit: parseUnitLabel(currentUnitContext.unitLabel).unit } : null)}</td>
           <td class="center">${m.member ? escapeHtml(m.member) : '<span class="blank">—</span>'}</td>
           <td class="center">${m.charity ? escapeHtml(m.charity) : '<span class="blank">—</span>'}</td>
           <td class="center">${m.paid}</td>

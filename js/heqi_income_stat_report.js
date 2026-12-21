@@ -15,6 +15,7 @@
   let syncQuarterWidth = () => {};
   let syncYearWidth = () => {};
   let syncUnitWidth = () => {};
+  let syncPayerWidth = () => {};
 
   let lastHeqiStatContext = null;
   const getUnitValue = () => ($('heqi-stat-unit-select')?.value || '全部').trim();
@@ -23,6 +24,14 @@
     if (el && (val === '全部' || val === '隊' || val === '組')) {
       el.value = val;
       syncUnitWidth();
+    }
+  };
+  const getPayerValue = () => ($('heqi-stat-payer-select')?.value || '全部').trim();
+  const setPayerValue = (val) => {
+    const el = $('heqi-stat-payer-select');
+    if (el && (val === '全部' || val === '個人' || val === '夫妻')) {
+      el.value = val;
+      syncPayerWidth();
     }
   };
 
@@ -36,7 +45,7 @@
     syncHeqiWidth
   });
 
-  const buildHeqiStatSummary = (year, quarterKey, heqi, unit) => {
+  const buildHeqiStatSummary = (year, quarterKey, heqi, unit, payerType = '全部') => {
     const yStr = String(year || '2026').trim();
     const isAllUnit = unit === '全部';
     const targetUnit = unit === '組' ? '組' : '隊';
@@ -56,7 +65,13 @@
 
     matched.forEach(ds => {
       const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
-      const rows = Array.isArray(ds.rows) ? ds.rows : [];
+      const rawRows = Array.isArray(ds.rows) ? ds.rows : [];
+      const rows = payerType === '全部'
+        ? rawRows
+        : rawRows.filter(r => {
+            const isC = Boolean(r && r.isCouple);
+            return payerType === '夫妻' ? isC : !isC;
+          });
       const bd = window.CTA.calcHeadcountBreakdown(rows, year);
       totalPeople += bd.total;
       totalBreakdown.total += bd.total; totalBreakdown.deceased += bd.deceased; totalBreakdown.transferredOut += bd.transferredOut; totalBreakdown.transferredIn += bd.transferredIn; totalBreakdown.inactive += bd.inactive;
@@ -88,9 +103,10 @@
     };
   };
 
-  const renderStatReportHtml = ({ year, quarterKey, heqi, unit, stats }) => {
+  const renderStatReportHtml = ({ year, quarterKey, heqi, unit, payerType = '全部', stats }) => {
     const settleTitle = formatSettleDateTitle(year, quarterKey);
-    const fullHeader = `${settleTitle} ${heqi} 和氣區 和氣收入統計總表 (${unit})`;
+    const payerSuffix = (payerType && payerType !== '全部') ? `｜${payerType}` : '';
+    const fullHeader = `${settleTitle} ${heqi} 和氣區 和氣收入統計總表 (${unit}${payerSuffix})`;
     const isAllUnit = unit === '全部';
 
     const rightStatsHtml = isAllUnit
@@ -164,6 +180,7 @@
     const quarterKey = quarterSel.value.trim();
     const heqi = heqiSel.value.trim();
     const unit = getUnitValue();
+    const payerType = getPayerValue();
 
     [yearSel, quarterSel, heqiSel].forEach(el => el.classList.remove('highlight-error'));
 
@@ -175,7 +192,7 @@
       return;
     }
 
-    const stats = buildHeqiStatSummary(year, quarterKey, heqi, unit);
+    const stats = buildHeqiStatSummary(year, quarterKey, heqi, unit, payerType);
     if (!stats.matchedCount) {
       hidePreview();
       openAlertModal(`查無「${year} 年度｜${heqi}（${unit}）」的組隊資料！`);
@@ -187,7 +204,7 @@
     loading.classList.remove('hidden');
 
     setTimeout(() => {
-      lastHeqiStatContext = { year, quarterKey, heqi, unit, stats };
+      lastHeqiStatContext = { year, quarterKey, heqi, unit, payerType, stats };
       $('heqi-stat-sheet-container').innerHTML = renderStatReportHtml(lastHeqiStatContext);
       $('heqi-stat-export-actions').classList.remove('hidden');
       document.title = `和氣收入統計總表_${window.CTA.getExportTimestamp()}`;
@@ -205,6 +222,7 @@
       syncQuarterWidth = bindSelectAutoWidth('heqi-stat-quarter-select', { minWidth: 195, extraPadding: 84 });
       syncHeqiWidth = bindSelectAutoWidth('heqi-stat-heqi-select', { minWidth: 185, extraPadding: 52 });
       syncUnitWidth = bindSelectAutoWidth('heqi-stat-unit-select', { minWidth: 120, extraPadding: 48 });
+      syncPayerWidth = bindSelectAutoWidth('heqi-stat-payer-select', { minWidth: 120, extraPadding: 48 });
     }
 
     syncFilterOptions(false);
@@ -247,11 +265,16 @@
     syncFilterOptions(true);
     hidePreview();
   });
+  $('heqi-stat-payer-select')?.addEventListener('change', () => {
+    syncPayerWidth();
+    hidePreview();
+  });
   $('btn-heqi-stat-query').addEventListener('click', executeQuery);
   $('btn-heqi-stat-reset').addEventListener('click', () => {
     const curYear = String(new Date().getFullYear());
     $('heqi-stat-year-select').value = [...$('heqi-stat-year-select').options].some(o => o.value === curYear) ? curYear : '2026';
     setUnitValue('全部');
+    setPayerValue('全部');
     syncFilterOptions(false);
     ['heqi-stat-year-select', 'heqi-stat-quarter-select', 'heqi-stat-heqi-select'].forEach(id => $(id).classList.remove('highlight-error'));
     syncYearWidth();
@@ -259,9 +282,10 @@
   });
   const exportHeqiStatXlsx = () => {
     if (!lastHeqiStatContext || typeof window.CTA.exportStyledXlsx !== 'function') return;
-    const { year, quarterKey, heqi, unit, stats } = lastHeqiStatContext;
+    const { year, quarterKey, heqi, unit, payerType = '全部', stats } = lastHeqiStatContext;
     const settleTitle = formatSettleDateTitle(year, quarterKey);
-    const fullHeader = `${settleTitle} ${heqi} 和氣區 和氣收入統計總表 (${unit})`;
+    const payerSuffix = (payerType && payerType !== '全部') ? `｜${payerType}` : '';
+    const fullHeader = `${settleTitle} ${heqi} 和氣區 和氣收入統計總表 (${unit}${payerSuffix})`;
     const isAllUnit = unit === '全部';
 
     const formatPeopleCell = (disp) => (/^\d+$/.test(String(disp)) ? { v: Number(disp), fmt: 'int' } : { v: String(disp), fmt: 'text' });

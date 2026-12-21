@@ -22,6 +22,7 @@
   let syncAreaWidth = () => {};
   let syncRegionWidth = () => {};
   let syncUnitWidth = () => {};
+  let syncPayerWidth = () => {};
 
   const getUnitValue = () => ($('hexin-stat-unit-select')?.value === '組' ? '組' : '隊');
   const setUnitValue = (val) => {
@@ -29,6 +30,14 @@
     if (el && (val === '隊' || val === '組')) {
       el.value = val;
       syncUnitWidth();
+    }
+  };
+  const getPayerValue = () => ($('hexin-stat-payer-select')?.value || '全部').trim();
+  const setPayerValue = (val) => {
+    const el = $('hexin-stat-payer-select');
+    if (el && (val === '全部' || val === '個人' || val === '夫妻')) {
+      el.value = val;
+      syncPayerWidth();
     }
   };
   const isListedOnlyChecked = () => Boolean($('hexin-stat-listed-checkbox')?.checked);
@@ -41,7 +50,7 @@
     syncQuarterWidth
   });
 
-  const buildHexinStatSections = (year, quarterKey, areaGroups, listedOnly = false) => {
+  const buildHexinStatSections = (year, quarterKey, areaGroups, listedOnly = false, payerType = '全部') => {
     const yStr = String(year || '2026').trim();
 
     return areaGroups.map(grp => ({
@@ -58,7 +67,13 @@
 
         matchedDatasets.forEach(ds => {
           const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
-          const rows = Array.isArray(ds.rows) ? ds.rows : [];
+          const rawRows = Array.isArray(ds.rows) ? ds.rows : [];
+          const rows = payerType === '全部'
+            ? rawRows
+            : rawRows.filter(r => {
+                const isC = Boolean(r && r.isCouple);
+                return payerType === '夫妻' ? isC : !isC;
+              });
           const bd = window.CTA.calcHeadcountBreakdown(rows, year);
           if (dsUnit === '隊') {
             teamTotalPeople += bd.total;
@@ -89,10 +104,11 @@
     }));
   };
 
-  const renderHexinStatHtml = ({ year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly = false, sections }) => {
+  const renderHexinStatHtml = ({ year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly = false, payerType = '全部', sections }) => {
     const meta = QUARTER_META[quarterKey] || QUARTER_META.Q4;
     const listedSuffix = listedOnly ? '｜列帳完成' : '';
-    const fullHeader = `${year}年 ${meta.quarterLabel} ${scopeLabel} 合心收入統計總表 (${unit}${listedSuffix})`;
+    const payerSuffix = (payerType && payerType !== '全部') ? `｜${payerType}` : '';
+    const fullHeader = `${year}年 ${meta.quarterLabel} ${scopeLabel} 合心收入統計總表 (${unit}${listedSuffix}${payerSuffix})`;
     const isGroupOnly = unit === '組';
 
     const getMetrics = (item) => (
@@ -222,6 +238,7 @@
     const region = regionSel.value.trim();
     const unit = getUnitValue();
     const listedOnly = isListedOnlyChecked();
+    const payerType = getPayerValue();
 
     [yearSel, quarterSel, areaSel, regionSel].forEach(el => el.classList.remove('highlight-error'));
 
@@ -248,12 +265,12 @@
       return;
     }
 
-    const sections = buildHexinStatSections(year, quarterKey, areaGroups, listedOnly);
+    const sections = buildHexinStatSections(year, quarterKey, areaGroups, listedOnly, payerType);
     const loading = $('table-loading');
     $('hexin-stat-preview-panel').classList.remove('hidden');
     loading.classList.remove('hidden');
 
-    lastQueryContext = { year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly, sections };
+    lastQueryContext = { year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly, payerType, sections };
 
     const renderPreviewContent = () => {
       if (!lastQueryContext) return;
@@ -289,6 +306,7 @@
       syncAreaWidth = bindSelectAutoWidth('hexin-stat-area-select', { minWidth: 135, extraPadding: 48 });
       syncRegionWidth = bindSelectAutoWidth('hexin-stat-region-select', { minWidth: 135, extraPadding: 48 });
       syncUnitWidth = bindSelectAutoWidth('hexin-stat-unit-select', { minWidth: 120, extraPadding: 48 });
+      syncPayerWidth = bindSelectAutoWidth('hexin-stat-payer-select', { minWidth: 120, extraPadding: 48 });
     }
 
     populateScopeDropdowns({
@@ -320,6 +338,7 @@
     syncRegionWidth();
   });
   $('hexin-stat-unit-select').addEventListener('change', () => { syncUnitWidth(); hidePreview(); });
+  $('hexin-stat-payer-select')?.addEventListener('change', () => { syncPayerWidth(); hidePreview(); });
   $('hexin-stat-listed-checkbox').addEventListener('change', hidePreview);
   $('btn-hexin-stat-query').addEventListener('click', executeQuery);
   $('btn-hexin-stat-reset').addEventListener('click', () => {
@@ -329,6 +348,7 @@
     $('hexin-stat-area-select').value = '';
     $('hexin-stat-region-select').value = '';
     setUnitValue('隊');
+    setPayerValue('全部');
     if ($('hexin-stat-listed-checkbox')) $('hexin-stat-listed-checkbox').checked = false;
     syncQuarterOptions(false);
     ['hexin-stat-year-select', 'hexin-stat-quarter-select', 'hexin-stat-area-select', 'hexin-stat-region-select'].forEach(id => $(id).classList.remove('highlight-error'));
@@ -339,10 +359,11 @@
   });
   const exportHexinStatXlsx = () => {
     if (!lastQueryContext || typeof window.CTA.exportStyledXlsx !== 'function') return;
-    const { year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly, sections } = lastQueryContext;
+    const { year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly, payerType = '全部', sections } = lastQueryContext;
     const meta = QUARTER_META[quarterKey] || QUARTER_META.Q4;
     const listedSuffix = listedOnly ? '｜列帳完成' : '';
-    const fullHeader = `${year}年 ${meta.quarterLabel} ${scopeLabel} 合心收入統計總表 (${unit}${listedSuffix})`;
+    const payerSuffix = (payerType && payerType !== '全部') ? `｜${payerType}` : '';
+    const fullHeader = `${year}年 ${meta.quarterLabel} ${scopeLabel} 合心收入統計總表 (${unit}${listedSuffix}${payerSuffix})`;
     const isGroupOnly = unit === '組';
 
     const getMetrics = (item) => (

@@ -591,82 +591,409 @@
     hidePreviewPanel();
   });
 
-  const ensureXlsxExporterLoaded = () => new Promise((resolve) => {
-    if (window.CTA && typeof window.CTA.exportStyledXlsx === 'function') {
-      resolve(true);
-      return;
+  // =========================================================================
+  // 專屬多工作表 Excel (.xlsx) 匯出引擎（不依賴共用 xlsx_export.js）
+  // 每個協力組隊獨立一張工作表，完整對齊網頁/PDF 版面與合併儲存格
+  // =========================================================================
+  const xmlEsc = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+  const colIdxToLetter = (idx) => {
+    let n = idx + 1;
+    let out = '';
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      out = String.fromCharCode(65 + rem) + out;
+      n = Math.floor((n - 1) / 26);
     }
-    const existing = document.querySelector('script[src*="xlsx_export.js"]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(Boolean(window.CTA && window.CTA.exportStyledXlsx)));
-      existing.addEventListener('error', () => resolve(false));
-      return;
+    return out;
+  };
+
+  const crc32 = (u8) => {
+    let crc = 0xffffffff;
+    for (let i = 0; i < u8.length; i++) {
+      crc ^= u8[i];
+      for (let j = 0; j < 8; j++) {
+        crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+      }
     }
-    const sc = document.createElement('script');
-    const ver = (window.CTA && window.CTA.ASSET_VERSION) || '1963';
-    sc.src = `js/xlsx_export.js?v=${ver}`;
-    sc.onload = () => resolve(Boolean(window.CTA && window.CTA.exportStyledXlsx));
-    sc.onerror = () => resolve(false);
-    document.head.appendChild(sc);
-  });
+    return (crc ^ 0xffffffff) >>> 0;
+  };
+
+  const buildZipBlob = (entries) => {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    entries.forEach(({ name, content }) => {
+      const nameBytes = enc.encode(name);
+      const dataBytes = content instanceof Uint8Array ? content : enc.encode(content);
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      // Local file header (30 bytes + name)
+      const lfh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lfh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8
+      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0x21, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lfh.set(nameBytes, 30);
+
+      localParts.push(lfh, dataBytes);
+
+      // Central directory header (46 bytes + name)
+      const cdh = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cdh.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x21, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cdh.set(nameBytes, 46);
+
+      centralParts.push(cdh);
+      offset += lfh.length + dataBytes.length;
+    });
+
+    const cdOffset = offset;
+    let cdSize = 0;
+    centralParts.forEach(p => { cdSize += p.length; });
+
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, cdOffset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+  };
+
+  // Styles index:
+  // 0: default
+  // 1: title banner (bold 14pt, #EAF2F8 bg, left/center, border)
+  // 2: table header (bold 10pt, #D9E2EC bg, center, thin border)
+  // 3: data center (10pt, center, thin border)
+  // 4: data left (10pt, left, thin border)
+  // 5: data empty / blank input cell (10pt, center, thin border)
+  // 6: summary label (bold 10pt, #F4F6F8 bg, center, thin border)
+  // 7: notes header (bold 10pt, #F4F6F8 bg, left, thin border)
+  // 8: notes body (10pt, left, center, wrapText, thin border)
+  // 9: footnote (9pt, #555555, left, no border)
+  const buildCollectionStylesXml = () => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="5">
+    <font><sz val="10"/><color rgb="FF1F2937"/><name val="Microsoft JhengHei"/></font>
+    <font><b/><sz val="13"/><color rgb="FF0F3D5E"/><name val="Microsoft JhengHei"/></font>
+    <font><b/><sz val="10"/><color rgb="FF1F2937"/><name val="Microsoft JhengHei"/></font>
+    <font><sz val="9"/><color rgb="FF555555"/><name val="Microsoft JhengHei"/></font>
+    <font><b/><sz val="11"/><color rgb="FF1F2937"/><name val="Microsoft JhengHei"/></font>
+  </fonts>
+  <fills count="5">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEAF2F8"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFD9E2EC"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF4F6F8"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FF94A3B8"/></left>
+      <right style="thin"><color rgb="FF94A3B8"/></right>
+      <top style="thin"><color rgb="FF94A3B8"/></top>
+      <bottom style="thin"><color rgb="FF94A3B8"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="10">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center" wrapText="1"/>
+    </xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" wrapText="1"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center" wrapText="1"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center" wrapText="1"/>
+    </xf>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+  </cellXfs>
+</styleSheet>`;
+
+  const makeSafeSheetName = (rawName, usedNames) => {
+    // Excel sheet name rules: max 31 chars, disallow : \ / ? * [ ]
+    let base = String(rawName || '工作表').replace(/[:\\/?*\[\]]/g, '_').trim();
+    if (!base) base = '工作表';
+    if (base.length > 28) base = base.slice(0, 28);
+    let name = base;
+    let counter = 2;
+    while (usedNames.has(name)) {
+      const suffix = `_${counter}`;
+      name = base.slice(0, 31 - suffix.length) + suffix;
+      counter++;
+    }
+    usedNames.add(name);
+    return name;
+  };
+
+  const buildSingleWorksheetXml = (sheet) => {
+    const isTeam = sheet.unit === '隊';
+    const headers = isTeam
+      ? ['序', '慈誠編號', '委員編號', '慈誠姓名', '同修姓名', '收款金額', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '小計', '繳款方式', '收據編號']
+      : ['序', '委員編號', '委員姓名', '收款金額', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '小計', '繳款方式', '收據編號'];
+    const colWidths = isTeam
+      ? [6, 12, 12, 13, 13, 11, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 11, 11, 13]
+      : [6, 12, 13, 11, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 11, 11, 13];
+    const totalCols = headers.length;
+    const lastColLetter = colIdxToLetter(totalCols - 1);
+
+    const rowsXml = [];
+    const merges = [];
+    let rIdx = 1;
+
+    const makeTextCell = (col, row, text, style) =>
+      `<c r="${colIdxToLetter(col)}${row}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(text)}</t></is></c>`;
+    const makeNumCell = (col, row, num, style) =>
+      `<c r="${colIdxToLetter(col)}${row}" s="${style}"><v>${Number(num)}</v></c>`;
+    const makeEmptyCell = (col, row, style) =>
+      `<c r="${colIdxToLetter(col)}${row}" s="${style}"/>`;
+
+    // Row 1: Title Banner
+    const titleCells = [makeTextCell(0, rIdx, `聯誼金收款表 │ ${sheet.title}`, 1)];
+    for (let c = 1; c < totalCols; c++) titleCells.push(makeEmptyCell(c, rIdx, 1));
+    rowsXml.push(`<row r="${rIdx}" ht="32" customHeight="1">${titleCells.join('')}</row>`);
+    merges.push(`A${rIdx}:${lastColLetter}${rIdx}`);
+    rIdx++;
+
+    // Row 2: Column Headers
+    const headerCells = headers.map((h, c) => makeTextCell(c, rIdx, h, 2));
+    rowsXml.push(`<row r="${rIdx}" ht="28" customHeight="1">${headerCells.join('')}</row>`);
+    rIdx++;
+
+    // Member Data Rows
+    const memberRows = Array.isArray(sheet.rows) ? sheet.rows : [];
+    memberRows.forEach((m, idx) => {
+      const cells = [];
+      if (isTeam) {
+        const spouseName = (m.spouseName && m.spouseName !== '—') ? m.spouseName : '';
+        cells.push(makeNumCell(0, rIdx, idx + 1, 3));
+        cells.push(makeTextCell(1, rIdx, m.charity || '', 3));
+        cells.push(makeTextCell(2, rIdx, m.member || '', 3));
+        cells.push(makeTextCell(3, rIdx, m.name || '', 4));
+        cells.push(makeTextCell(4, rIdx, spouseName, 4));
+        for (let c = 5; c < totalCols; c++) cells.push(makeEmptyCell(c, rIdx, 5));
+      } else {
+        cells.push(makeNumCell(0, rIdx, idx + 1, 3));
+        cells.push(makeTextCell(1, rIdx, m.member || '', 3));
+        cells.push(makeTextCell(2, rIdx, m.name || '', 4));
+        for (let c = 3; c < totalCols; c++) cells.push(makeEmptyCell(c, rIdx, 5));
+      }
+      rowsXml.push(`<row r="${rIdx}" ht="24" customHeight="1">${cells.join('')}</row>`);
+      rIdx++;
+    });
+
+    // 2 Blank rows for handwritten entries
+    for (let b = 0; b < 2; b++) {
+      const cells = [];
+      for (let c = 0; c < totalCols; c++) cells.push(makeEmptyCell(c, rIdx, 5));
+      rowsXml.push(`<row r="${rIdx}" ht="24" customHeight="1">${cells.join('')}</row>`);
+      rIdx++;
+    }
+
+    // Summary block (4 rows): 合計 merged vertically across 4 rows & horizontally across totalSpan cols
+    const totalSpan = isTeam ? 4 : 2;
+    const labelStartCol = totalSpan;
+    const labelEndCol = totalSpan + 1;
+    const summaryStartRow = rIdx;
+    const summaryEndRow = rIdx + 3;
+    const summaryLabels = ['人數', '300 元', '人數', '200 元'];
+
+    summaryLabels.forEach((lbl, sIdx) => {
+      const cells = [];
+      for (let c = 0; c < totalSpan; c++) {
+        cells.push(sIdx === 0 && c === 0 ? makeTextCell(c, rIdx, '合計', 6) : makeEmptyCell(c, rIdx, 6));
+      }
+      cells.push(makeTextCell(labelStartCol, rIdx, lbl, 6));
+      cells.push(makeEmptyCell(labelEndCol, rIdx, 6));
+      for (let c = labelEndCol + 1; c < totalCols; c++) cells.push(makeEmptyCell(c, rIdx, 5));
+      rowsXml.push(`<row r="${rIdx}" ht="22" customHeight="1">${cells.join('')}</row>`);
+      merges.push(`${colIdxToLetter(labelStartCol)}${rIdx}:${colIdxToLetter(labelEndCol)}${rIdx}`);
+      rIdx++;
+    });
+    merges.push(`A${summaryStartRow}:${colIdxToLetter(totalSpan - 1)}${summaryEndRow}`);
+
+    // Spacer row before notes
+    rowsXml.push(`<row r="${rIdx}" ht="8" customHeight="1"/>`);
+    rIdx++;
+
+    // 資料異動與注意事項 Header
+    const noteHdrCells = [makeTextCell(0, rIdx, '資料異動與注意事項', 7)];
+    for (let c = 1; c < totalCols; c++) noteHdrCells.push(makeEmptyCell(c, rIdx, 7));
+    rowsXml.push(`<row r="${rIdx}" ht="24" customHeight="1">${noteHdrCells.join('')}</row>`);
+    merges.push(`A${rIdx}:${lastColLetter}${rIdx}`);
+    rIdx++;
+
+    // 資料異動與注意事項 Body
+    const logs = Array.isArray(sheet.changeLogs) ? sheet.changeLogs : [];
+    const noteLines = logs.length > 0
+      ? logs.map(log => {
+          const rawStatus = String(log.status || '').trim();
+          const status = rawStatus === '新增' ? '新加入' : rawStatus;
+          const time = String(log.time || '').trim();
+          const name = String(log.name || '').trim();
+          const code = String(log.code || '').trim();
+          const detail = String(log.detail || '').trim();
+          const codePart = code ? `（編號：${code}）` : '';
+          const subjectPart = name ? `${name}${codePart}` : '';
+          const bodyPart = subjectPart && detail ? `${subjectPart}，${detail}` : (subjectPart || detail);
+          return `• 【${status}】${time}${bodyPart ? ` － ${bodyPart}` : ''}`;
+        })
+      : ['本單位近期無新加入、轉入、轉出、往生或其他資料異動事項。'];
+
+    const noteBodyText = noteLines.join('\n');
+    const noteHeight = Math.max(28, noteLines.length * 20 + 10);
+    const noteBodyCells = [makeTextCell(0, rIdx, noteBodyText, 8)];
+    for (let c = 1; c < totalCols; c++) noteBodyCells.push(makeEmptyCell(c, rIdx, 8));
+    rowsXml.push(`<row r="${rIdx}" ht="${noteHeight}" customHeight="1">${noteBodyCells.join('')}</row>`);
+    merges.push(`A${rIdx}:${lastColLetter}${rIdx}`);
+    rIdx++;
+
+    // Footer note
+    const footCells = [makeTextCell(0, rIdx, '註：名單已排除往生、轉出及停用人員。', 9)];
+    rowsXml.push(`<row r="${rIdx}" ht="18" customHeight="1">${footCells.join('')}</row>`);
+    merges.push(`A${rIdx}:${lastColLetter}${rIdx}`);
+
+    const colsXml = `<cols>${colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`;
+    const mergeXml = merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <sheetViews><sheetView workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="22"/>
+  ${colsXml}
+  <sheetData>${rowsXml.join('')}</sheetData>
+  ${mergeXml}
+  <pageMargins left="0.25" right="0.25" top="0.35" bottom="0.35" header="0.15" footer="0.15"/>
+  <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+  };
 
   const exportGroupCollectionXlsx = async () => {
     if (!renderedSheets || renderedSheets.length === 0) return;
-    const ready = await ensureXlsxExporterLoaded();
-    if (!ready || typeof window.CTA.exportStyledXlsx !== 'function') return;
 
-    const isTeam = baseContext.unit === '隊';
-    const headers = isTeam
-      ? ['協力組隊別', '序', '慈誠編號', '委員編號', '慈誠姓名', '同修姓名', '收款金額', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '小計', '繳款方式', '收據編號']
-      : ['協力組隊別', '序', '委員編號', '委員姓名', '收款金額', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '小計', '繳款方式', '收據編號'];
-
-    const xlsxRows = [];
-    renderedSheets.forEach(sheet => {
-      const unitLabel = sheet.xieli ? `${sheet.xieli} (${sheet.unit})` : `${sheet.heqi} (${sheet.unit})`;
-      const rows = Array.isArray(sheet.rows) ? sheet.rows : [];
-      rows.forEach((r, idx) => {
-        if (isTeam) {
-          const spouseName = (r.spouseName && r.spouseName !== '—') ? r.spouseName : '';
-          xlsxRows.push({
-            type: 'data',
-            cells: [
-              { v: unitLabel, fmt: 'text' },
-              { v: idx + 1, fmt: 'int' },
-              { v: r.charity || '', fmt: 'text' },
-              { v: r.member || '', fmt: 'text' },
-              { v: r.name || '', fmt: 'text' },
-              { v: spouseName, fmt: 'text' },
-              '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''
-            ]
-          });
-        } else {
-          xlsxRows.push({
-            type: 'data',
-            cells: [
-              { v: unitLabel, fmt: 'text' },
-              { v: idx + 1, fmt: 'int' },
-              { v: r.member || '', fmt: 'text' },
-              { v: r.name || '', fmt: 'text' },
-              '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''
-            ]
-          });
-        }
-      });
+    const usedNames = new Set();
+    const sheetEntries = renderedSheets.map((sheet, idx) => {
+      const rawTabName = sheet.xieli
+        ? `${sheet.xieli}(${sheet.unit})`
+        : `${sheet.heqi}(${sheet.unit})`;
+      return {
+        idx: idx + 1,
+        rId: `rId${idx + 1}`,
+        name: makeSafeSheetName(rawTabName, usedNames),
+        xml: buildSingleWorksheetXml(sheet)
+      };
     });
 
-    const colWidths = isTeam
-      ? [22, 6, 12, 12, 14, 14, 12, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 12, 12, 14]
-      : [22, 6, 12, 14, 12, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 12, 12, 14];
+    const stylesRId = `rId${sheetEntries.length + 1}`;
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${sheetEntries.map(s => `<Override PartName="/xl/worksheets/sheet${s.idx}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('\n  ')}
+</Types>`;
 
-    window.CTA.exportStyledXlsx({
-      filename: `聯誼金收款表_${window.CTA.getExportTimestamp()}.xlsx`,
-      sheetName: '聯誼金收款表',
-      titleText: `聯誼金收款表｜${baseContext.year}年 - ${baseContext.heqi} (${baseContext.unit})`,
-      headers,
-      rows: xlsxRows,
-      colWidths,
-      footerNote: '註：名單已排除往生、轉出及停用人員。'
-    });
+    const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${sheetEntries.map(s => `<sheet name="${xmlEsc(s.name)}" sheetId="${s.idx}" r:id="${s.rId}"/>`).join('\n    ')}
+  </sheets>
+</workbook>`;
+
+    const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${sheetEntries.map(s => `<Relationship Id="${s.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${s.idx}.xml"/>`).join('\n  ')}
+  <Relationship Id="${stylesRId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    const entries = [
+      { name: '[Content_Types].xml', content: contentTypesXml },
+      { name: '_rels/.rels', content: rootRelsXml },
+      { name: 'xl/workbook.xml', content: workbookXml },
+      { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
+      { name: 'xl/styles.xml', content: buildCollectionStylesXml() },
+      ...sheetEntries.map(s => ({ name: `xl/worksheets/sheet${s.idx}.xml`, content: s.xml }))
+    ];
+
+    const blob = buildZipBlob(entries);
+    const filename = `聯誼金收款表_${window.CTA.getExportTimestamp()}.xlsx`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const ensureGroupSheetExcelButton = () => {
