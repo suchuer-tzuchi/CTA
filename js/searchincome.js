@@ -931,7 +931,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
           </div>
         </div>`;
 
-  // 彈窗最下方：僅保留往生法親提示；帳務凍結與異動轉入橫幅已移除
+  // 彈窗最下方：僅保留往生法親提示；帳務鎖定與異動轉入橫幅已移除
   const bannerList = [];
   if (isDeceased) {
     bannerList.push(`<div class="u-s-e952dde2">此法親已往生${r.deceasedDate ? `（${escapeHtml(r.deceasedDate)}）` : ''}，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
@@ -941,7 +941,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   }
   const hasFrozenRows = !isTransferredOut && externalPayments.length > 0;
   const frozenFootnoteHtml = hasFrozenRows
-    ? `<div class="u-s-ba2de285"><strong>凍結：</strong>因組隊異動採「人帳分離」，原組隊紀錄已鎖定留存；如需查詢原單位明細，請展開下方「歷年資料異動紀錄」至原組隊查詢。</div>`
+    ? `<div class="u-s-ba2de285"><strong>鎖定：</strong>因組隊異動採「人帳分離」，原組隊紀錄已鎖定留存；如需查詢原單位明細，請展開下方「歷年資料異動紀錄」至原組隊查詢。</div>`
     : '';
 
   // 彈窗最下方：可收合（縮合）的歷年資料異動紀錄表（支援10年以上多次搬家與存歿紀錄）
@@ -1037,8 +1037,8 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
               ...detailPayments.map(p => ({ ...p, _isFrozenExternal: false })),
               ...(!isTransferredOut ? externalPayments.map(p => ({ ...p, _isFrozenExternal: true })) : [])
             ].sort((a, b) => Number(b.month) - Number(a.month)).map(p => p._isFrozenExternal
-              ? `<tr class="u-s-fff7e9fc" title="此筆為原單位【${escapeHtml(p.paidUnit || '')}】繳納紀錄，已凍結不可異動">
-                  <td class="u-s-d2abea56">${escapeHtml(p.month)} 月 <span class="status-badge member-tag draft">凍結</span></td>
+              ? `<tr class="u-s-fff7e9fc" title="此筆為原單位【${escapeHtml(p.paidUnit || '')}】繳納紀錄，已鎖定不可異動">
+                  <td class="u-s-d2abea56">${escapeHtml(p.month)} 月 <span class="status-badge member-tag draft">鎖定</span></td>
                   <td class="pay-date-cell u-s-d2abea56">${escapeHtml(p.date)}</td>
                   <td class="pay-date-cell u-s-d2abea56">${escapeHtml(p.settleDate || '')}</td>
                   <td class="pay-date-cell u-s-d2abea56">${escapeHtml(p.ledgerDate || '')}</td>
