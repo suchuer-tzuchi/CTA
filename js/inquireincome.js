@@ -4,20 +4,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
   if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
     return window.CTA.buildMemberStatusBadgesHtml(m, viewYear, ctx);
   }
-  if (!m || typeof m !== 'object') return '';
-  const badges = [];
-  if (String(m.alive || '').trim() === '歿') badges.push('<span class="status-badge member-tag draft">往生</span>');
-  if (window.CTA && typeof window.CTA.isMemberInactive === 'function' && window.CTA.isMemberInactive(m)) badges.push('<span class="status-badge member-tag inactive">停用</span>');
-  if (m.transferredOut) badges.push('<span class="status-badge member-tag remit-wait">已轉出</span>');
-  else if (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入'))) badges.push('<span class="status-badge member-tag new-apply">轉入</span>');
-  const memNo = String(m.member || '').trim();
-  const spName = String(m.spouseName || '').trim();
-  if (memNo && memNo !== '—' && spName && spName !== '—') {
-    const chars = Array.from(spName);
-    const maskedSp = chars.length === 1 ? 'X' : chars.slice(0, -1).join('') + 'X';
-    badges.push(`<span class="status-badge member-tag pending" title="配偶：${escapeHtml(maskedSp)}">同修</span>`);
-  }
-  return badges.join('');
+  return '';
 };
 
   const { sortMembersByUnit } = window.CTA;
@@ -220,7 +207,15 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
     const hasMemberFilter = Boolean(qKeyword);
 
     const allMembers = sortMembersByUnit(Array.isArray(unitObj.members) ? unitObj.members : [], unitObj.unitType);
-    const isActiveMember = (m) => !m.transferredOut && String(m.alive || '').trim() !== '歿';
+    const isActiveMember = (m) => {
+      const tSt = window.CTA.getMemberTransferStatusForYear
+        ? window.CTA.getMemberTransferStatusForYear(m, unitObj.year, { heqi: unitObj.heqi, xieli: unitObj.xieli, unit: unitObj.unitType })
+        : { isOut: Boolean(m.transferredOut) };
+      const aSt = window.CTA.getMemberAliveStatusForYear
+        ? window.CTA.getMemberAliveStatusForYear(m, unitObj.year)
+        : { alive: String(m.alive || '').trim() };
+      return !tSt.isOut && aSt.alive !== '歿';
+    };
     const totalUnitPeople = allMembers.filter(isActiveMember).length;
     const totalUnitAmount = allMembers.reduce((sum, m) => sum + calcMemberStats(m).totalAmount, 0);
 
@@ -238,7 +233,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
       );
     }
     if (!isShowInactive) {
-      displayMembers = displayMembers.filter(m => !window.CTA.isMemberInactive(m));
+      displayMembers = displayMembers.filter(m => !(window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(m, unitObj.year) : window.CTA.isMemberInactive(m)));
     }
     if (isFilterPaidOnly) {
       displayMembers = displayMembers.filter(m => calcMemberStats(m).totalAmount > 0);

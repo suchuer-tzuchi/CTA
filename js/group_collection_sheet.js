@@ -90,22 +90,6 @@
       }
     } catch (_) {}
 
-    try {
-      const raw = localStorage.getItem('cta_member_changes_v1');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.records)) {
-          return parsed.records
-            .filter(r =>
-              String(r.year || '2026') === yStr &&
-              String(r.heqi || '').trim() === hStr &&
-              String(r.xieli || '').trim() === xStr &&
-              String(r.unit || '隊').trim() === uStr
-            )
-            .sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
-        }
-      }
-    } catch (_) {}
     return null;
   };
 
@@ -140,7 +124,13 @@
         xieli: item.xieli,
         unit: targetUnit,
         title: formatSheetTitle(item.year || year, item.heqi, item.xieli, targetUnit),
-        rows: sortRowsByUnit((Array.isArray(item.rows) ? item.rows : []).filter(r => String(r && r.alive || '').trim() !== '歿' && !(r && r.transferredOut) && !window.CTA.isMemberInactive(r)), targetUnit),
+        rows: sortRowsByUnit((Array.isArray(item.rows) ? item.rows : []).filter(r => {
+          const y = item.year || year;
+          const alive = window.CTA.getMemberAliveStatusForYear ? window.CTA.getMemberAliveStatusForYear(r, y).alive : '存';
+          const tSt = window.CTA.getMemberTransferStatusForYear ? window.CTA.getMemberTransferStatusForYear(r, y, { heqi: item.heqi, xieli: item.xieli, unit: targetUnit }) : { isOut: false };
+          const inact = window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, y) : false;
+          return alive !== '歿' && !tSt.isOut && !inact;
+        }), targetUnit),
         changeLogs: managedLogs !== null ? managedLogs : (Array.isArray(item.changeLogs) ? item.changeLogs : [])
       };
     });
@@ -1025,7 +1015,7 @@
   };
 
   window.addEventListener('storage', (e) => {
-    if (!e.key || e.key === 'cta_member_changes_workflow_v4' || e.key === 'cta_member_changes_v1') {
+    if (!e.key || e.key === 'cta_member_changes_workflow_v4') {
       refreshIfActive();
     }
   });

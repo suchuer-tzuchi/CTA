@@ -1106,54 +1106,7 @@ document.addEventListener("DOMContentLoaded", () => {
       state.regionalInventoryDatasets = json.regionalInventoryDatasets;
     }
     if (json.areaInventoryDatasets && typeof json.areaInventoryDatasets === 'object') {
-      const legacyHeqiMap = {
-        '台北': '大同和氣二',
-        '大安': '大安和氣一',
-        '中和': '中和和氣一',
-        '中山': '中山和氣一',
-        '萬華': '萬華和氣一',
-        '信義': '信義和氣一',
-        '蘆洲': '蘆洲和氣一',
-        '台中': '北屯和氣二',
-        '彰化': '彰化市和氣一',
-        '南投': '草屯和氣一',
-        '苗栗': '苗栗和氣一',
-        '雲林': '斗六和氣一',
-        '台南': '仁德和氣',
-        '高雄': '三民和氣二',
-        '屏東': '屏東和氣一',
-        '(大林)嘉義': '大林和氣',
-        '嘉義': '嘉義和氣一',
-        '花蓮': '花蓮和氣一',
-        '玉里': '玉里和氣',
-        '台東': '台東和氣一',
-        '宜蘭': '宜蘭和氣一',
-        '澎湖': '澎湖和氣',
-        '金門': '金門和氣',
-        '職志': '花蓮和氣一'
-      };
-      let migratedLegacyReceive = false;
-      Object.entries(json.areaInventoryDatasets).forEach(([areaKey, itemsObj]) => {
-        if (!itemsObj || typeof itemsObj !== 'object') return;
-        Object.values(itemsObj).forEach(book => {
-          if (!book || !Array.isArray(book.movements)) return;
-          book.movements.forEach(m => {
-            if (m && m.warehouse === '聯誼領取') {
-              m.warehouse = legacyHeqiMap[areaKey] || areaKey;
-              migratedLegacyReceive = true;
-            }
-          });
-        });
-      });
       state.areaInventoryDatasets = json.areaInventoryDatasets;
-      if (migratedLegacyReceive) {
-        try {
-          window.CTA.safeSetStorage(GOODS_MANAGE_STORAGE_KEY, {
-            ...json,
-            areaInventoryDatasets: state.areaInventoryDatasets
-          });
-        } catch (_) {}
-      }
     }
     if (Array.isArray(json.vendorInRecords)) {
       state.vendorInRecords = json.vendorInRecords.map(r => ({ ...r }));

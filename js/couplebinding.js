@@ -33,12 +33,12 @@
   };
   const getMemberDeceasedOrInactiveInfo = (m) => {
     if (!m) return { blocked: false, reason: '', time: '' };
-    const isDead = cleanTrim(m.alive) === '歿';
-    const isInact = window.CTA.isMemberInactive ? window.CTA.isMemberInactive(m) : (m.inactive === true || cleanTrim(m.memberStatus || m.status) === '停用');
+    const isDead = (window.CTA.getMemberAliveStatusForYear ? window.CTA.getMemberAliveStatusForYear(m).alive : cleanTrim(m.alive)) === '歿';
+    const isInact = window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(m) : (window.CTA.isMemberInactive ? window.CTA.isMemberInactive(m) : false);
     if (!isDead && !isInact) return { blocked: false, reason: '', time: '' };
 
     const reason = isDead && isInact ? '往生 / 停用' : (isDead ? '往生' : '停用');
-    let time = cleanTrim(m.deceasedDate || '');
+    let time = cleanTrim(window.CTA.getMemberAliveStatusForYear ? window.CTA.getMemberAliveStatusForYear(m).deceasedDate : '');
 
     // 寫入時同步、讀取時單一來源：直接採用委員本身的 deceasedDate，不再跨模組掃描 applications
 
@@ -447,11 +447,11 @@
     const hitsA = findMembersByCommittee(codeA);
     const hitsB = findMembersByCommittee(codeB);
     if (hitsA.length === 0) {
-      alert(`查無委員號「${codeA}」之法親資料！`);
+      alert(`查無委員號「${codeA}」之委員資料！`);
       return;
     }
     if (hitsB.length === 0) {
-      alert(`查無委員號「${codeB}」之法親資料！`);
+      alert(`查無委員號「${codeB}」之委員資料！`);
       return;
     }
     const mA = hitsA[0];

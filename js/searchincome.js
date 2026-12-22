@@ -9,20 +9,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
   if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
     return window.CTA.buildMemberStatusBadgesHtml(m, viewYear, ctx);
   }
-  if (!m || typeof m !== 'object') return '';
-  const badges = [];
-  if (String(m.alive || '').trim() === '歿') badges.push('<span class="status-badge member-tag draft">往生</span>');
-  if (window.CTA && typeof window.CTA.isMemberInactive === 'function' && window.CTA.isMemberInactive(m)) badges.push('<span class="status-badge member-tag inactive">停用</span>');
-  if (m.transferredOut) badges.push('<span class="status-badge member-tag remit-wait">已轉出</span>');
-  else if (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入'))) badges.push('<span class="status-badge member-tag new-apply">轉入</span>');
-  const memNo = String(m.member || '').trim();
-  const spName = String(m.spouseName || '').trim();
-  if (memNo && memNo !== '—' && spName && spName !== '—') {
-    const chars = Array.from(spName);
-    const maskedSp = chars.length === 1 ? 'X' : chars.slice(0, -1).join('') + 'X';
-    badges.push(`<span class="status-badge member-tag pending" title="配偶：${escapeHtml(maskedSp)}">同修</span>`);
-  }
-  return badges.join('');
+  return '';
 };
 
 
@@ -175,9 +162,14 @@ function adjustHeqiAmountDirect(year, heqi, unit, deltaAmount, deltaPaidCount = 
   return master;
 }
 
+const getSelectedYear = () => {
+  const el = $('current-year-display');
+  return (el && el.value) ? String(el.value).trim() : getCurrentYear();
+};
+const isHistoryYear = (y) => String(y || getSelectedYear()) !== getCurrentYear();
 const isGlobalSearch = () => activeKey.startsWith('GLOBAL|');
 const getUnit = () => document.querySelector('input[name="unit"]:checked').value;
-const getKey = () => [getCurrentYear(), $('heqi').value, $('xieli').value, getUnit()].join('|');
+const getKey = () => [getSelectedYear(), $('heqi').value, $('xieli').value, getUnit()].join('|');
 
 function getSet(customKey) {
   const key = customKey || getKey();
@@ -202,7 +194,7 @@ const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list,
 
 function getTableState(customYear, customHeqi, customKey) {
   const keyParts = customKey ? String(customKey).split('|') : [];
-  const y = customYear || keyParts[0] || getCurrentYear();
+  const y = customYear || keyParts[0] || getSelectedYear();
   const h = customHeqi || keyParts[1] || $('heqi').value;
   const master = getHeqiMaster(y, h);
   return master ? master.status : '草稿中';
@@ -228,7 +220,7 @@ function formatMonthsRange(monthsArr) {
   return ranges.join('、');
 }
 
-// 跨區比對該法親在「其他組隊」同年度的已登錄（含未列帳與已列帳）繳款明細
+// 跨區比對該委員在「其他組隊」同年度的已登錄（含未列帳與已列帳）繳款明細
 function collectExternalUnitPayments(year, person, currentDetailKey) {
   const extList = [];
   const seenKey = new Set();
@@ -322,7 +314,6 @@ function getLiveSpouseSnapshot(year, person) {
         if (row.charity) spCharity = cleanTrim(row.charity);
         if (String(row.alive || '').trim() === '歿') spAlive = '歿';
         if (window.CTA.isMemberInactive(row)) spInactive = true;
-        if (row.transferredOut) spTransferredOut = true;
         (row.payments || []).forEach(p => {
           const m = Number(p.month || 0);
           if (m < 1 || m > 12) return;
@@ -636,7 +627,8 @@ function ensureInactiveStatusControls() {
 function renderStatusAndSubmit() {
   ensureInactiveStatusControls();
   const pill = $('status-label');
-  const currentYear = getCurrentYear();
+  const currentYear = getSelectedYear();
+  const historyMode = isHistoryYear(currentYear);
 
   if (isGlobalSearch()) {
     if ($('revise-reason-banner')) $('revise-reason-banner').classList.add('hidden');
@@ -666,13 +658,18 @@ function renderStatusAndSubmit() {
   const currentHeqi = $('heqi').value;
   const masterObj = getHeqiMaster(currentYear, currentHeqi);
   $('section-title').textContent = `${currentYear} 年度｜${currentHeqi} - ${$('xieli').value} (${getUnit()})`;
-  pill.textContent = currentState;
-  pill.className = 'pill ' + (
-    currentState === '草稿中' ? 'remit-wait' :
-    currentState === '待修正' ? 'warning' :
-    currentState === '待審核' ? 'info' :
-    currentState === '待列帳' ? 'new-apply' : ''
-  );
+  if (historyMode) {
+    pill.textContent = '歷史年度（唯讀）';
+    pill.className = 'pill draft';
+  } else {
+    pill.textContent = currentState;
+    pill.className = 'pill ' + (
+      currentState === '草稿中' ? 'remit-wait' :
+      currentState === '待修正' ? 'warning' :
+      currentState === '待審核' ? 'info' :
+      currentState === '待列帳' ? 'new-apply' : ''
+    );
+  }
 
   pill.removeAttribute('href');
   pill.classList.add('cursor-default');
@@ -712,7 +709,7 @@ function renderStatusAndSubmit() {
   $('paid-count').innerHTML = `${set.rows.filter(r => currentPayments(r).length > 0).length} / ${window.CTA.formatHeadcountDisplay(set.rows, currentYear)}`;
   $('paid-sum').textContent = money(set.rows.reduce((sum, r) => sum + total(r), 0));
 
-  const canShowSubmit = Boolean(currentHeqi) && (currentState === '草稿中' || currentState === '待修正');
+  const canShowSubmit = !historyMode && Boolean(currentHeqi) && (currentState === '草稿中' || currentState === '待修正');
   $('submit').disabled = !canShowSubmit;
   $('submit').classList.toggle('hidden', !canShowSubmit);
 }
@@ -768,7 +765,7 @@ function render() {
     : sortMembersByUnit(filtered, activeUnit);
 
   const displayData = sortedFiltered.filter(r => {
-    if (!isShowInactive && window.CTA.isMemberInactive(r)) return false;
+    if (!isShowInactive && (window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, getSelectedYear()) : window.CTA.isMemberInactive(r))) return false;
     const hasUnposted = total(r) > 0;
     if (isFilterPaid && !hasUnposted) return false;
     return true;
@@ -787,18 +784,25 @@ function render() {
     .join('');
 
   $('tbody').innerHTML = pageData.map((r, idx) => {
-    const isDeceasedRow = String(r.alive || '').trim() === '歿';
-    const isTransferredOutRow = Boolean(r.transferredOut);
-    const isTransferredInRow = Boolean(r.transferredInFromUnit);
-    const isInactiveRow = window.CTA.isMemberInactive(r);
-    const trClass = (isDeceasedRow || isTransferredOutRow || isInactiveRow) ? ' class="row-muted-inactive"' : '';
-
     const activeRowSetParts = (r._setKey || activeKey || '').split('|');
-    const badgesHtml = renderMemberStatusBadges(r, activeRowSetParts[0] || getCurrentYear(), {
+    const rowYear = activeRowSetParts[0] || getSelectedYear();
+    const rowCtx = {
       heqi: activeRowSetParts[1] || '',
       xieli: activeRowSetParts[2] || '',
       unit: activeRowSetParts[3] || ''
-    });
+    };
+    const isDeceasedRow = window.CTA.getMemberAliveStatusForYear
+      ? window.CTA.getMemberAliveStatusForYear(r, rowYear).alive === '歿'
+      : String(r.alive || '').trim() === '歿';
+    const rowTransfer = window.CTA.getMemberTransferStatusForYear(r, rowYear, rowCtx);
+    const isTransferredOutRow = rowTransfer.isOut;
+    const isTransferredInRow = rowTransfer.isIn;
+    const isInactiveRow = window.CTA.getMemberInactiveStatusForYear
+      ? window.CTA.getMemberInactiveStatusForYear(r, rowYear)
+      : window.CTA.isMemberInactive(r);
+    const trClass = (isDeceasedRow || isTransferredOutRow || isInactiveRow) ? ' class="row-muted-inactive"' : '';
+
+    const badgesHtml = renderMemberStatusBadges(r, rowYear, rowCtx);
 
     return `<tr${trClass}>${defs.map(([key]) => {
       const setAttr = r._setKey ? ` data-set-key="${escapeHtml(r._setKey)}"` : '';
@@ -844,8 +848,9 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   if (!r) return;
 
   const keyParts = baseKey.split('|');
-  const activeYear = getCurrentYear();
+  const activeYear = keyParts[0] || detailYear || getSelectedYear();
   const currentDetailYear = activeYear;
+  const isHistoryMode = isHistoryYear(currentDetailYear);
   const heqi = keyParts[1] || $('heqi').value;
   const xieli = keyParts[2] || $('xieli').value;
   const unit = keyParts[3] || getUnit();
@@ -854,10 +859,13 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
 
   const certYear = r.certYear || (r.charity === '02410' ? '1997' : '2010');
   const dharmaName = r.dharmaName || (r.charity === '02410' ? '本馨' : '—');
-  const isAlive = String(r.alive || '存').trim() || '存';
+  const aliveStatusObj = window.CTA.getMemberAliveStatusForYear(r, currentDetailYear);
+  const isAlive = aliveStatusObj.alive;
   const isDeceased = isAlive === '歿';
-  const isInactive = window.CTA.isMemberInactive(r);
-  const isTransferredOut = Boolean(r.transferredOut);
+  const deceasedDateDisplay = aliveStatusObj.deceasedDate || '';
+  const isInactive = window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, currentDetailYear) : window.CTA.isMemberInactive(r);
+  const detailTransferObj = window.CTA.getMemberTransferStatusForYear(r, currentDetailYear, { heqi, xieli, unit });
+  const isTransferredOut = detailTransferObj.isOut;
   const isFemale = r.gender === '女' || unit === '組' || (!r.charity && Boolean(r.member));
   const genderDisplay = r.gender || (isFemale ? '女' : '男');
   const selfCodesDisplay = [r.member, isFemale ? '' : r.charity]
@@ -891,14 +899,14 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   const heqiState = getTableState(currentDetailYear, heqi, detailKey);
   // 舊區已轉出時：不可再新增，但若尚有「無列帳日」的未列帳款項，仍允許刪除或退件
   const hasUnpostedLocal = detailPayments.some(p => !p.ledgerDate);
-  const isClosedAll = heqiState === '待審核' || heqiState === '待列帳' || isDeceased || isInactive;
+  const isClosedAll = isHistoryMode || heqiState === '待審核' || heqiState === '待列帳' || isDeceased || isInactive;
   const canDeleteHere = !isClosedAll && (!isTransferredOut || hasUnpostedLocal);
 
   // 跨區比對：檢查同年度在「其他組隊」已登錄（含未列帳與已列帳）的繳款月份
   const externalPayments = collectExternalUnitPayments(currentDetailYear, r, detailKey);
   const externalByUnit = new Map();
   externalPayments.forEach(p => {
-    const uLbl = p.paidUnit || r.transferredInFromUnit || '原組隊';
+    const uLbl = p.paidUnit || '原組隊';
     if (!externalByUnit.has(uLbl)) externalByUnit.set(uLbl, []);
     externalByUnit.get(uLbl).push(Number(p.month));
   });
@@ -936,13 +944,13 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
           </div>
         </div>`;
 
-  // 彈窗最下方：僅保留往生法親提示；帳務鎖定與異動轉入橫幅已移除
+  // 彈窗最下方：僅保留往生委員提示；帳務鎖定與異動轉入橫幅已移除
   const bannerList = [];
   if (isDeceased) {
-    bannerList.push(`<div class="u-s-e952dde2">此法親已往生${r.deceasedDate ? `（${escapeHtml(r.deceasedDate)}）` : ''}，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
+    bannerList.push(`<div class="u-s-e952dde2">此委員已往生${deceasedDateDisplay ? `（${escapeHtml(deceasedDateDisplay)}）` : ''}，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
   }
   if (isInactive) {
-    bannerList.push(`<div class="u-s-e952dde2">此法親已停用，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
+    bannerList.push(`<div class="u-s-e952dde2">此委員已停用，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
   }
   const hasFrozenRows = !isTransferredOut && externalPayments.length > 0;
   const frozenFootnoteHtml = hasFrozenRows
@@ -950,7 +958,9 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     : '';
 
   // 彈窗最下方：可收合（縮合）的歷年資料異動紀錄表（支援10年以上多次搬家與存歿紀錄）
-  const historyRecords = Array.isArray(r.changeHistory) ? r.changeHistory : [];
+  const historyRecords = (window.CTA && typeof window.CTA.getMemberChangeHistory === 'function')
+    ? window.CTA.getMemberChangeHistory(r)
+    : [];
   const historySectionHtml = `
     <div class="u-s-c012df53">
       <button class="u-s-04285b0c" type="button" id="toggle-member-change-history">
@@ -1016,7 +1026,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
 
     <div class="u-s-0d457351">
       <label class="u-s-137275e7">備註：</label>
-      <input type="text" id="remark-input" class="remark-input" placeholder="${(isDeceased || isInactive) ? '無備註內容' : '請輸入備註內容...'}" value="${escapeHtml(r.remark || '')}" ${(isDeceased || isInactive) ? 'disabled' : ''}>
+      <input type="text" id="remark-input" class="remark-input" placeholder="${(isDeceased || isInactive || isHistoryMode) ? '無備註內容' : '請輸入備註內容...'}" value="${escapeHtml(r.remark || '')}" ${(isDeceased || isInactive || isHistoryMode) ? 'disabled' : ''}>
     </div>
 
     <div class="bottom-split-grid">
@@ -1241,15 +1251,15 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   }
   $('savepay').onclick = () => {
     if (isDeceased) {
-      window.CTA.alert('此法親已往生，不可進行繳款作業！');
+      window.CTA.alert('此委員已往生，不可進行繳款作業！');
       return;
     }
     if (isInactive) {
-      window.CTA.alert('此法親已停用，不可進行繳款作業！');
+      window.CTA.alert('此委員已停用，不可進行繳款作業！');
       return;
     }
     if (isTransferredOut) {
-      window.CTA.alert('此法親已轉出原組隊，不可再於原單位新增繳款！');
+      window.CTA.alert('此委員已轉出原組隊，不可再於原單位新增繳款！');
       return;
     }
     if (!canBatchAdd) return;
@@ -1406,9 +1416,25 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
 const syncHeqiWidth = window.CTA.bindSelectAutoWidth('heqi');
 const syncXieliWidth = window.CTA.bindSelectAutoWidth('xieli');
 
+const populateYearSelect = () => {
+  const yrSel = $('current-year-display');
+  if (!yrSel) return;
+  const curY = getCurrentYear();
+  const years = new Set([curY]);
+  Object.keys(records).forEach(k => {
+    const ry = k.split('|')[0];
+    if (ry && /^\d{4}$/.test(ry)) years.add(ry);
+  });
+  const sortedYears = Array.from(years).sort((a, b) => Number(b) - Number(a));
+  const prevVal = yrSel.value && years.has(yrSel.value) ? yrSel.value : curY;
+  yrSel.innerHTML = sortedYears.map(y => `<option value="${y}" ${y === prevVal ? 'selected' : ''}>${y}</option>`).join('');
+  yrSel.value = prevVal;
+  yrSel.disabled = false;
+};
+
 const heqiXieliMap = new Map();
 const rebuildHeqiXieliSelects = () => {
-  const y = getCurrentYear();
+  const y = getSelectedYear();
   heqiXieliMap.clear();
   Object.keys(records).forEach(k => {
     const [ry, rh, rx] = k.split('|');
@@ -1441,7 +1467,19 @@ const syncXieliOptionsForHeqi = (selectedHeqi, preservePrev = false) => {
 };
 
 dataReady.then(() => {
+  populateYearSelect();
   rebuildHeqiXieliSelects();
+  const yrSel = $('current-year-display');
+  if (yrSel && !yrSel.dataset.historyBound) {
+    yrSel.dataset.historyBound = '1';
+    yrSel.addEventListener('change', () => {
+      activeKey = '';
+      filtered = [];
+      currentPage = 1;
+      rebuildHeqiXieliSelects();
+      render();
+    });
+  }
 });
 
 $('search').onclick = () => {
@@ -1461,7 +1499,7 @@ $('search').onclick = () => {
 
     withButtonLoading('search', () => {
       dataReady.then(() => {
-        const y = getCurrentYear();
+        const y = getSelectedYear();
         const kw = kwRaw.toLowerCase();
         const matches = [];
         Object.keys(records).forEach(k => {
@@ -1537,7 +1575,7 @@ $('group-sheet').onclick = () => {
     .filter(Boolean);
 
   dataReady.then(() => {
-    const year = getCurrentYear();
+    const year = getSelectedYear();
     const selectedHeqi = heqiEl.value || heqiOptionsList[0] || '';
     const unitVal = getUnit() || '隊';
 
@@ -1557,7 +1595,7 @@ $('group-sheet').onclick = () => {
 
 $('total').onclick = () => {
   const heqi = $('heqi');
-  const year = getCurrentYear();
+  const year = getSelectedYear();
   if (!heqi.value) {
     heqi.classList.add('highlight-error');
     heqi.focus();
@@ -1675,7 +1713,7 @@ window.CTA.bindFormLeaveGuard({
 });
 
 $('submit').onclick = () => {
-  const y = getCurrentYear();
+  const y = getSelectedYear();
   const h = $('heqi').value;
   if (!h) {
     $('heqi').classList.add('highlight-error');
@@ -1716,8 +1754,8 @@ $('heqi').addEventListener('change', e => {
   e.target.classList.remove('highlight-error');
   const hVal = e.target.value;
   syncXieliOptionsForHeqi(hVal, false);
-  const hState = hVal ? getTableState(getCurrentYear(), hVal) : '';
-  const canShowSubmit = Boolean(hVal) && (hState === '草稿中' || hState === '待修正');
+  const hState = hVal ? getTableState(getSelectedYear(), hVal) : '';
+  const canShowSubmit = !isHistoryYear(getSelectedYear()) && Boolean(hVal) && (hState === '草稿中' || hState === '待修正');
   $('submit').disabled = !canShowSubmit;
   $('submit').classList.toggle('hidden', !canShowSubmit);
   const xieli = $('xieli');
@@ -1758,7 +1796,7 @@ $('page-next').onclick = () => {
   const isFilterPaid = !isGlobalSearch() && $('filter-paid-checkbox').checked;
   const isShowInactive = !$('show-inactive-checkbox') || $('show-inactive-checkbox').checked;
   const displayCount = filtered.filter(r => {
-    if (!isShowInactive && window.CTA.isMemberInactive(r)) return false;
+    if (!isShowInactive && (window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, getSelectedYear()) : window.CTA.isMemberInactive(r))) return false;
     if (isFilterPaid && total(r) <= 0) return false;
     return true;
   }).length;

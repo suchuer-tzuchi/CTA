@@ -2,7 +2,6 @@
   'use strict';
 
   const STORAGE_KEY = 'cta_member_changes_workflow_v4';
-  const LEGACY_KEY = 'cta_member_changes_v1';
   const strokeCollator = new Intl.Collator('zh-Hant-u-co-stroke', { sensitivity: 'variant', numeric: true });
 
   const {
@@ -504,25 +503,6 @@
     return rows;
   };
 
-  const syncApprovedToLegacyCollectionSheet = (applications) => {
-    const expanded = expandApprovedRecordsForDisplay(applications);
-    const legacyRecords = expanded.map((r, i) => ({
-      id: Number(r.id) * 10 + (r.displayType === '轉入' ? 2 : 1) + i,
-      year: r.year,
-      heqi: r.displayHeqi,
-      xieli: r.displayXieli,
-      unit: r.unit,
-      status: r.displayType,
-      time: r.requestedDate || r.effectiveDate,
-      name: r.name,
-      code: r.code || r.member || r.charity,
-      member: r.member,
-      charity: r.charity,
-      detail: r.displayDetail
-    }));
-    window.CTA.safeSetStorage(LEGACY_KEY, { records: legacyRecords });
-  };
-
   // ==================== 核心：人帳分離（金流不動、帳留原地）異動核可寫入 ====================
   // 當【資料異動】核可為往生或停用時，主動更新【同修設定】解除關係並寫入紀錄警示
   const syncCoupleBindingOnMemberChange = (state, app, statusReason) => {
@@ -696,18 +676,7 @@
           row.payments.forEach(p => {
             if (!p.paidUnit) p.paidUnit = dsUnitFull;
           });
-          if (!Array.isArray(row.changeHistory)) row.changeHistory = [];
-          if (!row.changeHistory.some(h => h.id === app.id)) {
-            row.changeHistory.unshift({ ...historyEntry });
-          }
-          if (row.changeHistory.length > existingHistory.length) {
-            existingHistory = row.changeHistory.map(h => ({ ...h }));
-          }
-
           if (String(ds.year) === year && cleanTrim(ds.heqi) === cleanTrim(app.heqi) && cleanTrim(ds.xieli) === cleanTrim(app.xieli)) {
-            row.transferredOut = true;
-            row.transferToUnit = toUnitFull;
-            row.transferDate = effectiveDateStr;
             sourceProfile = row;
           }
         });
@@ -731,21 +700,8 @@
           spouseDharma: (sourceProfile && sourceProfile.spouseDharma) || '—',
           spouseAlive: (sourceProfile && sourceProfile.spouseAlive) || '—',
           payments: [],
-          year,
-          transferredOut: false,
-          transferredInFromUnit: fromUnitFull,
-          transferDate: effectiveDateStr,
-          changeHistory: existingHistory.length > 0 ? existingHistory : [{ ...historyEntry }]
+          year
         });
-      } else {
-        const targetRow = toDs.rows[toExistingIdx];
-        targetRow.transferredOut = false;
-        targetRow.transferredInFromUnit = fromUnitFull;
-        targetRow.transferDate = effectiveDateStr;
-        if (!Array.isArray(targetRow.changeHistory)) targetRow.changeHistory = [];
-        if (!targetRow.changeHistory.some(h => h.id === app.id)) {
-          targetRow.changeHistory.unshift({ ...historyEntry });
-        }
       }
 
       // 3. 更新人員主檔目前所屬組別
@@ -775,15 +731,7 @@
           spouseDharma: '—',
           spouseAlive: '—',
           payments: [],
-          year,
-          changeHistory: [{
-            id: app.id,
-            date: app.requestedDate || app.effectiveDate || '',
-            type: '新加入',
-            fromUnit: '—',
-            toUnit: formatUnitFull(app.toHeqi || app.heqi, app.toXieli || app.xieli, unit),
-            detail: app.detail || ''
-          }]
+          year
         });
       }
     } else if (cType === '往生' || cType === '存歿異動' || cType === '存' || cType === '歿') {
@@ -807,34 +755,16 @@
         const rIdx = (ds.rows || []).findIndex(matchPersonRow);
         if (rIdx !== -1) {
           anyAliveUpdated = true;
-          ds.rows[rIdx].alive = nextAlive;
-          ds.rows[rIdx].deceasedDate = nextAlive === '歿' ? effectiveDateStr : '';
           if (app.detail) ds.rows[rIdx].remark = app.detail;
-          if (!Array.isArray(ds.rows[rIdx].changeHistory)) ds.rows[rIdx].changeHistory = [];
-          if (!ds.rows[rIdx].changeHistory.some(h => h.id === app.id)) {
-            ds.rows[rIdx].changeHistory.unshift(aliveHistory);
-          }
         }
       });
       if (nextAlive === '歿') {
         if (idx !== -1 && !anyAliveUpdated) {
-          targetDs.rows[idx].alive = '歿';
-          targetDs.rows[idx].deceasedDate = effectiveDateStr;
           if (app.detail) targetDs.rows[idx].remark = app.detail;
-          if (!Array.isArray(targetDs.rows[idx].changeHistory)) targetDs.rows[idx].changeHistory = [];
-          if (!targetDs.rows[idx].changeHistory.some(h => h.id === app.id)) {
-            targetDs.rows[idx].changeHistory.unshift(aliveHistory);
-          }
         }
       } else {
         if (idx !== -1 && !anyAliveUpdated) {
-          targetDs.rows[idx].alive = '存';
-          targetDs.rows[idx].deceasedDate = '';
           targetDs.rows[idx].remark = app.detail || '存歿狀態更新為「存」';
-          if (!Array.isArray(targetDs.rows[idx].changeHistory)) targetDs.rows[idx].changeHistory = [];
-          if (!targetDs.rows[idx].changeHistory.some(h => h.id === app.id)) {
-            targetDs.rows[idx].changeHistory.unshift(aliveHistory);
-          }
         } else if (!anyAliveUpdated) {
           const nextId = targetDs.rows.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
           targetDs.rows.push({
@@ -851,8 +781,7 @@
             spouseDharma: '—',
             spouseAlive: '—',
             payments: [],
-            year,
-            changeHistory: [aliveHistory]
+            year
           });
         }
       }
@@ -885,13 +814,7 @@
         if (cleanTrim(ds.unit) !== unit) return;
         const rIdx = (ds.rows || []).findIndex(matchPersonRow);
         if (rIdx !== -1) {
-          ds.rows[rIdx].inactive = nextInactive;
-          ds.rows[rIdx].memberStatus = nextInactive ? '停用' : '正常';
           if (app.detail) ds.rows[rIdx].remark = app.detail;
-          if (!Array.isArray(ds.rows[rIdx].changeHistory)) ds.rows[rIdx].changeHistory = [];
-          if (!ds.rows[rIdx].changeHistory.some(h => h.id === app.id)) {
-            ds.rows[rIdx].changeHistory.unshift(inactiveHistory);
-          }
         }
       });
       state.dbMembers.forEach(m => {
@@ -935,7 +858,6 @@
         dbMembers: stored.dbMembers,
         unitCatalog
       };
-      syncApprovedToLegacyCollectionSheet(cachedState.applications);
       return cachedState;
     }
 
@@ -957,8 +879,6 @@
     };
     initialApps.filter(a => a.status === '已核可').forEach(a => applyApprovedChangeToDatabase(cachedState, a));
     saveWorkflowState(cachedState);
-
-    syncApprovedToLegacyCollectionSheet(cachedState.applications);
     return cachedState;
   };
 
@@ -971,7 +891,9 @@
       dbDatasets: state.dbDatasets,
       dbMembers: state.dbMembers
     });
-    syncApprovedToLegacyCollectionSheet(state.applications);
+    if (window.CTA && typeof window.CTA.invalidateMemberChangesWorkflowCache === 'function') {
+      window.CTA.invalidateMemberChangesWorkflowCache();
+    }
   };
 
   window.addEventListener('storage', (e) => {

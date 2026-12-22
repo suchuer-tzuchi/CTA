@@ -4,20 +4,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
   if (window.CTA && typeof window.CTA.buildMemberStatusBadgesHtml === 'function') {
     return window.CTA.buildMemberStatusBadgesHtml(m, viewYear, ctx);
   }
-  if (!m || typeof m !== 'object') return '';
-  const badges = [];
-  if (String(m.alive || '').trim() === '歿') badges.push('<span class="status-badge member-tag draft">往生</span>');
-  if (window.CTA && typeof window.CTA.isMemberInactive === 'function' && window.CTA.isMemberInactive(m)) badges.push('<span class="status-badge member-tag inactive">停用</span>');
-  if (m.transferredOut) badges.push('<span class="status-badge member-tag remit-wait">已轉出</span>');
-  else if (m.transferredInFromUnit || (Array.isArray(m.changeHistory) && m.changeHistory.some(h => h && h.type === '轉入'))) badges.push('<span class="status-badge member-tag new-apply">轉入</span>');
-  const memNo = String(m.member || '').trim();
-  const spName = String(m.spouseName || '').trim();
-  if (memNo && memNo !== '—' && spName && spName !== '—') {
-    const chars = Array.from(spName);
-    const maskedSp = chars.length === 1 ? 'X' : chars.slice(0, -1).join('') + 'X';
-    badges.push(`<span class="status-badge member-tag pending" title="配偶：${escapeHtml(maskedSp)}">同修</span>`);
-  }
-  return badges.join('');
+  return '';
 };
 
   const money = n => 'NT$ ' + window.CTA.money(n);
@@ -382,11 +369,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
           amount: currentAmt,
           certYear: r.certYear || (r.charity === '02410' ? '1997' : '2010'),
           dharmaName: r.dharmaName || (r.charity === '02410' ? '本馨' : '—'),
-          alive: r.alive || '存',
-          ...(r.deceasedDate ? { deceasedDate: r.deceasedDate } : {}),
-          ...(r.transferredOut ? { transferredOut: true } : {}),
-          ...(r.transferredInFromUnit ? { transferredInFromUnit: r.transferredInFromUnit } : {}),
-          ...(Array.isArray(r.changeHistory) ? { changeHistory: r.changeHistory } : {}),
+          alive: window.CTA.getMemberAliveStatusForYear ? window.CTA.getMemberAliveStatusForYear(r, year).alive : '存',
           spouseMember: r.spouseMember || '',
           spouseCharity: r.spouseCharity || '',
           spouseId: r.spouseId || '—',
