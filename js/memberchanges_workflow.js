@@ -349,22 +349,22 @@
         changeType: '往生',
         aliveStatus: '歿',
         prevAlive: '存',
-        unit: '隊',
-        heqi: '三民和氣二',
-        xieli: '互愛一 協力二',
-        fromHeqi: '三民和氣二',
-        fromXieli: '互愛一 協力二',
+        unit: '組',
+        heqi: '仁德和氣',
+        xieli: '仁愛互愛 仁中協力',
+        fromHeqi: '仁德和氣',
+        fromXieli: '仁愛互愛 仁中協力',
         toHeqi: '',
         toXieli: '',
         applyDate: '2026/12/20',
         requestedDate: '2026/12/20',
         effectiveDate: '',
         reviewDate: '',
-        name: '林5',
-        dharmaName: '濟志',
-        code: '16204',
-        member: '',
-        charity: '16204',
+        name: '王1',
+        dharmaName: '慈玉',
+        code: '04102',
+        member: '04102',
+        charity: '',
         detail: '【測試單】2026 年往生（待審核）',
         status: '待審核',
         applicant: '蘇2',
@@ -570,7 +570,21 @@
     const mName = cleanTrim(app.name);
     const mUnit = cleanTrim(app.unit);
     const nowTime = cleanTrim(app.reviewedAtStr || app.updatedAtStr || '').slice(0, 16) || window.CTA.getNowMsRecord().display;
-    const alertRemark = `${nowTime} 狀態轉為【${statusReason}】狀態，系統同步解除。`;
+    let combinedReason = statusReason;
+    if (state && Array.isArray(state.dbMembers)) {
+      const targetMember = state.dbMembers.find(m => m && (
+        (mMem && cleanTrim(m.member) === mMem && (!mName || cleanTrim(m.name) === mName)) ||
+        (mCha && cleanTrim(m.charity) === mCha && (!mName || cleanTrim(m.name) === mName))
+      ));
+      if (targetMember) {
+        const isDead = cleanTrim(targetMember.alive) === '歿' || statusReason === '往生';
+        const isInact = window.CTA.isMemberInactive(targetMember) || statusReason === '停用';
+        if (isDead && isInact) combinedReason = '往生 / 停用';
+        else if (isDead) combinedReason = '往生';
+        else if (isInact) combinedReason = '停用';
+      }
+    }
+    const alertRemark = `${nowTime} 狀態轉為【${combinedReason}】狀態，系統同步解除。`;
 
     // 0. 直接將狀態寫回 dbMembers 與 dbDatasets 中的 isCouple = false（含同委員號配偶）
     const matchedMemberIds = new Set();

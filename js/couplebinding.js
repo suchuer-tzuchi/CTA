@@ -280,6 +280,19 @@
     tbody.querySelectorAll('.btn-restore-sys').forEach(btn => {
       btn.addEventListener('click', () => {
         const sid = btn.dataset.id;
+        const targetItem = combinedList.find(x => String(x.coupleId) === String(sid));
+        if (targetItem) {
+          const infoA = getMemberDeceasedOrInactiveInfo(targetItem.memberA);
+          if (infoA.blocked) {
+            alert(`「${targetItem.memberA.name}」目前為【${infoA.reason}】狀態，無法恢復同修關係。`);
+            return;
+          }
+          const infoB = getMemberDeceasedOrInactiveInfo(targetItem.memberB);
+          if (infoB.blocked) {
+            alert(`「${targetItem.memberB.name}」目前為【${infoB.reason}】狀態，無法恢復同修關係。`);
+            return;
+          }
+        }
         confirm('確定要恢復此筆系統配對的同修關係嗎？', { title: '恢復同修確認', okClass: 'btn primary', okText: '確定恢復' }, () => {
           const next = new Set(disabledSysIds);
           next.delete(sid);

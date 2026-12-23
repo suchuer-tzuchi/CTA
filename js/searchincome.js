@@ -277,9 +277,9 @@ function getLiveSpouseSnapshot(year, person) {
   const memNo = cleanTrim(person && person.member);
   const myId = cleanTrim(person && person.memberId);
   const myName = cleanTrim(person && person.name);
-  // 寫入時同步、讀取時單一來源：直接讀取委員自身的 isCouple 與 spouse* 欄位，不再反查 cta_couple_*
-  const manualSpId = '';
-  const hasSpouse = Boolean(person && person.isCouple);
+  // 直接 JOIN 同修關聯表 (cta_couple_bindings_v1 / cta_couple_disabled_sys_v1)
+  const manualSpId = (window.CTA.findManualSpouseId && myId) ? window.CTA.findManualSpouseId(myId) : '';
+  const hasSpouse = Boolean(person && window.CTA.hasSharedCommitteeSpouse && window.CTA.hasSharedCommitteeSpouse(person));
 
   let spName = (spNameRaw && spNameRaw !== '—') ? spNameRaw : '';
   let spDharma = cleanTrim(person && person.spouseDharma) || '—';
@@ -347,9 +347,7 @@ function getLiveSpouseSnapshot(year, person) {
     changeTime = window.CTA.getNowMsRecord().display;
   }
 
-  const effectiveHasSpouse = (typeof person.isCouple === 'boolean')
-    ? Boolean(person.isCouple)
-    : Boolean(hasSpouse && spName && spName !== '—');
+  const effectiveHasSpouse = Boolean(hasSpouse);
   // 規則：優先採用委員自身 isCouple 狀態，且配偶仍健在未停用時才具夫妻同修資格（統一固定 200 / 月）
   const eligibleCouple = Boolean(effectiveHasSpouse && spAlive === '存' && !spInactive);
 

@@ -1519,63 +1519,29 @@
   };
 
 
-  // ==================== 寫入端同步：將同修關係直接寫回委員狀態 (isCouple / spouse*) ====================
-  const syncCoupleStatusToWorkflow = (memberAId, memberBId, { isCouple = false, spouseA = null, spouseB = null, commNo = '' } = {}) => {
-    try {
-      const wfRaw = localStorage.getItem('cta_member_changes_workflow_v4');
-      if (!wfRaw) return false;
-      const wf = JSON.parse(wfRaw);
-      if (!wf || typeof wf !== 'object') return false;
-
-      const aId = cleanTrim(memberAId);
-      const bId = cleanTrim(memberBId);
-      const cNo = cleanTrim(commNo);
-      const matchPair = (obj) => {
-        if (!obj) return '';
-        const mid = cleanTrim(obj.memberId);
-        if (aId && mid === aId) return 'A';
-        if (bId && mid === bId) return 'B';
-        if (cNo && cleanTrim(obj.member) === cNo) return 'C';
-        return '';
-      };
-
-      const applyToObj = (obj, role) => {
-        obj.isCouple = Boolean(isCouple);
-        if (!isCouple) {
-          return;
-        }
-        const sp = role === 'A' ? spouseB : (role === 'B' ? spouseA : null);
-        if (sp) {
-          obj.spouseMember = cleanTrim(sp.member || '');
-          obj.spouseCharity = cleanTrim(sp.charity || '');
-          obj.spouseName = cleanTrim(sp.name || '—');
-          obj.spouseDharma = cleanTrim(sp.dharmaName || '—');
-          obj.spouseAlive = cleanTrim(sp.alive || '存');
-          obj.spouseId = [obj.spouseMember, obj.spouseCharity].filter(Boolean).join(' / ') || '—';
-        }
-      };
-
-      let changed = false;
-      if (Array.isArray(wf.dbMembers)) {
-        wf.dbMembers.forEach(m => {
-          const role = matchPair(m);
-          if (role) { applyToObj(m, role); changed = true; }
-        });
-      }
-
-      if (changed) {
-        localStorage.setItem('cta_member_changes_workflow_v4', JSON.stringify(wf));
-      }
-      return changed;
-    } catch (_) {
-      return false;
-    }
-  };
+  // ==================== 已正規化：同修關係直接 JOIN 關聯表，不再冗餘抄寫回委員主檔 ====================
+  const syncCoupleStatusToWorkflow = () => false;
 
   const hasSharedCommitteeSpouse = (m) => {
     if (!m || typeof m !== 'object') return false;
-    // 單一來源：僅讀取委員自身的 isCouple 狀態，不再跨模組反查 cta_couple_*
-    return Boolean(m.isCouple);
+    const myId = cleanTrim(m.memberId);
+    const comm = cleanTrim(m.member);
+    // 1. 直接 JOIN 人工配對同修表 (cta_couple_bindings_v1)
+    if (myId && findManualSpouseId(myId)) {
+      return true;
+    }
+    // 2. 直接 JOIN 系統配對已解除表 (cta_couple_disabled_sys_v1)
+    if (comm && comm !== '—' && isSysCoupleDisabled(comm)) {
+      return false;
+    }
+    // 3. 依主檔共用委員號配對
+    if (comm && comm !== '—' && _masterLookupCache && Array.isArray(_masterLookupCache.members)) {
+      const sameComm = _masterLookupCache.members.filter(x => x && cleanTrim(x.member) === comm);
+      if (sameComm.length >= 2) {
+        return true;
+      }
+    }
+    return false;
   };
 
   // 從 applications[] 建立年度轉出／轉入狀態索引（Single Source of Truth，純記憶體 O(1) 查詢）

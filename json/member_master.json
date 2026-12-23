@@ -13,14 +13,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "林1",
       "certYear": "1999",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 04102）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M002"
+      "note": "夫妻同修（共用委員號 04102）"
     },
     {
       "memberId": "M002",
@@ -32,14 +27,9 @@
       "charity": "00898",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "王1",
       "certYear": "1998",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 04102）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M001"
+      "note": "夫妻同修（共用委員號 04102）"
     },
     {
       "memberId": "M003",
@@ -51,14 +41,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "謝1",
       "certYear": "2004",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 10124）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M004"
+      "note": "夫妻同修（共用委員號 10124）"
     },
     {
       "memberId": "M004",
@@ -70,14 +55,9 @@
       "charity": "04119",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "陳1",
       "certYear": "2003",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 10124）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M003"
+      "note": "夫妻同修（共用委員號 10124）"
     },
     {
       "memberId": "M005",
@@ -89,14 +69,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "楊1",
       "certYear": "2006",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 12349）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M006"
+      "note": "夫妻同修（共用委員號 12349）"
     },
     {
       "memberId": "M006",
@@ -108,14 +83,9 @@
       "charity": "05258",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "林2",
       "certYear": "2005",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 12349）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M005"
+      "note": "夫妻同修（共用委員號 12349）"
     },
     {
       "memberId": "M007",
@@ -127,14 +97,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一委員（僅委員號 03934）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員（僅委員號 03934）"
     },
     {
       "memberId": "M008",
@@ -146,14 +111,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M009",
@@ -165,14 +125,9 @@
       "charity": "04111",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2002",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M010",
@@ -184,14 +139,9 @@
       "charity": "10561",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M011",
@@ -203,14 +153,9 @@
       "charity": "13271",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M012",
@@ -222,14 +167,9 @@
       "charity": "18297",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M013",
@@ -241,14 +181,9 @@
       "charity": "18679",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M014",
@@ -260,14 +195,9 @@
       "charity": "24399",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M015",
@@ -279,14 +209,9 @@
       "charity": "11204",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M016",
@@ -298,14 +223,9 @@
       "charity": "11892",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M017",
@@ -317,14 +237,9 @@
       "charity": "14021",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M018",
@@ -336,14 +251,9 @@
       "charity": "14588",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M019",
@@ -355,14 +265,9 @@
       "charity": "15310",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M020",
@@ -374,14 +279,9 @@
       "charity": "16022",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M021",
@@ -393,14 +293,9 @@
       "charity": "17105",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M022",
@@ -412,14 +307,9 @@
       "charity": "19432",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M023",
@@ -431,14 +321,9 @@
       "charity": "21089",
       "heqi": "仁德和氣",
       "teamName": "後壁協力",
-      "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M024",
@@ -450,14 +335,9 @@
       "charity": "09812",
       "heqi": "仁德和氣",
       "teamName": "保安協力",
-      "spouseName": "",
       "certYear": "2007",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M025",
@@ -469,14 +349,9 @@
       "charity": "10433",
       "heqi": "仁德和氣",
       "teamName": "保安協力",
-      "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M026",
@@ -488,14 +363,9 @@
       "charity": "12901",
       "heqi": "仁德和氣",
       "teamName": "保安協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M027",
@@ -507,14 +377,9 @@
       "charity": "15044",
       "heqi": "仁德和氣",
       "teamName": "保安協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M028",
@@ -526,14 +391,9 @@
       "charity": "16890",
       "heqi": "仁德和氣",
       "teamName": "保安協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M029",
@@ -545,14 +405,9 @@
       "charity": "18421",
       "heqi": "仁德和氣",
       "teamName": "保安協力",
-      "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M030",
@@ -564,14 +419,9 @@
       "charity": "20315",
       "heqi": "仁德和氣",
       "teamName": "保安協力",
-      "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M031",
@@ -583,14 +433,9 @@
       "charity": "22410",
       "heqi": "仁德和氣",
       "teamName": "保安協力",
-      "spouseName": "",
       "certYear": "2017",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M032",
@@ -602,14 +447,9 @@
       "charity": "08741",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2006",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M033",
@@ -621,14 +461,9 @@
       "charity": "11329",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M034",
@@ -640,14 +475,9 @@
       "charity": "13650",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M035",
@@ -659,14 +489,9 @@
       "charity": "14912",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M036",
@@ -678,14 +503,9 @@
       "charity": "16288",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M037",
@@ -697,14 +517,9 @@
       "charity": "17804",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M038",
@@ -716,14 +531,9 @@
       "charity": "19501",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M039",
@@ -735,14 +545,9 @@
       "charity": "21490",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M040",
@@ -754,14 +559,9 @@
       "charity": "23811",
       "heqi": "仁德和氣",
       "teamName": "田厝協力",
-      "spouseName": "",
       "certYear": "2018",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M041",
@@ -773,14 +573,9 @@
       "charity": "10982",
       "heqi": "仁德和氣",
       "teamName": "一甲協力",
-      "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M042",
@@ -792,14 +587,9 @@
       "charity": "14820",
       "heqi": "仁德和氣",
       "teamName": "一甲協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M043",
@@ -811,14 +601,9 @@
       "charity": "19214",
       "heqi": "仁德和氣",
       "teamName": "一甲協力",
-      "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M044",
@@ -830,14 +615,9 @@
       "charity": "09215",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2007",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M045",
@@ -849,14 +629,9 @@
       "charity": "11630",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M046",
@@ -868,14 +643,9 @@
       "charity": "13408",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M047",
@@ -887,14 +657,9 @@
       "charity": "15219",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M048",
@@ -906,14 +671,9 @@
       "charity": "16944",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M049",
@@ -925,14 +685,9 @@
       "charity": "18310",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M050",
@@ -944,14 +699,9 @@
       "charity": "19872",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M051",
@@ -963,14 +713,9 @@
       "charity": "21305",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M052",
@@ -982,14 +727,9 @@
       "charity": "23109",
       "heqi": "仁德和氣",
       "teamName": "義林協力",
-      "spouseName": "",
       "certYear": "2017",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M053",
@@ -1001,14 +741,9 @@
       "charity": "10751",
       "heqi": "仁德和氣",
       "teamName": "正義協力",
-      "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M054",
@@ -1020,14 +755,9 @@
       "charity": "13904",
       "heqi": "仁德和氣",
       "teamName": "正義協力",
-      "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M055",
@@ -1039,14 +769,9 @@
       "charity": "16411",
       "heqi": "仁德和氣",
       "teamName": "正義協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M056",
@@ -1058,14 +783,9 @@
       "charity": "18923",
       "heqi": "仁德和氣",
       "teamName": "正義協力",
-      "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M057",
@@ -1077,14 +797,9 @@
       "charity": "21744",
       "heqi": "仁德和氣",
       "teamName": "正義協力",
-      "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M058",
@@ -1096,14 +811,9 @@
       "charity": "12088",
       "heqi": "仁德和氣",
       "teamName": "太子協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M059",
@@ -1115,14 +825,9 @@
       "charity": "16502",
       "heqi": "仁德和氣",
       "teamName": "太子協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M060",
@@ -1134,14 +839,9 @@
       "charity": "20891",
       "heqi": "仁德和氣",
       "teamName": "太子協力",
-      "spouseName": "",
       "certYear": "2016",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M061",
@@ -1153,14 +853,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M062",
@@ -1172,14 +867,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M063",
@@ -1191,14 +881,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M064",
@@ -1210,14 +895,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M065",
@@ -1229,14 +909,9 @@
       "charity": "11402",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M066",
@@ -1248,14 +923,9 @@
       "charity": "16204",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M067",
@@ -1267,14 +937,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M068",
@@ -1286,14 +951,9 @@
       "charity": "14210",
       "heqi": "大里和氣一",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M069",
@@ -1305,14 +965,9 @@
       "charity": "17532",
       "heqi": "大里和氣一",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M070",
@@ -1324,14 +979,9 @@
       "charity": "",
       "heqi": "大里和氣一",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M071",
@@ -1343,14 +993,9 @@
       "charity": "13108",
       "heqi": "安南和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M072",
@@ -1362,14 +1007,9 @@
       "charity": "18940",
       "heqi": "安南和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M073",
@@ -1381,14 +1021,9 @@
       "charity": "",
       "heqi": "安南和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M074",
@@ -1400,14 +1035,9 @@
       "charity": "11904",
       "heqi": "市中和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M075",
@@ -1419,14 +1049,9 @@
       "charity": "",
       "heqi": "市中和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M076",
@@ -1438,14 +1063,9 @@
       "charity": "14772",
       "heqi": "市南和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M077",
@@ -1457,14 +1077,9 @@
       "charity": "",
       "heqi": "市南和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M078",
@@ -1476,14 +1091,9 @@
       "charity": "",
       "heqi": "三峽和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M079",
@@ -1495,14 +1105,9 @@
       "charity": "15320",
       "heqi": "市中和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M080",
@@ -1514,14 +1119,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M081",
@@ -1533,14 +1133,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M082",
@@ -1552,14 +1147,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M083",
@@ -1571,14 +1161,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M084",
@@ -1590,14 +1175,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M085",
@@ -1609,14 +1189,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M086",
@@ -1628,14 +1203,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "慈濟人10",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 08544）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M087"
+      "note": "夫妻同修（共用委員號 08544）"
     },
     {
       "memberId": "M087",
@@ -1647,14 +1217,9 @@
       "charity": "10343",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "慈濟人9",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 08544）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M086"
+      "note": "夫妻同修（共用委員號 08544）"
     },
     {
       "memberId": "M088",
@@ -1666,14 +1231,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M089",
@@ -1685,14 +1245,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M090",
@@ -1704,14 +1259,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M091",
@@ -1723,14 +1273,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M092",
@@ -1742,14 +1287,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M093",
@@ -1761,14 +1301,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M094",
@@ -1780,14 +1315,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M095",
@@ -1799,14 +1329,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M096",
@@ -1818,14 +1343,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M097",
@@ -1837,14 +1357,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M098",
@@ -1856,14 +1371,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M099",
@@ -1875,14 +1385,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M100",
@@ -1894,14 +1399,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M101",
@@ -1913,14 +1413,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M102",
@@ -1932,14 +1427,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M103",
@@ -1951,14 +1441,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M104",
@@ -1970,14 +1455,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M105",
@@ -1989,14 +1469,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M106",
@@ -2008,14 +1483,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M107",
@@ -2027,14 +1497,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M108",
@@ -2046,14 +1511,9 @@
       "charity": "02410",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "1997",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M109",
@@ -2065,14 +1525,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "慈濟人13",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 13064）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M110"
+      "note": "夫妻同修（共用委員號 13064）"
     },
     {
       "memberId": "M110",
@@ -2084,14 +1539,9 @@
       "charity": "03748",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "慈濟人12",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 13064）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M109"
+      "note": "夫妻同修（共用委員號 13064）"
     },
     {
       "memberId": "M111",
@@ -2103,14 +1553,9 @@
       "charity": "06799",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M112",
@@ -2122,14 +1567,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "慈濟人16",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 16717）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M113"
+      "note": "夫妻同修（共用委員號 16717）"
     },
     {
       "memberId": "M113",
@@ -2141,14 +1581,9 @@
       "charity": "06818",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "慈濟人15",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 16717）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M112"
+      "note": "夫妻同修（共用委員號 16717）"
     },
     {
       "memberId": "M114",
@@ -2160,14 +1595,9 @@
       "charity": "06889",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M115",
@@ -2179,14 +1609,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "慈濟人19",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 14287）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M116"
+      "note": "夫妻同修（共用委員號 14287）"
     },
     {
       "memberId": "M116",
@@ -2198,14 +1623,9 @@
       "charity": "10344",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "慈濟人18",
       "certYear": "2010",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 14287）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M115"
+      "note": "夫妻同修（共用委員號 14287）"
     },
     {
       "memberId": "M117",
@@ -2217,14 +1637,9 @@
       "charity": "12167",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M118",
@@ -2236,14 +1651,9 @@
       "charity": "20627",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M119",
@@ -2255,14 +1665,9 @@
       "charity": "99900",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M120",
@@ -2274,14 +1679,9 @@
       "charity": "99901",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M121",
@@ -2293,14 +1693,9 @@
       "charity": "99902",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M122",
@@ -2312,14 +1707,9 @@
       "charity": "99903",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M123",
@@ -2331,14 +1721,9 @@
       "charity": "99904",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M124",
@@ -2350,14 +1735,9 @@
       "charity": "99905",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M125",
@@ -2369,14 +1749,9 @@
       "charity": "99906",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M126",
@@ -2388,14 +1763,9 @@
       "charity": "99907",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M127",
@@ -2407,14 +1777,9 @@
       "charity": "99908",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M128",
@@ -2426,14 +1791,9 @@
       "charity": "99909",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M129",
@@ -2445,14 +1805,9 @@
       "charity": "99910",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M130",
@@ -2464,14 +1819,9 @@
       "charity": "99911",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M131",
@@ -2483,14 +1833,9 @@
       "charity": "99912",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M132",
@@ -2502,14 +1847,9 @@
       "charity": "99913",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M133",
@@ -2521,14 +1861,9 @@
       "charity": "99914",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M134",
@@ -2540,14 +1875,9 @@
       "charity": "99915",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M135",
@@ -2559,14 +1889,9 @@
       "charity": "99916",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M136",
@@ -2578,14 +1903,9 @@
       "charity": "99917",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M137",
@@ -2597,14 +1917,9 @@
       "charity": "99918",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M138",
@@ -2616,14 +1931,9 @@
       "charity": "99919",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M139",
@@ -2635,14 +1945,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M140",
@@ -2654,14 +1959,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M141",
@@ -2673,14 +1973,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M142",
@@ -2692,14 +1987,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M143",
@@ -2711,14 +2001,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M144",
@@ -2730,14 +2015,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M145",
@@ -2749,14 +2029,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M146",
@@ -2768,14 +2043,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M147",
@@ -2787,14 +2057,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M148",
@@ -2806,14 +2071,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M149",
@@ -2825,14 +2085,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M150",
@@ -2844,14 +2099,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M151",
@@ -2863,14 +2113,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M152",
@@ -2882,14 +2127,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M153",
@@ -2901,14 +2141,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M154",
@@ -2920,14 +2155,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M155",
@@ -2939,14 +2169,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M156",
@@ -2958,14 +2183,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M157",
@@ -2977,14 +2197,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M158",
@@ -2996,14 +2211,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M159",
@@ -3015,14 +2225,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M160",
@@ -3034,14 +2239,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M161",
@@ -3053,14 +2253,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M162",
@@ -3072,14 +2267,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M163",
@@ -3091,14 +2281,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M164",
@@ -3110,14 +2295,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M165",
@@ -3129,14 +2309,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M166",
@@ -3148,14 +2323,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M167",
@@ -3167,14 +2337,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M168",
@@ -3186,14 +2351,9 @@
       "charity": "55500",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M169",
@@ -3205,14 +2365,9 @@
       "charity": "55501",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M170",
@@ -3224,14 +2379,9 @@
       "charity": "55502",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M171",
@@ -3243,14 +2393,9 @@
       "charity": "55503",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M172",
@@ -3262,14 +2407,9 @@
       "charity": "55504",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M173",
@@ -3281,14 +2421,9 @@
       "charity": "55505",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M174",
@@ -3300,14 +2435,9 @@
       "charity": "55506",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M175",
@@ -3319,14 +2449,9 @@
       "charity": "55507",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M176",
@@ -3338,14 +2463,9 @@
       "charity": "55508",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M177",
@@ -3357,14 +2477,9 @@
       "charity": "55509",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M178",
@@ -3376,14 +2491,9 @@
       "charity": "55510",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M179",
@@ -3395,14 +2505,9 @@
       "charity": "55511",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M180",
@@ -3414,14 +2519,9 @@
       "charity": "55512",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M181",
@@ -3433,14 +2533,9 @@
       "charity": "55513",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M182",
@@ -3452,14 +2547,9 @@
       "charity": "55514",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M183",
@@ -3471,14 +2561,9 @@
       "charity": "55515",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M184",
@@ -3490,14 +2575,9 @@
       "charity": "55516",
       "heqi": "三民和氣二",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "編輯收入測試人員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "編輯收入測試人員"
     },
     {
       "memberId": "M185",
@@ -3509,14 +2589,9 @@
       "charity": "24343",
       "heqi": "三民和氣一",
       "teamName": "協力一",
-      "spouseName": "王2",
       "certYear": "2001",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 05412）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M186"
+      "note": "夫妻同修（共用委員號 05412）"
     },
     {
       "memberId": "M186",
@@ -3528,14 +2603,9 @@
       "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力一",
-      "spouseName": "李1",
       "certYear": "2001",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 05412）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M185"
+      "note": "夫妻同修（共用委員號 05412）"
     },
     {
       "memberId": "M187",
@@ -3547,14 +2617,9 @@
       "charity": "04218",
       "heqi": "三民和氣一",
       "teamName": "協力一",
-      "spouseName": "林7",
       "certYear": "2004",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 08912）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M188"
+      "note": "夫妻同修（共用委員號 08912）"
     },
     {
       "memberId": "M188",
@@ -3566,14 +2631,9 @@
       "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力一",
-      "spouseName": "陳5",
       "certYear": "2004",
       "alive": "存",
-      "note": "夫妻同修（共用委員號 08912）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M187"
+      "note": "夫妻同修（共用委員號 08912）"
     },
     {
       "memberId": "M189",
@@ -3585,14 +2645,9 @@
       "charity": "05890",
       "heqi": "三民和氣一",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2006",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M190",
@@ -3604,14 +2659,9 @@
       "charity": "07341",
       "heqi": "三民和氣一",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": true,
-      "memberStatus": "停用",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M191",
@@ -3623,14 +2673,9 @@
       "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2009",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M192",
@@ -3642,14 +2687,9 @@
       "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2011",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M193",
@@ -3661,14 +2701,9 @@
       "charity": "06120",
       "heqi": "三民和氣一",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2007",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M194",
@@ -3680,14 +2715,9 @@
       "charity": "09455",
       "heqi": "三民和氣一",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M195",
@@ -3699,14 +2729,9 @@
       "charity": "12890",
       "heqi": "三民和氣一",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M196",
@@ -3718,14 +2743,9 @@
       "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2008",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M197",
@@ -3737,14 +2757,9 @@
       "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2012",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M198",
@@ -3756,14 +2771,9 @@
       "charity": "",
       "heqi": "三民和氣一",
       "teamName": "協力二",
-      "spouseName": "",
       "certYear": "2014",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M199",
@@ -3775,14 +2785,9 @@
       "charity": "04125",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "資料異動範例（往生）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "資料異動範例（往生）"
     },
     {
       "memberId": "M200",
@@ -3794,15 +2799,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "歿",
-      "deceasedDate": "2026/07/12",
-      "note": "資料異動範例（往生）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "資料異動範例（往生）"
     },
     {
       "memberId": "M201",
@@ -3814,14 +2813,9 @@
       "charity": "11890",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "資料異動範例（轉出）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "資料異動範例（轉出）"
     },
     {
       "memberId": "M202",
@@ -3833,14 +2827,9 @@
       "charity": "17499",
       "heqi": "永康和氣",
       "teamName": "東灣協力",
-      "spouseName": "",
       "certYear": "2013",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M203",
@@ -3852,14 +2841,9 @@
       "charity": "18205",
       "heqi": "永康和氣",
       "teamName": "東灣協力",
-      "spouseName": "",
       "certYear": "2015",
       "alive": "存",
-      "note": "單一慈誠",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一慈誠"
     },
     {
       "memberId": "M204",
@@ -3871,14 +2855,9 @@
       "charity": "04120",
       "heqi": "大里和氣一",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M205",
@@ -3890,14 +2869,9 @@
       "charity": "04318",
       "heqi": "大里和氣一",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M206",
@@ -3909,14 +2883,9 @@
       "charity": "05112",
       "heqi": "大里和氣一",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M207",
@@ -3928,14 +2897,9 @@
       "charity": "",
       "heqi": "大里和氣一",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M208",
@@ -3947,14 +2911,9 @@
       "charity": "",
       "heqi": "大里和氣一",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M209",
@@ -3966,14 +2925,9 @@
       "charity": "06110",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "慈濟人41",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M214"
+      "note": ""
     },
     {
       "memberId": "M210",
@@ -3985,14 +2939,9 @@
       "charity": "06245",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M211",
@@ -4004,14 +2953,9 @@
       "charity": "06389",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M212",
@@ -4023,14 +2967,9 @@
       "charity": "07014",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M213",
@@ -4042,14 +2981,9 @@
       "charity": "07192",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M214",
@@ -4061,14 +2995,9 @@
       "charity": "",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "慈濟人36",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": true,
-      "spouseMemberId": "M209"
+      "note": ""
     },
     {
       "memberId": "M215",
@@ -4080,14 +3009,9 @@
       "charity": "",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M216",
@@ -4099,14 +3023,9 @@
       "charity": "",
       "heqi": "大里和氣二",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M217",
@@ -4118,14 +3037,9 @@
       "charity": "08114",
       "heqi": "南花蓮和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M218",
@@ -4137,14 +3051,9 @@
       "charity": "08302",
       "heqi": "南花蓮和氣",
       "teamName": "協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M219",
@@ -4156,14 +3065,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M220",
@@ -4175,14 +3079,9 @@
       "charity": "",
       "heqi": "仁德和氣",
       "teamName": "仁中協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員"
     },
     {
       "memberId": "M221",
@@ -4194,14 +3093,9 @@
       "charity": "",
       "heqi": "學甲和氣",
       "teamName": "將軍協力",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": ""
     },
     {
       "memberId": "M222",
@@ -4213,14 +3107,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員（男眾僅委員號）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員（男眾僅委員號）"
     },
     {
       "memberId": "M223",
@@ -4232,14 +3121,9 @@
       "charity": "",
       "heqi": "三民和氣二",
       "teamName": "協力一",
-      "spouseName": "",
       "certYear": "2010",
       "alive": "存",
-      "note": "單一委員（男眾僅委員號）",
-      "inactive": false,
-      "memberStatus": "正常",
-      "isCouple": false,
-      "spouseMemberId": ""
+      "note": "單一委員（男眾僅委員號）"
     }
   ]
 }
