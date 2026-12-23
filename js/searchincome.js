@@ -810,6 +810,7 @@ function render() {
         ? r.payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length
         : (Number(r.paid) || 0);
       let v = key === 'id' ? (startIndex + idx + 1) :
+              key === 'unitLabel' ? `<a href="#" class="goto-unit-link" data-set-key="${escapeHtml(r._setKey || '')}" title="點擊進入該組隊" style="color:#0869ed;font-weight:600;text-decoration:none;">${escapeHtml(r[key])}</a>` :
               key === 'name' ? `${escapeHtml(r.name)}${badgesHtml}` :
               key === 'paid' ? (postedCount > 0 ? postedCount : '') :
               key === 'times' ? currentPayments(r).length :
@@ -822,6 +823,34 @@ function render() {
       return `<td class="${['id', 'paid', 'times', 'amount', 'action'].includes(key) ? 'center' : ''}">${v}</td>`;
     }).join('')}</tr>`;
   }).join('') || `<tr><td class="empty" colspan="${defs.length}">${activeKey ? '查無符合條件的資料' : '請選擇條件搜尋'}</td></tr>`;
+
+  document.querySelectorAll('.goto-unit-link').forEach(link => {
+    link.onclick = (e) => {
+      e.preventDefault();
+      const setKey = link.dataset.setKey || '';
+      if (!setKey) return;
+      const [y, h, x, u] = setKey.split('|');
+      if (y && $('current-year-display')) $('current-year-display').value = y;
+      if (h) {
+        $('heqi').value = h;
+        syncXieliOptionsForHeqi(h, false);
+        syncHeqiWidth();
+      }
+      if (x) {
+        $('xieli').value = x;
+        syncXieliWidth();
+      }
+      const unitRadio = u ? document.querySelector(`input[name="unit"][value="${u}"]`) : null;
+      if (unitRadio) unitRadio.checked = true;
+      if ($('quick-search')) $('quick-search').value = '';
+      $('heqi').classList.remove('highlight-error');
+      $('xieli').classList.remove('highlight-error');
+      activeKey = setKey;
+      filtered = getSet(setKey).rows;
+      currentPage = 1;
+      withTableLoading(render, 300);
+    };
+  });
 
   document.querySelectorAll('.payment').forEach(btn => {
     btn.onclick = () => {
@@ -899,7 +928,8 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   const heqiState = getTableState(currentDetailYear, heqi, detailKey);
   // 舊區已轉出時：不可再新增，但若尚有「無列帳日」的未列帳款項，仍允許刪除或退件
   const hasUnpostedLocal = detailPayments.some(p => !p.ledgerDate);
-  const isClosedAll = isHistoryMode || heqiState === '待審核' || heqiState === '待列帳' || isDeceased || isInactive;
+  const allowInactivePay = Boolean(isInactive && window.CTA.isInactiveMemberPaymentAllowed && window.CTA.isInactiveMemberPaymentAllowed(r));
+  const isClosedAll = isHistoryMode || heqiState === '待審核' || heqiState === '待列帳' || isDeceased || (isInactive && !allowInactivePay);
   const canDeleteHere = !isClosedAll && (!isTransferredOut || hasUnpostedLocal);
 
   // 跨區比對：檢查同年度在「其他組隊」已登錄（含未列帳與已列帳）的繳款月份
@@ -950,7 +980,11 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     bannerList.push(`<div class="u-s-e952dde2">此委員已往生${deceasedDateDisplay ? `（${escapeHtml(deceasedDateDisplay)}）` : ''}，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
   }
   if (isInactive) {
-    bannerList.push(`<div class="u-s-e952dde2">此委員已停用，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
+    if (allowInactivePay) {
+      bannerList.push(`<div class="u-s-8cdc18e0">此委員目前已停用（同修關係已同步解除），因「繳費設定」已開啟，僅開放個人 200 / 月繳款。</div>`);
+    } else {
+      bannerList.push(`<div class="u-s-e952dde2">此委員已停用，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
+    }
   }
   const hasFrozenRows = !isTransferredOut && externalPayments.length > 0;
   const frozenFootnoteHtml = hasFrozenRows
@@ -1026,7 +1060,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
 
     <div class="u-s-0d457351">
       <label class="u-s-137275e7">備註：</label>
-      <input type="text" id="remark-input" class="remark-input" placeholder="${(isDeceased || isInactive || isHistoryMode) ? '無備註內容' : '請輸入備註內容...'}" value="${escapeHtml(r.remark || '')}" ${(isDeceased || isInactive || isHistoryMode) ? 'disabled' : ''}>
+      <input type="text" id="remark-input" class="remark-input" placeholder="${(isDeceased || (isInactive && !allowInactivePay) || isHistoryMode) ? '無備註內容' : '請輸入備註內容...'}" value="${escapeHtml(r.remark || '')}" ${(isDeceased || (isInactive && !allowInactivePay) || isHistoryMode) ? 'disabled' : ''}>
     </div>
 
     <div class="bottom-split-grid">
@@ -1090,7 +1124,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
             </div>
             <div class="elegant-select-options hidden" id="options-amount">
               <div class="elegant-option" data-value="200">200 / 月</div>
-              ${(!isDeceased && isSpouseEligibleAtOpen) ? '<div class="elegant-option" data-value="300">300 / 月（夫妻合繳）</div>' : ''}
+              ${(!isDeceased && !isInactive && isSpouseEligibleAtOpen) ? '<div class="elegant-option" data-value="300">300 / 月（夫妻合繳）</div>' : ''}
             </div>
           </div>
         </div>
@@ -1254,7 +1288,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       window.CTA.alert('此委員已往生，不可進行繳款作業！');
       return;
     }
-    if (isInactive) {
+    if (isInactive && !allowInactivePay) {
       window.CTA.alert('此委員已停用，不可進行繳款作業！');
       return;
     }
@@ -1297,7 +1331,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     }
     const isEligibleCouple = Boolean(latestSpouseOnAdd.eligibleCouple && !isDeceased);
     if (amt === 300 && !isEligibleCouple) {
-      window.CTA.alert('僅「夫妻同修（雙方皆健在且未停用）」可選擇 300 / 月，單身或同修已停用／往生僅能選擇 200 / 月！');
+      window.CTA.alert('夫妻同修可選擇 300 / 月，若單身、停用、往生，僅能選擇 200 / 月！');
       return;
     }
 

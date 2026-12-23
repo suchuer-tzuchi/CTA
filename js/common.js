@@ -1476,6 +1476,40 @@
     return null;
   };
 
+  const INACTIVE_PAYMENT_SETTINGS_KEY = 'cta_inactive_payment_settings_v1';
+  const getInactivePaymentKey = (m) => {
+    if (!m || typeof m !== 'object') return '';
+    const mid = cleanTrim(m.memberId);
+    if (mid) return mid;
+    const name = cleanTrim(m.name);
+    const code = cleanTrim(m.member || m.charity);
+    return `${name}|${code}`;
+  };
+  const getInactivePaymentSettingsMap = () => {
+    try {
+      const raw = localStorage.getItem(INACTIVE_PAYMENT_SETTINGS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return {};
+  };
+  const isInactiveMemberPaymentAllowed = (m) => {
+    const key = getInactivePaymentKey(m);
+    if (!key) return false;
+    const map = getInactivePaymentSettingsMap();
+    return map[key] === true;
+  };
+  const setInactiveMemberPaymentAllowed = (keyOrMember, allowed) => {
+    const key = typeof keyOrMember === 'string' ? cleanTrim(keyOrMember) : getInactivePaymentKey(keyOrMember);
+    if (!key) return false;
+    const map = getInactivePaymentSettingsMap();
+    if (allowed) map[key] = true;
+    else delete map[key];
+    return safeSetStorage(INACTIVE_PAYMENT_SETTINGS_KEY, map);
+  };
+
   const isMemberInactive = (m) => {
     if (!m || typeof m !== 'object') return false;
     if (m.inactive === true) return true;
@@ -4088,7 +4122,7 @@
   };
 
   window.CTA = Object.assign(window.CTA || {}, {
-    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, getManualCoupleBindingsCache, findManualSpouseId, isSysCoupleDisabled, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, syncCoupleStatusToWorkflow, buildMemberStatusBadgesHtml, getMemberTransferStatusForYear, getMemberInactiveStatusForYear, getMemberAliveStatusForYear, getMemberChangeHistory,
+    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, getInactivePaymentKey, isInactiveMemberPaymentAllowed, setInactiveMemberPaymentAllowed, getManualCoupleBindingsCache, findManualSpouseId, isSysCoupleDisabled, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, syncCoupleStatusToWorkflow, buildMemberStatusBadgesHtml, getMemberTransferStatusForYear, getMemberInactiveStatusForYear, getMemberAliveStatusForYear, getMemberChangeHistory,
     requestApiOrStorage, createDataStore, paginateList, createHeqiFilterCombo, createTableCheckAll,
     ReportHelper,
     setBreadcrumbSubPath,

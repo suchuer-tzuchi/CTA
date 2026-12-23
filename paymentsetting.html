@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>業務設定｜繳費設定</title>
+<link rel="stylesheet" href="css/style.css?v=2012">
+<link rel="icon" href="images/logo.png" type="image/png">
+</head>
+<body>
+
+<main class="page">
+  <div class="u-s-868ff92c">
+    <nav class="crumb u-s-e2b74ba6" id="page-crumb">
+      <span class="home-icon">
+        <svg class="ico" aria-hidden="true"><use href="#ico-users"></use></svg>
+      </span>
+      <span class="sep">│</span>
+      <span>業務設定</span>
+      <span class="sep">/</span>
+      <span>組隊設定</span>
+      <span class="sep">/</span>
+      <strong id="crumb-current">繳費設定</strong>
+    </nav>
+  </div>
+
+  <!-- 搜尋條件列 -->
+  <section class="panel filters" aria-label="繳費設定查詢條件">
+    <div class="field">
+      <label for="ps-filter-state">繳費權限狀態</label>
+      <select id="ps-filter-state" class="select-120">
+        <option value="ALL" selected>全部</option>
+        <option value="CLOSED">關閉</option>
+        <option value="OPEN">開啟</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="ps-filter-keyword">快速搜尋</label>
+      <input type="text" id="ps-filter-keyword" class="filter-input u-s-e8dbada6" autocomplete="off" placeholder="姓名 / 委員號 / 慈誠號 / 法號">
+    </div>
+
+    <div class="search-actions u-s-6ec01bee">
+      <button type="button" class="btn primary" id="btn-ps-search"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>查詢</button>
+      <button type="button" class="btn" id="btn-ps-reset"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
+    </div>
+  </section>
+
+  <!-- 停用名單列表主面板 -->
+  <section class="panel table-panel u-s-8ecca844" aria-label="停用名單列表">
+    <div id="ps-loading" class="block-loading hidden"><div class="spinner"></div></div>
+
+    <div class="u-s-78a50b30">
+      <div class="u-s-6b70e610">
+        停用名單共 <span id="ps-total-count" class="u-s-4fe49d50">0</span> 人
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="detail-table" id="ps-list-table">
+        <thead>
+          <tr>
+            <th class="center u-s-f7882570">序</th>
+            <th class="center">人員狀態</th>
+            <th>姓名</th>
+            <th>委員號 / 慈誠號</th>
+            <th>和氣 / 組隊</th>
+            <th class="center">個人繳費權限</th>
+            <th class="center u-s-3e280fa7">操作</th>
+          </tr>
+        </thead>
+        <tbody id="ps-list-tbody">
+          <tr><td colspan="7" class="empty">請選擇條件後點擊「查詢」</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination hidden" id="ps-pagination">
+      <select id="ps-per-page-select" class="page-select" aria-label="每頁顯示筆數">
+        <option value="10" selected>10 筆 / 頁</option>
+        <option value="20">20 筆 / 頁</option>
+        <option value="50">50 筆 / 頁</option>
+        <option value="100">100 筆 / 頁</option>
+      </select>
+      <button type="button" class="page-btn disabled" id="ps-page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
+      <div id="ps-page-numbers" class="u-s-3e22b634"></div>
+      <button type="button" class="page-btn" id="ps-page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
+      <span class="page-info">共 <span id="ps-total-pages">1</span> 頁 / <span id="ps-total-items">0</span> 筆</span>
+    </div>
+  </section>
+</main>
+
+<script src="js/navbar.js?v=2012"></script>
+<script src="js/common.js?v=2012"></script>
+<script src="js/permissions_guard.js?v=2012"></script>
+<script src="js/memberchanges_workflow.js?v=2012"></script>
+<script src="js/paymentsetting.js?v=2012"></script>
+</body>
+</html>
