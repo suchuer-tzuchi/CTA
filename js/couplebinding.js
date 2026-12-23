@@ -259,7 +259,7 @@
     tbody.querySelectorAll('.btn-disable-sys').forEach(btn => {
       btn.addEventListener('click', () => {
         const sid = btn.dataset.id;
-        confirm('確定要解除此筆系統配對的同修關係嗎？（之後仍可點擊「同修」恢復）', { title: '解除同修確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
+        confirm('確定解除此筆系統配對同修嗎？（可再點擊「同修」恢復）', { title: '解除同修確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
           const next = new Set(disabledSysIds);
           next.add(sid);
           saveDisabledSysIds(next);
@@ -441,7 +441,7 @@
       return;
     }
     if (codeA === codeB) {
-      alert('兩個委員號相同，已屬系統自動關聯的共用委員號夫妻，無需重複新增。');
+      alert('兩個委員號相同，已屬系統自動配對，無需重複新增。');
       return;
     }
     const hitsA = findMembersByCommittee(codeA);
@@ -462,12 +462,12 @@
     }
     const infoA = getMemberDeceasedOrInactiveInfo(mA);
     if (infoA.blocked) {
-      alert(`同修 A「${mA.name}」狀態為【${infoA.reason}】，無法新增同修設定！`);
+      alert(`「${mA.name}」目前為【${infoA.reason}】狀態，無法新增同修設定。`);
       return;
     }
     const infoB = getMemberDeceasedOrInactiveInfo(mB);
     if (infoB.blocked) {
-      alert(`同修 B「${mB.name}」狀態為【${infoB.reason}】，無法新增同修設定！`);
+      alert(`「${mB.name}」目前為【${infoB.reason}】狀態，無法新增同修設定。`);
       return;
     }
     const getUnitRole = (m) => {
@@ -479,7 +479,7 @@
     const roleB = getUnitRole(mB);
     if (roleA === roleB) {
       const roleLabel = roleA === '隊' ? '隊（男）' : '組（女）';
-      alert(`同修設定必須為「隊（男）＋組（女）」，不可綁定兩位皆為「${roleLabel}」的成員！`);
+      alert(`同修須為「隊（男）＋組（女）」，不可皆為「${roleLabel}」。`);
       return;
     }
     const pk = [mA.memberId, mB.memberId].sort().join('|');
@@ -499,13 +499,13 @@
     const activeA = findActiveCoupleForMember(mA.memberId);
     if (activeA) {
       const spNameA = (activeA.memberA.memberId === mA.memberId ? activeA.memberB.name : activeA.memberA.name) || '—';
-      alert(`同修 A「${mA.name}」目前已是【同修】狀態（對象：${spNameA}），不可重複綁定！`);
+      alert(`「${mA.name}」目前已與「${spNameA}」同修，不可重複綁定。`);
       return;
     }
     const activeB = findActiveCoupleForMember(mB.memberId);
     if (activeB) {
       const spNameB = (activeB.memberA.memberId === mB.memberId ? activeB.memberB.name : activeB.memberA.name) || '—';
-      alert(`同修 B「${mB.name}」目前已是【同修】狀態（對象：${spNameB}），不可重複綁定！`);
+      alert(`「${mB.name}」目前已與「${spNameB}」同修，不可重複綁定。`);
       return;
     }
 

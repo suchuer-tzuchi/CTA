@@ -751,7 +751,7 @@
       const otherHeqiPerson = activeOther.find(d => cleanTrim(d.heqi) && cleanTrim(d.heqi) !== expectedHeqi);
       if (expectedHeqi && otherHeqiPerson) {
         const targetUnit = [cleanTrim(otherHeqiPerson.heqi), cleanTrim(otherHeqiPerson.teamName)].filter(Boolean).join(' - ');
-        alertModal(`「${otherHeqiPerson.name || kw}」隸屬「${targetUnit}」（非「${expectedHeqi}」成員），不可於本和氣提出申請！`, () => inputEl.focus());
+        alertModal(`「${otherHeqiPerson.name || kw}」屬「${targetUnit}」，不可於本和氣申請。`, () => inputEl.focus());
       } else {
         alertModal('查無此委員號 / 慈誠號資料，請確認編號是否正確！', () => inputEl.focus());
       }
@@ -1268,14 +1268,14 @@
           resetAllBtn.title = '清空全站快取並自動重新套用所有模組的預設範例資料';
           resetAllBtn.addEventListener('click', () => {
             confirmModal(
-              '確定要清空全站設定與快取，並自動重新套用所有模組的預設範例資料嗎？',
+              '確定清空快取並重置為預設範例資料嗎？',
               { title: '重置設定確認', okClass: 'btn btn-danger-solid', okText: '確定重置' },
               async () => {
                 resetAllBtn.disabled = true;
                 resetAllBtn.textContent = '重置套用中...';
                 try {
                   await resetAndApplyAllSiteDefaults();
-                  toast('已清空並重新套用全站所有預設範例資料，即將重新載入...');
+                  toast('已重置為預設範例資料，即將重新載入...');
                   setTimeout(() => window.location.reload(), 350);
                 } catch (err) {
                   console.error('重置設定失敗：', err);
@@ -2117,7 +2117,7 @@
         quotaWarnedRecently = true;
         setTimeout(() => { quotaWarnedRecently = false; }, 5000);
         const msg = isQuota
-          ? '瀏覽器暫存空間（localStorage）已滿，部分變更可能無法持久化儲存，請先清除舊快取！'
+          ? '瀏覽器暫存空間已滿，部分變更可能無法儲存，請先清除舊快取。'
           : '瀏覽器暫存資料寫入失敗，請檢查瀏覽器隱私或儲存權限設定。';
         if (typeof alertModal === 'function') alertModal(msg);
         else toast(msg, 4000);

@@ -206,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
         savedAreaAssignments[activeArea] = [...draftAssignedCodes];
         saveStateToLocalStorage();
         syncDirtyStatusUI();
-        toast(`已成功儲存「${activeArea}」的所屬組隊設定（共 ${draftAssignedCodes.length} 筆）。`);
+        toast(`已儲存「${activeArea}」的組隊設定（共 ${draftAssignedCodes.length} 筆）。`);
       }
     );
   });

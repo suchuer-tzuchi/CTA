@@ -319,7 +319,7 @@ window.CTA.createGoodsDiffModule = (ctx) => {
     }
     modules.transfer && modules.transfer.updateStockDisplay();
     syncGoodsApi(GOODS_API_CONFIG.endpoints.diff, 'POST', { action: 'create', record: state.diffRecords[0] });
-    toast(`已新增「${targetWh} - ${itemVal}」盤差紀錄（${intQty > 0 ? '+' + money(intQty) : money(intQty)}），庫存數量已更新。`);
+    toast(`已新增「${targetWh} - ${itemVal}」盤差（${intQty > 0 ? '+' + money(intQty) : money(intQty)}），庫存已更新。`);
   });
 
   const enterDiffEditMode = (record) => {

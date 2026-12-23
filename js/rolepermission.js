@@ -613,8 +613,8 @@
           showListView();
         };
         if (window.CTA && typeof window.CTA.confirm === 'function') {
-          window.CTA.confirm(`確定要刪除權限層級「${draftRole.name}」嗎？`, { title: '刪除確認', okClass: 'btn btn-danger-solid', okText: '確定' }, doDelete);
-        } else if (confirm(`確定要刪除權限層級「${draftRole.name}」嗎？`)) {
+          window.CTA.confirm(`確定刪除權限層級「${draftRole.name}」嗎？`, { title: '刪除確認', okClass: 'btn btn-danger-solid', okText: '確定' }, doDelete);
+        } else if (confirm(`確定刪除權限層級「${draftRole.name}」嗎？`)) {
           doDelete();
         }
       });

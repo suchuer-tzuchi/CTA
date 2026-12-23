@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!item || item.status !== '待列帳') return;
 
         window.CTA.confirm(
-          '請問確定不列帳？<br>表單將退回「待審核」。',
+          '確定不列帳嗎？<br>不列帳將退回「待審核」。',
           { title: '確認不列帳', okClass: 'btn btn-no', okText: '確定' },
           async () => {
             const nowRec = window.CTA.getNowMsRecord();

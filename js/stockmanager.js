@@ -307,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
         savedManagersByWarehouse[activeWarehouse] = draftManagers.map(m => ({ ...m }));
         saveStateToLocalStorage();
         syncFooterAndEditorState();
-        toast(`已成功儲存「${activeWarehouse}」的倉庫管理員設定（共 ${draftManagers.length} 人）。`);
+        toast(`已儲存「${activeWarehouse}」的管理員設定（共 ${draftManagers.length} 人）。`);
       }
     );
   });

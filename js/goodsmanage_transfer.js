@@ -605,7 +605,7 @@ window.CTA.createGoodsTransferModule = (ctx) => {
               renderSignInTable();
             }
             syncGoodsApi(GOODS_API_CONFIG.endpoints.signInConfirm, 'POST', { action: 'confirm', signInId: rec.id, transferId: rec.transferId });
-            toast(`已完成「${rec.inWarehouse} - ${rec.goodsItem}」簽收入庫，庫存數量已更新。`);
+            toast(`已完成「${rec.inWarehouse} - ${rec.goodsItem}」簽收入庫，庫存已更新。`);
           }
         );
       });
@@ -1015,7 +1015,7 @@ window.CTA.createGoodsTransferModule = (ctx) => {
       renderSignInTable();
     }
     syncGoodsApi(GOODS_API_CONFIG.endpoints.transferOut, 'POST', { action: 'create', transferRecord: state.transferOutRecords[0], signInRecord: state.signInRecords[0] });
-    toast(`已新增「${outWh} → ${inWh}」${mode} ${itemVal} ${money(intQty)} 件（待簽收）。`);
+    toast(`已新增「${outWh} → ${inWh}」${mode}「${itemVal}」${money(intQty)} 件（待簽收）。`);
   });
 
   $('btn-transfer-reset').addEventListener('click', () => {

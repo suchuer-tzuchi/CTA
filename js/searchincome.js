@@ -418,7 +418,7 @@ function validateSpouseMonthConflict(spSnap, targetMonths, targetAmt) {
       const mStr = formatCompactMonths(settled200);
       return {
         ok: false,
-        message: `配偶（${spSnap.name}）${mStr}月已儲存 200 / 月個人繳款紀錄（已有結帳日），請先通知配偶端退件或刪除後，再使用同修 300 / 月優惠！`
+        message: `配偶（${spSnap.name}）${mStr}月已儲存 200 / 月，請先退件或刪除後再改用 300 / 月。`
       };
     }
     const unposted200 = matched.filter(p => Number(p.amount) === 200 && !String(p.ledgerDate || '').trim()).map(p => Number(p.month));
@@ -426,7 +426,7 @@ function validateSpouseMonthConflict(spSnap, targetMonths, targetAmt) {
       const mStr = formatCompactMonths(unposted200);
       return {
         ok: false,
-        message: `配偶（${spSnap.name}）${mStr}月已有尚未列帳的 200 / 月個人繳款紀錄，請先通知配偶端退件或刪除後，再使用同修 300 / 月優惠！`
+        message: `配偶（${spSnap.name}）${mStr}月有未列帳 200 / 月，請先退件或刪除後再改用 300 / 月。`
       };
     }
   }
@@ -1293,7 +1293,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       return;
     }
     if (isTransferredOut) {
-      window.CTA.alert('此委員已轉出原組隊，不可再於原單位新增繳款！');
+      window.CTA.alert('此委員已轉出，不可於原單位新增繳款。');
       return;
     }
     if (!canBatchAdd) return;
@@ -1303,7 +1303,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       return;
     }
     if (hasAnyOccupiedMonth && startM < autoNextStartMonth) {
-      window.CTA.alert(`1～${maxOccupiedMonth} 月費用已於原單位登錄，本單位僅能自 ${autoNextStartMonth} 月起新增！`);
+      window.CTA.alert(`1～${maxOccupiedMonth} 月已於原單位登錄，本單位僅能自 ${autoNextStartMonth} 月起新增。`);
       return;
     }
     const allowedMax = Math.max(1, 12 - startM + 1);
@@ -1331,7 +1331,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     }
     const isEligibleCouple = Boolean(latestSpouseOnAdd.eligibleCouple && !isDeceased);
     if (amt === 300 && !isEligibleCouple) {
-      window.CTA.alert('夫妻同修可選擇 300 / 月，若單身、停用、往生，僅能選擇 200 / 月！');
+      window.CTA.alert('夫妻同修可選 300 / 月；單身、停用或往生僅能選 200 / 月。');
       return;
     }
 
@@ -1364,7 +1364,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     }
     if (addedTotal > 0) {
       adjustHeqiAmountDirect(activeYear, heqi, unit, addedTotal, wasUnpaid ? 1 : 0);
-      toast(`已批次新增 ${cnt} 筆繳款（共 ${money(addedTotal)} 元），請點擊「儲存」完成存檔`);
+      toast(`已新增 ${cnt} 筆（共 ${money(addedTotal)} 元），請點擊「儲存」存檔。`);
     }
     payment(id, activeYear, baseKey, session);
     render();
@@ -1380,7 +1380,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       }
     });
     if (targetIdx === -1) {
-      window.CTA.alert('目前無可刪除的未列帳繳款紀錄（已列帳項目不可刪除）！');
+      window.CTA.alert('無可刪除的未列帳紀錄（已列帳不可刪除）。');
       return;
     }
     const removedMonth = activeTargetList[targetIdx].month;
@@ -1388,7 +1388,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     activeTargetList.splice(targetIdx, 1);
     const nowUnpaid = activeTargetList.filter(p => !p.ledgerDate).length === 0;
     adjustHeqiAmountDirect(activeYear, heqi, unit, -removedAmt, nowUnpaid ? -1 : 0);
-    toast(`已刪除 ${removedMonth} 月未列帳繳款紀錄，請點擊「儲存」完成存檔`);
+    toast(`已刪除 ${removedMonth} 月未列帳紀錄，請點擊「儲存」存檔。`);
     payment(id, activeYear, baseKey, session);
     render();
   };
@@ -1697,7 +1697,7 @@ $('total').onclick = () => {
         $('total-submit').onclick = () => {
           const targetSets = getHeqiSets(year, heqiValue);
           window.CTA.confirm(
-            `您確定送審「${escapeHtml(heqiValue)}」嗎？<br>送審後，表單將送往「待審核」。`,
+            `確定送審「${escapeHtml(heqiValue)}」嗎？<br>送審後將轉為「待審核」。`,
             { title: '確認送審', okClass: 'btn primary', okText: '確認送審' },
             () => {
               targetSets.forEach(s => { s.submitted = true; s.rejected = false; s.draft = false; });
@@ -1756,21 +1756,21 @@ $('submit').onclick = () => {
   }
   const master = getHeqiMaster(y, h);
   if (master.status === '待審核') {
-    window.CTA.alert(`「${h}」目前已送審（待審核），無需重複送審！`);
+    window.CTA.alert(`「${h}」目前待審核，無需重複送審。`);
     return;
   }
   if (master.status === '待列帳') {
-    window.CTA.alert(`「${h}」目前已核可（待列帳），無需重複送審！`);
+    window.CTA.alert(`「${h}」目前待列帳，無需重複送審。`);
     return;
   }
   if (master.totalAmount <= 0) {
-    window.CTA.alert(`「${h}」目前無任何繳款金額（總額為 0），無法送審！`);
+    window.CTA.alert(`「${h}」總額為 0，無法送審。`);
     return;
   }
 
   const heqiSets = getHeqiSets(y, h);
   window.CTA.confirm(
-    `您確定送審「${h}」嗎？<br>送審後，表單將送往「待審核」。`,
+    `確定送審「${h}」嗎？<br>送審後將轉為「待審核」。`,
     { title: '確認送審', okClass: 'btn primary', okText: '確認送審' },
     () => {
       heqiSets.forEach(s => { s.submitted = true; s.rejected = false; s.draft = false; });

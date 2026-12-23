@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return {
         ok: false,
         available: Math.max(0, available),
-        message: `「${areaName}（${parentRegion || '所屬'}管理作業區倉）- ${itemName}」目前剩餘庫存量為 ${Math.max(0, available)} 件，庫存不足無法領取！`
+        message: `「${areaName} - ${itemName}」剩餘 ${Math.max(0, available)} 件，庫存不足無法領取。`
       };
     }
     return { ok: true, available };
@@ -456,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
       saveReceiveToStorage();
       closeReceiveModal();
       renderTable(getPendingReceiveList(activeAreaKey));
-      toast(`已完成「${personName}」的「${itemName}」領取作業，並同步更新申請／查詢狀態與管理作業區倉庫存。`);
+      toast(`已完成「${personName}」領取「${itemName}」，並同步更新狀態與庫存。`);
     } finally {
       isConfirmingReceive = false;
     }

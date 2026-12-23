@@ -191,7 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
         savedCrewAssignments[activeLdap] = [...draftAssignedCodes];
         saveStateToLocalStorage();
         syncDirtyStatusUI();
-        toast(`已成功儲存「${formatPersonDisplay(activeLdap)}」的所屬組隊設定（共 ${draftAssignedCodes.length} 筆）。`);
+        toast(`已儲存「${formatPersonDisplay(activeLdap)}」的組隊設定（共 ${draftAssignedCodes.length} 筆）。`);
       }
     );
   });

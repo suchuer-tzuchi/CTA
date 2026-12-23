@@ -247,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const matchedAreaWh = window.CTA.resolveOptionKey(rawAreaWh, candidateAreas);
     if (!matchedAreaWh) {
       areaWhInput.classList.add('highlight-error');
-      openAlertModal(`管理作業區倉庫「${matchedRelay}」下查無作業區倉庫「${rawAreaWh}」，請從下拉選單選擇有效的作業區倉庫！`, () => areaWhInput.focus());
+      openAlertModal(`「${matchedRelay}」下查無作業區倉庫「${rawAreaWh}」，請從選單重新選擇。`, () => areaWhInput.focus());
       return;
     }
 
@@ -328,7 +328,7 @@ document.addEventListener("DOMContentLoaded", () => {
         savedWarehouseAssignments[activeWarehouse] = [...draftAssignedCodes];
         saveStateToLocalStorage();
         syncDirtyStatusUI();
-        toast(`已成功儲存「${activeRelay} - ${activeWarehouse}」的所屬組隊設定（共 ${draftAssignedCodes.length} 筆）。`);
+        toast(`已儲存「${activeRelay} - ${activeWarehouse}」的組隊設定（共 ${draftAssignedCodes.length} 筆）。`);
       }
     );
   });

@@ -327,7 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
         saveStateToLocalStorage();
         syncSafetyStockToGoodsManage(activeWarehouse, normalizedMap);
         renderStocksTable();
-        toast(`已成功儲存「${activeWarehouse}」的安全庫存量設定。`);
+        toast(`已儲存「${activeWarehouse}」的安全庫存量設定。`);
       }
     );
   });

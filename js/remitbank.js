@@ -684,7 +684,7 @@ document.addEventListener("DOMContentLoaded", () => {
         filteredAccounts = filteredAccounts.filter(r => r.id !== selectedAccountId);
         saveStateToLocalStorage();
         enterCreateMode(false, true);
-        toast(`已刪除匯款帳戶「${target.accountName} (${target.accountNumber})」`);
+        toast(`已刪除「${target.accountName} (${target.accountNumber})」匯款帳戶。`);
       }
     );
   });
@@ -782,7 +782,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         saveStateToLocalStorage();
         loadAccountIntoEditor(target);
-        toast(`已儲存「${accName} (${accNum})」的匯款帳戶資料`);
+        toast(`已儲存「${accName} (${accNum})」匯款帳戶。`);
       }
     });
   });

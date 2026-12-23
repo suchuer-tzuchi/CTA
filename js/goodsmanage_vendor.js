@@ -283,7 +283,7 @@ window.CTA.createGoodsVendorModule = (ctx) => {
     }
     modules.transfer && modules.transfer.updateStockDisplay();
     syncGoodsApi(GOODS_API_CONFIG.endpoints.vendorIn, 'POST', { action: 'create', record: state.vendorInRecords[0] });
-    toast(`已新增「${whVal} - ${itemVal}」入庫 ${money(intQty)} 件，庫存數量已更新。`);
+    toast(`已新增「${whVal} - ${itemVal}」入庫 ${money(intQty)} 件，庫存已更新。`);
   });
 
   $('btn-vendor-reset').addEventListener('click', () => {
@@ -324,8 +324,8 @@ window.CTA.createGoodsVendorModule = (ctx) => {
           qtyInput.classList.add('highlight-error');
           const minRequiredQty = Math.max(1, oldQty - oldAvailableStock);
           const alertMsg = shippedSummary
-            ? `「${oldWh} - ${oldItem}」目前${shippedSummary}，入庫數量不可減少至低於已出貨數量（本筆最低需保留 ${money(minRequiredQty)} 件）！`
-            : `「${oldWh} - ${oldItem}」目前剩餘可用存量僅剩 ${money(oldAvailableStock)} 件，減少數量不可大於目前可用存量（本筆最低需保留 ${money(minRequiredQty)} 件）！`;
+            ? `「${oldWh} - ${oldItem}」目前${shippedSummary}，入庫數最低需保留 ${money(minRequiredQty)} 件。`
+            : `「${oldWh} - ${oldItem}」可用存量僅剩 ${money(oldAvailableStock)} 件，本筆最低需保留 ${money(minRequiredQty)} 件。`;
           openAlertModal(alertMsg, () => qtyInput.focus());
           return;
         }

@@ -757,7 +757,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
     if (!item) return;
 
     window.CTA.confirm(
-      `您確定核可「${item.name}」嗎？<br>核可後，表單將送往「待列帳」。`,
+      `確定核可「${item.name}」嗎？<br>核可後將轉為「待列帳」。`,
       { title: '確認核可', okClass: 'btn btn-approve', okText: '✓ 核可' },
       () => {
         const remarkVal = $('remark').value.trim();
@@ -784,7 +784,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
     if (!item) return;
 
     window.CTA.confirm(
-      `您確定不核可「${item.name}」嗎？<br>不核可後，表單將退回「待修正」。`,
+      `確定不核可「${item.name}」嗎？<br>不核可後將退回「待修正」。`,
       { title: '確認不核可', okClass: 'btn btn-reject', okText: '✕ 不核可' },
       () => {
         const remarkVal = $('remark').value.trim();
