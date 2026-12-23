@@ -1519,9 +1519,6 @@
   };
 
 
-  // ==================== 已正規化：同修關係直接 JOIN 關聯表，不再冗餘抄寫回委員主檔 ====================
-  const syncCoupleStatusToWorkflow = () => false;
-
   const hasSharedCommitteeSpouse = (m) => {
     if (!m || typeof m !== 'object') return false;
     const myId = cleanTrim(m.memberId);
@@ -1832,7 +1829,7 @@
       alive: (cleanTrim(row.alive) === '存' || cleanTrim(row.alive) === '歿') ? cleanTrim(row.alive) : (m.alive || '存'),
       inactive: isInactive,
       memberStatus: isInactive ? '停用' : '正常',
-      isCouple: (typeof row.isCouple === 'boolean') ? row.isCouple : (typeof m.isCouple === 'boolean' ? m.isCouple : Boolean(spouseObj && m.alive !== '歿' && !isInactive && spouseObj.alive !== '歿' && !isMemberInactive(spouseObj))),
+      isCouple: hasSharedCommitteeSpouse({ memberId: m.memberId || row.memberId, member: m.member || row.member }),
       ...(m.deceasedDate && !row.deceasedDate ? { deceasedDate: m.deceasedDate } : {}),
       spouseMember: spouseObj ? (spouseObj.member || '') : (m.member && spName && spName !== '—' ? m.member : ''),
       spouseCharity: spouseObj ? (spouseObj.charity || '') : '',
@@ -4088,7 +4085,7 @@
   };
 
   window.CTA = Object.assign(window.CTA || {}, {
-    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, getInactivePaymentKey, isInactiveMemberPaymentAllowed, setInactiveMemberPaymentAllowed, getManualCoupleBindingsCache, findManualSpouseId, isSysCoupleDisabled, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, syncCoupleStatusToWorkflow, buildMemberStatusBadgesHtml, getMemberTransferStatusForYear, getMemberInactiveStatusForYear, getMemberAliveStatusForYear, getMemberChangeHistory,
+    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, getInactivePaymentKey, isInactiveMemberPaymentAllowed, setInactiveMemberPaymentAllowed, getManualCoupleBindingsCache, findManualSpouseId, isSysCoupleDisabled, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, buildMemberStatusBadgesHtml, getMemberTransferStatusForYear, getMemberInactiveStatusForYear, getMemberAliveStatusForYear, getMemberChangeHistory,
     requestApiOrStorage, createDataStore, paginateList, createHeqiFilterCombo, createTableCheckAll,
     ReportHelper,
     setBreadcrumbSubPath,

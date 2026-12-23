@@ -243,12 +243,8 @@
       btn.addEventListener('click', () => {
         const cid = btn.dataset.id;
         confirm('確定要解除此筆同修綁定設定嗎？', { title: '解除確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
-          const targetItem = combinedList.find(x => String(x.coupleId) === String(cid));
           const next = manualBindings.filter(b => String(b.coupleId) !== String(cid));
           saveManualBindings(next);
-          if (targetItem && window.CTA.syncCoupleStatusToWorkflow) {
-            window.CTA.syncCoupleStatusToWorkflow(targetItem.memberA.memberId, targetItem.memberB.memberId, { isCouple: false });
-          }
           buildCombinedList();
           applyFilter();
           toast('已解除同修綁定設定');
@@ -263,13 +259,7 @@
           const next = new Set(disabledSysIds);
           next.add(sid);
           saveDisabledSysIds(next);
-          const targetItem = combinedList.find(x => String(x.coupleId) === String(sid));
-          if (targetItem && window.CTA.syncCoupleStatusToWorkflow) {
-            window.CTA.syncCoupleStatusToWorkflow(targetItem.memberA.memberId, targetItem.memberB.memberId, {
-              isCouple: false,
-              commNo: String(sid).replace(/^SYS-/, '')
-            });
-          }
+
           buildCombinedList();
           applyFilter();
           toast('已解除系統配對同修關係');
@@ -297,15 +287,7 @@
           const next = new Set(disabledSysIds);
           next.delete(sid);
           saveDisabledSysIds(next);
-          const targetItem = combinedList.find(x => String(x.coupleId) === String(sid));
-          if (targetItem && window.CTA.syncCoupleStatusToWorkflow) {
-            window.CTA.syncCoupleStatusToWorkflow(targetItem.memberA.memberId, targetItem.memberB.memberId, {
-              isCouple: true,
-              spouseA: targetItem.memberA,
-              spouseB: targetItem.memberB,
-              commNo: String(sid).replace(/^SYS-/, '')
-            });
-          }
+
           buildCombinedList();
           applyFilter();
           toast('已恢復系統配對同修關係');
@@ -533,13 +515,7 @@
       updatedAt: window.CTA.getNowMsRecord().display
     }];
     saveManualBindings(next);
-    if (window.CTA.syncCoupleStatusToWorkflow) {
-      window.CTA.syncCoupleStatusToWorkflow(mA.memberId, mB.memberId, {
-        isCouple: true,
-        spouseA: mA,
-        spouseB: mB
-      });
-    }
+
     buildCombinedList();
     applyFilter();
     closeAddModal();

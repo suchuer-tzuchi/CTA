@@ -586,34 +586,8 @@
     }
     const alertRemark = `${nowTime} 狀態轉為【${combinedReason}】狀態，系統同步解除。`;
 
-    // 0. 直接將狀態寫回 dbMembers 與 dbDatasets 中的 isCouple = false（含同委員號配偶）
+    // 已正規化：同修關係直接由關聯表 (cta_couple_disabled_sys_v1 / cta_couple_bindings_v1) 控管，不再冗餘寫入 isCouple
     const matchedMemberIds = new Set();
-    if (state && Array.isArray(state.dbMembers)) {
-      state.dbMembers.forEach(m => {
-        if (!m) return;
-        const hitSelf = (mMem && cleanTrim(m.member) === mMem && (!mName || cleanTrim(m.name) === mName)) ||
-                        (mCha && cleanTrim(m.charity) === mCha && (!mName || cleanTrim(m.name) === mName));
-        const hitSharedComm = Boolean(mMem && mMem !== '—' && cleanTrim(m.member) === mMem);
-        if (hitSelf || hitSharedComm) {
-          m.isCouple = false;
-        }
-      });
-    }
-    const targetYear = String((app && app.year) || '');
-    if (state && Array.isArray(state.dbDatasets)) {
-      state.dbDatasets.forEach(ds => {
-        if (targetYear && String(ds.year) !== targetYear) return;
-        (ds.rows || []).forEach(r => {
-          if (!r) return;
-          const hitSelf = (mMem && cleanTrim(r.member) === mMem && (!mName || cleanTrim(r.name) === mName)) ||
-                          (mCha && cleanTrim(r.charity) === mCha && (!mName || cleanTrim(r.name) === mName));
-          const hitSharedComm = Boolean(mMem && mMem !== '—' && cleanTrim(r.member) === mMem);
-          if (hitSelf || hitSharedComm) {
-            r.isCouple = false;
-          }
-        });
-      });
-    }
     // 找出該員在 dbMembers 中的 memberId
     if (state && Array.isArray(state.dbMembers)) {
       state.dbMembers.forEach(m => {
@@ -769,10 +743,6 @@
           certYear: (sourceProfile && sourceProfile.certYear) || '2010',
           dharmaName: app.dharmaName || (sourceProfile && sourceProfile.dharmaName) || '—',
           alive: '存',
-          spouseId: (sourceProfile && sourceProfile.spouseId) || '—',
-          spouseName: (sourceProfile && sourceProfile.spouseName) || '—',
-          spouseDharma: (sourceProfile && sourceProfile.spouseDharma) || '—',
-          spouseAlive: (sourceProfile && sourceProfile.spouseAlive) || '—',
           payments: [],
           year
         });
@@ -800,10 +770,6 @@
           certYear: year,
           dharmaName: app.dharmaName || '—',
           alive: '存',
-          spouseId: '—',
-          spouseName: '—',
-          spouseDharma: '—',
-          spouseAlive: '—',
           payments: [],
           year
         });
@@ -851,10 +817,6 @@
             certYear: '2010',
             dharmaName: app.dharmaName || '—',
             alive: '存',
-            spouseId: '—',
-            spouseName: '—',
-            spouseDharma: '—',
-            spouseAlive: '—',
             payments: [],
             year
           });
