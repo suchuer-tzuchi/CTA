@@ -314,6 +314,64 @@
         rejectReason: ''
       },
       {
+        id: 3050,
+        year: '2025',
+        changeCategory: '存歿異動',
+        changeType: '往生',
+        aliveStatus: '歿',
+        prevAlive: '存',
+        unit: '隊',
+        heqi: '市中和氣',
+        xieli: '互愛一 協力',
+        fromHeqi: '市中和氣',
+        fromXieli: '互愛一 協力',
+        toHeqi: '',
+        toXieli: '',
+        applyDate: '2025/10/10',
+        requestedDate: '2025/10/12',
+        effectiveDate: '2025/10/12',
+        reviewDate: '2025/10/15',
+        name: '劉3',
+        dharmaName: '濟國',
+        code: '15320',
+        member: '',
+        charity: '15320',
+        detail: '【測試單】2025 年往生（2025 名單顯示、2026 名單不顯示）',
+        status: '已核可',
+        applicant: '蘇2',
+        reviewer: '王4',
+        rejectReason: ''
+      },
+      {
+        id: 9104,
+        year: '2026',
+        changeCategory: '存歿異動',
+        changeType: '往生',
+        aliveStatus: '歿',
+        prevAlive: '存',
+        unit: '隊',
+        heqi: '三民和氣二',
+        xieli: '互愛一 協力二',
+        fromHeqi: '三民和氣二',
+        fromXieli: '互愛一 協力二',
+        toHeqi: '',
+        toXieli: '',
+        applyDate: '2026/12/20',
+        requestedDate: '2026/12/20',
+        effectiveDate: '',
+        reviewDate: '',
+        name: '林5',
+        dharmaName: '濟志',
+        code: '16204',
+        member: '',
+        charity: '16204',
+        detail: '【測試單】2026 年往生（待審核）',
+        status: '待審核',
+        applicant: '蘇2',
+        reviewer: '',
+        rejectReason: ''
+      },
+      {
         id: 7274,
         year: '2026',
         changeCategory: '組隊異動',
@@ -527,8 +585,10 @@
         }
       });
     }
+    const targetYear = String((app && app.year) || '');
     if (state && Array.isArray(state.dbDatasets)) {
       state.dbDatasets.forEach(ds => {
+        if (targetYear && String(ds.year) !== targetYear) return;
         (ds.rows || []).forEach(r => {
           if (!r) return;
           const hitSelf = (mMem && cleanTrim(r.member) === mMem && (!mName || cleanTrim(r.name) === mName)) ||
@@ -751,6 +811,7 @@
 
       let anyAliveUpdated = false;
       state.dbDatasets.forEach(ds => {
+        if (String(ds.year) !== year) return;
         if (cleanTrim(ds.unit) !== unit) return;
         const rIdx = (ds.rows || []).findIndex(matchPersonRow);
         if (rIdx !== -1) {
@@ -811,6 +872,7 @@
       };
 
       state.dbDatasets.forEach(ds => {
+        if (String(ds.year) !== year) return;
         if (cleanTrim(ds.unit) !== unit) return;
         const rIdx = (ds.rows || []).findIndex(matchPersonRow);
         if (rIdx !== -1) {

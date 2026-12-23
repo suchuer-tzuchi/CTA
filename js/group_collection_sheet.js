@@ -23,6 +23,17 @@
 
   const sortRowsByUnit = (rows, unit) => window.CTA.sortMembersByUnit(rows, unit);
 
+  const formatMemberCodeLabel = (memberNo, charityNo, fallbackCode) => {
+    const m = String(memberNo || '').trim();
+    const c = String(charityNo || '').trim();
+    const fb = String(fallbackCode || '').trim();
+    if (m && c) return `委員號 / 慈誠號：${m} / ${c}`;
+    if (m) return `委員號：${m}`;
+    if (c) return `慈誠號：${c}`;
+    if (fb) return `編號：${fb}`;
+    return '';
+  };
+
   const getManagedChangeLogs = (year, heqi, xieli, unit) => {
     const yStr = String(year || '2026').trim();
     const hStr = String(heqi || '').trim();
@@ -41,7 +52,7 @@
             if (String(app.unit || '隊').trim() !== uStr) return;
 
             const cType = String(app.changeType || '').trim();
-            const codeVal = String(app.code || app.member || app.charity || '').trim();
+            const codeVal = formatMemberCodeLabel(app.member, app.charity, app.code);
             if (cType === '轉出' || cType === '轉入') {
               const outH = String(app.fromHeqi || app.heqi || '').trim();
               const outX = String(app.fromXieli || app.xieli || '').trim();
@@ -338,7 +349,7 @@
                 const name = esc(log.name || '');
                 const code = esc(log.code || '');
                 const detail = esc(log.detail || '');
-                const codePart = code ? `（編號：${code}）` : '';
+                const codePart = code ? `（${code}）` : '';
                 const subjectPart = name ? `${name}${codePart}` : '';
                 const bodyPart = subjectPart && detail ? `${subjectPart}，${detail}` : (subjectPart || detail);
                 return `<li><strong>【${status}】</strong>${time}${bodyPart ? ` － ${bodyPart}` : ''}</li>`;
@@ -885,7 +896,7 @@
           const name = String(log.name || '').trim();
           const code = String(log.code || '').trim();
           const detail = String(log.detail || '').trim();
-          const codePart = code ? `（編號：${code}）` : '';
+          const codePart = code ? `（${code}）` : '';
           const subjectPart = name ? `${name}${codePart}` : '';
           const bodyPart = subjectPart && detail ? `${subjectPart}，${detail}` : (subjectPart || detail);
           return `• 【${status}】${time}${bodyPart ? ` － ${bodyPart}` : ''}`;

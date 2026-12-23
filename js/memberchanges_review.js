@@ -321,12 +321,12 @@ document.addEventListener("DOMContentLoaded", () => {
         targetItems.forEach(item => {
           item.reviewer = reviewer;
           if (isApprove) {
-            const actualChangeDate = item.requestedDate || item.effectiveDate || today;
+            // 實際異動生效日與歸屬年度一律以「審核日」為主，保留原申請日不動
             item.reviewDate = today;
             item.status = '已核可';
-            item.requestedDate = actualChangeDate;
-            item.effectiveDate = actualChangeDate;
-            item.year = actualChangeDate.slice(0, 4) || item.year;
+            item.requestedDate = item.requestedDate || item.effectiveDate || today;
+            item.effectiveDate = today;
+            item.year = today.slice(0, 4) || item.year;
             item.rejectReason = '';
             item.rejectTime = '';
             WF.applyApprovedChangeToDatabase(wfState, item);

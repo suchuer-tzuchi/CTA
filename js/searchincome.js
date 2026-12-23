@@ -47,8 +47,11 @@ function persistIncomeDatasetsToWorkflow() {
   try {
     const wf = window.CTA.getMemberChangesWorkflowCache ? window.CTA.getMemberChangesWorkflowCache() : null;
     const dbDatasets = wf && Array.isArray(wf.dbDatasets) ? wf.dbDatasets : [];
+    const currentFiscalYear = getCurrentYear();
     Object.keys(records).forEach(k => {
       const [y, h, x, u] = k.split('|');
+      // 硬鎖：儲存時僅寫入當年度，徹底禁止覆蓋歷史年度資料
+      if (String(y) !== String(currentFiscalYear)) return;
       const setObj = records[k];
       let target = dbDatasets.find(d =>
         String(d.year || '2026') === String(y) &&
@@ -347,7 +350,7 @@ function getLiveSpouseSnapshot(year, person) {
   const effectiveHasSpouse = (typeof person.isCouple === 'boolean')
     ? Boolean(person.isCouple)
     : Boolean(hasSpouse && spName && spName !== '—');
-  // 規則：優先採用委員自身 isCouple 狀態，且配偶仍健在未停用時才具 300/月 同修資格
+  // 規則：優先採用委員自身 isCouple 狀態，且配偶仍健在未停用時才具夫妻同修資格（統一固定 200 / 月）
   const eligibleCouple = Boolean(effectiveHasSpouse && spAlive === '存' && !spInactive);
 
   const reasons = [];
@@ -385,50 +388,22 @@ function validateSpouseMonthConflict(spSnap, targetMonths, targetAmt) {
   const matched = (spSnap.payments || []).filter(p => monthSet.has(Number(p.month)));
   if (matched.length === 0) return { ok: true };
 
-  // 1. 配偶在目標月份已有 300 / 月（夫妻合繳）：優先判斷【結帳日】是否有值（代表已儲存），無論是否已列帳，另一方皆不可重複繳款
-  const coupleSavedMonths = matched.filter(p => Number(p.amount) === 300 && Boolean(String(p.settleDate || '').trim())).map(p => Number(p.month));
-  if (coupleSavedMonths.length > 0) {
-    const mStr = formatCompactMonths(coupleSavedMonths);
+  // 配偶在目標月份已有繳款紀錄（統一固定 200 / 月，夫妻同修共繳免重複繳款）
+  const spSavedMonths = matched.filter(p => Boolean(String(p.settleDate || '').trim())).map(p => Number(p.month));
+  if (spSavedMonths.length > 0) {
+    const mStr = formatCompactMonths(spSavedMonths);
     return {
       ok: false,
-      message: `配偶（${spSnap.name}）${mStr}月已儲存 300 / 月（夫妻合繳），請勿重複繳款！`
+      message: `配偶（${spSnap.name}）${mStr}月已儲存繳款（200 / 月），請勿重複繳款！`
     };
   }
-  const coupleDraftMonths = matched.filter(p => Number(p.amount) === 300 && !String(p.settleDate || '').trim()).map(p => Number(p.month));
-  if (coupleDraftMonths.length > 0) {
-    const mStr = formatCompactMonths(coupleDraftMonths);
+  const spDraftMonths = matched.filter(p => !String(p.settleDate || '').trim()).map(p => Number(p.month));
+  if (spDraftMonths.length > 0) {
+    const mStr = formatCompactMonths(spDraftMonths);
     return {
       ok: false,
-      message: `配偶（${spSnap.name}）${mStr}月已以 300 / 月（夫妻合繳）登錄，無需重複繳款！`
+      message: `配偶（${spSnap.name}）${mStr}月已登錄繳款（200 / 月），無需重複繳款！`
     };
-  }
-
-  // 2. 本次欲以 300 / 月（夫妻合繳）登錄，但配偶在目標月份已有 200 / 月個人繳款紀錄（優先判斷【結帳日】代表已儲存）
-  if (Number(targetAmt) === 300) {
-    const posted200 = matched.filter(p => Number(p.amount) === 200 && Boolean(String(p.ledgerDate || '').trim())).map(p => Number(p.month));
-    if (posted200.length > 0) {
-      const mStr = formatCompactMonths(posted200);
-      return {
-        ok: false,
-        message: `配偶${mStr}月200已入帳，無法使用同修 300 / 月優惠。`
-      };
-    }
-    const settled200 = matched.filter(p => Number(p.amount) === 200 && Boolean(String(p.settleDate || '').trim())).map(p => Number(p.month));
-    if (settled200.length > 0) {
-      const mStr = formatCompactMonths(settled200);
-      return {
-        ok: false,
-        message: `配偶（${spSnap.name}）${mStr}月已儲存 200 / 月，請先退件或刪除後再改用 300 / 月。`
-      };
-    }
-    const unposted200 = matched.filter(p => Number(p.amount) === 200 && !String(p.ledgerDate || '').trim()).map(p => Number(p.month));
-    if (unposted200.length > 0) {
-      const mStr = formatCompactMonths(unposted200);
-      return {
-        ok: false,
-        message: `配偶（${spSnap.name}）${mStr}月有未列帳 200 / 月，請先退件或刪除後再改用 300 / 月。`
-      };
-    }
   }
 
   return { ok: true };
@@ -595,7 +570,7 @@ function ensureInactiveStatusControls() {
     if (paidLabel && paidLabel.parentElement) {
       const wrapLabel = document.createElement('label');
       wrapLabel.className = `${paidLabel.className || ''} inactive-filter-label`.trim();
-      wrapLabel.innerHTML = '<input class="u-s-cd2010ed" type="checkbox" id="show-inactive-checkbox" checked>顯示停用';
+      wrapLabel.innerHTML = '<input class="u-s-cd2010ed" type="checkbox" id="show-inactive-checkbox">顯示停用';
       paidLabel.insertAdjacentElement('afterend', wrapLabel);
       const cb = $('show-inactive-checkbox');
       if (cb) {
@@ -764,8 +739,23 @@ function render() {
       )
     : sortMembersByUnit(filtered, activeUnit);
 
+  const isDeceasedInPriorYear = (r, viewYear) => {
+    const aliveInfo = window.CTA.getMemberAliveStatusForYear
+      ? window.CTA.getMemberAliveStatusForYear(r, viewYear)
+      : { alive: String(r.alive || '').trim(), deceasedDate: String(r.deceasedDate || '').trim() };
+    if (aliveInfo.alive !== '歿') return false;
+    const dMatch = String(aliveInfo.deceasedDate || '').match(/^(\d{4})/);
+    if (!dMatch) return false;
+    const deceasedYear = Number(dMatch[1]);
+    const vYear = Number(viewYear);
+    return Number.isFinite(deceasedYear) && Number.isFinite(vYear) && vYear > deceasedYear;
+  };
+
   const displayData = sortedFiltered.filter(r => {
-    if (!isShowInactive && (window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, getSelectedYear()) : window.CTA.isMemberInactive(r))) return false;
+    const rowSetParts = (r._setKey || activeKey || '').split('|');
+    const rowYear = rowSetParts[0] || getSelectedYear();
+    if (isDeceasedInPriorYear(r, rowYear)) return false;
+    if (!isShowInactive && (window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, rowYear) : window.CTA.isMemberInactive(r))) return false;
     const hasUnposted = total(r) > 0;
     if (isFilterPaid && !hasUnposted) return false;
     return true;
@@ -1124,25 +1114,20 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
             </div>
             <div class="elegant-select-options hidden" id="options-amount">
               <div class="elegant-option" data-value="200">200 / 月</div>
-              ${(!isDeceased && !isInactive && isSpouseEligibleAtOpen) ? '<div class="elegant-option" data-value="300">300 / 月（夫妻合繳）</div>' : ''}
             </div>
           </div>
         </div>
         ${(() => {
           if (!hasSpouse || isDeceased) return '';
-          const sp300Months = (liveSpouse.payments || []).filter(p => Number(p.amount) === 300).map(p => Number(p.month));
-          const sp200Months = (liveSpouse.payments || []).filter(p => Number(p.amount) === 200).map(p => Number(p.month));
+          const spPaidMonths = (liveSpouse.payments || []).filter(p => Number(p.amount) > 0).map(p => Number(p.month));
           const spHints = [];
-          if (sp300Months.length > 0) {
-            spHints.push(`<div class="u-s-ba2de285"><strong>配偶已合繳提醒：</strong>配偶（${escapeHtml(spouseName)}）${escapeHtml(formatMonthsRange(sp300Months))} 已以 300 / 月（夫妻合繳）登錄，該月份不可再重複繳款。</div>`);
-          }
-          if (sp200Months.length > 0) {
-            spHints.push(`<div class="u-s-8a7c9370"><strong>配偶個人繳款提醒：</strong>配偶（${escapeHtml(spouseName)}）${escapeHtml(formatMonthsRange(sp200Months))} 已有 200 / 月個人繳款，該月份僅能選擇 200 / 月各自繳納，不可使用 300 / 月合繳。</div>`);
+          if (spPaidMonths.length > 0) {
+            spHints.push(`<div class="u-s-ba2de285"><strong>配偶已繳款提醒：</strong>配偶（${escapeHtml(spouseName)}）${escapeHtml(formatMonthsRange(spPaidMonths))} 已登錄繳款，該月份不可重複繳款。</div>`);
           }
           if (isSpouseEligibleAtOpen && canBatchAdd) {
-            spHints.unshift(`<div class="u-s-8cdc18e0"><strong>符合夫妻同修資格：</strong>可選擇 300 / 月（夫妻合繳）或 200 / 月（個人繳納）。</div>`);
+            spHints.unshift(`<div class="u-s-8cdc18e0"><strong>符合夫妻同修資格：</strong>現行聯誼金固定 200 / 月（夫妻同修可共繳）。</div>`);
           } else if (liveSpouse.inactive && canBatchAdd) {
-            spHints.unshift(`<div class="u-s-8a7c9370">配偶（${escapeHtml(spouseName)}）目前已停用，夫妻同修暫停，僅可選擇 200 / 月個人繳納。</div>`);
+            spHints.unshift(`<div class="u-s-8a7c9370">配偶（${escapeHtml(spouseName)}）目前已停用，夫妻同修暫停，僅可個人繳納 200 / 月。</div>`);
           }
           return spHints.join('');
         })()}
@@ -1229,31 +1214,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       // 二次檢核：按下「儲存」時再次讀取最新資料異動表與配偶狀態
       const latestSpouse = getLiveSpouseSnapshot(activeYear, r);
       const unpostedRows = activeTargetList.filter(p => p && !String(p.ledgerDate || '').trim());
-      const hasUnposted300 = unpostedRows.some(p => Number(p.amount) === 300);
-
-      if (hasUnposted300 && latestSpouse.hasSpouse && !latestSpouse.eligibleCouple) {
-        const ts = latestSpouse.changeTime || window.CTA.getNowMsRecord().display;
-        const reasonLabel = latestSpouse.statusChangeLabel || '停用';
-        window.CTA.alert(`${ts} 配偶狀態已變更為「${reasonLabel}」，請重新設定。`, () => {
-          // 自動清除未列帳的 300/月 項目並同步還原該筆金額與繳款人數，再刷新彈窗
-          let removedSum = 0;
-          for (let i = activeTargetList.length - 1; i >= 0; i--) {
-            const p = activeTargetList[i];
-            if (p && !String(p.ledgerDate || '').trim() && Number(p.amount) === 300) {
-              removedSum += Number(p.amount || 0);
-              activeTargetList.splice(i, 1);
-            }
-          }
-          if (removedSum > 0) {
-            const nowUnpaid = activeTargetList.filter(p => !p.ledgerDate).length === 0;
-            adjustHeqiAmountDirect(activeYear, heqi, unit, -removedSum, nowUnpaid ? -1 : 0);
-          }
-          r.spouseAlive = latestSpouse.alive;
-          payment(id, activeYear, baseKey, session);
-          render();
-        });
-        return;
-      }
+      // 聯誼金已統一固定 200 / 月，不再清除未列帳之 300 / 月項目
 
       // 儲存前再次比對未列帳月份是否與配偶最新已登錄／已入帳月份衝突
       for (const p of unpostedRows) {
@@ -1319,19 +1280,8 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       return;
     }
     const latestSpouseOnAdd = getLiveSpouseSnapshot(activeYear, r);
-    if (amt === 300 && latestSpouseOnAdd.hasSpouse && !latestSpouseOnAdd.eligibleCouple) {
-      const ts = latestSpouseOnAdd.changeTime || window.CTA.getNowMsRecord().display;
-      const reasonLabel = latestSpouseOnAdd.statusChangeLabel || '停用';
-      window.CTA.alert(`${ts} 配偶狀態已變更為「${reasonLabel}」，請重新設定。`, () => {
-        r.spouseAlive = latestSpouseOnAdd.alive;
-        payment(id, activeYear, baseKey, session);
-        render();
-      });
-      return;
-    }
-    const isEligibleCouple = Boolean(latestSpouseOnAdd.eligibleCouple && !isDeceased);
-    if (amt === 300 && !isEligibleCouple) {
-      window.CTA.alert('夫妻同修可選 300 / 月；單身、停用或往生僅能選 200 / 月。');
+    if (amt !== 200) {
+      window.CTA.alert('現行聯誼金金額固定為 200 / 月。');
       return;
     }
 
@@ -1358,7 +1308,8 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
         date: todaySlash,
         settleDate: '',
         ledgerDate: '',
-        paidUnit: currentUnitFull
+        paidUnit: currentUnitFull,
+        payerType: latestSpouseOnAdd.eligibleCouple ? '夫妻' : '個人'
       });
       addedTotal += amt;
     }
@@ -1595,7 +1546,7 @@ $('reset').onclick = () => {
     document.querySelector('input[value="隊"]').checked = true;
     if ($('quick-search')) $('quick-search').value = '';
     $('filter-paid-checkbox').checked = false;
-    if ($('show-inactive-checkbox')) $('show-inactive-checkbox').checked = true;
+    if ($('show-inactive-checkbox')) $('show-inactive-checkbox').checked = false;
     activeKey = '';
     filtered = [];
     render();
@@ -1610,7 +1561,7 @@ $('group-sheet').onclick = () => {
 
   dataReady.then(() => {
     const year = getSelectedYear();
-    const selectedHeqi = heqiEl.value || heqiOptionsList[0] || '';
+    const selectedHeqi = heqiEl.value.trim();
     const unitVal = getUnit() || '隊';
 
     try {
@@ -1622,7 +1573,9 @@ $('group-sheet').onclick = () => {
       }));
     } catch (_) {}
 
-    const url = `group_collection_sheet.html?year=${encodeURIComponent(year)}&heqi=${encodeURIComponent(selectedHeqi)}&unit=${encodeURIComponent(unitVal)}`;
+    const url = selectedHeqi
+      ? `group_collection_sheet.html?year=${encodeURIComponent(year)}&heqi=${encodeURIComponent(selectedHeqi)}&unit=${encodeURIComponent(unitVal)}`
+      : 'group_collection_sheet.html';
     window.open(url, '_blank');
   });
 };
@@ -1830,7 +1783,16 @@ $('page-next').onclick = () => {
   const isFilterPaid = !isGlobalSearch() && $('filter-paid-checkbox').checked;
   const isShowInactive = !$('show-inactive-checkbox') || $('show-inactive-checkbox').checked;
   const displayCount = filtered.filter(r => {
-    if (!isShowInactive && (window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, getSelectedYear()) : window.CTA.isMemberInactive(r))) return false;
+    const rowSetParts = (r._setKey || activeKey || '').split('|');
+    const rowYear = rowSetParts[0] || getSelectedYear();
+    const aliveInfo = window.CTA.getMemberAliveStatusForYear
+      ? window.CTA.getMemberAliveStatusForYear(r, rowYear)
+      : { alive: String(r.alive || '').trim(), deceasedDate: String(r.deceasedDate || '').trim() };
+    if (aliveInfo.alive === '歿') {
+      const dMatch = String(aliveInfo.deceasedDate || '').match(/^(\d{4})/);
+      if (dMatch && Number(rowYear) > Number(dMatch[1])) return false;
+    }
+    if (!isShowInactive && (window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, rowYear) : window.CTA.isMemberInactive(r))) return false;
     if (isFilterPaid && total(r) <= 0) return false;
     return true;
   }).length;

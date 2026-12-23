@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const matchedRelay = window.CTA.resolveOptionKey(rawRelay, relayWarehouses);
     if (!matchedRelay) {
       relayInput.classList.add('highlight-error');
-      openAlertModal(`查無管理作業區倉庫「${rawRelay}」，請從下拉選單選擇有效的管理作業區倉庫！`, () => relayInput.focus());
+      openAlertModal(`查無管理作業區倉庫「${rawRelay}」，請從選單重新選擇。`, () => relayInput.focus());
       return;
     }
 
@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (isWarehouseDirty() && activeWarehouse && activeWarehouse !== matchedAreaWh) {
       openConfirmModal(
-        `「${escapeAttr(activeRelay)} - ${escapeAttr(activeWarehouse)}」的組隊變更尚未儲存，確定要切換查詢「${escapeAttr(matchedRelay)} - ${escapeAttr(matchedAreaWh)}」嗎？`,
+        `「${escapeAttr(activeRelay)} - ${escapeAttr(activeWarehouse)}」尚未儲存，確定切換查詢「${escapeAttr(matchedRelay)} - ${escapeAttr(matchedAreaWh)}」嗎？`,
         { title: '切換作業區倉庫確認', okClass: 'btn primary', okText: '確定' },
         runQuery
       );
@@ -298,7 +298,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (isWarehouseDirty()) {
       openConfirmModal(
-        `「${escapeAttr(activeRelay)} - ${escapeAttr(activeWarehouse)}」的組隊變更尚未儲存，確定要清除嗎？`,
+        `「${escapeAttr(activeRelay)} - ${escapeAttr(activeWarehouse)}」尚未儲存，確定清除嗎？`,
         { title: '清除確認', okClass: 'btn primary', okText: '確定' },
         runReset
       );
@@ -310,7 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $('btn-reset-warehouse').addEventListener('click', () => {
     if (!isWarehouseDirty()) return;
     openConfirmModal(
-      `確定要還原「<strong>${escapeAttr(activeRelay)} - ${escapeAttr(activeWarehouse)}</strong>」尚未儲存的組隊變更嗎？`,
+      `確定還原「<strong>${escapeAttr(activeRelay)} - ${escapeAttr(activeWarehouse)}</strong>」尚未儲存的變更嗎？`,
       { title: '還原確認', okClass: 'btn primary', okText: '確定' },
       () => {
         loadWarehouseIntoDraft(activeRelay, activeWarehouse);
@@ -322,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $('btn-save-warehouse').addEventListener('click', () => {
     if (!activeWarehouse) return;
     openConfirmModal(
-      `確定要儲存「<strong>${escapeAttr(activeRelay)} - ${escapeAttr(activeWarehouse)}</strong>」的所屬組隊設定（共 ${draftAssignedCodes.length} 筆）嗎？`,
+      `確定儲存「<strong>${escapeAttr(activeRelay)} - ${escapeAttr(activeWarehouse)}</strong>」組隊設定（共 ${draftAssignedCodes.length} 筆）嗎？`,
       { title: '儲存確認', okClass: 'btn primary', okText: '確定' },
       () => {
         savedWarehouseAssignments[activeWarehouse] = [...draftAssignedCodes];

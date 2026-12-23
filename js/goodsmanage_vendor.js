@@ -15,6 +15,77 @@ window.CTA.createGoodsVendorModule = (ctx) => {
   let hasActiveVendorFilter = false;
   let filteredVendorRows = [];
 
+  const VENDOR_EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+  let vendorCountdownTimer = null;
+
+  const getVendorCreatedMs = (rec) => {
+    if (!rec) return 0;
+    if (typeof rec.createdAtMs === 'number' && Number.isFinite(rec.createdAtMs) && rec.createdAtMs > 0) return rec.createdAtMs;
+    if (rec.createdAtStr) {
+      const p = window.CTA.parseTimestampMs ? window.CTA.parseTimestampMs(rec.createdAtStr) : Date.parse(rec.createdAtStr);
+      if (Number.isFinite(p) && p > 0) return p;
+    }
+    if (rec.date) {
+      const p = window.CTA.parseTimestampMs ? window.CTA.parseTimestampMs(rec.date + ' 00:00:00') : Date.parse(rec.date);
+      if (Number.isFinite(p) && p > 0) return p;
+    }
+    return 0;
+  };
+
+  const getVendorRemainingMs = (rec) => {
+    const createdMs = getVendorCreatedMs(rec);
+    if (!createdMs) return 0;
+    return Math.max(0, (createdMs + VENDOR_EDIT_WINDOW_MS) - Date.now());
+  };
+
+  const formatRemainingHms = (ms) => {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  };
+
+  const ensureVendorFootnote = () => {
+    const tbody = $('vendor-in-tbody');
+    if (!tbody) return;
+    const panel = tbody.closest('.table-panel') || tbody.closest('.card') || tbody.closest('table')?.parentElement?.parentElement;
+    if (!panel || panel.querySelector('.vendor-edit-footnote')) return;
+    const note = document.createElement('div');
+    note.className = 'vendor-edit-footnote';
+    note.style.cssText = 'margin-top:8px;font-size:13.5px;color:#64748b;';
+    note.textContent = '註：入庫單建立後 24 小時內可修改或刪除；超過 24 小時自動鎖定，如有誤請至「盤差作業」調整。';
+    panel.appendChild(note);
+  };
+
+  const startVendorCountdownTimer = () => {
+    if (vendorCountdownTimer) return;
+    vendorCountdownTimer = setInterval(() => {
+      const els = document.querySelectorAll('#vendor-in-tbody .vendor-countdown[data-id]');
+      if (!els.length) {
+        clearInterval(vendorCountdownTimer);
+        vendorCountdownTimer = null;
+        return;
+      }
+      let needRerender = false;
+      els.forEach(el => {
+        const id = Number(el.dataset.id);
+        const rec = state.vendorInRecords.find(r => r.id === id);
+        if (!rec) return;
+        const rem = getVendorRemainingMs(rec);
+        if (rem <= 0) {
+          needRerender = true;
+        } else {
+          el.textContent = `剩 ${formatRemainingHms(rem)}`;
+        }
+      });
+      if (needRerender) {
+        renderVendorInTable();
+      }
+    }, 1000);
+  };
+
+
   const vendorPager = createGoodsPager('vendor', () => renderVendorInTable());
 
   const syncVendorTableHeaders = () => {
@@ -33,6 +104,10 @@ window.CTA.createGoodsVendorModule = (ctx) => {
 
   const enterVendorEditMode = (record) => {
     if (!record) return;
+    if (getVendorRemainingMs(record) <= 0) {
+      openAlertModal('此入庫單已超過 24 小時，不可修改或刪除，請改至「盤差作業」調整。');
+      return;
+    }
     state.editingVendorRecordId = record.id;
     ['vendor-warehouse', 'vendor-item', 'vendor-qty'].forEach(fid => {
       $(fid).classList.remove('highlight-error');
@@ -123,7 +198,16 @@ window.CTA.createGoodsVendorModule = (ctx) => {
         <td>${escapeHtml(row.goodsItem || '')}</td>
         <td class="num-col">${money(row.inQty)}</td>
         <td>${escapeHtml(row.operator || window.CTA.getOperatorName())}</td>
-        <td class="center"><button type="button" class="btn primary small btn-vendor-edit" data-id="${row.id}">編輯</button></td>
+        <td class="center">${(() => {
+          const rem = getVendorRemainingMs(row);
+          if (rem > 0) {
+            return `<div style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
+              <button type="button" class="btn primary small btn-vendor-edit" data-id="${row.id}">編輯</button>
+              <span class="vendor-countdown" data-id="${row.id}" style="font-size:12px;color:#b45309;font-variant-numeric:tabular-nums;">剩 ${formatRemainingHms(rem)}</span>
+            </div>`;
+          }
+          return '<span class="status-badge member-tag draft" title="已超過 24 小時，請至「盤差作業」調整">已鎖定</span>';
+        })()}</td>
       </tr>
     `).join('');
 
@@ -134,6 +218,8 @@ window.CTA.createGoodsVendorModule = (ctx) => {
         if (rec) enterVendorEditMode(rec);
       });
     });
+    ensureVendorFootnote();
+    startVendorCountdownTimer();
   };
 
   $('vendor-in-thead').addEventListener('click', (e) => {
@@ -305,6 +391,11 @@ window.CTA.createGoodsVendorModule = (ctx) => {
       exitVendorEditMode();
       return;
     }
+    if (getVendorRemainingMs(rec) <= 0) {
+      exitVendorEditMode();
+      openAlertModal('此入庫單已超過 24 小時，不可修改或刪除，請改至「盤差作業」調整。');
+      return;
+    }
 
     const { whVal, itemVal, intQty } = valid;
     const oldWh = rec.warehouse;
@@ -324,16 +415,16 @@ window.CTA.createGoodsVendorModule = (ctx) => {
           qtyInput.classList.add('highlight-error');
           const minRequiredQty = Math.max(1, oldQty - oldAvailableStock);
           const alertMsg = shippedSummary
-            ? `「${oldWh} - ${oldItem}」目前${shippedSummary}，入庫數最低需保留 ${money(minRequiredQty)} 件。`
-            : `「${oldWh} - ${oldItem}」可用存量僅剩 ${money(oldAvailableStock)} 件，本筆最低需保留 ${money(minRequiredQty)} 件。`;
+            ? `物品已被領取，本筆修改數量不得少於 ${money(minRequiredQty)} 件。`
+            : `物品已被領取，本筆修改數量不得少於 ${money(minRequiredQty)} 件。`;
           openAlertModal(alertMsg, () => qtyInput.focus());
           return;
         }
       }
     } else if (oldQty > oldAvailableStock) {
       const alertMsg = shippedSummary
-        ? `「${oldWh} - ${oldItem}」目前${shippedSummary}，扣除原入庫數量後庫存將不足，不可變更入庫倉庫或物品！`
-        : `「${oldWh} - ${oldItem}」目前剩餘可用存量僅剩 ${money(oldAvailableStock)} 件，小於原入庫數量（${money(oldQty)} 件），不可變更入庫倉庫或物品！`;
+        ? `物品已被領取，扣除原入庫數後庫存不足，不可變更倉庫或物品。`
+        : `物品可用存量僅剩 ${money(oldAvailableStock)} 件，小於原入庫數（${money(oldQty)} 件），不可變更倉庫或物品。`;
       openAlertModal(alertMsg);
       return;
     }
@@ -372,6 +463,11 @@ window.CTA.createGoodsVendorModule = (ctx) => {
       exitVendorEditMode();
       return;
     }
+    if (getVendorRemainingMs(rec) <= 0) {
+      exitVendorEditMode();
+      openAlertModal('此入庫單已超過 24 小時，不可修改或刪除，請改至「盤差作業」調整。');
+      return;
+    }
 
     const oldWh = rec.warehouse;
     const oldItem = rec.goodsItem;
@@ -384,8 +480,8 @@ window.CTA.createGoodsVendorModule = (ctx) => {
       const signedOutQty = getSignedTransferOutQty(oldWh, oldItem);
       const shippedSummary = formatShippedOutSummary(signedOutQty, oldPendingQty);
       const alertMsg = shippedSummary
-        ? `「${oldWh} - ${oldItem}」目前${shippedSummary}，扣除本筆入庫（${money(oldQty)} 件）後庫存將不足，不可刪除此入庫紀錄！`
-        : `「${oldWh} - ${oldItem}」目前剩餘可用存量僅剩 ${money(oldAvailableStock)} 件，小於本筆入庫數量（${money(oldQty)} 件），不可刪除此入庫紀錄！`;
+        ? `物品已被領取，扣除本筆（${money(oldQty)} 件）後庫存不足，不可刪除。`
+        : `物品可用存量僅剩 ${money(oldAvailableStock)} 件，小於本筆（${money(oldQty)} 件），不可刪除。`;
       openAlertModal(alertMsg);
       return;
     }
