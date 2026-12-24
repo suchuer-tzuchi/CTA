@@ -39,6 +39,7 @@
         <option value="ALL" selected>全部</option>
         <option value="shared_committee">系統配對</option>
         <option value="separate_committee">人工配對</option>
+            <option value="member_id">人員 ID 配對</option>
       </select>
     </div>
 
@@ -107,12 +108,19 @@
     </div>
     <div class="modal-body dialog-body">
       <div class="claim-field" style="margin-bottom:14px;">
-        <label for="couple-input-a">同修 A 委員號 <b>*</b></label>
+        <label for="couple-bind-mode">配對方式</label>
+            <select id="couple-bind-mode" class="claim-control" style="margin-bottom:10px;">
+              <option value="separate_committee" selected>委員號</option>
+              <option value="member_id">人員編號</option>
+            </select>
+          </div>
+          <div class="claim-field">
+            <label for="couple-input-a" id="couple-label-a">同修 A 委員號 <b>*</b></label>
         <input type="text" id="couple-input-a" class="claim-control" autocomplete="off" placeholder="請輸入委員號">
         <div id="couple-preview-a" style="margin-top:6px;font-size:13px;color:#4a6b9c;min-height:18px;"></div>
       </div>
       <div class="claim-field" style="margin-bottom:14px;">
-        <label for="couple-input-b">同修 B 委員號 <b>*</b></label>
+        <label for="couple-input-b" id="couple-label-b">同修 B 委員號 <b>*</b></label>
         <input type="text" id="couple-input-b" class="claim-control" autocomplete="off" placeholder="請輸入委員號">
         <div id="couple-preview-b" style="margin-top:6px;font-size:13px;color:#4a6b9c;min-height:18px;"></div>
       </div>

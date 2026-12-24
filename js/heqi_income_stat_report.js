@@ -26,10 +26,10 @@
       syncUnitWidth();
     }
   };
-  const getPayerValue = () => ($('heqi-stat-payer-select')?.value || '全部').trim();
+  const getPayerValue = () => ($('heqi-stat-payer-select')?.value || '個人').trim();
   const setPayerValue = (val) => {
     const el = $('heqi-stat-payer-select');
-    if (el && (val === '全部' || val === '個人' || val === '夫妻')) {
+    if (el && (val === '個人' || val === '夫妻')) {
       el.value = val;
       syncPayerWidth();
     }
@@ -45,7 +45,8 @@
     syncHeqiWidth
   });
 
-  const buildHeqiStatSummary = (year, quarterKey, heqi, unit, payerType = '全部') => {
+
+  const buildHeqiStatSummary = (year, quarterKey, heqi, unit, payerType = '個人') => {
     const yStr = String(year || '2026').trim();
     const isAllUnit = unit === '全部';
     const targetUnit = unit === '組' ? '組' : '隊';
@@ -63,18 +64,30 @@
     const teamBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
     const groupBreakdown = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
 
+    const totalCoupleKeys = new Set();
+    const teamCoupleKeys = new Set();
+    const groupCoupleKeys = new Set();
+
     matched.forEach(ds => {
       const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
       const rawRows = Array.isArray(ds.rows) ? ds.rows : [];
-      const rows = payerType === '全部'
-        ? rawRows
-        : rawRows.filter(r => {
-            const isC = Boolean(r && r.isCouple);
-            return payerType === '夫妻' ? isC : !isC;
-          });
+      let rows = rawRows.filter(r => {
+        const isC = window.CTA.isEffectiveCoupleMember(r);
+        return payerType === '夫妻' ? isC : !isC;
+      });
+      if (payerType === '夫妻') {
+        const unitSet = dsUnit === '隊' ? teamCoupleKeys : groupCoupleKeys;
+        const totalRows = window.CTA.dedupeCoupleRows(rows, totalCoupleKeys);
+        rows = window.CTA.dedupeCoupleRows(rows, unitSet);
+        const totalBd = window.CTA.calcHeadcountBreakdown(totalRows, year);
+        totalPeople += totalBd.total;
+        totalBreakdown.total += totalBd.total; totalBreakdown.deceased += totalBd.deceased; totalBreakdown.transferredOut += totalBd.transferredOut; totalBreakdown.transferredIn += totalBd.transferredIn; totalBreakdown.inactive += totalBd.inactive;
+      }
       const bd = window.CTA.calcHeadcountBreakdown(rows, year);
-      totalPeople += bd.total;
-      totalBreakdown.total += bd.total; totalBreakdown.deceased += bd.deceased; totalBreakdown.transferredOut += bd.transferredOut; totalBreakdown.transferredIn += bd.transferredIn; totalBreakdown.inactive += bd.inactive;
+      if (payerType !== '夫妻') {
+        totalPeople += bd.total;
+        totalBreakdown.total += bd.total; totalBreakdown.deceased += bd.deceased; totalBreakdown.transferredOut += bd.transferredOut; totalBreakdown.transferredIn += bd.transferredIn; totalBreakdown.inactive += bd.inactive;
+      }
       if (dsUnit === '隊') {
         teamTotalPeople += bd.total;
         teamBreakdown.total += bd.total; teamBreakdown.deceased += bd.deceased; teamBreakdown.transferredOut += bd.transferredOut; teamBreakdown.transferredIn += bd.transferredIn; teamBreakdown.inactive += bd.inactive;
@@ -103,9 +116,10 @@
     };
   };
 
-  const renderStatReportHtml = ({ year, quarterKey, heqi, unit, payerType = '全部', stats }) => {
+  const renderStatReportHtml = ({ year, quarterKey, heqi, unit, payerType = '個人', stats }) => {
     const settleTitle = formatSettleDateTitle(year, quarterKey);
-    const payerSuffix = (payerType && payerType !== '全部') ? `｜${payerType}` : '';
+    const payerSuffix = payerType ? `｜${payerType}` : '';
+  const totalLabel = payerType === '夫妻' ? '總對數' : '總人數';
     const fullHeader = `${settleTitle} ${heqi} 和氣區 和氣收入統計總表 (${unit}${payerSuffix})`;
     const isAllUnit = unit === '全部';
 
@@ -113,7 +127,7 @@
       ? `<span>(隊) 金額：<strong>${money(stats.teamAmount)}</strong></span><span class="heqi-stat-title-sep">│</span>
          <span>(組) 金額：<strong>${money(stats.groupAmount)}</strong></span><span class="heqi-stat-title-sep">│</span>
          <span>CTA收入：<strong class="heqi-stat-total-amt">${money(stats.ctaIncome)}</strong></span>`
-      : `<span>總繳款 / 總人數：<strong>${stats.paidPeople} / ${stats.totalPeopleDisplay}</strong></span><span class="heqi-stat-title-sep">│</span>
+      : `<span>總繳款 / ${totalLabel}：<strong>${stats.paidPeople} / ${stats.totalPeopleDisplay}</strong></span><span class="heqi-stat-title-sep">│</span>
          <span>CTA收入：<strong class="heqi-stat-total-amt">${money(stats.ctaIncome)}</strong></span>`;
 
     const tableHtml = isAllUnit
@@ -121,7 +135,7 @@
           <thead>
             <tr>
               <th class="u-s-d482b149">組 / 隊</th>
-              <th class="u-s-832e23ed">總人數</th>
+              <th class="u-s-832e23ed">${totalLabel}</th>
               <th class="u-s-434118da">總繳款</th>
               <th class="u-s-434118da">繳款比率</th>
               <th class="u-s-434118da">CTA收入</th>
@@ -136,7 +150,7 @@
       : `<table class="heqi-stat-table">
           <thead>
             <tr>
-              <th class="u-s-c3541f41">總人數</th>
+              <th class="u-s-c3541f41">${totalLabel}</th>
               <th class="u-s-5618f44d">總繳款</th>
               <th class="u-s-5618f44d">繳款比率</th>
               <th class="u-s-5618f44d">CTA收入</th>
@@ -159,7 +173,7 @@
           <span class="pill success">統計</span>
         </div>
       </div>
-      <div class="heqi-stat-table-scroll">${tableHtml}</div><div class="headcount-footnote">註：總人數包含轉出、轉入、歿、停用。</div>`;
+      <div class="heqi-stat-table-scroll">${tableHtml}</div><div class="headcount-footnote">註：${totalLabel}包含轉出、轉入、歿、停用。${payerType === '夫妻' ? '（已依實際同修配對去重計算，同一對夫妻僅計 1 對）' : ''}</div>`;
   };
 
   const hidePreview = () => {
@@ -274,7 +288,7 @@
     const curYear = String(new Date().getFullYear());
     $('heqi-stat-year-select').value = [...$('heqi-stat-year-select').options].some(o => o.value === curYear) ? curYear : '2026';
     setUnitValue('全部');
-    setPayerValue('全部');
+    setPayerValue('個人');
     syncFilterOptions(false);
     ['heqi-stat-year-select', 'heqi-stat-quarter-select', 'heqi-stat-heqi-select'].forEach(id => $(id).classList.remove('highlight-error'));
     syncYearWidth();
@@ -282,9 +296,10 @@
   });
   const exportHeqiStatXlsx = () => {
     if (!lastHeqiStatContext || typeof window.CTA.exportStyledXlsx !== 'function') return;
-    const { year, quarterKey, heqi, unit, payerType = '全部', stats } = lastHeqiStatContext;
+    const { year, quarterKey, heqi, unit, payerType = '個人', stats } = lastHeqiStatContext;
     const settleTitle = formatSettleDateTitle(year, quarterKey);
-    const payerSuffix = (payerType && payerType !== '全部') ? `｜${payerType}` : '';
+    const payerSuffix = payerType ? `｜${payerType}` : '';
+  const totalLabel = payerType === '夫妻' ? '總對數' : '總人數';
     const fullHeader = `${settleTitle} ${heqi} 和氣區 和氣收入統計總表 (${unit}${payerSuffix})`;
     const isAllUnit = unit === '全部';
 
@@ -328,10 +343,10 @@
         filename: `和氣收入統計總表_${window.CTA.getExportTimestamp()}.xlsx`,
         sheetName: '和氣收入統計總表',
         titleText: titleBanner,
-        headers: ['組 / 隊', '總人數', '總繳款', '繳款比率', 'CTA收入'],
+        headers: ['組 / 隊', totalLabel, '總繳款', '繳款比率', 'CTA收入'],
         rows: xlsxRows,
         colWidths: [14, 30, 16, 16, 18],
-        footerNote: '註：總人數包含轉出、轉入、歿、停用。'
+        footerNote: `註：${totalLabel}包含轉出、轉入、歿、停用。${payerType === '夫妻' ? '（已依實際同修配對去重計算，同一對夫妻僅計 1 對）' : ''}`
       });
     } else {
       const xlsxRows = [
@@ -345,15 +360,15 @@
           ]
         }
       ];
-      const titleBanner = `和氣收入統計總表\n${fullHeader}\n總繳款 / 總人數：${stats.paidPeople} / ${stats.totalPeopleText} ｜ CTA收入：${money(stats.ctaIncome)}`;
+      const titleBanner = `和氣收入統計總表\n${fullHeader}\n總繳款 / ${totalLabel}：${stats.paidPeople} / ${stats.totalPeopleText} ｜ CTA收入：${money(stats.ctaIncome)}`;
       window.CTA.exportStyledXlsx({
         filename: `和氣收入統計總表_${window.CTA.getExportTimestamp()}.xlsx`,
         sheetName: '和氣收入統計總表',
         titleText: titleBanner,
-        headers: ['總人數', '總繳款', '繳款比率', 'CTA收入'],
+        headers: [totalLabel, '總繳款', '繳款比率', 'CTA收入'],
         rows: xlsxRows,
         colWidths: [32, 18, 18, 20],
-        footerNote: '註：總人數包含轉出、轉入、歿、停用。'
+        footerNote: `註：${totalLabel}包含轉出、轉入、歿、停用。${payerType === '夫妻' ? '（已依實際同修配對去重計算，同一對夫妻僅計 1 對）' : ''}`
       });
     }
   };

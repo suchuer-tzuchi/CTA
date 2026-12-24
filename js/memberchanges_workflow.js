@@ -532,7 +532,7 @@
             displayHeqi: outH,
             displayXieli: outX,
             counterpartUnit: inUnitStr,
-            displayDetail: app.detailOut || `${prefixNote}轉出至 ${inUnitStr}`
+            displayDetail: app.detailOut || `${prefixNote}轉出至：${inUnitStr}`
           });
         }
         if (inH) {
@@ -543,7 +543,7 @@
             displayHeqi: inH,
             displayXieli: inX,
             counterpartUnit: outUnitStr,
-            displayDetail: app.detailIn || `${prefixNote}自 ${outUnitStr} 轉入`
+            displayDetail: app.detailIn || `${prefixNote}自：${outUnitStr} 轉入`
           });
         }
       } else {

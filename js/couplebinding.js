@@ -161,14 +161,15 @@
       if (seenPair.has(pk)) return;
       seenPair.add(pk);
       const effStatus = b.status || '啟用';
+      const isMemberIdBind = b.bindType === 'member_id';
       rows.push({
         coupleId: b.coupleId || pk,
-        bindType: 'separate_committee',
-        sourceLabel: '人工',
+        bindType: isMemberIdBind ? 'member_id' : 'separate_committee',
+        sourceLabel: isMemberIdBind ? '人員 ID' : '人工',
         memberA: mA,
         memberB: mB,
         status: effStatus,
-        remark: b.remark || '雙委員號綁定',
+        remark: b.remark || (isMemberIdBind ? '人員 ID 配對' : '雙委員號綁定'),
         isManual: true,
         isSysDisabled: effStatus === '已解除'
       });
@@ -433,12 +434,39 @@
     toast('已儲存更新');
   };
 
+  const getBindMode = () => {
+    const el = $('couple-bind-mode');
+    return (el && el.value === 'member_id') ? 'member_id' : 'separate_committee';
+  };
+
+  const findMembersByMemberId = (code) => {
+    const key = cleanTrim(code).toUpperCase();
+    if (!key) return [];
+    return allMembers.filter(m => cleanTrim(m.memberId).toUpperCase() === key);
+  };
+
+  const syncBindModeUI = () => {
+    const isId = getBindMode() === 'member_id';
+    const lblA = $('couple-label-a');
+    const lblB = $('couple-label-b');
+    const inpA = $('couple-input-a');
+    const inpB = $('couple-input-b');
+    if (lblA) lblA.innerHTML = isId ? '同修 A 人員編號 <b>*</b>' : '同修 A 委員號 <b>*</b>';
+    if (lblB) lblB.innerHTML = isId ? '同修 B 人員編號 <b>*</b>' : '同修 B 委員號 <b>*</b>';
+    if (inpA) inpA.placeholder = isId ? '請輸入人員編號（例：M209）' : '請輸入委員號';
+    if (inpB) inpB.placeholder = isId ? '請輸入人員編號（例：M214）' : '請輸入委員號';
+    updatePreview('couple-input-a', 'couple-preview-a');
+    updatePreview('couple-input-b', 'couple-preview-b');
+  };
+
   const openAddModal = () => {
+    if ($('couple-bind-mode')) $('couple-bind-mode').value = 'separate_committee';
     $('couple-input-a').value = '';
     $('couple-input-b').value = '';
     $('couple-input-remark').value = '';
     $('couple-preview-a').textContent = '';
     $('couple-preview-b').textContent = '';
+    syncBindModeUI();
     $('couple-add-modal').classList.remove('hidden');
     setTimeout(() => $('couple-input-a').focus(), 0);
   };
@@ -454,10 +482,11 @@
       prev.textContent = '';
       return;
     }
-    const hits = findMembersByCommittee(val);
+    const isIdMode = getBindMode() === 'member_id';
+    const hits = isIdMode ? findMembersByMemberId(val) : findMembersByCommittee(val);
     if (hits.length === 0) {
       prev.style.color = '#c0392b';
-      prev.textContent = '查無此委員號資料';
+      prev.textContent = isIdMode ? '查無此人員編號資料' : '查無此委員號資料';
     } else {
       const blockedAny = hits.some(m => getMemberDeceasedOrInactiveInfo(m).blocked);
       prev.style.color = blockedAny ? '#c0392b' : '#4a6b9c';
@@ -472,26 +501,27 @@
   };
 
   const handleSave = () => {
-    const codeA = padCode($('couple-input-a').value);
-    const codeB = padCode($('couple-input-b').value);
+    const isIdMode = getBindMode() === 'member_id';
+    const codeA = isIdMode ? cleanTrim($('couple-input-a').value).toUpperCase() : padCode($('couple-input-a').value);
+    const codeB = isIdMode ? cleanTrim($('couple-input-b').value).toUpperCase() : padCode($('couple-input-b').value);
     const remark = cleanTrim($('couple-input-remark').value);
 
     if (!codeA || !codeB) {
-      alert('請輸入雙方的委員號！');
+      alert(isIdMode ? '請輸入雙方的人員編號！' : '請輸入雙方的委員號！');
       return;
     }
     if (codeA === codeB) {
-      alert('兩個委員號相同，已屬系統自動配對，無需重複新增。');
+      alert(isIdMode ? '不可輸入相同的人員編號！' : '兩個委員號相同，已屬系統自動配對，無需重複新增。');
       return;
     }
-    const hitsA = findMembersByCommittee(codeA);
-    const hitsB = findMembersByCommittee(codeB);
+    const hitsA = isIdMode ? findMembersByMemberId(codeA) : findMembersByCommittee(codeA);
+    const hitsB = isIdMode ? findMembersByMemberId(codeB) : findMembersByCommittee(codeB);
     if (hitsA.length === 0) {
-      alert(`查無委員號「${codeA}」之委員資料！`);
+      alert(isIdMode ? `查無人員編號「${codeA}」之委員資料！` : `查無委員號「${codeA}」之委員資料！`);
       return;
     }
     if (hitsB.length === 0) {
-      alert(`查無委員號「${codeB}」之委員資料！`);
+      alert(isIdMode ? `查無人員編號「${codeB}」之委員資料！` : `查無委員號「${codeB}」之委員資料！`);
       return;
     }
     const mA = hitsA[0];
@@ -549,14 +579,18 @@
       return;
     }
 
+    const bindModeEl = document.getElementById('couple-bind-mode');
+    const bindTypeVal = (bindModeEl && bindModeEl.value === 'member_id') ? 'member_id' : 'separate_committee';
     const next = [...manualBindings, {
       coupleId: `C-${Date.now()}`,
-      bindType: 'separate_committee',
+      bindType: bindTypeVal,
       memberAId: mA.memberId,
       memberBId: mB.memberId,
       status: '啟用',
       effectiveDate: window.CTA.getTodayDates().slash,
-      remark: remark || `雙委員號綁定（${codeA} / ${codeB}）`,
+      remark: remark || (bindTypeVal === 'member_id'
+        ? `人員 ID 配對（${mA.memberId} / ${mB.memberId}）`
+        : `雙委員號綁定（${codeA} / ${codeB}）`),
       updatedAt: window.CTA.getNowMsRecord().display
     }];
     saveManualBindings(next);
@@ -649,6 +683,7 @@
   $('close-couple-add-modal').addEventListener('click', closeAddModal);
   $('btn-couple-modal-cancel').addEventListener('click', closeAddModal);
   $('btn-couple-modal-save').addEventListener('click', handleSave);
+  if ($('couple-bind-mode')) $('couple-bind-mode').addEventListener('change', syncBindModeUI);
   $('couple-input-a').addEventListener('input', () => updatePreview('couple-input-a', 'couple-preview-a'));
   $('couple-input-b').addEventListener('input', () => updatePreview('couple-input-b', 'couple-preview-b'));
   $('close-couple-detail-modal').addEventListener('click', requestCloseDetailModal);

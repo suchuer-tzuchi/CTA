@@ -4100,8 +4100,48 @@
     return { sync, bindRows };
   };
 
+
+  // 即時判斷是否具「夫妻同修」資格（連動同修設定 cta_couple_bindings_v1 / cta_couple_disabled_sys_v1）
+  const isEffectiveCoupleMember = (r) => {
+    if (!r) return false;
+    return typeof hasSharedCommitteeSpouse === 'function'
+      ? Boolean(hasSharedCommitteeSpouse(r))
+      : Boolean(r.isCouple);
+  };
+
+  // 取得去重用的夫妻配對鍵值（共用委員號或人工雙委員號配對）
+  const getCouplePairKey = (r) => {
+    if (!r) return '';
+    const myId = String(r.memberId || '').trim();
+    if (myId && typeof findManualSpouseId === 'function') {
+      const spId = String(findManualSpouseId(myId) || '').trim();
+      if (spId) return 'pair:' + [myId, spId].sort().join('|');
+    }
+    const myMem = String(r.member || r.memberNo || '').trim();
+    if (myMem && typeof findManualSpouseId === 'function') {
+      const spMem = String(findManualSpouseId(myMem) || '').trim();
+      if (spMem) return 'pair:' + [myMem, spMem].sort().join('|');
+    }
+    if (myMem) return 'mem:' + myMem;
+    if (myId) return 'id:' + myId;
+    const ch = String(r.charity || '').trim();
+    const nm = String(r.name || '').trim();
+    return ch ? 'ch:' + ch : ('nm:' + nm);
+  };
+
+  const dedupeCoupleRows = (rows, seenKeys) => {
+    const out = [];
+    rows.forEach(r => {
+      const k = getCouplePairKey(r);
+      if (!k || seenKeys.has(k)) return;
+      seenKeys.add(k);
+      out.push(r);
+    });
+    return out;
+  };
+
   window.CTA = Object.assign(window.CTA || {}, {
-    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, getInactivePaymentKey, isInactiveMemberPaymentAllowed, setInactiveMemberPaymentAllowed, getManualCoupleBindingsCache, findManualSpouseId, isSysCoupleDisabled, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, buildMemberStatusBadgesHtml, getMemberTransferStatusForYear, getMemberInactiveStatusForYear, getMemberAliveStatusForYear, getMemberChangeHistory,
+    hydratePayloadByPath, getMasterLookupContext, resolveMemberFromCtx, hydrateMemberRow, getInactivePaymentKey, isInactiveMemberPaymentAllowed, setInactiveMemberPaymentAllowed, getManualCoupleBindingsCache, findManualSpouseId, isSysCoupleDisabled, findSpouseFromList, isMemberInactive, isCoupleActive, hasSharedCommitteeSpouse, isEffectiveCoupleMember, getCouplePairKey, dedupeCoupleRows, buildMemberStatusBadgesHtml, getMemberTransferStatusForYear, getMemberInactiveStatusForYear, getMemberAliveStatusForYear, getMemberChangeHistory,
     requestApiOrStorage, createDataStore, paginateList, createHeqiFilterCombo, createTableCheckAll,
     ReportHelper,
     setBreadcrumbSubPath,

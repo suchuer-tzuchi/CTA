@@ -32,10 +32,10 @@
       syncUnitWidth();
     }
   };
-  const getPayerValue = () => ($('hexin-stat-payer-select')?.value || '全部').trim();
+  const getPayerValue = () => ($('hexin-stat-payer-select')?.value || '個人').trim();
   const setPayerValue = (val) => {
     const el = $('hexin-stat-payer-select');
-    if (el && (val === '全部' || val === '個人' || val === '夫妻')) {
+    if (el && (val === '個人' || val === '夫妻')) {
       el.value = val;
       syncPayerWidth();
     }
@@ -50,7 +50,8 @@
     syncQuarterWidth
   });
 
-  const buildHexinStatSections = (year, quarterKey, areaGroups, listedOnly = false, payerType = '全部') => {
+
+  const buildHexinStatSections = (year, quarterKey, areaGroups, listedOnly = false, payerType = '個人') => {
     const yStr = String(year || '2026').trim();
 
     return areaGroups.map(grp => ({
@@ -65,15 +66,19 @@
         const teamBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
         const groupBd = { total: 0, deceased: 0, transferredOut: 0, transferredIn: 0, inactive: 0 };
 
+        const teamCoupleKeys = new Set();
+        const groupCoupleKeys = new Set();
+
         matchedDatasets.forEach(ds => {
           const dsUnit = String(ds.unit || '組').trim() === '隊' ? '隊' : '組';
           const rawRows = Array.isArray(ds.rows) ? ds.rows : [];
-          const rows = payerType === '全部'
-            ? rawRows
-            : rawRows.filter(r => {
-                const isC = Boolean(r && r.isCouple);
-                return payerType === '夫妻' ? isC : !isC;
-              });
+          let rows = rawRows.filter(r => {
+            const isC = window.CTA.isEffectiveCoupleMember(r);
+            return payerType === '夫妻' ? isC : !isC;
+          });
+          if (payerType === '夫妻') {
+            rows = window.CTA.dedupeCoupleRows(rows, dsUnit === '隊' ? teamCoupleKeys : groupCoupleKeys);
+          }
           const bd = window.CTA.calcHeadcountBreakdown(rows, year);
           if (dsUnit === '隊') {
             teamTotalPeople += bd.total;
@@ -104,10 +109,11 @@
     }));
   };
 
-  const renderHexinStatHtml = ({ year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly = false, payerType = '全部', sections }) => {
+  const renderHexinStatHtml = ({ year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly = false, payerType = '個人', sections }) => {
     const meta = QUARTER_META[quarterKey] || QUARTER_META.Q4;
     const listedSuffix = listedOnly ? '｜列帳完成' : '';
-    const payerSuffix = (payerType && payerType !== '全部') ? `｜${payerType}` : '';
+    const payerSuffix = payerType ? `｜${payerType}` : '';
+  const totalLabel = payerType === '夫妻' ? '總對數' : '總人數';
     const fullHeader = `${year}年 ${meta.quarterLabel} ${scopeLabel} 合心收入統計總表 (${unit}${listedSuffix}${payerSuffix})`;
     const isGroupOnly = unit === '組';
 
@@ -192,7 +198,7 @@
         <div class="hexin-stat-header-right">
           <label class="hexin-stat-filter-paid-label no-print"><input type="checkbox" id="hexin-stat-filter-paid-checkbox" ${filterPaidOnly ? 'checked' : ''}>顯示繳款金額</label>
           <span class="hexin-stat-title-sep no-print">│</span>
-          <span>總繳款 / 總人數：<strong>${money(grandPaidPeople)} / ${window.CTA.formatHeadcountDisplay(grandBd)}</strong></span>
+          <span>總繳款 / ${totalLabel}：<strong>${money(grandPaidPeople)} / ${window.CTA.formatHeadcountDisplay(grandBd)}</strong></span>
           <span class="hexin-stat-title-sep">│</span>
           <span>CTA收入：<strong class="hexin-stat-total-amt">${money(grandAmount)}</strong></span>
           <span class="pill success">統計</span>
@@ -203,7 +209,7 @@
           <thead>
             <tr>
               <th class="u-s-116a4e3a">組別名稱</th>
-              <th class="u-s-7868a798">總人數</th>
+              <th class="u-s-7868a798">${totalLabel}</th>
               <th class="u-s-f7c4e501">總繳款</th>
               <th class="u-s-f7c4e501">繳款比率</th>
               <th class="u-s-f7c4e501">CTA收入</th>
@@ -214,7 +220,7 @@
             ${grandRowHtml}
           </tbody>
         </table>
-      </div><div class="headcount-footnote">註：總人數包含轉出、轉入、歿、停用。</div>`;
+      </div><div class="headcount-footnote">註：${totalLabel}包含轉出、轉入、歿、停用。${payerType === '夫妻' ? '（已依實際同修配對去重計算，同一對夫妻僅計 1 對）' : ''}</div>`;
   };
 
   const hidePreview = () => {
@@ -348,7 +354,7 @@
     $('hexin-stat-area-select').value = '';
     $('hexin-stat-region-select').value = '';
     setUnitValue('隊');
-    setPayerValue('全部');
+    setPayerValue('個人');
     if ($('hexin-stat-listed-checkbox')) $('hexin-stat-listed-checkbox').checked = false;
     syncQuarterOptions(false);
     ['hexin-stat-year-select', 'hexin-stat-quarter-select', 'hexin-stat-area-select', 'hexin-stat-region-select'].forEach(id => $(id).classList.remove('highlight-error'));
@@ -359,10 +365,11 @@
   });
   const exportHexinStatXlsx = () => {
     if (!lastQueryContext || typeof window.CTA.exportStyledXlsx !== 'function') return;
-    const { year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly, payerType = '全部', sections } = lastQueryContext;
+    const { year, quarterKey, scopeLabel, grandLabel, isRegionMode, unit, listedOnly, payerType = '個人', sections } = lastQueryContext;
     const meta = QUARTER_META[quarterKey] || QUARTER_META.Q4;
     const listedSuffix = listedOnly ? '｜列帳完成' : '';
-    const payerSuffix = (payerType && payerType !== '全部') ? `｜${payerType}` : '';
+    const payerSuffix = payerType ? `｜${payerType}` : '';
+  const totalLabel = payerType === '夫妻' ? '總對數' : '總人數';
     const fullHeader = `${year}年 ${meta.quarterLabel} ${scopeLabel} 合心收入統計總表 (${unit}${listedSuffix}${payerSuffix})`;
     const isGroupOnly = unit === '組';
 
@@ -443,15 +450,15 @@
       });
     }
 
-    const titleBanner = `合心收入統計總表\n${fullHeader}\n總繳款 / 總人數：${money(grandPaidPeople)} / ${window.CTA.formatHeadcountText(grandBd)}\nCTA收入：${money(grandAmount)}`;
+    const titleBanner = `合心收入統計總表\n${fullHeader}\n總繳款 / ${totalLabel}：${money(grandPaidPeople)} / ${window.CTA.formatHeadcountText(grandBd)}\nCTA收入：${money(grandAmount)}`;
     window.CTA.exportStyledXlsx({
       filename: `合心收入統計總表_${window.CTA.getExportTimestamp()}.xlsx`,
       sheetName: '合心收入統計總表',
       titleText: titleBanner,
-      headers: ['組別名稱', '總人數', '總繳款', '繳款比率', 'CTA收入'],
+      headers: ['組別名稱', totalLabel, '總繳款', '繳款比率', 'CTA收入'],
       rows: xlsxRows,
       colWidths: [28, 30, 16, 16, 18],
-      footerNote: '註：總人數包含轉出、轉入、歿、停用。'
+      footerNote: `註：${totalLabel}包含轉出、轉入、歿、停用。${payerType === '夫妻' ? '（已依實際同修配對去重計算，同一對夫妻僅計 1 對）' : ''}`
     });
   };
 

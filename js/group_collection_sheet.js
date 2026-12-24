@@ -70,7 +70,7 @@
                   time: app.requestedDate || app.effectiveDate || '',
                   name: app.name || '',
                   code: codeVal,
-                  detail: app.detailOut || `${prefixNote}轉出至 ${inUnitLabel}`
+                  detail: app.detailOut || `${prefixNote}轉出至：${inUnitLabel}`
                 });
               }
               if (inH === hStr && (!xStr || inX === xStr)) {
@@ -79,7 +79,7 @@
                   time: app.requestedDate || app.effectiveDate || '',
                   name: app.name || '',
                   code: codeVal,
-                  detail: app.detailIn || `${prefixNote}自 ${outUnitLabel} 轉入`
+                  detail: app.detailIn || `${prefixNote}自：${outUnitLabel} 轉入`
                 });
               }
             } else {
@@ -142,7 +142,25 @@
           const inact = window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, y) : false;
           return alive !== '歿' && !tSt.isOut && !inact;
         }), targetUnit),
-        changeLogs: managedLogs !== null ? managedLogs : (Array.isArray(item.changeLogs) ? item.changeLogs : [])
+        changeLogs: (() => {
+          const baseLogs = managedLogs !== null ? managedLogs : (Array.isArray(item.changeLogs) ? item.changeLogs : []);
+          const y = item.year || year;
+          const loggedNames = new Set(baseLogs.filter(l => l && (l.status === '停用' || l.status === '停用異動')).map(l => String(l.name || '').trim()));
+          const extraInactiveLogs = (Array.isArray(item.rows) ? item.rows : [])
+            .filter(r => {
+              const inact = window.CTA.getMemberInactiveStatusForYear ? window.CTA.getMemberInactiveStatusForYear(r, y) : false;
+              const nm = String(r && r.name || '').trim();
+              return inact && nm && !loggedNames.has(nm);
+            })
+            .map(r => ({
+              status: '停用',
+              time: '',
+              name: String(r.name || '').trim(),
+              code: formatMemberCodeLabel(r.member, r.charity, r.code),
+              detail: '停用（名單已排除）'
+            }));
+          return [...baseLogs, ...extraInactiveLogs];
+        })()
       };
     });
   };
@@ -156,7 +174,8 @@
       const r = sheet.rows[i];
       if (isTeam) {
         if (r) {
-          const spouseName = (r.spouseName && r.spouseName !== '—') ? r.spouseName : '';
+          const hasActiveSpouse = window.CTA.hasSharedCommitteeSpouse ? window.CTA.hasSharedCommitteeSpouse(r) : false;
+          const spouseName = (hasActiveSpouse && r.spouseName && r.spouseName !== '—') ? r.spouseName : '';
           bodyHtml.push(`
             <tr>
               <td class="c">${i + 1}</td>
@@ -330,7 +349,7 @@
           const contentHtml = logs.length > 0
             ? `<ul class="sheet-notes-list">${logs.map(log => {
                 const rawStatus = String(log.status || '').trim();
-                const status = esc(rawStatus === '新增' ? '新加入' : rawStatus);
+                const status = esc(rawStatus === '新增' ? '新加入' : (rawStatus === '停用異動' ? '停用' : rawStatus));
                 const time = esc(log.time || '');
                 const name = esc(log.name || '');
                 const code = esc(log.code || '');
@@ -338,9 +357,9 @@
                 const codePart = code ? `（${code}）` : '';
                 const subjectPart = name ? `${name}${codePart}` : '';
                 const bodyPart = subjectPart && detail ? `${subjectPart}，${detail}` : (subjectPart || detail);
-                return `<li><strong>【${status}】</strong>${time}${bodyPart ? ` － ${bodyPart}` : ''}</li>`;
+                return `<li><strong>【${status}】</strong>${time}${bodyPart ? (time ? ` － ${bodyPart}` : ` ${bodyPart}`) : ''}</li>`;
               }).join('')}</ul>`
-            : `<div class="sheet-notes-empty">本單位近期無新加入、轉入、轉出、往生或其他資料異動事項。</div>`;
+            : `<div class="sheet-notes-empty">本單位近期無新加入、轉入、轉出、往生、停用或其他資料異動事項。</div>`;
           return `
             <table class="sheet-notes-table">
               <thead>
@@ -474,7 +493,8 @@
           const sp = String(r.spouseName || '').trim();
           const memNo = String(r.member || '').trim();
           const lookupMap = u === '隊' ? groupMemberNoToName : teamMemberNoToName;
-          if ((!sp || sp === '—') && memNo && lookupMap.has(memNo)) {
+          const hasActiveSpouse = window.CTA.hasSharedCommitteeSpouse ? window.CTA.hasSharedCommitteeSpouse(r) : false;
+          if (hasActiveSpouse && (!sp || sp === '—') && memNo && lookupMap.has(memNo)) {
             return { ...r, spouseName: lookupMap.get(memNo) };
           }
           return r;
@@ -813,7 +833,8 @@
     memberRows.forEach((m, idx) => {
       const cells = [];
       if (isTeam) {
-        const spouseName = (m.spouseName && m.spouseName !== '—') ? m.spouseName : '';
+        const hasActiveSpouse = window.CTA.hasSharedCommitteeSpouse ? window.CTA.hasSharedCommitteeSpouse(m) : false;
+        const spouseName = (hasActiveSpouse && m.spouseName && m.spouseName !== '—') ? m.spouseName : '';
         cells.push(makeNumCell(0, rIdx, idx + 1, 3));
         cells.push(makeTextCell(1, rIdx, m.charity || '', 3));
         cells.push(makeTextCell(2, rIdx, m.member || '', 3));
@@ -876,7 +897,7 @@
     const noteLines = logs.length > 0
       ? logs.map(log => {
           const rawStatus = String(log.status || '').trim();
-          const status = rawStatus === '新增' ? '新加入' : rawStatus;
+          const status = rawStatus === '新增' ? '新加入' : (rawStatus === '停用異動' ? '停用' : rawStatus);
           const time = String(log.time || '').trim();
           const name = String(log.name || '').trim();
           const code = String(log.code || '').trim();
@@ -884,9 +905,9 @@
           const codePart = code ? `（${code}）` : '';
           const subjectPart = name ? `${name}${codePart}` : '';
           const bodyPart = subjectPart && detail ? `${subjectPart}，${detail}` : (subjectPart || detail);
-          return `• 【${status}】${time}${bodyPart ? ` － ${bodyPart}` : ''}`;
+          return `• 【${status}】${time}${bodyPart ? (time ? ` － ${bodyPart}` : ` ${bodyPart}`) : ''}`;
         })
-      : ['本單位近期無新加入、轉入、轉出、往生或其他資料異動事項。'];
+      : ['本單位近期無新加入、轉入、轉出、往生、停用或其他資料異動事項。'];
 
     const noteBodyText = noteLines.join('\n');
     const noteHeight = Math.max(28, noteLines.length * 20 + 10);

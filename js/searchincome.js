@@ -285,7 +285,8 @@ function getLiveSpouseSnapshot(year, person) {
   let spDharma = cleanTrim(person && person.spouseDharma) || '—';
   let spMember = memNo;
   let spCharity = '';
-  let spAlive = cleanTrim(person && person.spouseAlive) || '存';
+  const _rawSpAlive = cleanTrim(person && person.spouseAlive);
+  let spAlive = (_rawSpAlive === '存' || _rawSpAlive === '歿') ? _rawSpAlive : '存';
   let spInactive = false;
   let spTransferredOut = false;
   let changeTime = '';
@@ -400,7 +401,7 @@ function validateSpouseMonthConflict(spSnap, targetMonths, targetAmt) {
     const mStr = formatCompactMonths(spDraftMonths);
     return {
       ok: false,
-      message: `配偶（${spSnap.name}）${mStr}月已登錄繳款（200 / 月），無需重複繳款！`
+      message: `配偶（${spSnap.name}，${mStr}月）已登錄繳款（200 / 月），無需重複繳款！`
     };
   }
 
@@ -929,9 +930,13 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     externalByUnit.get(uLbl).push(Number(p.month));
   });
 
+  const liveSpousePaidMonths = (hasSpouse && !isDeceased && liveSpouse && liveSpouse.eligibleCouple)
+    ? (liveSpouse.payments || []).filter(p => Number(p.amount) > 0).map(p => Number(p.month))
+    : [];
   const allOccupiedMonthsSet = new Set([
     ...detailPayments.map(p => Number(p.month)),
-    ...externalPayments.map(p => Number(p.month))
+    ...externalPayments.map(p => Number(p.month)),
+    ...liveSpousePaidMonths
   ].filter(m => m >= 1 && m <= 12));
 
   const hasAnyOccupiedMonth = allOccupiedMonthsSet.size > 0;
@@ -1028,7 +1033,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   const form = `
     <div class="member-section-title">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a6b9c" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-      基本資料
+      基本資料${r.memberId ? `（${escapeHtml(r.memberId)}）` : ''}
     </div>
     <div class="detail-grid member-info-grid">
       <div class="member-info-card"><small>受證年度</small><div class="member-info-val">${certYear}</div></div>
@@ -1102,28 +1107,20 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
           <input id="payment-count" type="number" min="${canBatchAdd ? 1 : 0}" max="${maxCount}" step="1" value="" class="elegant-input" ${!canBatchAdd ? 'disabled' : ''}>
         </div>
 
-        <div class="inline-underline-field custom-select-group ${!canBatchAdd ? 'disabled' : ''}">
+        <div class="inline-underline-field ${!canBatchAdd ? 'disabled' : ''}">
           <label>金額：</label>
-          <div class="elegant-select" id="wrapper-amount">
-            <input type="hidden" id="payment-amount" value="">
-            <div class="elegant-select-trigger ${!canBatchAdd ? 'disabled' : ''}" id="trigger-amount">
-              <span id="text-amount"></span>
-              <span class="elegant-select-arrow">▾</span>
-            </div>
-            <div class="elegant-select-options hidden" id="options-amount">
-              <div class="elegant-option" data-value="200">200 / 月</div>
-            </div>
-          </div>
+          <input type="hidden" id="payment-amount" value="200">
+          <div class="elegant-input" style="display:flex;align-items:center;pointer-events:none;background:transparent;">200 / 月</div>
         </div>
         ${(() => {
           if (!hasSpouse || isDeceased) return '';
           const spPaidMonths = (liveSpouse.payments || []).filter(p => Number(p.amount) > 0).map(p => Number(p.month));
           const spHints = [];
           if (spPaidMonths.length > 0) {
-            spHints.push(`<div class="u-s-ba2de285"><strong>配偶已繳款提醒：</strong>配偶（${escapeHtml(spouseName)}）${escapeHtml(formatMonthsRange(spPaidMonths))} 已登錄繳款，該月份不可重複繳款。</div>`);
+            spHints.push(`<div class="u-s-ba2de285"><strong>配偶已繳款提醒：</strong>配偶（${escapeHtml(spouseName)}，${escapeHtml(formatMonthsRange(spPaidMonths))}）已登錄繳款，該月份不可重複繳款。</div>`);
           }
           if (isSpouseEligibleAtOpen && canBatchAdd) {
-            spHints.unshift(`<div class="u-s-8cdc18e0"><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" id="chk-use-couple-pay">使用夫妻同修共繳資格</label></div>`);
+            spHints.unshift(`<div class="u-s-8cdc18e0">符合夫妻同修共繳資格</div>`);
           } else if (liveSpouse.inactive && canBatchAdd) {
             spHints.unshift(`<div class="u-s-8a7c9370">配偶（${escapeHtml(spouseName)}）目前已停用，夫妻同修暫停，僅可個人繳納 200 / 月。</div>`);
           }
@@ -1291,7 +1288,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
         candidateMonths.push(m);
       }
     }
-    const useCouplePay = Boolean(latestSpouseOnAdd.eligibleCouple && $('chk-use-couple-pay') && $('chk-use-couple-pay').checked);
+    const useCouplePay = Boolean(latestSpouseOnAdd.eligibleCouple);
     if (useCouplePay) {
       const monthConflict = validateSpouseMonthConflict(latestSpouseOnAdd, candidateMonths, amt);
       if (!monthConflict.ok) {
@@ -1311,7 +1308,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
         settleDate: '',
         ledgerDate: '',
         paidUnit: currentUnitFull,
-        payerType: (latestSpouseOnAdd.eligibleCouple && $('chk-use-couple-pay') && $('chk-use-couple-pay').checked) ? '夫妻' : '個人'
+        payerType: useCouplePay ? '夫妻' : '個人'
       });
       addedTotal += amt;
     }
@@ -1382,7 +1379,6 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   }
 
   setupCustomSelect('trigger-start-month', 'options-start-month', 'payment-start-month', 'text-start-month');
-  setupCustomSelect('trigger-amount', 'options-amount', 'payment-amount', 'text-amount');
 
   const startMonthOptions = $('options-start-month');
   if (startMonthOptions && countInput) {
