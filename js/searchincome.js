@@ -1481,13 +1481,17 @@ $('search').onclick = () => {
     const filterUnit = checkedUnitEl ? checkedUnitEl.value : '';
 
     withButtonLoading('search', () => {
-      dataReady.then(() => {
+      dataReady.then(async () => {
         const y = getSelectedYear();
         const kw = kwRaw.toLowerCase();
         const matches = [];
+        const seenMemberIds = new Set();
         Object.keys(records).forEach(k => {
           const [ry, rh, rx, ru] = k.split('|');
           if (ry !== y) return;
+          (records[k].rows || []).forEach(r => {
+            if (r.memberId) seenMemberIds.add(String(r.memberId).trim());
+          });
           if (filterHeqi && rh !== filterHeqi) return;
           if (filterXieli && rx !== filterXieli) return;
           if (filterUnit && ru !== filterUnit) return;
@@ -1505,6 +1509,43 @@ $('search').onclick = () => {
             }
           });
         });
+        // LEFT JOIN 人員主檔 (member_master.json)：僅限當年度及未來年度 (>= 2026)，歷史年度嚴格讀取 data.json 封存快照
+        if (Number(y) >= 2026 && window.CTA && typeof window.CTA.loadUnifiedMemberDirectory === 'function') {
+          try {
+            const dir = await window.CTA.loadUnifiedMemberDirectory();
+            const masterList = (dir && Array.isArray(dir.members)) ? dir.members : (Array.isArray(dir) ? dir : []);
+            masterList.forEach(m => {
+              const mid = String(m.memberId || '').trim();
+              if (!mid || seenMemberIds.has(mid)) return;
+              const rh = String(m.heqi || '').trim();
+              let rx = String(m.teamName || '').trim();
+              const ru = String(m.unitType || (m.gender === '女' ? '組' : '隊')).trim();
+              // 若 loadUnifiedMemberDirectory 回傳的 teamName/unitLabel 已含和氣名稱或 (隊)/(組)，先行清理避免重複組裝
+              if (rh && rx.startsWith(`${rh} - `)) rx = rx.slice(rh.length + 3).trim();
+              rx = rx.replace(/\s*\((?:隊|組)\)\s*$/, '').trim();
+              if (filterHeqi && rh !== filterHeqi) return;
+              if (filterXieli && rx !== filterXieli) return;
+              if (filterUnit && ru !== filterUnit) return;
+              const hit =
+                String(m.name || '').toLowerCase().includes(kw) ||
+                String(m.member || '').toLowerCase().includes(kw) ||
+                String(m.charity || '').toLowerCase().includes(kw);
+              if (hit) {
+                const k = `${y}|${rh}|${rx}|${ru}`;
+                matches.push({
+                  ...m,
+                  year: y,
+                  paid: false,
+                  payments: [],
+                  remark: '',
+                  _setKey: k,
+                  _fromMasterOnly: true,
+                  unitLabel: `${rh} - ${rx} (${ru})`
+                });
+              }
+            });
+          } catch (_) {}
+        }
         const scopeTag = [filterHeqi, filterXieli, filterUnit ? `(${filterUnit})` : ''].filter(Boolean).join(' ');
         activeKey = `GLOBAL|${y}|${kwRaw}|${scopeTag}`;
         filtered = matches;

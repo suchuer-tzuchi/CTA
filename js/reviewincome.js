@@ -603,7 +603,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
           if (ovList.length > 0) {
             ovList.forEach((entry, i) => {
               entries.push({
-                label: `互愛一 協力${i + 1} (${unitType})`,
+                label: `互愛一 協力一${i + 1} (${unitType})`,
                 paidCount: entry.people || 0,
                 totalHeadcount: String(Math.max(Number(entry.people) || 0, (entry.members || []).length || 10)),
                 amount: entry.amount || 0,
@@ -615,7 +615,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
             const ppl = unitType === '隊' ? (item.people || 0) : (amt > 0 ? 1 : 0);
             if (amt > 0 || ppl > 0) {
               entries.push({
-                label: `互愛一 協力 (${unitType})`,
+                label: `互愛一 協力一 (${unitType})`,
                 paidCount: ppl,
                 totalHeadcount: String(Math.max(ppl, 10)),
                 amount: amt,
