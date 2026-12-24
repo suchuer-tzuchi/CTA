@@ -61,6 +61,9 @@
   };
 
   const loadManualBindings = async () => {
+    if (window.CTA && window.CTA.getMasterLookupContext) {
+      await window.CTA.getMasterLookupContext();
+    }
     try {
       const raw = localStorage.getItem(COUPLE_STORAGE_KEY);
       if (raw) {
@@ -68,8 +71,7 @@
         if (parsed && Array.isArray(parsed.couples)) return parsed.couples;
       }
     } catch (_) {}
-    const json = await window.CTA.fetchJson('json/couple_master.json');
-    return (json && Array.isArray(json.couples)) ? json.couples : [];
+    return [];
   };
 
   const saveManualBindings = (list) => {
@@ -219,7 +221,11 @@
       const statusBadgeCls = item.isSysDisabled ? 'revise' : 'approved';
       let actionHtml = '';
       if (item.isManual) {
-        actionHtml = `<button type="button" class="btn btn-danger-solid small btn-del-couple" data-id="${escapeAttr(item.coupleId)}">解除</button>`;
+        const toggleBtn = item.isSysDisabled
+          ? `<button type="button" class="btn primary small btn-restore-manual" data-id="${escapeAttr(item.coupleId)}">同修</button>`
+          : `<button type="button" class="btn btn-danger-solid small btn-disable-manual" data-id="${escapeAttr(item.coupleId)}">解除</button>`;
+        const delBtn = `<button type="button" class="btn btn-outline-danger small btn-del-couple" data-id="${escapeAttr(item.coupleId)}">刪除</button>`;
+        actionHtml = `<div style="display:inline-flex;gap:6px;align-items:center;justify-content:center;">${toggleBtn}${delBtn}</div>`;
       } else if (item.isSysDisabled) {
         actionHtml = `<button type="button" class="btn primary small btn-restore-sys" data-id="${escapeAttr(item.coupleId)}">同修</button>`;
       } else {
@@ -239,15 +245,54 @@
       `;
     }).join('');
 
+    tbody.querySelectorAll('.btn-disable-manual').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.id;
+        confirm('確定解除此筆人工綁定同修嗎？（可再點擊「同修」恢復）', { title: '解除同修確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
+          const next = manualBindings.map(b => String(b.coupleId) === String(cid) ? { ...b, status: '已解除' } : b);
+          saveManualBindings(next);
+          buildCombinedList();
+          applyFilter();
+          toast('已解除人工綁定同修關係');
+        });
+      });
+    });
+
+    tbody.querySelectorAll('.btn-restore-manual').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.id;
+        const targetItem = combinedList.find(x => String(x.coupleId) === String(cid));
+        if (targetItem) {
+          const infoA = getMemberDeceasedOrInactiveInfo(targetItem.memberA);
+          if (infoA.blocked) {
+            alert(`「${targetItem.memberA.name}」目前為【${infoA.reason}】狀態，無法恢復同修關係。`);
+            return;
+          }
+          const infoB = getMemberDeceasedOrInactiveInfo(targetItem.memberB);
+          if (infoB.blocked) {
+            alert(`「${targetItem.memberB.name}」目前為【${infoB.reason}】狀態，無法恢復同修關係。`);
+            return;
+          }
+        }
+        confirm('確定要恢復此筆人工綁定的同修關係嗎？', { title: '恢復同修確認', okClass: 'btn primary', okText: '確定恢復' }, () => {
+          const next = manualBindings.map(b => String(b.coupleId) === String(cid) ? { ...b, status: '啟用' } : b);
+          saveManualBindings(next);
+          buildCombinedList();
+          applyFilter();
+          toast('已恢復人工綁定同修關係');
+        });
+      });
+    });
+
     tbody.querySelectorAll('.btn-del-couple').forEach(btn => {
       btn.addEventListener('click', () => {
         const cid = btn.dataset.id;
-        confirm('確定要解除此筆同修綁定設定嗎？', { title: '解除確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
+        confirm('確定要永久刪除此筆人工同修設定嗎？（刪除後無法恢復）', { title: '刪除確認', okClass: 'btn btn-danger-solid', okText: '確定刪除' }, () => {
           const next = manualBindings.filter(b => String(b.coupleId) !== String(cid));
           saveManualBindings(next);
           buildCombinedList();
           applyFilter();
-          toast('已解除同修綁定設定');
+          toast('已刪除人工同修設定');
         });
       });
     });

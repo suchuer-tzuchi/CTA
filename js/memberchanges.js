@@ -456,6 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const curInactLabel = formatInactiveLabel(person);
     $('form-mc-code').value = displayCode;
+    if ($('form-mc-codes')) $('form-mc-codes').value = [person.member, person.charity].map(v => String(v || '').trim()).filter(v => v && v !== '—').join(' / ');
     $('form-mc-name').value = person.name || '';
     $('form-mc-dharma').value = person.dharmaName || '—';
     if ($('form-mc-current-alive')) $('form-mc-current-alive').value = formatAliveLabel(person.alive || '存');
@@ -470,7 +471,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const clearAutoFilledFields = () => {
     matchedPerson = null;
-    $('form-mc-name').value = '';
+    if ($('form-mc-codes')) $('form-mc-codes').value = '';
+      $('form-mc-name').value = '';
     $('form-mc-dharma').value = '';
     if ($('form-mc-current-alive')) $('form-mc-current-alive').value = '';
     syncAliveTargetOptions('');
@@ -636,6 +638,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $('form-mc-time').value = toHyphenDate(rec.requestedDate || rec.effectiveDate || '');
     $('form-mc-detail').value = rec.detail || '';
     $('form-mc-code').value = rec.code || rec.member || rec.charity || '';
+    if ($('form-mc-codes')) $('form-mc-codes').value = [rec.member, rec.charity].map(v => String(v || '').trim()).filter(v => v && v !== '—').join(' / ');
     $('form-mc-name').value = rec.name || '';
     $('form-mc-dharma').value = rec.dharmaName || '—';
     if ($('form-mc-current-alive')) $('form-mc-current-alive').value = formatAliveLabel(rec.prevAlive || '存');

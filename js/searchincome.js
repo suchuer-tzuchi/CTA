@@ -1123,7 +1123,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
             spHints.push(`<div class="u-s-ba2de285"><strong>配偶已繳款提醒：</strong>配偶（${escapeHtml(spouseName)}）${escapeHtml(formatMonthsRange(spPaidMonths))} 已登錄繳款，該月份不可重複繳款。</div>`);
           }
           if (isSpouseEligibleAtOpen && canBatchAdd) {
-            spHints.unshift(`<div class="u-s-8cdc18e0"><strong>符合夫妻同修資格：</strong>現行聯誼金固定 200 / 月（夫妻同修可共繳）。</div>`);
+            spHints.unshift(`<div class="u-s-8cdc18e0"><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" id="chk-use-couple-pay">使用夫妻同修共繳資格</label></div>`);
           } else if (liveSpouse.inactive && canBatchAdd) {
             spHints.unshift(`<div class="u-s-8a7c9370">配偶（${escapeHtml(spouseName)}）目前已停用，夫妻同修暫停，僅可個人繳納 200 / 月。</div>`);
           }
@@ -1212,14 +1212,15 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       // 二次檢核：按下「儲存」時再次讀取最新資料異動表與配偶狀態
       const latestSpouse = getLiveSpouseSnapshot(activeYear, r);
       const unpostedRows = activeTargetList.filter(p => p && !String(p.ledgerDate || '').trim());
-      // 聯誼金已統一固定 200 / 月，不再清除未列帳之 300 / 月項目
 
-      // 儲存前再次比對未列帳月份是否與配偶最新已登錄／已入帳月份衝突
+      // 儲存前再次比對未列帳月份是否與配偶最新已登錄／已入帳月份衝突（僅「夫妻」共繳項目檢查）
       for (const p of unpostedRows) {
-        const conflictCheck = validateSpouseMonthConflict(latestSpouse, [Number(p.month)], Number(p.amount));
-        if (!conflictCheck.ok) {
-          window.CTA.alert(conflictCheck.message);
-          return;
+        if (p.payerType === '夫妻') {
+          const conflictCheck = validateSpouseMonthConflict(latestSpouse, [Number(p.month)], Number(p.amount));
+          if (!conflictCheck.ok) {
+            window.CTA.alert(conflictCheck.message);
+            return;
+          }
         }
       }
 
@@ -1290,10 +1291,13 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
         candidateMonths.push(m);
       }
     }
-    const monthConflict = validateSpouseMonthConflict(latestSpouseOnAdd, candidateMonths, amt);
-    if (!monthConflict.ok) {
-      window.CTA.alert(monthConflict.message);
-      return;
+    const useCouplePay = Boolean(latestSpouseOnAdd.eligibleCouple && $('chk-use-couple-pay') && $('chk-use-couple-pay').checked);
+    if (useCouplePay) {
+      const monthConflict = validateSpouseMonthConflict(latestSpouseOnAdd, candidateMonths, amt);
+      if (!monthConflict.ok) {
+        window.CTA.alert(monthConflict.message);
+        return;
+      }
     }
 
     const todaySlash = window.CTA.getTodayDates().slash;
@@ -1307,7 +1311,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
         settleDate: '',
         ledgerDate: '',
         paidUnit: currentUnitFull,
-        payerType: latestSpouseOnAdd.eligibleCouple ? '夫妻' : '個人'
+        payerType: (latestSpouseOnAdd.eligibleCouple && $('chk-use-couple-pay') && $('chk-use-couple-pay').checked) ? '夫妻' : '個人'
       });
       addedTotal += amt;
     }
@@ -1558,13 +1562,13 @@ $('group-sheet').onclick = () => {
     .filter(Boolean);
 
   dataReady.then(() => {
-    const year = getSelectedYear();
+    const currentYear = String(new Date().getFullYear());
     const selectedHeqi = heqiEl.value.trim();
     const unitVal = getUnit() || '隊';
 
     try {
       sessionStorage.setItem('cta_group_collection_sheet', JSON.stringify({
-        year,
+        year: currentYear,
         heqi: selectedHeqi,
         heqiOptions: heqiOptionsList,
         unit: unitVal
@@ -1572,7 +1576,7 @@ $('group-sheet').onclick = () => {
     } catch (_) {}
 
     const url = selectedHeqi
-      ? `group_collection_sheet.html?year=${encodeURIComponent(year)}&heqi=${encodeURIComponent(selectedHeqi)}&unit=${encodeURIComponent(unitVal)}`
+      ? `group_collection_sheet.html?heqi=${encodeURIComponent(selectedHeqi)}&unit=${encodeURIComponent(unitVal)}`
       : 'group_collection_sheet.html';
     window.open(url, '_blank');
   });

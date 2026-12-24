@@ -268,6 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const lookupInput = $('fellowship-lookup-id');
     lookupInput.classList.remove('highlight-error');
 
+    if ($('fellowship-codes')) $('fellowship-codes').value = [person.member, person.charity].map(v => String(v || '').trim()).filter(v => v && v !== '—').join(' / ');
     $('fellowship-name').value = person.name || '';
     $('fellowship-dharma').value = person.dharmaName || '—';
     selectedFellowshipMember = person.member || '';
@@ -291,7 +292,8 @@ document.addEventListener("DOMContentLoaded", () => {
       filterHeqi: expectedHeqi,
       onMatched: applySelectedFellowshipMember,
       onClear: () => {
-        $('fellowship-name').value = '';
+        if ($('fellowship-codes')) $('fellowship-codes').value = '';
+      $('fellowship-name').value = '';
         $('fellowship-dharma').value = '';
         selectedFellowshipMember = '';
         selectedFellowshipCharity = '';
@@ -311,6 +313,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lookupInput.classList.remove('highlight-error');
     const cur = cleanTrim(lookupInput.value);
     if (cur !== selectedFellowshipMember && cur !== selectedFellowshipCharity) {
+      if ($('fellowship-codes')) $('fellowship-codes').value = '';
       $('fellowship-name').value = '';
       $('fellowship-dharma').value = '';
       selectedFellowshipMember = '';
@@ -413,6 +416,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('fellowship-lookup-id').value = '';
       selectedFellowshipMember = '';
       selectedFellowshipCharity = '';
+      if ($('fellowship-codes')) $('fellowship-codes').value = '';
       $('fellowship-name').value = '';
       $('fellowship-dharma').value = '';
       $('fellowship-item').value = '';
@@ -448,7 +452,8 @@ document.addEventListener("DOMContentLoaded", () => {
         $('fellowship-lookup-id').value = '';
         selectedFellowshipMember = '';
         selectedFellowshipCharity = '';
-        $('fellowship-name').value = '';
+        if ($('fellowship-codes')) $('fellowship-codes').value = '';
+      $('fellowship-name').value = '';
         $('fellowship-dharma').value = '';
         $('fellowship-item').value = '';
         $('fellowship-relation').value = '';
@@ -460,7 +465,8 @@ document.addEventListener("DOMContentLoaded", () => {
         selectedFellowshipMember = record.member || '';
         selectedFellowshipCharity = record.charity || '';
         $('fellowship-lookup-id').value = selectedFellowshipMember || selectedFellowshipCharity || '';
-        $('fellowship-name').value = record.name || '';
+        if ($('fellowship-codes')) $('fellowship-codes').value = [record.member, record.charity].map(v => String(v || '').trim()).filter(v => v && v !== '—').join(' / ');
+    $('fellowship-name').value = record.name || '';
         $('fellowship-dharma').value = record.dharmaName || '—';
         $('fellowship-item').value = record.fellowshipItem || '';
         $('fellowship-relation').value = record.relation || '';

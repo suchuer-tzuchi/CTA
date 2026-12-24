@@ -191,6 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const lookupInput = $('goods-lookup-id');
     lookupInput.classList.remove('highlight-error');
 
+    if ($('goods-codes')) $('goods-codes').value = [person.member, person.charity].map(v => String(v || '').trim()).filter(v => v && v !== '—').join(' / ');
     $('goods-name').value = person.name || '';
     $('goods-dharma').value = person.dharmaName || '—';
     selectedGoodsTeamName = person.teamName || '';
@@ -213,7 +214,8 @@ document.addEventListener("DOMContentLoaded", () => {
       filterHeqi: expectedHeqi,
       onMatched: applySelectedGoodsMember,
       onClear: () => {
-        $('goods-name').value = '';
+        if ($('goods-codes')) $('goods-codes').value = '';
+      $('goods-name').value = '';
         $('goods-dharma').value = '';
         selectedGoodsMember = '';
         selectedGoodsCharity = '';
@@ -234,6 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lookupInput.classList.remove('highlight-error');
     const cur = cleanTrim(lookupInput.value);
     if (cur !== selectedGoodsMember && cur !== selectedGoodsCharity) {
+      if ($('goods-codes')) $('goods-codes').value = '';
       $('goods-name').value = '';
       $('goods-dharma').value = '';
       selectedGoodsMember = '';
@@ -381,6 +384,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('goods-lookup-id').value = '';
       selectedGoodsMember = '';
       selectedGoodsCharity = '';
+      if ($('goods-codes')) $('goods-codes').value = '';
       $('goods-name').value = '';
       $('goods-dharma').value = '';
       $('goods-item').value = '';
@@ -405,7 +409,8 @@ document.addEventListener("DOMContentLoaded", () => {
       selectedGoodsCharity = record.charity || '';
       selectedGoodsTeamName = record.teamName || '';
       $('goods-lookup-id').value = selectedGoodsMember || selectedGoodsCharity || '';
-      $('goods-name').value = record.name || '';
+      if ($('goods-codes')) $('goods-codes').value = [record.member, record.charity].map(v => String(v || '').trim()).filter(v => v && v !== '—').join(' / ');
+    $('goods-name').value = record.name || '';
       $('goods-dharma').value = record.dharmaName || '—';
       $('goods-item').value = record.goodsItem || '';
       renderDynamicItemFields(record.goodsItem || '', record);

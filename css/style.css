@@ -1118,6 +1118,12 @@ a.status-badge.remit-wait:hover {
   cursor: not-allowed;
   opacity: 0.65;
 }
+.claim-grid-7 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 18px;
+  margin-bottom: 18px;
+}
 .claim-grid-6 {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1376,6 +1382,7 @@ a.status-badge.remit-wait:hover {
   background: #eef5ff;
 }
 @media (max-width: 1120px) {
+  .claim-grid-7,
   .claim-grid-6,
   .claim-grid-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1392,6 +1399,7 @@ a.status-badge.remit-wait:hover {
   }
 }
 @media (max-width: 560px) {
+  .claim-grid-7,
   .claim-grid-6,
   .claim-grid-5,
   .claim-grid-4 {
@@ -4270,3 +4278,4 @@ body.modal-open-lock { overflow: hidden; }
 .auto-w-box { width: var(--auto-w, 185px); }
 
 .row-muted-inactive { background: #f8fafc; color: #64748b; }
+.page-back-footer { margin-top: 16px; display: flex; justify-content: flex-end; }

@@ -14,7 +14,7 @@
 
   // Title format: 2026年 - 三民和氣二 - 互愛一 協力一 (隊)
   const formatSheetTitle = (year, heqi, xieli, unit) => {
-    const y = String(year || '2026').trim();
+    const y = String(year || new Date().getFullYear()).trim();
     const h = String(heqi || '').trim();
     const x = String(xieli || '').trim();
     const u = String(unit || '組').trim();
@@ -307,21 +307,7 @@
             ${colgroupHtml}
             <tbody>
               <tr>
-                <td colspan="${summaryTotalColspan}" rowspan="4" class="c">合計</td>
-                <td colspan="${summaryLabelColspan}" class="c">人數</td>
-                <td></td><td></td><td></td><td></td>
-                <td></td><td></td><td></td><td></td>
-                <td></td><td></td><td></td><td></td>
-                <td></td><td></td><td></td>
-              </tr>
-              <tr>
-                <td colspan="${summaryLabelColspan}" class="c">300 元</td>
-                <td></td><td></td><td></td><td></td>
-                <td></td><td></td><td></td><td></td>
-                <td></td><td></td><td></td><td></td>
-                <td></td><td></td><td></td>
-              </tr>
-              <tr>
+                <td colspan="${summaryTotalColspan}" rowspan="2" class="c">合計</td>
                 <td colspan="${summaryLabelColspan}" class="c">人數</td>
                 <td></td><td></td><td></td><td></td>
                 <td></td><td></td><td></td><td></td>
@@ -431,7 +417,6 @@
 
   const init = async () => {
     const params = new URLSearchParams(window.location.search);
-    const paramYear = params.get('year') || '';
     const paramHeqi = params.get('heqi') || '';
     const paramUnit = params.get('unit') || '';
     const hasExplicitParams = Boolean(paramHeqi && paramUnit);
@@ -521,7 +506,7 @@
       syncUnitWidth = window.CTA.bindSelectAutoWidth('unit-select', { minWidth: 120, extraPadding: 52 });
     }
 
-    const resolvedYear = paramYear || (sessionPayload && sessionPayload.year) || '2026';
+    const resolvedYear = String(new Date().getFullYear());
 
     if (hasExplicitParams && heqiOptionsList.includes(paramHeqi) && (paramUnit === '組' || paramUnit === '隊')) {
       heqiSelect.value = paramHeqi;
@@ -853,13 +838,13 @@
       rIdx++;
     }
 
-    // Summary block (4 rows): 合計 merged vertically across 4 rows & horizontally across totalSpan cols
+    // Summary block (2 rows): 合計 merged vertically across 2 rows & horizontally across totalSpan cols
     const totalSpan = isTeam ? 4 : 2;
     const labelStartCol = totalSpan;
     const labelEndCol = totalSpan + 1;
     const summaryStartRow = rIdx;
-    const summaryEndRow = rIdx + 3;
-    const summaryLabels = ['人數', '300 元', '人數', '200 元'];
+    const summaryEndRow = rIdx + 1;
+    const summaryLabels = ['人數', '200 元'];
 
     summaryLabels.forEach((lbl, sIdx) => {
       const cells = [];

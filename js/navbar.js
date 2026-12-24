@@ -141,8 +141,6 @@ document.addEventListener("DOMContentLoaded", function() {
               <a class="dropdown-item" href="#">組隊設定 <span class="sub-arrow">▶</span></a>
               <ul class="submenu">
                 <li><a class="dropdown-item" href="setupcrew.html">人員設定</a></li>
-                <li><a class="dropdown-item" href="couplebinding.html">同修設定</a></li>
-                <li><a class="dropdown-item" href="paymentsetting.html">繳費設定</a></li>
                 <li><a class="dropdown-item" href="setupwork.html">作業區設定</a></li>
               </ul>
             </li>
@@ -159,6 +157,8 @@ document.addEventListener("DOMContentLoaded", function() {
               <ul class="submenu">
                 <li><a class="dropdown-item" href="memberchanges.html">異動申請</a></li>
                 <li><a class="dropdown-item" href="memberchanges_review.html">異動作業</a></li>
+                <li><a class="dropdown-item" href="couplebinding.html">同修設定</a></li>
+                <li><a class="dropdown-item" href="paymentsetting.html">繳費設定</a></li>
               </ul>
             </li>
             <li><a class="dropdown-item" href="remitbank.html">匯款帳戶設定</a></li>

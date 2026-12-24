@@ -1348,8 +1348,15 @@
     if (!_masterIndexPromise) {
       _masterIndexPromise = Promise.all([
         rawFetchJson('json/member_master.json'),
-        rawFetchJson('json/shared_master.json')
-      ]).then(([mmJson, smJson]) => {
+        rawFetchJson('json/shared_master.json'),
+        rawFetchJson('json/couple_master.json').catch(() => ({ couples: [] }))
+      ]).then(([mmJson, smJson, cmJson]) => {
+        try {
+          if (!localStorage.getItem('cta_couple_bindings_v1')) {
+            const seedCouples = (cmJson && Array.isArray(cmJson.couples)) ? cmJson.couples : [];
+            localStorage.setItem('cta_couple_bindings_v1', JSON.stringify({ couples: seedCouples }));
+          }
+        } catch (_) {}
         const members = (mmJson && Array.isArray(mmJson.members)) ? mmJson.members : [];
         const byId = new Map();
         const byName = new Map();
@@ -1565,6 +1572,8 @@
 
     let isOut = false;
     let isIn = false;
+    let outToUnit = '';
+    let inFromUnit = '';
 
     if (yStr && apps.length > 0) {
       for (let i = 0; i < apps.length; i++) {
@@ -1588,17 +1597,26 @@
         const toH = cleanTrim(app.toHeqi || '');
         const toX = cleanTrim(app.toXieli || '');
         const appU = cleanTrim(app.unit || '');
+        const unitSuffix = appU ? ` (${appU})` : '';
 
         if (cHeqi && cUnit) {
           if (appU && appU !== cUnit) continue;
-          if (fromH === cHeqi && (!cXieli || fromX === cXieli)) isOut = true;
-          if (toH === cHeqi && (!cXieli || toX === cXieli)) isIn = true;
+          if (fromH === cHeqi && (!cXieli || fromX === cXieli)) {
+            isOut = true;
+            if (toH) outToUnit = (toX ? `${toH} - ${toX}` : toH) + unitSuffix;
+          }
+          if (toH === cHeqi && (!cXieli || toX === cXieli)) {
+            isIn = true;
+            if (fromH) inFromUnit = (fromX ? `${fromH} - ${fromX}` : fromH) + unitSuffix;
+          }
         }
       }
-      if (isOut || isIn) return { isOut, isIn };
+      if (isOut || isIn) {
+        return { isOut, isIn, info: { toUnit: outToUnit, fromUnit: inFromUnit } };
+      }
     }
 
-    return { isOut, isIn };
+    return { isOut, isIn, info: { toUnit: '', fromUnit: '' } };
   };
 
   // 共用函式：跨年度關聯查詢委員歷年異動紀錄（Single Source of Truth：直接查詢 applications[]，不依賴各年度帳務列冗餘的 changeHistory）
@@ -1775,11 +1793,15 @@
     if (getMemberInactiveStatusForYear(m, viewYear)) {
       badges.push('<span class="status-badge member-tag inactive">停用</span>');
     }
-    const { isOut, isIn } = getMemberTransferStatusForYear(m, viewYear, ctx);
+    const { isOut, isIn, info: transferInfo } = getMemberTransferStatusForYear(m, viewYear, ctx);
     if (isOut) {
-      badges.push('<span class="status-badge member-tag remit-wait">已轉出</span>');
+      const toUnit = transferInfo && transferInfo.toUnit ? cleanTrim(transferInfo.toUnit) : '';
+      const tip = toUnit ? ` title="轉出至：${escapeAttr(toUnit)}"` : ' title="已轉出"';
+      badges.push(`<span class="status-badge member-tag remit-wait"${tip}>已轉出</span>`);
     } else if (isIn) {
-      badges.push('<span class="status-badge member-tag new-apply">轉入</span>');
+      const fromUnit = transferInfo && transferInfo.fromUnit ? cleanTrim(transferInfo.fromUnit) : '';
+      const tip = fromUnit ? ` title="轉入自：${escapeAttr(fromUnit)}"` : ' title="轉入"';
+      badges.push(`<span class="status-badge member-tag new-apply"${tip}>轉入</span>`);
     }
     if (hasSharedCommitteeSpouse(m)) {
       let spName = cleanTrim(m.spouseName);
