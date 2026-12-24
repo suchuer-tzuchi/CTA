@@ -370,8 +370,6 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
           certYear: r.certYear || (r.charity === '02410' ? '1997' : '2010'),
           dharmaName: r.dharmaName || (r.charity === '02410' ? '本馨' : '—'),
           alive: window.CTA.getMemberAliveStatusForYear ? window.CTA.getMemberAliveStatusForYear(r, year).alive : '存',
-          spouseMember: r.spouseMember || '',
-          spouseCharity: r.spouseCharity || '',
           spouseId: r.spouseId || '—',
           spouseName: r.spouseName || '—',
           spouseDharma: r.spouseDharma || '—',

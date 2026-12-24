@@ -283,8 +283,8 @@ function getLiveSpouseSnapshot(year, person) {
 
   let spName = (spNameRaw && spNameRaw !== '—') ? spNameRaw : '';
   let spDharma = cleanTrim(person && person.spouseDharma) || '—';
-  let spMember = cleanTrim(person && person.spouseMember) || memNo;
-  let spCharity = cleanTrim(person && person.spouseCharity) || '';
+  let spMember = memNo;
+  let spCharity = '';
   let spAlive = cleanTrim(person && person.spouseAlive) || '存';
   let spInactive = false;
   let spTransferredOut = false;
@@ -893,8 +893,8 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   const spouseName = liveSpouse.name || r.spouseName || '—';
   const hasSpouse = liveSpouse.hasSpouse;
   const spCodesRaw = [
-    liveSpouse.member && liveSpouse.member !== '—' ? liveSpouse.member : (r.spouseMember && r.spouseMember !== '—' ? r.spouseMember : ''),
-    liveSpouse.charity && liveSpouse.charity !== '—' ? liveSpouse.charity : (r.spouseCharity && r.spouseCharity !== '—' ? r.spouseCharity : '')
+    liveSpouse.member && liveSpouse.member !== '—' ? liveSpouse.member : '',
+    liveSpouse.charity && liveSpouse.charity !== '—' ? liveSpouse.charity : ''
   ].map(v => String(v || '').trim()).filter(Boolean).join(' / ');
   const spouseCodesDisplay = hasSpouse
     ? (spCodesRaw || (r.spouseId && r.spouseId !== '—' ? r.spouseId : (r.member || '—')))

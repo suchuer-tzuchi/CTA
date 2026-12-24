@@ -1831,8 +1831,6 @@
       memberStatus: isInactive ? '停用' : '正常',
       isCouple: hasSharedCommitteeSpouse({ memberId: m.memberId || row.memberId, member: m.member || row.member }),
       ...(m.deceasedDate && !row.deceasedDate ? { deceasedDate: m.deceasedDate } : {}),
-      spouseMember: spouseObj ? (spouseObj.member || '') : (m.member && spName && spName !== '—' ? m.member : ''),
-      spouseCharity: spouseObj ? (spouseObj.charity || '') : '',
       spouseId: row.spouseId || (spouseObj ? ([spouseObj.member, spouseObj.charity].filter(Boolean).join(' / ') || '—') : '—'),
       spouseName: row.spouseName || (spName || '—'),
       spouseDharma: row.spouseDharma || (spouseObj ? (spouseObj.dharmaName || '—') : '—'),
@@ -3401,12 +3399,8 @@
           .filter(Boolean)
           .join(' / ') || '—';
         const hasSpouse = Boolean(member && member.spouseName && member.spouseName !== '—');
-        const spCodesRaw = [
-          member && member.spouseMember && member.spouseMember !== '—' ? member.spouseMember : '',
-          member && member.spouseCharity && member.spouseCharity !== '—' ? member.spouseCharity : ''
-        ].map(v => String(v || '').trim()).filter(Boolean).join(' / ');
         const spouseCodesDisplay = hasSpouse
-          ? (spCodesRaw || (member && member.spouseId && member.spouseId !== '—' ? member.spouseId : (member && member.member ? member.member : '—')))
+          ? ((member && member.spouseId && member.spouseId !== '—' ? member.spouseId : (member && member.member ? member.member : '—')))
           : '—';
         return `
       <div class="detail-grid member-info-grid">
