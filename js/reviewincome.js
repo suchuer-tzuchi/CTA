@@ -15,7 +15,6 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
   const toTimestampMs = window.CTA.parseTimestampMs;
 
   let heqiData = [];
-  let unitOverridesMap = {};
 
   const syncGroupSpouseCharity = (memberObj) => {
     if (!memberObj) return;
@@ -55,9 +54,6 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
           ...item,
           updatedAt: item.updatedAtStr ? toTimestampMs(item.updatedAtStr) : (item.updatedAt || 0)
         }));
-      }
-      if (revJson && revJson.unitOverrides && typeof revJson.unitOverrides === 'object') {
-        unitOverridesMap = revJson.unitOverrides;
       }
       const latestDatasets = window.CTA.getLatestDatasets(incomeMaster);
       indexUnitRecords(latestDatasets);
@@ -517,7 +513,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
 
     $('unit-detail-title').textContent = `${year} 年度｜${heqiName} - ${unitLabel}`;
     $('unit-detail-people').innerHTML = `${paidCount} / ${window.CTA.formatHeadcountDisplay(currentUnitMembers, year)}`;
-    $('unit-detail-amount').textContent = amtText;
+    if ($('unit-detail-amount')) $('unit-detail-amount').textContent = amtText;
     $('unit-filter-paid').checked = false;
 
     renderUnitMembersTable();
@@ -597,32 +593,6 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
               members: []
             });
           });
-        } else {
-          const ov = unitOverridesMap[`${item.year}|${item.name}`];
-          const ovList = ov ? (unitType === '隊' ? (ov.team || []) : (ov.group || [])) : [];
-          if (ovList.length > 0) {
-            ovList.forEach((entry, i) => {
-              entries.push({
-                label: `互愛一 協力一${i + 1} (${unitType})`,
-                paidCount: entry.people || 0,
-                totalHeadcount: String(Math.max(Number(entry.people) || 0, (entry.members || []).length || 10)),
-                amount: entry.amount || 0,
-                members: entry.members || []
-              });
-            });
-          } else {
-            const amt = unitType === '隊' ? (item.teamAmount || 0) : (item.groupAmount || 0);
-            const ppl = unitType === '隊' ? (item.people || 0) : (amt > 0 ? 1 : 0);
-            if (amt > 0 || ppl > 0) {
-              entries.push({
-                label: `互愛一 協力一 (${unitType})`,
-                paidCount: ppl,
-                totalHeadcount: String(Math.max(ppl, 10)),
-                amount: amt,
-                members: []
-              });
-            }
-          }
         }
       }
 

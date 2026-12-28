@@ -1567,6 +1567,8 @@ $('search').onclick = () => {
   withButtonLoading('search', () => {
     dataReady.then(() => {
       activeKey = getKey();
+      const paidCb = $('filter-paid-checkbox');
+      if (paidCb) paidCb.checked = Number(getSelectedYear()) >= 2026;
       filtered = getSet().rows;
       currentPage = 1;
       withTableLoading(render);

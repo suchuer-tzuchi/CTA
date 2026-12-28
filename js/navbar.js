@@ -310,7 +310,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }, true);
   });
 
-  // 全站統一：「顯示本次繳款」預設打勾（包含審核作業明細彈窗開啟時與繳款作業查詢載入時）
+  // 審核作業明細彈窗開啟時，「顯示本次繳款」預設打勾
   const syncDefaultCheckedOnReveal = (containerId, checkboxId) => {
     const container = document.getElementById(containerId);
     const chk = document.getElementById(checkboxId);
@@ -339,5 +339,4 @@ document.addEventListener("DOMContentLoaded", function() {
   };
 
   syncDefaultCheckedOnReveal('unit-detail-modal', 'unit-filter-paid');
-  syncDefaultCheckedOnReveal('income-status', 'filter-paid-checkbox');
 });
