@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTA_專案甘特圖與進度總覽（2026/11/02 – 2027/05/17）</title>
+  <style>
+    /* 全域重置與捲動修復（確保可順暢上下滑動） */
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      height: auto;
+      min-height: 100vh;
+      background-color: #f1f5f9;
+      /* 柔和淺灰藍，消除刺眼純白感 */
+      color: #1e293b;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    /* 外層容器：四周與底部保留舒適留白 */
+    .page-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+      /* 底部留白 80px，避免貼底 */
+    }
+
+    /* 白色卡片區塊 */
+    .card {
+      background-color: #ffffff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    /* 頁首標題區 */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .header-title h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .header-title p {
+      margin: 0;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .btn-reset {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-reset:hover {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+
+    /* 總進度條區 */
+    .summary-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .summary-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .summary-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .summary-percent {
+      font-size: 32px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .total-track {
+      width: 100%;
+      height: 14px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .total-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 區塊標題與圖例 */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-done {
+      background-color: #16a34a;
+    }
+
+    .dot-active {
+      background-color: #2563eb;
+    }
+
+    .dot-milestone {
+      background-color: #a16207;
+    }
+
+    .dot-final {
+      background-color: #7c3aed;
+    }
+
+    .swatch-weekend {
+      width: 12px;
+      height: 10px;
+      border-radius: 0;
+      background-color: rgba(239, 68, 68, 0.09);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      display: inline-block;
+    }
+
+    .swatch-holiday {
+      width: 14px;
+      height: 10px;
+      border-radius: 0;
+      background-color: rgba(239, 68, 68, 0.85);
+      border: 1px solid #dc2626;
+      display: inline-block;
+    }
+
+    .line-today {
+      width: 2px;
+      height: 12px;
+      background-color: #dc2626;
+      display: inline-block;
+    }
+
+    .line-end-ref {
+      width: 1px;
+      height: 12px;
+      border-left: 1.5px dashed #94a3b8;
+      display: inline-block;
+    }
+
+    .line-grid-ref {
+      width: 1px;
+      height: 12px;
+      background-color: #e2e8f0;
+      display: inline-block;
+    }
+
+    /* 甘特圖區（支援小螢幕橫向捲動） */
+    .gantt-scroll {
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    .gantt-inner {
+      min-width: 960px;
+      padding-right: 40px;
+    }
+
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      align-items: center;
+      border-bottom: 1px solid #f1f5f9;
+      min-height: 62px;
+    }
+
+    .gantt-row.header-axis {
+      min-height: 44px;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .task-meta {
+      padding: 10px 12px 10px 0;
+    }
+
+    .task-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .task-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-done {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-doing {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge-todo {
+      background-color: #f1f5f9;
+      color: #475569;
+    }
+
+    .timeline-area {
+      position: relative;
+      height: 54px;
+      display: flex;
+      align-items: center;
+    }
+
+    .gantt-row.header-axis .timeline-area {
+      height: 44px;
+    }
+
+    .axis-months {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .month-label {
+      position: absolute;
+      top: 8px;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: #334155;
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+
+    /* 每個週六、日的淡紅色背景直條（直角、更柔和不搶戲） */
+    .weekend-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background-color: rgba(239, 68, 68, 0.065);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+
+    /* 過年連假期間貫穿全表的背景淡紅直條（與週六日同色） */
+    .holiday-bg-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background-color: rgba(239, 68, 68, 0.065);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* 3 天 1 格背景隔線 */
+    .grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: #eef2f6;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* 每月 1 號稍微明顯一點的分隔線 */
+    .grid-line.month-start {
+      background-color: #cbd5e1;
+      z-index: 1;
+    }
+
+    /* 上方時間軸底部的 3 天刻度短線 */
+    .axis-tick {
+      position: absolute;
+      bottom: 0;
+      width: 1px;
+      height: 7px;
+      background-color: #cbd5e1;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .axis-tick.major {
+      height: 12px;
+      background-color: #64748b;
+    }
+
+    /* 主線紅線（今日基準線） */
+    .today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: #dc2626;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .today-tag {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #fee2e2;
+      color: #b91c1c;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* 各階段結尾的淺灰垂直參考虛線 */
+    .end-guide-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1px dashed #94a3b8;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .gantt-bar-track {
+      position: absolute;
+      height: 16px;
+      background-color: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .gantt-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .fill-done {
+      background-color: #16a34a;
+    }
+
+    .fill-active {
+      background-color: #2563eb;
+    }
+
+    /* 過年連假紅色標示區塊（疊加在灰線上） */
+    .holiday-band {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 16px;
+      background-color: rgba(239, 68, 68, 0.85);
+      border: 1px solid #dc2626;
+      border-radius: 0;
+      z-index: 3;
+      cursor: help;
+    }
+
+
+    /* 進度條上方的工時小標籤（比照過年標籤樣式） */
+    .bar-hours-label {
+      position: absolute;
+      top: 2px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      background-color: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .holiday-label {
+      position: absolute;
+      top: 2px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: #b91c1c;
+      background-color: #fee2e2;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    /* 進度條結尾日期標籤 */
+    .bar-end-date {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+    /* 會議里程碑圓點 */
+    .milestone-dot {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #a16207;
+      border: 2px solid #ffffff;
+      transform: translateX(-50%);
+      z-index: 5;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .milestone-dot.final {
+      background-color: #7c3aed;
+    }
+
+    .milestone-label {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .milestone-label.top {
+      top: 2px;
+    }
+
+    .milestone-label.bottom {
+      bottom: 2px;
+    }
+
+    /* 下方滑桿控制區 */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 36px;
+    }
+
+    @media (max-width: 768px) {
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .slider-top span:last-child {
+      color: #2563eb;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: #2563eb;
+      /* 與藍色進度條一致 */
+      height: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <!-- 標題與總進度卡片 -->
+    <section class="card">
+      <div class="header-row">
+        <div class="header-title">
+          <h1>CTA_專案甘特圖與進度總覽</h1>
+          <p id="subtitleRange">2026/11/02 至 2027/05/17・今日基準日載入中...</p>
+        </div>
+        <button id="resetBtn" class="btn-reset" type="button">重設預設值</button>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-header">
+          <div>
+            <div class="summary-label">整體專案加權總進度</div>
+            <div class="summary-sub">依各階段權重（合計 100%）即時計算</div>
+          </div>
+          <div id="totalPercent" class="summary-percent">23.75%</div>
+        </div>
+        <div class="total-track">
+          <div id="totalFill" class="total-fill" style="width: 23.75%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 甘特圖卡片 -->
+    <section class="card">
+      <div class="section-header">
+        <h2>時程規劃與里程碑</h2>
+        <div class="legend">
+          <span class="legend-item"><i class="dot dot-done"></i>已完成</span>
+          <span class="legend-item"><i class="dot dot-active"></i>進行中 / 未開始</span>
+          <span class="legend-item"><i class="swatch-holiday"></i>國定假日 / 連假</span>
+          <span class="legend-item"><i class="swatch-weekend"></i>週六日</span>
+          <span class="legend-item"><i class="dot dot-milestone"></i>會議里程碑</span>
+          <span class="legend-item"><i class="dot dot-final"></i>原型定案</span>
+          <span class="legend-item"><i class="line-today"></i><span id="legendToday">今日</span></span>
+          <span class="legend-item"><i class="line-end-ref"></i>結尾日期參考線</span>
+          <span class="legend-item"><i class="line-grid-ref"></i>3 天一格刻度線</span>
+        </div>
+      </div>
+
+      <div class="gantt-scroll">
+        <div class="gantt-inner">
+          <div class="gantt-row header-axis">
+            <div>階段 / 權重 / 狀態</div>
+            <div class="timeline-area">
+              <div id="monthAxis" class="axis-months"></div>
+            </div>
+          </div>
+          <div id="ganttRows"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 滑桿調整卡片 -->
+    <section class="card">
+      <div class="section-header">
+        <h2>各階段完成度調整</h2>
+        <span style="font-size: 13px; color: #64748b;">拖動滑桿可即時更新總進度條</span>
+      </div>
+      <div id="slidersGrid" class="sliders-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const START_DATE = new Date("2026-11-01T00:00:00");
+    const END_DATE = new Date("2027-06-01T00:00:00"); // 時間軸止於 6/1（移除 6 月之後區間）
+    const TOTAL_MS = END_DATE - START_DATE;
+
+    // 自動抓系統當天日期（歸零到當天 00:00:00，每天開啟都會自動移動紅線）
+    function getTodayDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function formatShortDate(dateObj) {
+      return `${dateObj.getMonth() + 1}/${dateObj.getDate()}`;
+    }
+
+    function formatFullDate(dateObj) {
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${dateObj.getFullYear()}/${m}/${d}`;
+    }
+
+    const TODAY_DATE = getTodayDate();
+    const TODAY_SHORT = formatShortDate(TODAY_DATE);
+    const TODAY_FULL = formatFullDate(TODAY_DATE);
+
+    // 2026/11 – 2027/06 真實台灣國定假日與連假（含補假）
+    const NATIONAL_HOLIDAYS = [
+      { start: "2026-12-25", end: "2026-12-27", label: "行憲紀念日" },
+      { start: "2027-01-01", end: "2027-01-03", label: "元旦" },
+      { start: "2027-02-04", end: "2027-02-10", label: "春節 2/4–2/10" },
+      { start: "2027-02-27", end: "2027-03-01", label: "228連假" },
+      { start: "2027-04-03", end: "2027-04-06", label: "清明連假" },
+      { start: "2027-04-30", end: "2027-05-02", label: "勞動節" }
+    ];
+
+    // 判斷某一天是否落在國定假日/連假中（用於避免與週六日背景疊色）
+    function isInNationalHoliday(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const ds = `${y}-${m}-${d}`;
+      return NATIONAL_HOLIDAYS.some(h => ds >= h.start && ds <= h.end);
+    }
+
+
+    const DEFAULT_TASKS = [
+      { id: "plan", name: "優化規劃", start: "2026-11-02", end: "2026-11-15", weight: 5, progress: 100 },
+      { id: "proto1", name: "原型製作一", start: "2026-11-16", end: "2026-12-16", weight: 12, progress: 100 },
+      { id: "meet1", name: "會議一", start: "2026-12-17", end: "2026-12-17", weight: 3, progress: 100 },
+      {
+        id: "proto2",
+        name: "原型製作二",
+        start: "2026-12-18",
+        end: "2027-01-15",
+        weight: 10,
+        progress: 50,
+        milestones: [
+          { date: "2027-01-12", label: "1/12", pos: "bottom", type: "meeting" },
+          { date: "2027-01-15", label: "", pos: "top", type: "final" }
+        ]
+      },
+      { id: "prep", name: "開發前置（技術盤點與評估）", note: "含 API 盤點、程式串接調研、資料庫研究", start: "2026-12-18", end: "2027-01-15", weight: 5, progress: 50 },
+      {
+        id: "dev1",
+        name: "程式開發",
+        start: "2027-01-16",
+        end: "2027-04-23",
+        weight: 50,
+        progress: 0,
+        holidays: [
+          { start: "2027-02-04", end: "2027-02-10", label: "過年 2/4–2/10" }
+        ]
+      },
+      { id: "qa", name: "QA 上線", start: "2027-04-26", end: "2027-04-26", weight: 5, progress: 0 },
+      { id: "uat2", name: "驗收測試 / 程式修改", start: "2027-04-27", end: "2027-05-13", weight: 5, progress: 0 },
+      { id: "prod", name: "正式上線", start: "2027-05-17", end: "2027-05-17", weight: 5, progress: 0 }
+    ];
+
+    let tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+
+    function dateToPercent(dateObj) {
+      return Math.max(0, Math.min(100, ((dateObj - START_DATE) / TOTAL_MS) * 100));
+    }
+
+    function toPercent(dateStr) {
+      const d = new Date(dateStr + "T00:00:00");
+      return dateToPercent(d);
+    }
+
+    function formatEndDateStr(dateStr) {
+      const d = new Date(dateStr + "T00:00:00");
+      return formatShortDate(d);
+    }
+
+
+    // 自動計算該階段的實際工作天數與工時（扣除週六日與國定假日，每日 8 小時）
+    function calcWorkDaysAndHours(startStr, endStr) {
+      const s = new Date(startStr + "T00:00:00");
+      const e = new Date(endStr + "T00:00:00");
+      let workDays = 0;
+      const cur = new Date(s.getTime());
+      while (cur <= e) {
+        const dow = cur.getDay();
+        if (dow !== 0 && dow !== 6 && !isInNationalHoliday(cur)) {
+          workDays++;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      return { days: workDays, hours: workDays * 8 };
+    }
+
+    function getStatusInfo(progress) {
+      if (progress === 100) return { text: "已完成", cls: "badge-done", fill: "fill-done" };
+      if (progress > 0) return { text: "進行中", cls: "badge-doing", fill: "fill-active" };
+      return { text: "未開始", cls: "badge-todo", fill: "fill-active" };
+    }
+
+    function isTodayInRange() {
+      return TODAY_DATE >= START_DATE && TODAY_DATE <= END_DATE;
+    }
+
+    // 計算每個階段結尾日期的垂直淺灰虛線位置
+    function getEndGuidePositions() {
+      return tasks.map(t => {
+        const left = toPercent(t.start);
+        const right = toPercent(t.end);
+        const width = Math.max(right - left, 1.5);
+        return left + width;
+      });
+    }
+
+    // 產生 3 天 1 格的時間軸隔線（每月 1 號另外加粗作為月份分隔）
+    function getThreeDayGridHtml(showTicks) {
+      const parts = [];
+      const cur = new Date(START_DATE.getTime());
+      while (cur <= END_DATE) {
+        const pct = dateToPercent(cur);
+        const isMonthStart = cur.getDate() === 1;
+        const cls = isMonthStart ? "grid-line month-start" : "grid-line";
+        parts.push(`<div class="${cls}" style="left: ${pct}%"></div>`);
+        if (showTicks) {
+          const tickCls = isMonthStart ? "axis-tick major" : "axis-tick";
+          parts.push(`<div class="${tickCls}" style="left: ${pct}%"></div>`);
+        }
+        cur.setDate(cur.getDate() + 3);
+      }
+      return parts.join("");
+    }
+
+
+    // 產生每個週六、日的淡紅色背景直條（直角）
+    function getWeekendBandsHtml() {
+      const parts = [];
+      const cur = new Date(START_DATE.getTime());
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      const dayWidthPct = (oneDayMs / TOTAL_MS) * 100;
+      while (cur <= END_DATE) {
+        const dow = cur.getDay(); // 0 = 週日, 6 = 週六
+        if ((dow === 6 || dow === 0) && !isInNationalHoliday(cur)) {
+          const leftPct = dateToPercent(cur);
+          parts.push(`<div class="weekend-band" style="left: ${leftPct}%; width: ${dayWidthPct}%;"></div>`);
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      return parts.join("");
+    }
+
+
+    // 產生所有 2026–2027 國定假日與連假的全高度淡紅色背景直條（貫穿所有列）
+    function getHolidayBgBandsHtml() {
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      return NATIONAL_HOLIDAYS.map(h => {
+        const s = new Date(h.start + "T00:00:00");
+        const e = new Date(h.end + "T00:00:00");
+        const eNext = new Date(e.getTime() + oneDayMs); // 含結束當日
+        const hLeft = dateToPercent(s);
+        const hRight = dateToPercent(eNext);
+        const hWidth = Math.max(hRight - hLeft, 0.5);
+        return `<div class="holiday-bg-band" style="left: ${hLeft}%; width: ${hWidth}%;" title="${h.label}（${h.start} ~ ${h.end}）"></div>`;
+      }).join("");
+    }
+
+    // 確保每月 1 號一定有較明顯的分隔線
+    function getMonthBoundaryHtml() {
+      const months = [
+        "2026-11-01", "2026-12-01", "2027-01-01",
+        "2027-02-01", "2027-03-01", "2027-04-01", "2027-05-01", "2027-06-01"
+      ];
+      return months.map(d => `<div class="grid-line month-start" style="left: ${toPercent(d)}%"></div>`).join("");
+    }
+
+    function renderAxis() {
+      document.getElementById("subtitleRange").textContent = `2026/11/02 至 2027/05/17・今日基準日 ${TODAY_FULL}（每日自動更新）`;
+      document.getElementById("legendToday").textContent = `今日 ${TODAY_SHORT}`;
+
+      const months = [
+        { date: "2026-11-01", label: "11月" },
+        { date: "2026-12-01", label: "12月" },
+        { date: "2027-01-01", label: "2027/1月" },
+        { date: "2027-02-01", label: "2月" },
+        { date: "2027-03-01", label: "3月" },
+        { date: "2027-04-01", label: "4月" },
+        { date: "2027-05-01", label: "5月" },
+        { date: "2027-06-01", label: "6月" }
+      ];
+      const axisEl = document.getElementById("monthAxis");
+      const todayLineHtml = isTodayInRange()
+        ? `<div class="today-line" style="left: ${dateToPercent(TODAY_DATE)}%"><span class="today-tag">${TODAY_SHORT}</span></div>`
+        : "";
+      const endGuidesHtml = getEndGuidePositions()
+        .map(pos => `<div class="end-guide-line" style="left: ${pos}%"></div>`)
+        .join("");
+      const weekendHtml = getWeekendBandsHtml();
+      const holidayBgHtml = getHolidayBgBandsHtml();
+      const threeDayHtml = getThreeDayGridHtml(true);
+      const monthBoundaryHtml = getMonthBoundaryHtml();
+
+      axisEl.innerHTML = weekendHtml + holidayBgHtml + threeDayHtml + monthBoundaryHtml + endGuidesHtml + months.map(m =>
+        `<span class="month-label" style="left: ${toPercent(m.date)}%">${m.label}</span>`
+      ).join("") + todayLineHtml;
+    }
+
+    function renderAll() {
+      const ganttRows = document.getElementById("ganttRows");
+      const slidersGrid = document.getElementById("slidersGrid");
+      const showToday = isTodayInRange();
+      const todayPct = dateToPercent(TODAY_DATE);
+      const endGuidesHtml = getEndGuidePositions()
+        .map(pos => `<div class="end-guide-line" style="left: ${pos}%"></div>`)
+        .join("");
+      const weekendHtml = getWeekendBandsHtml();
+      const holidayBgHtml = getHolidayBgBandsHtml();
+      const threeDayHtml = getThreeDayGridHtml(false);
+      const monthBoundaryHtml = getMonthBoundaryHtml();
+
+      let totalProgress = 0;
+      tasks.forEach(t => { totalProgress += (t.weight * t.progress) / 100; });
+      const formattedTotal = Number(totalProgress.toFixed(2)) + "%";
+      document.getElementById("totalPercent").textContent = formattedTotal;
+      document.getElementById("totalFill").style.width = formattedTotal;
+
+      ganttRows.innerHTML = tasks.map(t => {
+        const left = toPercent(t.start);
+        const right = toPercent(t.end);
+        const width = Math.max(right - left, 1.5);
+        const endDatePos = left + width;
+        const endLabel = formatEndDateStr(t.end);
+        const st = getStatusInfo(t.progress);
+
+        const milestonesHtml = (t.milestones || []).map(ms => {
+          const pos = toPercent(ms.date);
+          const dotClass = ms.type === "final" ? "milestone-dot final" : "milestone-dot";
+          const labelHtml = ms.label ? `<span class="milestone-label ${ms.pos}" style="left:${pos}%">${ms.label}</span>` : "";
+          return `<span class="${dotClass}" style="left:${pos}%"></span>${labelHtml}`;
+        }).join("");
+
+        const holidaysHtml = (t.holidays || []).map(h => {
+          const hLeft = toPercent(h.start);
+          const hRight = toPercent(h.end);
+          const hWidth = Math.max(hRight - hLeft, 1);
+          const hCenter = hLeft + hWidth / 2;
+          return `
+            <div class="holiday-band" style="left:${hLeft}%; width:${hWidth}%;" title="${h.label}"></div>
+            <span class="holiday-label" style="left:${hCenter}%;">${h.label}</span>
+          `;
+        }).join("");
+
+        return `
+          <div class="gantt-row">
+            <div class="task-meta">
+              <div class="task-name">${t.name}</div>
+              <div class="task-badges">
+                <span>權重 ${t.weight}%</span>
+                <span class="badge ${st.cls}">${st.text}</span>
+              </div>
+            </div>
+            <div class="timeline-area">
+              ${weekendHtml}
+              ${holidayBgHtml}
+              ${threeDayHtml}
+              ${monthBoundaryHtml}
+              ${endGuidesHtml}
+              ${showToday ? `<div class="today-line" style="left:${todayPct}%"></div>` : ""}
+              ${(() => {
+            // 會議、上線等單日項目（start === end）不標示工時標籤
+            if (t.start === t.end) return "";
+            const wh = calcWorkDaysAndHours(t.start, t.end);
+            const center = left + width / 2;
+            // 若該階段有過年標籤（程式開發），把工時標籤往右移至 3/15 附近，避免與過年標籤重疊
+            const labelPos = (t.holidays && t.holidays.length > 0) ? (left + width * 0.72) : center;
+            return `<span class="bar-hours-label" style="left:${labelPos}%;">${wh.hours}h，${wh.days}天</span>`;
+          })()}
+              <div class="gantt-bar-track" style="left:${left}%; width:${width}%;" title="${t.name}${t.note ? `（${t.note}）` : ""}：${t.start} ~ ${t.end}（${t.progress}%）">
+                <div class="gantt-bar-fill ${st.fill}" style="width:${t.progress}%"></div>
+              </div>
+              ${holidaysHtml}
+              <span class="bar-end-date" style="left: calc(${endDatePos}% + 8px);">${endLabel}</span>
+              ${milestonesHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      slidersGrid.innerHTML = tasks.map((t, idx) => `
+        <div class="slider-item">
+          <div class="slider-top">
+            <span>${t.name} (${t.weight}%)</span>
+            <span id="val-${t.id}">${t.progress}%</span>
+          </div>
+          <input type="range" min="0" max="100" step="5" value="${t.progress}" data-idx="${idx}" />
+        </div>
+      `).join("");
+
+      slidersGrid.querySelectorAll('input[type="range"]').forEach(input => {
+        input.addEventListener("input", e => {
+          const idx = Number(e.target.dataset.idx);
+          tasks[idx].progress = Number(e.target.value);
+          renderAll();
+        });
+      });
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+      renderAll();
+    });
+
+    renderAxis();
+    renderAll();
+  </script>
+</body>
+
+</html>
