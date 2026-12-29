@@ -1,234 +1,257 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>系統設定｜管理員設定</title>
-<link rel="stylesheet" href="css/style.css?v=2012">
-<link rel="icon" href="images/logo.png" type="image/png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>系統設定｜管理員設定</title>
+  <link rel="stylesheet" href="css/main.css?v=2012">
+  <link rel="icon" href="images/logo.png" type="image/png">
 </head>
+
 <body>
 
-<main class="page">
-  <div class="u-s-868ff92c">
-    <nav class="crumb u-s-e2b74ba6" id="page-crumb">
-      <span class="home-icon">
-        <svg class="ico" aria-hidden="true"><use href="#ico-user-cog"></use></svg>
-      </span>
-      <span class="sep">│</span>
-      <span>系統設定</span>
-      <span class="sep">/</span>
-      <strong id="crumb-current">管理員設定</strong>
-    </nav>
-    <div class="search-actions u-s-dc310e06">
-      <button type="button" class="btn primary" id="btn-open-add-admin">+ 新增管理員</button>
-    </div>
-  </div>
-
-  <!-- 查詢條件列 -->
-  <section class="panel filters" aria-label="管理員查詢條件">
-    <div class="field">
-      <label for="admin-filter-tier">權限層級</label>
-      <select id="admin-filter-tier" class="select-120">
-        <option value="ALL" selected>全部</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="admin-filter-keyword">快速搜尋</label>
-      <input type="text" id="admin-filter-keyword" class="filter-input u-s-e8dbada6" autocomplete="off" placeholder="LDAP 帳號 / 姓名">
-    </div>
-
-    <div class="search-actions u-s-6ec01bee">
-      <button type="button" class="btn primary" id="btn-admin-search"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
-      <button type="button" class="btn" id="btn-admin-reset-filter"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
-    </div>
-  </section>
-
-  <!-- 管理員列表主面板 -->
-  <section class="panel table-panel u-s-8ecca844" aria-label="管理員權限清單">
-    <div id="admin-loading" class="block-loading hidden"><div class="spinner"></div></div>
-
-    <div class="role-member-list-toolbar u-s-b8f7c9cf">
-      <div class="u-s-22b9751e">
-        <span class="u-s-7d76a528">
-          系統管理員／窗口名單：<span class="u-s-5aa99541" id="admin-total-display">0</span> 人
+  <main class="page">
+    <div class="u-s-868ff92c">
+      <nav class="crumb u-s-e2b74ba6" id="page-crumb">
+        <span class="home-icon">
+          <svg class="ico" aria-hidden="true">
+            <use href="#ico-user-cog"></use>
+          </svg>
         </span>
-      </div>
-      <div class="u-s-fd418926">
-        <span class="u-s-12315024" id="admin-selected-hint">已勾選 0 人</span>
-        <button type="button" class="btn btn-danger-solid small" id="btn-batch-remove-admins" disabled>批次移除所選</button>
-      </div>
-    </div>
-
-    <div class="table-scroll">
-      <table class="detail-table" id="admin-manager-table">
-        <thead>
-          <tr>
-            <th class="center u-s-7dafbdfe">
-              <input type="checkbox" class="submit-row-checkbox" id="check-all-admins" title="全選本頁管理員" aria-label="全選本頁管理員">
-            </th>
-            <th class="center u-s-43ae34e7">序</th>
-            <th class="u-s-90f9553f">LDAP 帳號</th>
-            <th class="u-s-90f9553f">姓名</th>
-            <th>套用權限層級</th>
-            <th class="center u-s-d44c18c4">層級設定</th>
-            <th class="center u-s-d9900c66">個人細部權限</th>
-            <th class="center u-s-804d9b0c">移除</th>
-          </tr>
-        </thead>
-        <tbody id="admin-manager-tbody"></tbody>
-      </table>
-    </div>
-
-    <!-- 分頁控制列 -->
-    <div class="pagination hidden" id="admin-pagination">
-      <select id="admin-per-page-select" class="page-select" aria-label="每頁顯示人數">
-        <option value="10" selected>10 人 / 頁</option>
-        <option value="20">20 人 / 頁</option>
-        <option value="50">50 人 / 頁</option>
-        <option value="100">100 人 / 頁</option>
-      </select>
-      <button type="button" class="page-btn disabled" id="admin-page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="admin-page-numbers" class="u-s-3e22b634"></div>
-      <button type="button" class="page-btn" id="admin-page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
-      <span class="page-info">共 <span id="admin-total-pages">1</span> 頁 / <span id="admin-total-items">0</span> 人</span>
-    </div>
-
-    <!-- 底部儲存列 -->
-    <div class="stockmgr-footer">
-      <div id="admin-dirty-hint" class="u-s-41aec17c">目前尚未有未儲存的變更</div>
-      <div class="u-s-b512c985">
-        <button type="button" class="btn" id="btn-admin-revert" disabled>還原變更</button>
-        <button type="button" class="btn primary" id="btn-admin-save" disabled>儲存</button>
+        <span class="sep">│</span>
+        <span>系統設定</span>
+        <span class="sep">/</span>
+        <strong id="crumb-current">管理員設定</strong>
+      </nav>
+      <div class="search-actions u-s-dc310e06">
+        <button type="button" class="btn primary" id="btn-open-add-admin">+ 新增管理員</button>
       </div>
     </div>
-  </section>
-</main>
 
-<!-- 新增 / 編輯管理員所屬權限層級彈窗 -->
-<div class="overlay hidden u-s-9d308759" id="admin-edit-modal">
-  <div class="modal dialog-modal u-s-c7fab1a6">
-    <div class="modal-head dialog-head">
-      <h2 id="admin-edit-modal-title">新增管理員</h2>
-      <button type="button" class="x" id="close-admin-edit-modal" aria-label="關閉">&times;</button>
-    </div>
-    <div class="modal-body dialog-body">
-      <div class="u-s-bca3d6c4">
-        <div class="claim-field">
-          <label for="admin-modal-ldap">LDAP 帳號 <b>*</b></label>
-          <div class="u-s-d8a8c747">
-            <input type="text" id="admin-modal-ldap" class="claim-control" autocomplete="off" placeholder="例如：lin01、kuo01">
-            <button type="button" class="btn medium" id="btn-admin-pick-org" title="從組織名單挑選">挑選</button>
-          </div>
+    <!-- 查詢條件列 -->
+    <section class="panel filters" aria-label="管理員查詢條件">
+      <div class="field">
+        <label for="admin-filter-tier">權限層級</label>
+        <select id="admin-filter-tier" class="select-120">
+          <option value="ALL" selected>全部</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="admin-filter-keyword">快速搜尋</label>
+        <input type="text" id="admin-filter-keyword" class="filter-input u-s-e8dbada6" autocomplete="off"
+          placeholder="LDAP 帳號 / 姓名">
+      </div>
+
+      <div class="search-actions u-s-6ec01bee">
+        <button type="button" class="btn primary" id="btn-admin-search"><svg class="ico" aria-hidden="true">
+            <use href="#ico-search"></use>
+          </svg>搜尋</button>
+        <button type="button" class="btn" id="btn-admin-reset-filter"><svg class="ico" aria-hidden="true">
+            <use href="#ico-eraser"></use>
+          </svg>清除</button>
+      </div>
+    </section>
+
+    <!-- 管理員列表主面板 -->
+    <section class="panel table-panel u-s-8ecca844" aria-label="管理員權限清單">
+      <div id="admin-loading" class="block-loading hidden">
+        <div class="spinner"></div>
+      </div>
+
+      <div class="role-member-list-toolbar u-s-b8f7c9cf">
+        <div class="u-s-22b9751e">
+          <span class="u-s-7d76a528">
+            系統管理員／窗口名單：<span class="u-s-5aa99541" id="admin-total-display">0</span> 人
+          </span>
         </div>
-        <div class="claim-field">
-          <label for="admin-modal-name">姓名</label>
-          <input type="text" id="admin-modal-name" class="claim-control" readonly placeholder="輸入有效 LDAP 自動帶入">
+        <div class="u-s-fd418926">
+          <span class="u-s-12315024" id="admin-selected-hint">已勾選 0 人</span>
+          <button type="button" class="btn btn-danger-solid small" id="btn-batch-remove-admins" disabled>批次移除所選</button>
         </div>
       </div>
 
-      <div class="claim-field u-s-8f7ac299">
-        <div class="u-s-a247243f">
-          <label class="u-s-1c244e6b">套用權限層級（可單勾一個或複選多個層級，系統自動聯集權限） <b>*</b></label>
-          <span class="u-s-b8d4ae0b" id="admin-modal-checked-count">已選 0 個</span>
-        </div>
-        <div class="u-s-9dd332da" id="admin-modal-tiers-checklist"></div>
-      </div>
-    </div>
-    <div class="modal-foot dialog-foot">
-      <button type="button" class="btn" id="btn-admin-edit-cancel">取消</button>
-      <button type="button" class="btn primary" id="btn-admin-edit-confirm">確定套用</button>
-    </div>
-  </div>
-</div>
-
-<!-- 從組織人員名單快速挑選小視窗 -->
-<div class="overlay hidden u-s-59e890da" id="org-quick-picker-modal">
-  <div class="modal u-s-9036a277 u-s-fd8fd616">
-    <div class="modal-head u-s-38cdfb3a">
-      <h2 class="u-s-c11b4007">從組織人員名單挑選</h2>
-      <button type="button" class="x" id="close-org-quick-picker" aria-label="關閉">&times;</button>
-    </div>
-    <div class="u-s-9f84a206">
-      <input type="text" id="org-picker-search" class="claim-control u-s-8ae5e109" autocomplete="off" placeholder="搜尋姓名或 LDAP 帳號...">
-    </div>
-    <div class="modal-body u-s-8e0895c2 u-s-f7233206">
-      <div class="table-scroll u-s-06848aa9">
-        <table class="detail-table u-s-19e29170">
-          <thead class="u-s-3cbd3b78">
+      <div class="table-scroll">
+        <table class="detail-table" id="admin-manager-table">
+          <thead>
             <tr>
-              <th class="u-s-e7e3d965">LDAP 帳號</th>
-              <th>姓名</th>
-              <th class="center u-s-b3a15a8a">選用</th>
+              <th class="center u-s-7dafbdfe">
+                <input type="checkbox" class="submit-row-checkbox" id="check-all-admins" title="全選本頁管理員"
+                  aria-label="全選本頁管理員">
+              </th>
+              <th class="center u-s-43ae34e7">序</th>
+              <th class="u-s-90f9553f">LDAP 帳號</th>
+              <th class="u-s-90f9553f">姓名</th>
+              <th>套用權限層級</th>
+              <th class="center u-s-d44c18c4">層級設定</th>
+              <th class="center u-s-d9900c66">個人細部權限</th>
+              <th class="center u-s-804d9b0c">移除</th>
             </tr>
           </thead>
-          <tbody id="org-quick-picker-tbody"></tbody>
+          <tbody id="admin-manager-tbody"></tbody>
         </table>
       </div>
-    </div>
-    <div class="modal-foot u-s-50c1ec10">
-      <button type="button" class="btn" id="btn-org-picker-close">關閉</button>
-    </div>
-  </div>
-</div>
 
-<!-- 個人細部權限設定彈窗（針對單一人員微調勾選或取消權限） -->
-<div class="overlay hidden u-s-fcb100da" id="user-perm-modal">
-  <div class="modal u-s-9036a277 u-s-8676991c">
-    <div class="modal-head u-s-38cdfb3a">
-      <div>
-        <h2 class="u-s-c11b4007" id="user-perm-modal-title">個人細部權限設定</h2>
-        <div class="u-s-f3952350" id="user-perm-modal-subtitle"></div>
-      </div>
-      <button type="button" class="x" id="close-user-perm-modal" aria-label="關閉">&times;</button>
-    </div>
-
-    <div class="u-s-094b69b4">
-      <div class="u-s-b2c63716">
-        <label class="u-s-df3dbd23" for="user-perm-module-filter">模組篩選：</label>
-        <select id="user-perm-module-filter" class="page-select u-s-1fc877a6">
-          <option value="ALL" selected>全部模組</option>
-          <option value="收入管理">收入管理</option>
-          <option value="支出管理">支出管理</option>
-          <option value="庫存管理">庫存管理</option>
-          <option value="業務設定">業務設定</option>
-          <option value="系統設定">系統設定</option>
+      <!-- 分頁控制列 -->
+      <div class="pagination hidden" id="admin-pagination">
+        <select id="admin-per-page-select" class="page-select" aria-label="每頁顯示人數">
+          <option value="10" selected>10 人 / 頁</option>
+          <option value="20">20 人 / 頁</option>
+          <option value="50">50 人 / 頁</option>
+          <option value="100">100 人 / 頁</option>
         </select>
-        <span class="u-s-bf0cc24e">
-          預設繼承所屬權限層級，可直接個別加勾或取消細項
-        </span>
+        <button type="button" class="page-btn disabled" id="admin-page-prev" aria-label="上一頁"><svg class="ico ico-tiny"
+            aria-hidden="true">
+            <use href="#ico-chevron-left"></use>
+          </svg></button>
+        <div id="admin-page-numbers" class="u-s-3e22b634"></div>
+        <button type="button" class="page-btn" id="admin-page-next" aria-label="下一頁"><svg class="ico ico-tiny"
+            aria-hidden="true">
+            <use href="#ico-chevron-right"></use>
+          </svg></button>
+        <span class="page-info">共 <span id="admin-total-pages">1</span> 頁 / <span id="admin-total-items">0</span>
+          人</span>
       </div>
-      <div class="u-s-f989ce90">
-        <span class="u-s-15038fdc" id="user-perm-override-badge"></span>
-        <button type="button" class="btn small" id="btn-user-perm-reset-default">還原為層級預設</button>
-      </div>
-    </div>
 
-    <div class="modal-body u-s-8e0895c2 u-s-2803fa17">
-      <div class="table-scroll u-s-06848aa9 u-s-89a1df4b">
-        <table class="detail-table role-matrix-table u-s-0290e261" id="user-perm-matrix-table">
-          <thead class="u-s-17fbe115" id="user-perm-matrix-thead"></thead>
-          <tbody id="user-perm-matrix-tbody"></tbody>
-        </table>
+      <!-- 底部儲存列 -->
+      <div class="stockmgr-footer">
+        <div id="admin-dirty-hint" class="u-s-41aec17c">目前尚未有未儲存的變更</div>
+        <div class="u-s-b512c985">
+          <button type="button" class="btn" id="btn-admin-revert" disabled>還原變更</button>
+          <button type="button" class="btn primary" id="btn-admin-save" disabled>儲存</button>
+        </div>
       </div>
-    </div>
+    </section>
+  </main>
 
-    <div class="modal-foot u-s-50c1ec10">
-      <button type="button" class="btn" id="btn-user-perm-cancel">取消</button>
-      <button type="button" class="btn primary" id="btn-user-perm-confirm">套用個人權限</button>
+  <!-- 新增 / 編輯管理員所屬權限層級彈窗 -->
+  <div class="overlay hidden u-s-9d308759" id="admin-edit-modal">
+    <div class="modal dialog-modal u-s-c7fab1a6">
+      <div class="modal-head dialog-head">
+        <h2 id="admin-edit-modal-title">新增管理員</h2>
+        <button type="button" class="x" id="close-admin-edit-modal" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body dialog-body">
+        <div class="u-s-bca3d6c4">
+          <div class="claim-field">
+            <label for="admin-modal-ldap">LDAP 帳號 <b>*</b></label>
+            <div class="u-s-d8a8c747">
+              <input type="text" id="admin-modal-ldap" class="claim-control" autocomplete="off"
+                placeholder="例如：lin01、kuo01">
+              <button type="button" class="btn medium" id="btn-admin-pick-org" title="從組織名單挑選">挑選</button>
+            </div>
+          </div>
+          <div class="claim-field">
+            <label for="admin-modal-name">姓名</label>
+            <input type="text" id="admin-modal-name" class="claim-control" readonly placeholder="輸入有效 LDAP 自動帶入">
+          </div>
+        </div>
+
+        <div class="claim-field u-s-8f7ac299">
+          <div class="u-s-a247243f">
+            <label class="u-s-1c244e6b">套用權限層級（可單勾一個或複選多個層級，系統自動聯集權限） <b>*</b></label>
+            <span class="u-s-b8d4ae0b" id="admin-modal-checked-count">已選 0 個</span>
+          </div>
+          <div class="u-s-9dd332da" id="admin-modal-tiers-checklist"></div>
+        </div>
+      </div>
+      <div class="modal-foot dialog-foot">
+        <button type="button" class="btn" id="btn-admin-edit-cancel">取消</button>
+        <button type="button" class="btn primary" id="btn-admin-edit-confirm">確定套用</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script src="js/navbar.js?v=2012"></script>
-<script src="js/common.js?v=2012"></script>
-<script src="js/permissions_guard.js?v=2012"></script>
-<script src="js/adminmanager.js?v=2012"></script>
+  <!-- 從組織人員名單快速挑選小視窗 -->
+  <div class="overlay hidden u-s-59e890da" id="org-quick-picker-modal">
+    <div class="modal u-s-9036a277 u-s-fd8fd616">
+      <div class="modal-head u-s-38cdfb3a">
+        <h2 class="u-s-c11b4007">從組織人員名單挑選</h2>
+        <button type="button" class="x" id="close-org-quick-picker" aria-label="關閉">&times;</button>
+      </div>
+      <div class="u-s-9f84a206">
+        <input type="text" id="org-picker-search" class="claim-control u-s-8ae5e109" autocomplete="off"
+          placeholder="搜尋姓名或 LDAP 帳號...">
+      </div>
+      <div class="modal-body u-s-8e0895c2 u-s-f7233206">
+        <div class="table-scroll u-s-06848aa9">
+          <table class="detail-table u-s-19e29170">
+            <thead class="u-s-3cbd3b78">
+              <tr>
+                <th class="u-s-e7e3d965">LDAP 帳號</th>
+                <th>姓名</th>
+                <th class="center u-s-b3a15a8a">選用</th>
+              </tr>
+            </thead>
+            <tbody id="org-quick-picker-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot u-s-50c1ec10">
+        <button type="button" class="btn" id="btn-org-picker-close">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 個人細部權限設定彈窗（針對單一人員微調勾選或取消權限） -->
+  <div class="overlay hidden u-s-fcb100da" id="user-perm-modal">
+    <div class="modal u-s-9036a277 u-s-8676991c">
+      <div class="modal-head u-s-38cdfb3a">
+        <div>
+          <h2 class="u-s-c11b4007" id="user-perm-modal-title">個人細部權限設定</h2>
+          <div class="u-s-f3952350" id="user-perm-modal-subtitle"></div>
+        </div>
+        <button type="button" class="x" id="close-user-perm-modal" aria-label="關閉">&times;</button>
+      </div>
+
+      <div class="u-s-094b69b4">
+        <div class="u-s-b2c63716">
+          <label class="u-s-df3dbd23" for="user-perm-module-filter">模組篩選：</label>
+          <select id="user-perm-module-filter" class="page-select u-s-1fc877a6">
+            <option value="ALL" selected>全部模組</option>
+            <option value="收入管理">收入管理</option>
+            <option value="支出管理">支出管理</option>
+            <option value="庫存管理">庫存管理</option>
+            <option value="業務設定">業務設定</option>
+            <option value="系統設定">系統設定</option>
+          </select>
+          <span class="u-s-bf0cc24e">
+            預設繼承所屬權限層級，可直接個別加勾或取消細項
+          </span>
+        </div>
+        <div class="u-s-f989ce90">
+          <span class="u-s-15038fdc" id="user-perm-override-badge"></span>
+          <button type="button" class="btn small" id="btn-user-perm-reset-default">還原為層級預設</button>
+        </div>
+      </div>
+
+      <div class="modal-body u-s-8e0895c2 u-s-2803fa17">
+        <div class="table-scroll u-s-06848aa9 u-s-89a1df4b">
+          <table class="detail-table role-matrix-table u-s-0290e261" id="user-perm-matrix-table">
+            <thead class="u-s-17fbe115" id="user-perm-matrix-thead"></thead>
+            <tbody id="user-perm-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-foot u-s-50c1ec10">
+        <button type="button" class="btn" id="btn-user-perm-cancel">取消</button>
+        <button type="button" class="btn primary" id="btn-user-perm-confirm">套用個人權限</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/navbar.js?v=2012"></script>
+  <script src="js/common.js?v=2012"></script>
+  <script src="js/permissions_guard.js?v=2012"></script>
+  <script src="js/adminmanager.js?v=2012"></script>
 
 </body>
+
 </html>

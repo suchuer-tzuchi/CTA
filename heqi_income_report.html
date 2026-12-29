@@ -1,93 +1,107 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>收入管理｜和氣收入明細總表</title>
-<link rel="stylesheet" href="css/style.css?v=2012">
-<link rel="icon" href="images/logo.png" type="image/png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>收入管理｜和氣收入明細總表</title>
+  <link rel="stylesheet" href="css/main.css?v=2012">
+  <link rel="icon" href="images/logo.png" type="image/png">
 </head>
+
 <body>
 
-<main class="page">
-  <nav class="crumb" id="page-crumb">
-    <span class="home-icon">
-      <svg class="ico" aria-hidden="true"><use href="#ico-table"></use></svg>
-    </span>
-    <span class="sep">│</span>
-    <span>收入管理</span>
-    <span class="sep">/</span>
-    <span>報表</span>
-    <span class="sep">/</span>
-    <strong id="crumb-current">和氣收入明細總表</strong>
-  </nav>
+  <main class="page">
+    <nav class="crumb" id="page-crumb">
+      <span class="home-icon">
+        <svg class="ico" aria-hidden="true">
+          <use href="#ico-table"></use>
+        </svg>
+      </span>
+      <span class="sep">│</span>
+      <span>收入管理</span>
+      <span class="sep">/</span>
+      <span>報表</span>
+      <span class="sep">/</span>
+      <strong id="crumb-current">和氣收入明細總表</strong>
+    </nav>
 
-  <section class="panel filters" aria-label="和氣收入總表篩選與匯出條件">
-    <div class="field year">
-      <label for="heqi-year-select">結帳年度 <b>*</b></label>
-      <select id="heqi-year-select" class="select-120">
-        <option value="2026" selected>2026</option>
-        <option value="2025">2025</option>
-        <option value="2024">2024</option>
-      </select>
-    </div>
+    <section class="panel filters" aria-label="和氣收入總表篩選與匯出條件">
+      <div class="field year">
+        <label for="heqi-year-select">結帳年度 <b>*</b></label>
+        <select id="heqi-year-select" class="select-120">
+          <option value="2026" selected>2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+        </select>
+      </div>
 
-    <div class="field">
-      <label for="heqi-quarter-select">結帳日 (季) <b>*</b></label>
-      <select id="heqi-quarter-select">
-        <option value="" selected disabled>請選擇</option>
-      </select>
-    </div>
+      <div class="field">
+        <label for="heqi-quarter-select">結帳日 (季) <b>*</b></label>
+        <select id="heqi-quarter-select">
+          <option value="" selected disabled>請選擇</option>
+        </select>
+      </div>
 
-    <div class="field heqi">
-      <label for="heqi-heqi-select">和氣組別 <b>*</b></label>
-      <select id="heqi-heqi-select">
-        <option value="" selected disabled>請選擇</option>
-      </select>
-    </div>
+      <div class="field heqi">
+        <label for="heqi-heqi-select">和氣組別 <b>*</b></label>
+        <select id="heqi-heqi-select">
+          <option value="" selected disabled>請選擇</option>
+        </select>
+      </div>
 
-    <div class="field">
-      <label for="heqi-unit-select">組 / 隊</label>
-      <select id="heqi-unit-select" class="select-120">
-        <option value="全部" selected>全部</option>
-        <option value="隊">隊</option>
-        <option value="組">組</option>
-      </select>
-    </div>
+      <div class="field">
+        <label for="heqi-unit-select">組 / 隊</label>
+        <select id="heqi-unit-select" class="select-120">
+          <option value="全部" selected>全部</option>
+          <option value="隊">隊</option>
+          <option value="組">組</option>
+        </select>
+      </div>
 
-    <div class="field">
-      <label for="heqi-report-type-select">種類</label>
-      <select id="heqi-report-type-select" class="select-120">
-        <option value="summary" selected>統計</option>
-        <option value="detail">明細</option>
-      </select>
-    </div>
+      <div class="field">
+        <label for="heqi-report-type-select">種類</label>
+        <select id="heqi-report-type-select" class="select-120">
+          <option value="summary" selected>統計</option>
+          <option value="detail">明細</option>
+        </select>
+      </div>
 
-    <div class="search-actions u-s-6ec01bee">
-      <button type="button" class="btn primary" id="btn-heqi-query"><svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>查詢</button>
-      <button type="button" class="btn" id="btn-heqi-reset"><svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
-    </div>
+      <div class="search-actions u-s-6ec01bee">
+        <button type="button" class="btn primary" id="btn-heqi-query"><svg class="ico" aria-hidden="true">
+            <use href="#ico-search"></use>
+          </svg>查詢</button>
+        <button type="button" class="btn" id="btn-heqi-reset"><svg class="ico" aria-hidden="true">
+            <use href="#ico-eraser"></use>
+          </svg>清除</button>
+      </div>
 
-    <div class="search-actions u-s-dc310e06 hidden" id="heqi-export-actions">
-      <button type="button" class="btn" id="btn-heqi-excel">匯出 Excel</button>
-      <button type="button" class="btn primary" id="btn-heqi-print">列印 / 下載 PDF</button>
-    </div>
-  </section>
+      <div class="search-actions u-s-dc310e06 hidden" id="heqi-export-actions">
+        <button type="button" class="btn" id="btn-heqi-excel">匯出 Excel</button>
+        <button type="button" class="btn primary" id="btn-heqi-print">列印 / 下載 PDF</button>
+      </div>
+    </section>
 
-  <section class="panel table-panel heqi-preview-panel" id="heqi-preview-panel" aria-label="和氣收入總表預覽">
-    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
-    <div class="heqi-sheet-wrap" id="heqi-sheet-container"><div class="empty">請選擇結帳年度、結帳日 (季) 與和氣組別進行查詢</div></div>
-  </section>
-</main>
+    <section class="panel table-panel heqi-preview-panel" id="heqi-preview-panel" aria-label="和氣收入總表預覽">
+      <div id="table-loading" class="block-loading hidden">
+        <div class="spinner"></div>
+      </div>
+      <div class="heqi-sheet-wrap" id="heqi-sheet-container">
+        <div class="empty">請選擇結帳年度、結帳日 (季) 與和氣組別進行查詢</div>
+      </div>
+    </section>
+  </main>
 
-<script src="js/navbar.js?v=2012"></script>
-<script src="js/common.js?v=2012"></script>
-<script src="js/permissions_guard.js?v=2012"></script>
-<script src="js/xlsx_export.js?v=2012"></script>
-<script src="js/heqi_income_report.js?v=2014"></script>
+  <script src="js/navbar.js?v=2012"></script>
+  <script src="js/common.js?v=2012"></script>
+  <script src="js/permissions_guard.js?v=2012"></script>
+  <script src="js/xlsx_export.js?v=2012"></script>
+  <script src="js/heqi_income_report.js?v=2014"></script>
 </body>
+
 </html>

@@ -1,136 +1,161 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>支出管理｜聯誼物資｜領取查詢</title>
-<link rel="stylesheet" href="css/style.css?v=2012">
-<link rel="icon" href="images/logo.png" type="image/png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>支出管理｜聯誼物資｜領取查詢</title>
+  <link rel="stylesheet" href="css/main.css?v=2012">
+  <link rel="icon" href="images/logo.png" type="image/png">
 </head>
+
 <body>
 
-<main class="page">
-  <nav class="crumb" id="page-crumb">
-    <span class="home-icon">
-      <svg class="ico " aria-hidden="true"><use href="#ico-package-search"></use></svg>
-    </span>
-    <span class="sep">│</span>
-    <span>支出管理</span>
-    <span class="sep">/</span>
-    <span>聯誼物資</span>
-    <span class="sep">/</span>
-    <strong id="crumb-current">領取查詢</strong>
-  </nav>
+  <main class="page">
+    <nav class="crumb" id="page-crumb">
+      <span class="home-icon">
+        <svg class="ico " aria-hidden="true">
+          <use href="#ico-package-search"></use>
+        </svg>
+      </span>
+      <span class="sep">│</span>
+      <span>支出管理</span>
+      <span class="sep">/</span>
+      <span>聯誼物資</span>
+      <span class="sep">/</span>
+      <strong id="crumb-current">領取查詢</strong>
+    </nav>
 
-  <section class="panel filters" aria-label="查詢條件">
-    <div class="field">
-      <label for="filter-year">年份 <b>*</b></label>
-      <select id="filter-year" class="select-120">
-        <option value="2026" selected>2026</option>
-        <option value="2025">2025</option>
-        <option value="2024">2024</option>
-      </select>
-    </div>
+    <section class="panel filters" aria-label="查詢條件">
+      <div class="field">
+        <label for="filter-year">年份 <b>*</b></label>
+        <select id="filter-year" class="select-120">
+          <option value="2026" selected>2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+        </select>
+      </div>
 
-    <div class="field">
-      <label for="filter-heqi">和氣組別</label>
-      <div class="combo-select-wrap group-select-auto" id="heqi-combo-wrap">
-        <input type="text" id="filter-heqi" class="filter-input" autocomplete="off" placeholder="請選擇或輸入文字" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="heqi-combo-menu">
-        <button type="button" class="combo-clear-btn hidden" id="btn-clear-heqi" title="清除和氣組別" aria-label="清除和氣組別">&times;</button>
-        <button type="button" class="combo-arrow-btn" id="btn-toggle-heqi" title="展開和氣組別選單" aria-label="展開和氣組別選單">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </button>
-        <div class="combo-dropdown-menu hidden" id="heqi-combo-menu" role="listbox"></div>
+      <div class="field">
+        <label for="filter-heqi">和氣組別</label>
+        <div class="combo-select-wrap group-select-auto" id="heqi-combo-wrap">
+          <input type="text" id="filter-heqi" class="filter-input" autocomplete="off" placeholder="請選擇或輸入文字"
+            role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="heqi-combo-menu">
+          <button type="button" class="combo-clear-btn hidden" id="btn-clear-heqi" title="清除和氣組別"
+            aria-label="清除和氣組別">&times;</button>
+          <button type="button" class="combo-arrow-btn" id="btn-toggle-heqi" title="展開和氣組別選單" aria-label="展開和氣組別選單">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="combo-dropdown-menu hidden" id="heqi-combo-menu" role="listbox"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="filter-item">項目</label>
+        <select id="filter-item" class="u-s-684a19e0">
+          <option value="全部" selected>全部</option>
+          <option value="生育禮盒">生育禮盒</option>
+          <option value="飛天">飛天</option>
+          <option value="賀匾">賀匾</option>
+          <option value="法船">法船</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filter-keyword">快速搜尋</label>
+        <input type="text" id="filter-keyword" class="filter-input u-s-d4150cdd" placeholder="姓名 / 委員號 / 慈誠號">
+      </div>
+
+      <div class="search-actions u-s-6ec01bee">
+        <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true">
+            <use href="#ico-search"></use>
+          </svg>搜尋</button>
+        <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true">
+            <use href="#ico-eraser"></use>
+          </svg>清除</button>
+      </div>
+    </section>
+
+    <section class="panel table-panel u-s-8ecca844">
+      <div class="u-s-0406515c">
+        <div class="u-s-6b70e610">查詢結果：<span id="result-count-display" class="u-s-4fe49d50">0</span> 筆</div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="detail-table" id="inquire-goods-table">
+          <thead>
+            <tr>
+              <th class="center u-s-902c6d16">序</th>
+              <th>組別</th>
+              <th>姓名</th>
+              <th>項目</th>
+              <th>申請日</th>
+              <th>作業日</th>
+              <th>委員號</th>
+              <th>慈誠號</th>
+              <th class="center">狀態</th>
+              <th class="center u-s-588c2dd8">詳細</th>
+            </tr>
+          </thead>
+          <tbody id="inquire-goods-tbody">
+            <tr>
+              <td colspan="10" class="empty">請選擇條件搜尋</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination hidden" id="pagination">
+        <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
+          <option value="10" selected>10 筆 / 頁</option>
+          <option value="20">20 筆 / 頁</option>
+          <option value="50">50 筆 / 頁</option>
+          <option value="100">100 筆 / 頁</option>
+        </select>
+        <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny"
+            aria-hidden="true">
+            <use href="#ico-chevron-left"></use>
+          </svg></button>
+        <div id="page-numbers" class="u-s-3e22b634"></div>
+        <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny"
+            aria-hidden="true">
+            <use href="#ico-chevron-right"></use>
+          </svg></button>
+        <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+      </div>
+
+      <div id="table-loading" class="block-loading hidden">
+        <div class="spinner"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay hidden u-s-fcb100da" id="detail-modal">
+    <div class="modal u-s-08bbaa2e">
+      <div class="modal-head">
+        <h2 id="detail-modal-title">支出管理 / 聯誼物資 / 領取查詢 / 詳細</h2>
+        <button type="button" class="x" id="close-detail" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body" id="detail-modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn primary" id="btn-detail-close">關閉</button>
       </div>
     </div>
-
-    <div class="field">
-      <label for="filter-item">項目</label>
-      <select id="filter-item" class="u-s-684a19e0">
-        <option value="全部" selected>全部</option>
-        <option value="生育禮盒">生育禮盒</option>
-        <option value="飛天">飛天</option>
-        <option value="賀匾">賀匾</option>
-        <option value="法船">法船</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="filter-keyword">快速搜尋</label>
-      <input type="text" id="filter-keyword" class="filter-input u-s-d4150cdd" placeholder="姓名 / 委員號 / 慈誠號">
-    </div>
-
-    <div class="search-actions u-s-6ec01bee">
-      <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
-      <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
-    </div>
-  </section>
-
-  <section class="panel table-panel u-s-8ecca844">
-    <div class="u-s-0406515c">
-      <div class="u-s-6b70e610">查詢結果：<span id="result-count-display" class="u-s-4fe49d50">0</span> 筆</div>
-    </div>
-
-    <div class="table-scroll">
-      <table class="detail-table" id="inquire-goods-table">
-        <thead>
-          <tr>
-            <th class="center u-s-902c6d16">序</th>
-            <th>組別</th>
-            <th>姓名</th>
-            <th>項目</th>
-            <th>申請日</th>
-            <th>作業日</th>
-            <th>委員號</th>
-            <th>慈誠號</th>
-            <th class="center">狀態</th>
-            <th class="center u-s-588c2dd8">詳細</th>
-          </tr>
-        </thead>
-        <tbody id="inquire-goods-tbody">
-          <tr><td colspan="10" class="empty">請選擇條件搜尋</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="pagination hidden" id="pagination">
-      <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
-        <option value="10" selected>10 筆 / 頁</option>
-        <option value="20">20 筆 / 頁</option>
-        <option value="50">50 筆 / 頁</option>
-        <option value="100">100 筆 / 頁</option>
-      </select>
-      <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" class="u-s-3e22b634"></div>
-      <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
-      <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
-    </div>
-
-    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
-  </section>
-</main>
-
-<div class="overlay hidden u-s-fcb100da" id="detail-modal">
-  <div class="modal u-s-08bbaa2e">
-    <div class="modal-head">
-      <h2 id="detail-modal-title">支出管理 / 聯誼物資 / 領取查詢 / 詳細</h2>
-      <button type="button" class="x" id="close-detail" aria-label="關閉">&times;</button>
-    </div>
-    <div class="modal-body" id="detail-modal-body"></div>
-    <div class="modal-foot">
-      <button type="button" class="btn primary" id="btn-detail-close">關閉</button>
-    </div>
   </div>
-</div>
 
-<script src="js/navbar.js?v=2012"></script>
-<script src="js/common.js?v=2012"></script>
-<script src="js/permissions_guard.js?v=2012"></script>
-<script src="js/inquiregoods.js?v=2012"></script>
+  <script src="js/navbar.js?v=2012"></script>
+  <script src="js/common.js?v=2012"></script>
+  <script src="js/permissions_guard.js?v=2012"></script>
+  <script src="js/inquiregoods.js?v=2012"></script>
 
 </body>
+
 </html>

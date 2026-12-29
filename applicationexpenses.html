@@ -1,322 +1,350 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>支出管理｜活動、聯誼金｜申請編輯</title>
-<link rel="stylesheet" href="css/style.css?v=2012">
-<link rel="icon" href="images/logo.png" type="image/png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>支出管理｜活動、聯誼金｜申請編輯</title>
+  <link rel="stylesheet" href="css/main.css?v=2012">
+  <link rel="icon" href="images/logo.png" type="image/png">
 </head>
+
 <body>
 
-<main class="page">
-  <nav class="crumb" id="page-crumb">
-    <span class="home-icon">
-      <svg class="ico " aria-hidden="true"><use href="#ico-file-plus"></use></svg>
-    </span>
-    <span class="sep">│</span>
-    <span>支出管理</span>
-    <span class="sep">/</span>
-    <span>活動、聯誼金</span>
-    <span class="sep">/</span>
-    <strong id="crumb-current">申請編輯</strong>
-  </nav>
+  <main class="page">
+    <nav class="crumb" id="page-crumb">
+      <span class="home-icon">
+        <svg class="ico " aria-hidden="true">
+          <use href="#ico-file-plus"></use>
+        </svg>
+      </span>
+      <span class="sep">│</span>
+      <span>支出管理</span>
+      <span class="sep">/</span>
+      <span>活動、聯誼金</span>
+      <span class="sep">/</span>
+      <strong id="crumb-current">申請編輯</strong>
+    </nav>
 
-  <div id="list-view">
-    <section class="panel filters" aria-label="查詢條件">
-      <div class="field">
-        <label for="filter-heqi">和氣組別 <b>*</b></label>
-        <div class="combo-select-wrap group-select-auto" id="heqi-combo-wrap">
-          <input type="text" id="filter-heqi" class="filter-input" autocomplete="off" placeholder="請選擇或輸入文字" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="heqi-combo-menu">
-          <button type="button" class="combo-clear-btn hidden" id="btn-clear-heqi" title="清除和氣組別" aria-label="清除和氣組別">&times;</button>
-          <button type="button" class="combo-arrow-btn" id="btn-toggle-heqi" title="展開和氣組別選單" aria-label="展開和氣組別選單">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          <div class="combo-dropdown-menu hidden" id="heqi-combo-menu" role="listbox"></div>
+    <div id="list-view">
+      <section class="panel filters" aria-label="查詢條件">
+        <div class="field">
+          <label for="filter-heqi">和氣組別 <b>*</b></label>
+          <div class="combo-select-wrap group-select-auto" id="heqi-combo-wrap">
+            <input type="text" id="filter-heqi" class="filter-input" autocomplete="off" placeholder="請選擇或輸入文字"
+              role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="heqi-combo-menu">
+            <button type="button" class="combo-clear-btn hidden" id="btn-clear-heqi" title="清除和氣組別"
+              aria-label="清除和氣組別">&times;</button>
+            <button type="button" class="combo-arrow-btn" id="btn-toggle-heqi" title="展開和氣組別選單" aria-label="展開和氣組別選單">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="combo-dropdown-menu hidden" id="heqi-combo-menu" role="listbox"></div>
+          </div>
         </div>
-      </div>
-      <div class="field">
-        <label for="filter-category">類別</label>
-        <select id="filter-category" class="select-120">
-          <option value="全部" selected>全部</option>
-          <option value="活動金">活動金</option>
-          <option value="聯誼金">聯誼金</option>
-        </select>
-      </div>
-      <div class="search-actions u-s-214d836b">
-        <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
-        <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
-      </div>
-    </section>
+        <div class="field">
+          <label for="filter-category">類別</label>
+          <select id="filter-category" class="select-120">
+            <option value="全部" selected>全部</option>
+            <option value="活動金">活動金</option>
+            <option value="聯誼金">聯誼金</option>
+          </select>
+        </div>
+        <div class="search-actions u-s-214d836b">
+          <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true">
+              <use href="#ico-search"></use>
+            </svg>搜尋</button>
+          <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true">
+              <use href="#ico-eraser"></use>
+            </svg>清除</button>
+        </div>
+      </section>
 
-    <section class="panel table-panel u-s-8ecca844">
-      <div class="u-s-61ca4489">
-        <div class="u-s-e9b5d500">總金額：<span id="total-amount-display" class="u-s-0bb3898c">0</span></div>
-      </div>
+      <section class="panel table-panel u-s-8ecca844">
+        <div class="u-s-61ca4489">
+          <div class="u-s-e9b5d500">總金額：<span id="total-amount-display" class="u-s-0bb3898c">0</span></div>
+        </div>
 
-      <div class="table-scroll">
-        <table class="detail-table" id="expense-table">
-          <thead>
-            <tr>
-              <th class="center u-s-902c6d16">序</th>
-              <th>姓名 / 活動別</th>
-              <th>類別</th>
-              <th>申請日</th>
-              <th>作業日</th>
-              <th>委員號</th>
-              <th>慈誠號</th>
-              <th class="num-col">金額</th>
-              <th class="center">狀態</th>
-              <th class="center u-s-588c2dd8">詳細</th>
-              <th class="center u-s-5dfd085e"><label class="submit-check-all-label"><input type="checkbox" id="check-all-submit" title="全選 / 取消全選可送審項目" disabled><span>全選</span></label></th>
-            </tr>
-          </thead>
-          <tbody id="expense-tbody">
-            <tr><td colspan="11" class="empty">請選擇條件搜尋</td></tr>
-          </tbody>
-        </table>
-      </div>
+        <div class="table-scroll">
+          <table class="detail-table" id="expense-table">
+            <thead>
+              <tr>
+                <th class="center u-s-902c6d16">序</th>
+                <th>姓名 / 活動別</th>
+                <th>類別</th>
+                <th>申請日</th>
+                <th>作業日</th>
+                <th>委員號</th>
+                <th>慈誠號</th>
+                <th class="num-col">金額</th>
+                <th class="center">狀態</th>
+                <th class="center u-s-588c2dd8">詳細</th>
+                <th class="center u-s-5dfd085e"><label class="submit-check-all-label"><input type="checkbox"
+                      id="check-all-submit" title="全選 / 取消全選可送審項目" disabled><span>全選</span></label></th>
+              </tr>
+            </thead>
+            <tbody id="expense-tbody">
+              <tr>
+                <td colspan="11" class="empty">請選擇條件搜尋</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-    <div class="pagination hidden" id="pagination">
-      <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
-        <option value="10" selected>10 筆 / 頁</option>
-        <option value="20">20 筆 / 頁</option>
-        <option value="50">50 筆 / 頁</option>
-        <option value="100">100 筆 / 頁</option>
-      </select>
-      <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" class="u-s-3e22b634"></div>
-      <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
-      <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+        <div class="pagination hidden" id="pagination">
+          <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
+            <option value="10" selected>10 筆 / 頁</option>
+            <option value="20">20 筆 / 頁</option>
+            <option value="50">50 筆 / 頁</option>
+            <option value="100">100 筆 / 頁</option>
+          </select>
+          <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny"
+              aria-hidden="true">
+              <use href="#ico-chevron-left"></use>
+            </svg></button>
+          <div id="page-numbers" class="u-s-3e22b634"></div>
+          <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny"
+              aria-hidden="true">
+              <use href="#ico-chevron-right"></use>
+            </svg></button>
+          <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+        </div>
+
+        <div id="table-loading" class="block-loading hidden">
+          <div class="spinner"></div>
+        </div>
+
+        <div class="footer hidden u-s-194b571d" id="list-footer">
+          <button type="button" class="btn" id="btn-add-form">新增請領單</button>
+          <button type="button" class="btn primary" id="btn-submit-forms">送審請領單</button>
+        </div>
+      </section>
     </div>
 
-      <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
+    <div id="form-view" class="hidden">
+      <section class="panel claim-form-panel" aria-label="請領單表單">
+        <div class="claim-category-bar">
+          <span class="claim-category-label">支出類別：</span>
+          <div class="choice claim-category-choice u-s-8a6cbcdf" id="claim-category-choice">
+            <label id="label-cat-activity"><input type="radio" name="claim-category" value="活動金" checked>活動金</label>
+            <label id="label-cat-fellowship"><input type="radio" name="claim-category" value="聯誼金">聯誼金</label>
+          </div>
+        </div>
 
-      <div class="footer hidden u-s-194b571d" id="list-footer">
-        <button type="button" class="btn" id="btn-add-form">新增請領單</button>
-        <button type="button" class="btn primary" id="btn-submit-forms">送審請領單</button>
-      </div>
-    </section>
-  </div>
-
-  <div id="form-view" class="hidden">
-    <section class="panel claim-form-panel" aria-label="請領單表單">
-      <div class="claim-category-bar">
-        <span class="claim-category-label">支出類別：</span>
-        <div class="choice claim-category-choice u-s-8a6cbcdf" id="claim-category-choice">
-          <label id="label-cat-activity"><input type="radio" name="claim-category" value="活動金" checked>活動金</label>
-          <label id="label-cat-fellowship"><input type="radio" name="claim-category" value="聯誼金">聯誼金</label>
-        </div>
-      </div>
-
-      <div class="claim-grid-6">
-        <div class="claim-field">
-          <label for="form-process-date">作業日期</label>
-          <input type="text" id="form-process-date" class="claim-control" value="" readonly>
-        </div>
-        <div class="claim-field">
-          <label for="form-creator">填表人</label>
-          <input type="text" id="form-creator" class="claim-control" value="蘇2" readonly>
-        </div>
-        <div class="claim-field">
-          <label for="form-status">目前狀態</label>
-          <input type="text" id="form-status" class="claim-control" value="新申請" readonly>
-        </div>
-        <div class="claim-field">
-          <label for="form-apply-date">申請日 <b>*</b></label>
-          <input type="date" id="form-apply-date" class="claim-control">
-        </div>
-        <div class="claim-field">
-          <label for="form-total-amount">金額 (不可為 0) <b>*</b></label>
-          <input type="text" id="form-total-amount" class="claim-control num-col" value="0" readonly>
-        </div>
-        <div class="claim-field">
-          <label for="form-receipt-count">單據 / 張</label>
-          <input type="number" id="form-receipt-count" class="claim-control" min="0" step="1" placeholder="請輸入張數">
-        </div>
-      </div>
-
-      <div class="claim-field u-s-96ff2721">
-        <label for="form-remark">備註</label>
-        <input type="text" id="form-remark" class="claim-control" placeholder="請輸入備註...">
-      </div>
-
-      <div id="activity-section">
-        <div class="claim-grid-4">
+        <div class="claim-grid-6">
           <div class="claim-field">
-            <label for="form-group-name">組別名稱</label>
-            <input type="text" id="form-group-name" class="claim-control" value="仁德和氣" readonly>
+            <label for="form-process-date">作業日期</label>
+            <input type="text" id="form-process-date" class="claim-control" value="" readonly>
           </div>
           <div class="claim-field">
-            <label for="form-group-code">組別代碼</label>
-            <input type="text" id="form-group-code" class="claim-control" value="ETE05" readonly>
+            <label for="form-creator">填表人</label>
+            <input type="text" id="form-creator" class="claim-control" value="蘇2" readonly>
           </div>
           <div class="claim-field">
-            <label for="form-activity-type">活動別 <b>*</b></label>
-            <select id="form-activity-type" class="claim-control">
-              <option value="" selected disabled>請選擇</option>
-              <option value="一般">一般</option>
-              <option value="浴佛節專案">浴佛節專案</option>
-              <option value="吉祥月專案">吉祥月專案</option>
-              <option value="歲末祝福專案">歲末祝福專案</option>
-            </select>
+            <label for="form-status">目前狀態</label>
+            <input type="text" id="form-status" class="claim-control" value="新申請" readonly>
           </div>
           <div class="claim-field">
-            <label for="form-activity-date">活動日期 <b>*</b></label>
-            <input type="date" id="form-activity-date" class="claim-control">
+            <label for="form-apply-date">申請日 <b>*</b></label>
+            <input type="date" id="form-apply-date" class="claim-control">
+          </div>
+          <div class="claim-field">
+            <label for="form-total-amount">金額 (不可為 0) <b>*</b></label>
+            <input type="text" id="form-total-amount" class="claim-control num-col" value="0" readonly>
+          </div>
+          <div class="claim-field">
+            <label for="form-receipt-count">單據 / 張</label>
+            <input type="number" id="form-receipt-count" class="claim-control" min="0" step="1" placeholder="請輸入張數">
           </div>
         </div>
 
-        <div class="claim-items-split">
-          <div class="table-scroll">
-            <table class="detail-table" id="claim-items-table">
-              <thead>
-                <tr>
-                  <th class="center u-s-f7882570">序</th>
-                  <th>品項名稱</th>
-                  <th class="num-col">金額</th>
-                  <th class="center u-s-459fa5f4">刪除</th>
-                </tr>
-              </thead>
-              <tbody id="claim-items-tbody">
-                <tr><td colspan="4" class="empty u-s-a06bff77">尚未新增品項細項</td></tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="claim-field u-s-96ff2721">
+          <label for="form-remark">備註</label>
+          <input type="text" id="form-remark" class="claim-control" placeholder="請輸入備註...">
+        </div>
 
-          <div class="claim-add-box">
+        <div id="activity-section">
+          <div class="claim-grid-4">
             <div class="claim-field">
-              <label for="item-name-select">項目 <b>*</b></label>
-              <select id="item-name-select" class="claim-control">
+              <label for="form-group-name">組別名稱</label>
+              <input type="text" id="form-group-name" class="claim-control" value="仁德和氣" readonly>
+            </div>
+            <div class="claim-field">
+              <label for="form-group-code">組別代碼</label>
+              <input type="text" id="form-group-code" class="claim-control" value="ETE05" readonly>
+            </div>
+            <div class="claim-field">
+              <label for="form-activity-type">活動別 <b>*</b></label>
+              <select id="form-activity-type" class="claim-control">
                 <option value="" selected disabled>請選擇</option>
-                <option value="關懷慰問金">關懷慰問金</option>
-                <option value="各項設備">各項設備</option>
-                <option value="文具印刷費">文具印刷費</option>
-                <option value="伙食費">伙食費</option>
-                <option value="維護修繕費">維護修繕費</option>
-                <option value="交通費">交通費</option>
-                <option value="水電費">水電費</option>
-                <option value="其他">其他</option>
-                <option value="贊助收入">贊助收入</option>
-                <option value="活動收入">活動收入</option>
+                <option value="一般">一般</option>
+                <option value="浴佛節專案">浴佛節專案</option>
+                <option value="吉祥月專案">吉祥月專案</option>
+                <option value="歲末祝福專案">歲末祝福專案</option>
               </select>
             </div>
             <div class="claim-field">
-              <label for="item-amount-input">金額 (不可為 0) <b>*</b></label>
-              <input type="text" id="item-amount-input" class="claim-control" inputmode="numeric" placeholder="請輸入金額">
+              <label for="form-activity-date">活動日期 <b>*</b></label>
+              <input type="date" id="form-activity-date" class="claim-control">
             </div>
-            <button type="button" class="btn primary" id="btn-add-line-item">新增</button>
           </div>
+
+          <div class="claim-items-split">
+            <div class="table-scroll">
+              <table class="detail-table" id="claim-items-table">
+                <thead>
+                  <tr>
+                    <th class="center u-s-f7882570">序</th>
+                    <th>品項名稱</th>
+                    <th class="num-col">金額</th>
+                    <th class="center u-s-459fa5f4">刪除</th>
+                  </tr>
+                </thead>
+                <tbody id="claim-items-tbody">
+                  <tr>
+                    <td colspan="4" class="empty u-s-a06bff77">尚未新增品項細項</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="claim-add-box">
+              <div class="claim-field">
+                <label for="item-name-select">項目 <b>*</b></label>
+                <select id="item-name-select" class="claim-control">
+                  <option value="" selected disabled>請選擇</option>
+                  <option value="關懷慰問金">關懷慰問金</option>
+                  <option value="各項設備">各項設備</option>
+                  <option value="文具印刷費">文具印刷費</option>
+                  <option value="伙食費">伙食費</option>
+                  <option value="維護修繕費">維護修繕費</option>
+                  <option value="交通費">交通費</option>
+                  <option value="水電費">水電費</option>
+                  <option value="其他">其他</option>
+                  <option value="贊助收入">贊助收入</option>
+                  <option value="活動收入">活動收入</option>
+                </select>
+              </div>
+              <div class="claim-field">
+                <label for="item-amount-input">金額 (不可為 0) <b>*</b></label>
+                <input type="text" id="item-amount-input" class="claim-control" inputmode="numeric" placeholder="請輸入金額">
+              </div>
+              <button type="button" class="btn primary" id="btn-add-line-item">新增</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fellowship-section" class="hidden">
+          <div class="fellowship-notice-bar" role="status">
+            <span class="fellowship-notice-icon" aria-hidden="true">!</span>
+            <span>請輸入「委員號」或「慈誠號」再按查詢，感恩。</span>
+          </div>
+
+          <div class="fellowship-lookup-row">
+            <div class="claim-field">
+              <label for="fellowship-lookup-id">委員號 / 慈誠號 <b>*</b></label>
+              <input type="text" id="fellowship-lookup-id" class="claim-control" placeholder="請輸入編號">
+            </div>
+            <button type="button" class="btn primary medium" id="btn-lookup-member">查詢</button>
+          </div>
+
+          <div class="claim-grid-7 u-s-1015cafb">
+            <div class="claim-field">
+              <label for="fellowship-codes">委員號 / 慈誠號</label>
+              <input type="text" id="fellowship-codes" class="claim-control" readonly placeholder="查詢後自動帶入">
+            </div>
+            <div class="claim-field">
+              <label for="fellowship-name">姓名</label>
+              <input type="text" id="fellowship-name" class="claim-control" readonly placeholder="查詢後自動帶入">
+            </div>
+            <div class="claim-field">
+              <label for="fellowship-dharma">法號</label>
+              <input type="text" id="fellowship-dharma" class="claim-control" readonly placeholder="查詢後自動帶入">
+            </div>
+            <div class="claim-field">
+              <label for="fellowship-group-name">組別名稱</label>
+              <input type="text" id="fellowship-group-name" class="claim-control" value="仁德和氣" readonly>
+            </div>
+            <div class="claim-field">
+              <label for="fellowship-group-code">組別代碼</label>
+              <input type="text" id="fellowship-group-code" class="claim-control" value="ETE05" readonly>
+            </div>
+            <div class="claim-field">
+              <label for="fellowship-item">項目 <b>*</b></label>
+              <select id="fellowship-item" class="claim-control">
+                <option value="" selected disabled>請選擇</option>
+                <option value="住院慰問">住院慰問</option>
+                <option value="香奠">香奠</option>
+              </select>
+            </div>
+            <div class="claim-field">
+              <label for="fellowship-relation">與申請人關係 <b>*</b></label>
+              <select id="fellowship-relation" class="claim-control">
+                <option value="" selected disabled>請選擇</option>
+                <option value="配偶">配偶</option>
+                <option value="祖父母">祖父母</option>
+                <option value="父母親">父母親</option>
+                <option value="子女">子女</option>
+                <option value="孫子女">孫子女</option>
+                <option value="公婆 / 岳父母">公婆 / 岳父母</option>
+                <option value="媳婦 / 女婿">媳婦 / 女婿</option>
+                <option value="本人">本人</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="claim-form-footer" id="claim-form-footer">
+          <button type="button" class="btn primary" id="btn-form-save">儲存</button>
+          <button type="button" class="btn" id="btn-form-leave">離開</button>
+          <button type="button" class="btn btn-danger-solid hidden" id="btn-form-delete">刪除</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="overlay hidden u-s-9d308759" id="person-select-modal">
+    <div class="modal dialog-modal-wide">
+      <div class="modal-head dialog-head">
+        <h2>請選擇人員</h2>
+        <button type="button" class="x" id="close-person-select" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body dialog-body">
+        <div class="table-scroll u-s-82188cc8">
+          <table class="detail-table u-s-19e29170" id="person-select-table">
+            <thead class="u-s-3a83bfbc">
+              <tr>
+                <th class="u-s-9723bc16">姓名</th>
+                <th class="u-s-9723bc16">法號</th>
+                <th class="u-s-9723bc16">委員號</th>
+                <th class="u-s-9723bc16">慈誠號</th>
+                <th class="u-s-9723bc16">組隊名</th>
+                <th class="center u-s-376af63c">選用</th>
+              </tr>
+            </thead>
+            <tbody id="person-select-tbody"></tbody>
+          </table>
         </div>
       </div>
-
-      <div id="fellowship-section" class="hidden">
-        <div class="fellowship-notice-bar" role="status">
-          <span class="fellowship-notice-icon" aria-hidden="true">!</span>
-          <span>請輸入「委員號」或「慈誠號」再按查詢，感恩。</span>
-        </div>
-
-        <div class="fellowship-lookup-row">
-          <div class="claim-field">
-            <label for="fellowship-lookup-id">委員號 / 慈誠號 <b>*</b></label>
-            <input type="text" id="fellowship-lookup-id" class="claim-control" placeholder="請輸入編號">
-          </div>
-          <button type="button" class="btn primary medium" id="btn-lookup-member">查詢</button>
-        </div>
-
-        <div class="claim-grid-7 u-s-1015cafb">
-          <div class="claim-field">
-            <label for="fellowship-codes">委員號 / 慈誠號</label>
-            <input type="text" id="fellowship-codes" class="claim-control" readonly placeholder="查詢後自動帶入">
-          </div>
-          <div class="claim-field">
-            <label for="fellowship-name">姓名</label>
-            <input type="text" id="fellowship-name" class="claim-control" readonly placeholder="查詢後自動帶入">
-          </div>
-          <div class="claim-field">
-            <label for="fellowship-dharma">法號</label>
-            <input type="text" id="fellowship-dharma" class="claim-control" readonly placeholder="查詢後自動帶入">
-          </div>
-          <div class="claim-field">
-            <label for="fellowship-group-name">組別名稱</label>
-            <input type="text" id="fellowship-group-name" class="claim-control" value="仁德和氣" readonly>
-          </div>
-          <div class="claim-field">
-            <label for="fellowship-group-code">組別代碼</label>
-            <input type="text" id="fellowship-group-code" class="claim-control" value="ETE05" readonly>
-          </div>
-          <div class="claim-field">
-            <label for="fellowship-item">項目 <b>*</b></label>
-            <select id="fellowship-item" class="claim-control">
-              <option value="" selected disabled>請選擇</option>
-              <option value="住院慰問">住院慰問</option>
-              <option value="香奠">香奠</option>
-            </select>
-          </div>
-          <div class="claim-field">
-            <label for="fellowship-relation">與申請人關係 <b>*</b></label>
-            <select id="fellowship-relation" class="claim-control">
-              <option value="" selected disabled>請選擇</option>
-              <option value="配偶">配偶</option>
-              <option value="祖父母">祖父母</option>
-              <option value="父母親">父母親</option>
-              <option value="子女">子女</option>
-              <option value="孫子女">孫子女</option>
-              <option value="公婆 / 岳父母">公婆 / 岳父母</option>
-              <option value="媳婦 / 女婿">媳婦 / 女婿</option>
-              <option value="本人">本人</option>
-            </select>
-          </div>
-        </div>
+      <div class="modal-foot dialog-foot">
+        <button type="button" class="btn" id="btn-person-select-leave">離開</button>
       </div>
-
-      <div class="claim-form-footer" id="claim-form-footer">
-        <button type="button" class="btn primary" id="btn-form-save">儲存</button>
-        <button type="button" class="btn" id="btn-form-leave">離開</button>
-        <button type="button" class="btn btn-danger-solid hidden" id="btn-form-delete">刪除</button>
-      </div>
-    </section>
+    </div>
   </div>
-</main>
 
-<div class="overlay hidden u-s-9d308759" id="person-select-modal">
-  <div class="modal dialog-modal-wide">
-    <div class="modal-head dialog-head">
-      <h2>請選擇人員</h2>
-      <button type="button" class="x" id="close-person-select" aria-label="關閉">&times;</button>
-    </div>
-    <div class="modal-body dialog-body">
-      <div class="table-scroll u-s-82188cc8">
-        <table class="detail-table u-s-19e29170" id="person-select-table">
-          <thead class="u-s-3a83bfbc">
-            <tr>
-              <th class="u-s-9723bc16">姓名</th>
-              <th class="u-s-9723bc16">法號</th>
-              <th class="u-s-9723bc16">委員號</th>
-              <th class="u-s-9723bc16">慈誠號</th>
-              <th class="u-s-9723bc16">組隊名</th>
-              <th class="center u-s-376af63c">選用</th>
-            </tr>
-          </thead>
-          <tbody id="person-select-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="modal-foot dialog-foot">
-      <button type="button" class="btn" id="btn-person-select-leave">離開</button>
-    </div>
-  </div>
-</div>
+  <script src="js/navbar.js?v=2012"></script>
+  <script src="js/common.js?v=2012"></script>
+  <script src="js/permissions_guard.js?v=2012"></script>
 
-<script src="js/navbar.js?v=2012"></script>
-<script src="js/common.js?v=2012"></script>
-<script src="js/permissions_guard.js?v=2012"></script>
-
-<script src="js/applicationexpenses.js?v=2012"></script>
+  <script src="js/applicationexpenses.js?v=2012"></script>
 
 </body>
+
 </html>

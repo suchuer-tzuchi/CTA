@@ -17,7 +17,7 @@
         localStorage.removeItem(k);
         removedCount++;
       });
-    } catch (_) {}
+    } catch (_) { }
     return removedCount;
   };
 
@@ -442,7 +442,7 @@
 
   const bindSelectAutoWidth = (selectId, { minWidth = 185, extraPadding = 80 } = {}) => {
     const sel = typeof selectId === 'string' ? $(selectId) : selectId;
-    if (!sel) return () => {};
+    if (!sel) return () => { };
     sel.classList.add('auto-width-select');
     const sync = () => {
       const opt = sel.options[sel.selectedIndex];
@@ -1306,7 +1306,7 @@
   }
 
   // ==================== 十二、全站統一設定、登入者資訊與安全快取寫入 ====================
-    const getStatusBadgeClass = (status) => {
+  const getStatusBadgeClass = (status) => {
     const s = cleanTrim(status);
     if (s === '新申請') return 'new-apply';
     if (s === '待審核') return 'pending';
@@ -1319,11 +1319,11 @@
   const escapeHtml = escapeAttr;
   const ASSET_VERSION = '2012';
   try {
-    document.querySelectorAll('link[rel="stylesheet"][href*="css/style.css"]').forEach(lnk => {
-      const targetHref = `css/style.css?v=${ASSET_VERSION}`;
+    document.querySelectorAll('link[rel="stylesheet"][href*="css/main.css"]').forEach(lnk => {
+      const targetHref = `css/main.css?v=${ASSET_VERSION}`;
       if (lnk.getAttribute('href') !== targetHref) lnk.setAttribute('href', targetHref);
     });
-  } catch (_) {}
+  } catch (_) { }
 
   const CONFIG = Object.assign({
     assetVersion: ASSET_VERSION,
@@ -1356,7 +1356,7 @@
             const seedCouples = (cmJson && Array.isArray(cmJson.couples)) ? cmJson.couples : [];
             localStorage.setItem('cta_couple_bindings_v1', JSON.stringify({ couples: seedCouples }));
           }
-        } catch (_) {}
+        } catch (_) { }
         const members = (mmJson && Array.isArray(mmJson.members)) ? mmJson.members : [];
         const byId = new Map();
         const byName = new Map();
@@ -1417,7 +1417,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.couples)) return parsed.couples;
       }
-    } catch (_) {}
+    } catch (_) { }
     return [];
   };
 
@@ -1448,7 +1448,7 @@
           return parsed.disabledIds.includes(`SYS-${c}`);
         }
       }
-    } catch (_) {}
+    } catch (_) { }
     return false;
   };
 
@@ -1499,7 +1499,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') return parsed;
       }
-    } catch (_) {}
+    } catch (_) { }
     return {};
   };
   const isInactiveMemberPaymentAllowed = (m) => {
@@ -1587,9 +1587,9 @@
         const samePerson =
           (mName && cleanTrim(app.name) === mName) &&
           ((mMem && cleanTrim(app.member) === mMem) ||
-           (mCha && cleanTrim(app.charity) === mCha) ||
-           (!mMem && !mCha) ||
-           (cleanTrim(app.code) && (cleanTrim(app.code) === mMem || cleanTrim(app.code) === mCha)));
+            (mCha && cleanTrim(app.charity) === mCha) ||
+            (!mMem && !mCha) ||
+            (cleanTrim(app.code) && (cleanTrim(app.code) === mMem || cleanTrim(app.code) === mCha)));
         if (!samePerson) continue;
 
         const fromH = cleanTrim(app.fromHeqi || app.heqi);
@@ -1647,9 +1647,9 @@
         const samePerson =
           (mName && cleanTrim(app.name) === mName) &&
           ((mMem && cleanTrim(app.member) === mMem) ||
-           (mCha && cleanTrim(app.charity) === mCha) ||
-           (!mMem && !mCha) ||
-           (cleanTrim(app.code) && (cleanTrim(app.code) === mMem || cleanTrim(app.code) === mCha)));
+            (mCha && cleanTrim(app.charity) === mCha) ||
+            (!mMem && !mCha) ||
+            (cleanTrim(app.code) && (cleanTrim(app.code) === mMem || cleanTrim(app.code) === mCha)));
         if (!samePerson) continue;
 
         const appDate = cleanTrim(app.reviewDate || app.effectiveDate || app.requestedDate || app.applyDate || '');
@@ -1696,9 +1696,9 @@
         const samePerson =
           (mName && cleanTrim(app.name) === mName) &&
           ((mMem && cleanTrim(app.member) === mMem) ||
-           (mCha && cleanTrim(app.charity) === mCha) ||
-           (!mMem && !mCha) ||
-           (cleanTrim(app.code) && (cleanTrim(app.code) === mMem || cleanTrim(app.code) === mCha)));
+            (mCha && cleanTrim(app.charity) === mCha) ||
+            (!mMem && !mCha) ||
+            (cleanTrim(app.code) && (cleanTrim(app.code) === mMem || cleanTrim(app.code) === mCha)));
         if (!samePerson) continue;
 
         const appDate = cleanTrim(app.reviewDate || app.effectiveDate || app.requestedDate || app.applyDate || '');
@@ -1738,9 +1738,9 @@
       const samePerson =
         (mName && cleanTrim(app.name) === mName) &&
         ((mMem && cleanTrim(app.member) === mMem) ||
-         (mCha && cleanTrim(app.charity) === mCha) ||
-         (!mMem && !mCha) ||
-         (cleanTrim(app.code) && (cleanTrim(app.code) === mMem || cleanTrim(app.code) === mCha)));
+          (mCha && cleanTrim(app.charity) === mCha) ||
+          (!mMem && !mCha) ||
+          (cleanTrim(app.code) && (cleanTrim(app.code) === mMem || cleanTrim(app.code) === mCha)));
       if (!samePerson) return;
 
       const appId = app.id != null ? String(app.id) : '';
@@ -1992,7 +1992,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && parsed.name) return parsed;
       }
-    } catch (_) {}
+    } catch (_) { }
     try {
       const navRight = document.querySelector('.top-navbar .nav-right');
       if (navRight && navRight.textContent) {
@@ -2003,7 +2003,7 @@
           return { ldap: foundEntry ? foundEntry[0] : 'chang01', name: detectedName };
         }
       }
-    } catch (_) {}
+    } catch (_) { }
     return { ...CONFIG.defaultUser };
   };
 
@@ -2130,7 +2130,7 @@
     return { schedule, flush };
   };
 
-    const resolveAreaByHeqi = (heqiStr) => {
+  const resolveAreaByHeqi = (heqiStr) => {
     const cleaned = cleanTrim(heqiStr);
     if (!cleaned) return '';
     const codeMatch = cleaned.match(/\b([A-Z]{2,4}\d{2})\b/);
@@ -2174,7 +2174,7 @@
           return parsed;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     const [gData, sharedData] = await Promise.all([
       fetchJson('json/goods_data.json'),
@@ -2228,7 +2228,7 @@
             safeSetStorage('cta_goodsreceive_state_v1', rState);
           }
         }
-      } catch (_) {}
+      } catch (_) { }
       return state;
     }
 
@@ -2266,7 +2266,7 @@
         try {
           const rRaw = localStorage.getItem('cta_goodsreceive_state_v1');
           if (rRaw) rState = JSON.parse(rRaw);
-        } catch (_) {}
+        } catch (_) { }
         if (!rState || typeof rState !== 'object' || !rState.receiveDatasets) {
           const gData = await fetchJson('json/goods_data.json');
           rState = {
@@ -2311,7 +2311,7 @@
         }
         safeSetStorage('cta_goodsreceive_state_v1', rState);
       }
-    } catch (_) {}
+    } catch (_) { }
 
     return state;
   };
@@ -2423,7 +2423,7 @@
           return parsed;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     const expData = await fetchJson('json/expenses_data.json');
 
@@ -2788,7 +2788,7 @@
           sessionStorage.removeItem(k);
         }
       });
-    } catch (_) {}
+    } catch (_) { }
 
     // 2. 並行抓取全站各模組最新預設 JSON 資料
     const readFresh = (p) => fetchJson(p);
@@ -2882,7 +2882,7 @@
     }
 
     // (k) 資料異動（清除新流程快取，重新開啟時自動初始化最新種子資料）
-    try { localStorage.removeItem('cta_member_changes_workflow_v4'); } catch (_) {}
+    try { localStorage.removeItem('cta_member_changes_workflow_v4'); } catch (_) { }
   };
 
   const syncExpenseRecordAcrossWorkflow = async (heqiKey, record, stageAction = 'upsert') => {
@@ -3737,7 +3737,7 @@
           hasStored = true;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     if (!Array.isArray(assignments['高雄'])) assignments['高雄'] = [];
     ['KHH01', 'KHH02'].forEach(c => {
@@ -3749,15 +3749,15 @@
     return assignments;
   };
 
-  const populateScopeDropdowns = ({ areaSel, regSel, sharedMaster = {}, syncAreaWidth = () => {}, syncRegionWidth = () => {} }) => {
+  const populateScopeDropdowns = ({ areaSel, regSel, sharedMaster = {}, syncAreaWidth = () => { }, syncRegionWidth = () => { } }) => {
     const areaByRelay = (sharedMaster && sharedMaster.areaWarehousesByRelay && typeof sharedMaster.areaWarehousesByRelay === 'object')
       ? sharedMaster.areaWarehousesByRelay
       : {
-          '北': ['台北', '大安', '蘆洲'],
-          '中': ['台中'],
-          '南': ['(大林)嘉義', '台南', '高雄', '屏東'],
-          '東': ['職志', '玉里', '花蓮', '宜蘭', '台東', '澎湖']
-        };
+        '北': ['台北', '大安', '蘆洲'],
+        '中': ['台中'],
+        '南': ['(大林)嘉義', '台南', '高雄', '屏東'],
+        '東': ['職志', '玉里', '花蓮', '宜蘭', '台東', '澎湖']
+      };
     const regions = Array.isArray(sharedMaster.regionalWarehouses) && sharedMaster.regionalWarehouses.length > 0
       ? sharedMaster.regionalWarehouses
       : ['北', '中', '南', '東'];
@@ -3781,7 +3781,7 @@
     syncRegionWidth();
   };
 
-  const syncQuarterDropdownOptions = ({ yearSel, quarterSel, allDatasetList = [], preserveSelection = true, syncQuarterWidth = () => {} }) => {
+  const syncQuarterDropdownOptions = ({ yearSel, quarterSel, allDatasetList = [], preserveSelection = true, syncQuarterWidth = () => { } }) => {
     const year = yearSel.value.trim();
     const prevQuarter = preserveSelection ? quarterSel.value.trim() : '';
     const yearDatasets = allDatasetList.filter(ds => String(ds.year || '2026') === year);
@@ -3852,7 +3852,7 @@
           return cleanTrim(parsedM[yh].status);
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     const revList = (baseIncomeMasterJson && baseIncomeMasterJson.reviewData && Array.isArray(baseIncomeMasterJson.reviewData.heqiList))
       ? baseIncomeMasterJson.reviewData.heqiList
@@ -3872,7 +3872,7 @@
 
   const syncHeqiReportFilterOptions = ({
     yearSel, quarterSel, heqiSel, allDatasetList = [],
-    preserveSelection = true, syncQuarterWidth = () => {}, syncHeqiWidth = () => {}
+    preserveSelection = true, syncQuarterWidth = () => { }, syncHeqiWidth = () => { }
   }) => {
     const prevHeqi = preserveSelection ? heqiSel.value.trim() : '';
     const heqiSet = new Set(['三民和氣二', '三民和氣一']);
@@ -3977,7 +3977,7 @@
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') return normalize(parsed);
           }
-        } catch (_) {}
+        } catch (_) { }
       }
 
       if (CONFIG.enableApi && apiEndpoint) {
@@ -4274,11 +4274,11 @@
         _wfCacheParsed = parsed;
         return parsed;
       }
-    } catch (_) {}
+    } catch (_) { }
     return null;
   };
 
-    // 從唯一收入帳務總表 data.json 萃取組隊繳款資料集
+  // 從唯一收入帳務總表 data.json 萃取組隊繳款資料集
   window.CTA.extractIncomeDatasets = (raw) => {
     if (Array.isArray(raw)) return raw;
     if (raw && Array.isArray(raw.datasets)) return raw.datasets;
@@ -4366,8 +4366,8 @@
           logs.forEach(lg => {
             if (!lg) return;
             const hit = (lg.memberId && copy.memberId && lg.memberId === copy.memberId) ||
-                        (lg.member && cleanTrim(copy.member) === cleanTrim(lg.member) && (!lg.name || cleanTrim(copy.name) === cleanTrim(lg.name))) ||
-                        (lg.charity && cleanTrim(copy.charity) === cleanTrim(lg.charity) && (!lg.name || cleanTrim(copy.name) === cleanTrim(lg.name)));
+              (lg.member && cleanTrim(copy.member) === cleanTrim(lg.member) && (!lg.name || cleanTrim(copy.name) === cleanTrim(lg.name))) ||
+              (lg.charity && cleanTrim(copy.charity) === cleanTrim(lg.charity) && (!lg.name || cleanTrim(copy.name) === cleanTrim(lg.name)));
             if (!hit) return;
             const st = cleanTrim(lg.status);
             if (st === '往生') {
@@ -4507,7 +4507,7 @@
           rawMembers = parsed.dbMembers.map(m => ({ ...m }));
         }
       }
-    } catch (_) {}
+    } catch (_) { }
     if (!rawMembers) {
       const masterData = await window.CTA.fetchJson('json/member_master.json');
       rawMembers = (masterData && Array.isArray(masterData.members)) ? masterData.members : [];
@@ -4522,7 +4522,7 @@
           }
           return copy;
         });
-      } catch (_) {}
+      } catch (_) { }
     }
 
     return rawMembers.map(m => {
@@ -4681,7 +4681,7 @@
           }));
         }
       }
-    } catch (_) {}
+    } catch (_) { }
     return { banks, accounts };
   };
 
@@ -4741,7 +4741,7 @@
           ledgerItems = parsed.items.map(item => ({ ...item }));
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     const masterMap = window.CTA.getIncomeMasterStateMap();
     ledgerItems.forEach(item => {

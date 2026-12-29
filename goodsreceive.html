@@ -1,133 +1,159 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>支出管理｜聯誼物資｜領取作業</title>
-<link rel="stylesheet" href="css/style.css?v=2012">
-<link rel="icon" href="images/logo.png" type="image/png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>支出管理｜聯誼物資｜領取作業</title>
+  <link rel="stylesheet" href="css/main.css?v=2012">
+  <link rel="icon" href="images/logo.png" type="image/png">
 </head>
+
 <body>
 
-<main class="page">
-  <nav class="crumb" id="page-crumb">
-    <span class="home-icon">
-      <svg class="ico " aria-hidden="true"><use href="#ico-package-check"></use></svg>
-    </span>
-    <span class="sep">│</span>
-    <span>支出管理</span>
-    <span class="sep">/</span>
-    <span>聯誼物資</span>
-    <span class="sep">/</span>
-    <strong id="crumb-current">領取作業</strong>
-  </nav>
+  <main class="page">
+    <nav class="crumb" id="page-crumb">
+      <span class="home-icon">
+        <svg class="ico " aria-hidden="true">
+          <use href="#ico-package-check"></use>
+        </svg>
+      </span>
+      <span class="sep">│</span>
+      <span>支出管理</span>
+      <span class="sep">/</span>
+      <span>聯誼物資</span>
+      <span class="sep">/</span>
+      <strong id="crumb-current">領取作業</strong>
+    </nav>
 
-  <section class="panel filters" aria-label="查詢條件">
-    <div class="field">
-      <label for="filter-area">作業區 <b>*</b></label>
-      <div class="combo-select-wrap group-select-auto" id="area-combo-wrap">
-        <input type="text" id="filter-area" class="filter-input" autocomplete="off" placeholder="請選擇或輸入文字" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="area-combo-menu">
-        <button type="button" class="combo-clear-btn hidden" id="btn-clear-area" title="清除作業區" aria-label="清除作業區">&times;</button>
-        <button type="button" class="combo-arrow-btn" id="btn-toggle-area" title="展開作業區選單" aria-label="展開作業區選單">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </button>
-        <div class="combo-dropdown-menu hidden" id="area-combo-menu" role="listbox"></div>
-      </div>
-    </div>
-    <div class="field">
-      <label for="filter-item">項目</label>
-      <select id="filter-item" class="u-s-684a19e0">
-        <option value="全部" selected>全部</option>
-        <option value="飛天">飛天</option>
-        <option value="生育禮盒">生育禮盒</option>
-        <option value="賀匾">賀匾</option>
-        <option value="法船">法船</option>
-      </select>
-    </div>
-    <div class="search-actions u-s-214d836b">
-      <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
-      <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
-    </div>
-  </section>
-
-  <section class="panel table-panel u-s-8ecca844">
-    <div class="table-scroll">
-      <table class="detail-table" id="receive-goods-table">
-        <thead>
-          <tr>
-            <th class="center u-s-902c6d16">序</th>
-            <th>組別</th>
-            <th>姓名</th>
-            <th>項目</th>
-            <th>申請日</th>
-            <th>作業日</th>
-            <th>委員號</th>
-            <th>慈誠號</th>
-            <th class="center u-s-5dfd085e">是否領取</th>
-          </tr>
-        </thead>
-        <tbody id="receive-goods-tbody">
-          <tr><td colspan="9" class="empty">請選擇條件搜尋</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="pagination hidden" id="pagination">
-      <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
-        <option value="10" selected>10 筆 / 頁</option>
-        <option value="20">20 筆 / 頁</option>
-        <option value="50">50 筆 / 頁</option>
-        <option value="100">100 筆 / 頁</option>
-      </select>
-      <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" class="u-s-3e22b634"></div>
-      <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
-      <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
-    </div>
-
-    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
-  </section>
-</main>
-
-<div class="overlay hidden u-s-f1715561" id="receive-modal" role="dialog" aria-modal="true" aria-labelledby="receive-modal-title">
-  <div class="modal dialog-modal">
-    <div class="modal-head dialog-head">
-      <h2 id="receive-modal-title">領取作業</h2>
-      <button type="button" class="x" id="close-receive" aria-label="關閉">&times;</button>
-    </div>
-    <div class="modal-body dialog-body">
-      <p id="receive-modal-message" class="u-s-e2b74ba6"></p>
-      <div id="receive-plaque-fields" class="receive-plaque-fields hidden">
-        <div class="claim-field">
-          <label for="receive-embed-date">繡字日期 <b>*</b></label>
-          <input type="date" id="receive-embed-date" class="claim-control">
-        </div>
-        <div class="claim-field">
-          <label for="receive-frame-date">裱框日期 <b>*</b></label>
-          <input type="date" id="receive-frame-date" class="claim-control">
-        </div>
-        <div class="claim-field">
-          <label for="receive-finish-date">完成日期 <b>*</b></label>
-          <input type="date" id="receive-finish-date" class="claim-control">
+    <section class="panel filters" aria-label="查詢條件">
+      <div class="field">
+        <label for="filter-area">作業區 <b>*</b></label>
+        <div class="combo-select-wrap group-select-auto" id="area-combo-wrap">
+          <input type="text" id="filter-area" class="filter-input" autocomplete="off" placeholder="請選擇或輸入文字"
+            role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="area-combo-menu">
+          <button type="button" class="combo-clear-btn hidden" id="btn-clear-area" title="清除作業區"
+            aria-label="清除作業區">&times;</button>
+          <button type="button" class="combo-arrow-btn" id="btn-toggle-area" title="展開作業區選單" aria-label="展開作業區選單">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="combo-dropdown-menu hidden" id="area-combo-menu" role="listbox"></div>
         </div>
       </div>
-    </div>
-    <div class="modal-foot dialog-foot">
-      <button type="button" class="btn primary" id="btn-receive-confirm">確定</button>
-      <button type="button" class="btn" id="btn-receive-cancel">取消</button>
+      <div class="field">
+        <label for="filter-item">項目</label>
+        <select id="filter-item" class="u-s-684a19e0">
+          <option value="全部" selected>全部</option>
+          <option value="飛天">飛天</option>
+          <option value="生育禮盒">生育禮盒</option>
+          <option value="賀匾">賀匾</option>
+          <option value="法船">法船</option>
+        </select>
+      </div>
+      <div class="search-actions u-s-214d836b">
+        <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true">
+            <use href="#ico-search"></use>
+          </svg>搜尋</button>
+        <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true">
+            <use href="#ico-eraser"></use>
+          </svg>清除</button>
+      </div>
+    </section>
+
+    <section class="panel table-panel u-s-8ecca844">
+      <div class="table-scroll">
+        <table class="detail-table" id="receive-goods-table">
+          <thead>
+            <tr>
+              <th class="center u-s-902c6d16">序</th>
+              <th>組別</th>
+              <th>姓名</th>
+              <th>項目</th>
+              <th>申請日</th>
+              <th>作業日</th>
+              <th>委員號</th>
+              <th>慈誠號</th>
+              <th class="center u-s-5dfd085e">是否領取</th>
+            </tr>
+          </thead>
+          <tbody id="receive-goods-tbody">
+            <tr>
+              <td colspan="9" class="empty">請選擇條件搜尋</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination hidden" id="pagination">
+        <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
+          <option value="10" selected>10 筆 / 頁</option>
+          <option value="20">20 筆 / 頁</option>
+          <option value="50">50 筆 / 頁</option>
+          <option value="100">100 筆 / 頁</option>
+        </select>
+        <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny"
+            aria-hidden="true">
+            <use href="#ico-chevron-left"></use>
+          </svg></button>
+        <div id="page-numbers" class="u-s-3e22b634"></div>
+        <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny"
+            aria-hidden="true">
+            <use href="#ico-chevron-right"></use>
+          </svg></button>
+        <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+      </div>
+
+      <div id="table-loading" class="block-loading hidden">
+        <div class="spinner"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay hidden u-s-f1715561" id="receive-modal" role="dialog" aria-modal="true"
+    aria-labelledby="receive-modal-title">
+    <div class="modal dialog-modal">
+      <div class="modal-head dialog-head">
+        <h2 id="receive-modal-title">領取作業</h2>
+        <button type="button" class="x" id="close-receive" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body dialog-body">
+        <p id="receive-modal-message" class="u-s-e2b74ba6"></p>
+        <div id="receive-plaque-fields" class="receive-plaque-fields hidden">
+          <div class="claim-field">
+            <label for="receive-embed-date">繡字日期 <b>*</b></label>
+            <input type="date" id="receive-embed-date" class="claim-control">
+          </div>
+          <div class="claim-field">
+            <label for="receive-frame-date">裱框日期 <b>*</b></label>
+            <input type="date" id="receive-frame-date" class="claim-control">
+          </div>
+          <div class="claim-field">
+            <label for="receive-finish-date">完成日期 <b>*</b></label>
+            <input type="date" id="receive-finish-date" class="claim-control">
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot dialog-foot">
+        <button type="button" class="btn primary" id="btn-receive-confirm">確定</button>
+        <button type="button" class="btn" id="btn-receive-cancel">取消</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script src="js/navbar.js?v=2012"></script>
-<script src="js/common.js?v=2012"></script>
-<script src="js/permissions_guard.js?v=2012"></script>
+  <script src="js/navbar.js?v=2012"></script>
+  <script src="js/common.js?v=2012"></script>
+  <script src="js/permissions_guard.js?v=2012"></script>
 
-<script src="js/goodsreceive.js?v=2012"></script>
+  <script src="js/goodsreceive.js?v=2012"></script>
 
 </body>
+
 </html>

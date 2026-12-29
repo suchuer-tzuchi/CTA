@@ -1,110 +1,124 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>業務設定｜安全庫存量設定</title>
-<link rel="stylesheet" href="css/style.css?v=2012">
-<link rel="icon" href="images/logo.png" type="image/png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>業務設定｜安全庫存量設定</title>
+  <link rel="stylesheet" href="css/main.css?v=2012">
+  <link rel="icon" href="images/logo.png" type="image/png">
 </head>
+
 <body>
 
-<main class="page">
-  <div class="u-s-868ff92c">
-    <nav class="crumb u-s-e2b74ba6" id="page-crumb">
-      <span class="home-icon">
-        <svg class="ico" aria-hidden="true"><use href="#ico-shield-alert"></use></svg>
-      </span>
-      <span class="sep">│</span>
-      <span>業務設定</span>
-      <span class="sep">/</span>
-      <span>倉庫設定</span>
-      <span class="sep">/</span>
-      <strong id="crumb-current">安全庫存量設定</strong>
-    </nav>
-  </div>
-
-  <section class="panel table-panel u-s-57a71bef" aria-label="安全庫存量設定">
-    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
-
-    <div class="goodsstock-split-layout">
-      <div>
-        <div class="u-s-78a50b30">
-          <div class="u-s-6b70e610">
-            查詢倉庫：<span id="active-warehouse-badge" class="u-s-733e0248">尚未查詢</span>
-          </div>
-          <div class="u-s-742d8757">
-            物資項目：<span id="item-count-display" class="u-s-4fe49d50">0</span> 項
-          </div>
-        </div>
-
-        <div class="table-scroll">
-          <table class="detail-table" id="goodsstock-table">
-            <thead>
-              <tr>
-                <th class="center u-s-f7882570">序</th>
-                <th>物品</th>
-                <th class="num-col u-s-9af74c36">安全庫存量</th>
-              </tr>
-            </thead>
-            <tbody id="goodsstock-tbody">
-              <tr><td colspan="3" class="empty">請於右側選擇倉庫後點擊「查詢」</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="claim-add-box" aria-label="倉庫層級篩選">
-        <div class="claim-field">
-          <label>倉庫層級</label>
-          <div class="choice diff-tier-choice" role="radiogroup" aria-label="倉庫層級">
-            <label><input type="radio" name="stock-wh-tier" value="hq" checked>本會倉庫</label>
-            <label><input type="radio" name="stock-wh-tier" value="region">管理作業區倉庫</label>
-            <label><input type="radio" name="stock-wh-tier" value="area">作業區倉庫</label>
-          </div>
-          <div class="diff-wh-stack">
-            <select id="stock-wh-hq" class="claim-control" aria-label="本會倉庫">
-              <option value="" selected disabled>請選擇</option>
-            </select>
-            <select id="stock-wh-region" class="claim-control hidden" aria-label="管理作業區倉庫">
-              <option value="" selected disabled>請選擇</option>
-            </select>
-            <select id="stock-wh-area" class="claim-control hidden" aria-label="作業區倉庫" disabled>
-              <option value="" selected disabled>請選擇</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="u-s-e4b1745b">
-          <button type="button" class="btn primary" id="btn-stock-search">
-            <svg class="ico" aria-hidden="true"><use href="#ico-search"></use></svg>查詢
-          </button>
-          <button type="button" class="btn" id="btn-stock-reset">
-            <svg class="ico" aria-hidden="true"><use href="#ico-eraser"></use></svg>清除
-          </button>
-        </div>
-      </div>
+  <main class="page">
+    <div class="u-s-868ff92c">
+      <nav class="crumb u-s-e2b74ba6" id="page-crumb">
+        <span class="home-icon">
+          <svg class="ico" aria-hidden="true">
+            <use href="#ico-shield-alert"></use>
+          </svg>
+        </span>
+        <span class="sep">│</span>
+        <span>業務設定</span>
+        <span class="sep">/</span>
+        <span>倉庫設定</span>
+        <span class="sep">/</span>
+        <strong id="crumb-current">安全庫存量設定</strong>
+      </nav>
     </div>
 
-    <div class="goodsstock-footer">
-      <div id="dirty-status-hint" class="u-s-41aec17c">請先於右側選擇倉庫並點擊「查詢」</div>
-      <div class="u-s-b512c985">
-        <button type="button" class="btn" id="btn-stock-revert" disabled>還原變更</button>
-        <button type="button" class="btn primary" id="btn-stock-save" disabled>儲存</button>
+    <section class="panel table-panel u-s-57a71bef" aria-label="安全庫存量設定">
+      <div id="table-loading" class="block-loading hidden">
+        <div class="spinner"></div>
       </div>
-    </div>
-  </section>
-</main>
+
+      <div class="goodsstock-split-layout">
+        <div>
+          <div class="u-s-78a50b30">
+            <div class="u-s-6b70e610">
+              查詢倉庫：<span id="active-warehouse-badge" class="u-s-733e0248">尚未查詢</span>
+            </div>
+            <div class="u-s-742d8757">
+              物資項目：<span id="item-count-display" class="u-s-4fe49d50">0</span> 項
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="detail-table" id="goodsstock-table">
+              <thead>
+                <tr>
+                  <th class="center u-s-f7882570">序</th>
+                  <th>物品</th>
+                  <th class="num-col u-s-9af74c36">安全庫存量</th>
+                </tr>
+              </thead>
+              <tbody id="goodsstock-tbody">
+                <tr>
+                  <td colspan="3" class="empty">請於右側選擇倉庫後點擊「查詢」</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="claim-add-box" aria-label="倉庫層級篩選">
+          <div class="claim-field">
+            <label>倉庫層級</label>
+            <div class="choice diff-tier-choice" role="radiogroup" aria-label="倉庫層級">
+              <label><input type="radio" name="stock-wh-tier" value="hq" checked>本會倉庫</label>
+              <label><input type="radio" name="stock-wh-tier" value="region">管理作業區倉庫</label>
+              <label><input type="radio" name="stock-wh-tier" value="area">作業區倉庫</label>
+            </div>
+            <div class="diff-wh-stack">
+              <select id="stock-wh-hq" class="claim-control" aria-label="本會倉庫">
+                <option value="" selected disabled>請選擇</option>
+              </select>
+              <select id="stock-wh-region" class="claim-control hidden" aria-label="管理作業區倉庫">
+                <option value="" selected disabled>請選擇</option>
+              </select>
+              <select id="stock-wh-area" class="claim-control hidden" aria-label="作業區倉庫" disabled>
+                <option value="" selected disabled>請選擇</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="u-s-e4b1745b">
+            <button type="button" class="btn primary" id="btn-stock-search">
+              <svg class="ico" aria-hidden="true">
+                <use href="#ico-search"></use>
+              </svg>查詢
+            </button>
+            <button type="button" class="btn" id="btn-stock-reset">
+              <svg class="ico" aria-hidden="true">
+                <use href="#ico-eraser"></use>
+              </svg>清除
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="goodsstock-footer">
+        <div id="dirty-status-hint" class="u-s-41aec17c">請先於右側選擇倉庫並點擊「查詢」</div>
+        <div class="u-s-b512c985">
+          <button type="button" class="btn" id="btn-stock-revert" disabled>還原變更</button>
+          <button type="button" class="btn primary" id="btn-stock-save" disabled>儲存</button>
+        </div>
+      </div>
+    </section>
+  </main>
 
 
-<script src="js/navbar.js?v=2012"></script>
-<script src="js/common.js?v=2012"></script>
-<script src="js/permissions_guard.js?v=2012"></script>
-<script src="js/goodsstock.js?v=2012"></script>
+  <script src="js/navbar.js?v=2012"></script>
+  <script src="js/common.js?v=2012"></script>
+  <script src="js/permissions_guard.js?v=2012"></script>
+  <script src="js/goodsstock.js?v=2012"></script>
 
 </body>
+
 </html>

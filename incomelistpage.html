@@ -1,104 +1,122 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>收入管理｜列帳作業</title>
-<link rel="stylesheet" href="css/style.css?v=2012">
-<link rel="icon" href="images/logo.png" type="image/png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>收入管理｜列帳作業</title>
+  <link rel="stylesheet" href="css/main.css?v=2012">
+  <link rel="icon" href="images/logo.png" type="image/png">
 </head>
+
 <body>
 
-<main class="page">
-  <nav class="crumb">
-    <span class="home-icon"><svg class="ico " aria-hidden="true"><use href="#ico-book-open"></use></svg></span>
-    <span class="sep">│</span>
-    <span>收入管理</span>
-    <span class="sep">/</span>
-    <strong>列帳作業</strong>
-  </nav>
+  <main class="page">
+    <nav class="crumb">
+      <span class="home-icon"><svg class="ico " aria-hidden="true">
+          <use href="#ico-book-open"></use>
+        </svg></span>
+      <span class="sep">│</span>
+      <span>收入管理</span>
+      <span class="sep">/</span>
+      <strong>列帳作業</strong>
+    </nav>
 
-  <section class="panel filters" aria-label="查詢條件">
-    <div class="field">
-      <label for="current-year-display">年份</label>
-      <select id="current-year-display" class="select-120" disabled>
-        <option value="2026" selected>2026</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="filter-area">作業區 <b>*</b></label>
-      <select id="filter-area" class="select-120">
-        <option value="全部" selected>全部</option>
-        <option value="北">北</option>
-        <option value="中">中</option>
-        <option value="南">南</option>
-        <option value="東">東</option>
-      </select>
-    </div>
-    <div class="search-actions u-s-214d836b">
-      <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true"><use href="#ico-search"></use></svg>搜尋</button>
-      <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true"><use href="#ico-eraser"></use></svg>清除</button>
-    </div>
-  </section>
+    <section class="panel filters" aria-label="查詢條件">
+      <div class="field">
+        <label for="current-year-display">年份</label>
+        <select id="current-year-display" class="select-120" disabled>
+          <option value="2026" selected>2026</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-area">作業區 <b>*</b></label>
+        <select id="filter-area" class="select-120">
+          <option value="全部" selected>全部</option>
+          <option value="北">北</option>
+          <option value="中">中</option>
+          <option value="南">南</option>
+          <option value="東">東</option>
+        </select>
+      </div>
+      <div class="search-actions u-s-214d836b">
+        <button type="button" class="btn primary" id="btn-search"><svg class="ico " aria-hidden="true">
+            <use href="#ico-search"></use>
+          </svg>搜尋</button>
+        <button type="button" class="btn" id="btn-reset"><svg class="ico " aria-hidden="true">
+            <use href="#ico-eraser"></use>
+          </svg>清除</button>
+      </div>
+    </section>
 
-  <section class="panel table-panel">
-    <div class="table-scroll">
-      <table class="detail-table" id="master-table">
-        <thead>
-          <tr>
-            <th class="center u-s-902c6d16">序</th>
-            <th>作業區</th>
-            <th>組別</th>
-            <th class="center">狀態</th>
-            <th class="center">匯款日</th>
-            <th>匯款戶名</th>
-            <th>匯款銀行</th>
-            <th>匯款帳號</th>
-            <th class="center">備註</th>
-            <th class="num-col">金額</th>
-            <th class="center u-s-14175304">是否列帳</th>
-          </tr>
-        </thead>
-        <tbody id="master-tbody">
+    <section class="panel table-panel">
+      <div class="table-scroll">
+        <table class="detail-table" id="master-table">
+          <thead>
+            <tr>
+              <th class="center u-s-902c6d16">序</th>
+              <th>作業區</th>
+              <th>組別</th>
+              <th class="center">狀態</th>
+              <th class="center">匯款日</th>
+              <th>匯款戶名</th>
+              <th>匯款銀行</th>
+              <th>匯款帳號</th>
+              <th class="center">備註</th>
+              <th class="num-col">金額</th>
+              <th class="center u-s-14175304">是否列帳</th>
+            </tr>
+          </thead>
+          <tbody id="master-tbody">
           </tbody>
-      </table>
-    </div>
-    <div class="pagination hidden" id="pagination">
-      <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
-        <option value="10" selected>10 筆 / 頁</option>
-        <option value="20">20 筆 / 頁</option>
-        <option value="50">50 筆 / 頁</option>
-        <option value="100">100 筆 / 頁</option>
-      </select>
-      <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-left"></use></svg></button>
-      <div id="page-numbers" class="u-s-3e22b634"></div>
-      <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny" aria-hidden="true"><use href="#ico-chevron-right"></use></svg></button>
-      <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
-    </div>
-    <div id="table-loading" class="block-loading hidden"><div class="spinner"></div></div>
-  </section>
-</main>
+        </table>
+      </div>
+      <div class="pagination hidden" id="pagination">
+        <select id="per-page-select" class="page-select" aria-label="每頁顯示筆數">
+          <option value="10" selected>10 筆 / 頁</option>
+          <option value="20">20 筆 / 頁</option>
+          <option value="50">50 筆 / 頁</option>
+          <option value="100">100 筆 / 頁</option>
+        </select>
+        <button type="button" class="page-btn disabled" id="page-prev" aria-label="上一頁"><svg class="ico ico-tiny"
+            aria-hidden="true">
+            <use href="#ico-chevron-left"></use>
+          </svg></button>
+        <div id="page-numbers" class="u-s-3e22b634"></div>
+        <button type="button" class="page-btn" id="page-next" aria-label="下一頁"><svg class="ico ico-tiny"
+            aria-hidden="true">
+            <use href="#ico-chevron-right"></use>
+          </svg></button>
+        <span class="page-info">共 <span id="total-pages">1</span> 頁 / <span id="total-items">0</span> 筆</span>
+      </div>
+      <div id="table-loading" class="block-loading hidden">
+        <div class="spinner"></div>
+      </div>
+    </section>
+  </main>
 
-<div class="overlay hidden u-s-f5d08ab1" id="remark-modal">
-  <div class="modal u-s-7c480f2c">
-    <div class="modal-head u-s-15dc3e33">
-      <h2 class="u-s-c11b4007">檢視備註</h2>
-      <button type="button" class="x" id="close-remark">&times;</button>
-    </div>
-    <div class="modal-body u-s-300819be" id="remark-modal-body"></div>
-    <div class="modal-foot u-s-173cf8f5">
-      <button type="button" class="btn primary" id="btn-remark-ok">關閉</button>
+  <div class="overlay hidden u-s-f5d08ab1" id="remark-modal">
+    <div class="modal u-s-7c480f2c">
+      <div class="modal-head u-s-15dc3e33">
+        <h2 class="u-s-c11b4007">檢視備註</h2>
+        <button type="button" class="x" id="close-remark">&times;</button>
+      </div>
+      <div class="modal-body u-s-300819be" id="remark-modal-body"></div>
+      <div class="modal-foot u-s-173cf8f5">
+        <button type="button" class="btn primary" id="btn-remark-ok">關閉</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script src="js/navbar.js?v=2012"></script>
-<script src="js/common.js?v=2012"></script>
-<script src="js/permissions_guard.js?v=2012"></script>
-<script src="js/incomelistpage.js?v=2012"></script>
+  <script src="js/navbar.js?v=2012"></script>
+  <script src="js/common.js?v=2012"></script>
+  <script src="js/permissions_guard.js?v=2012"></script>
+  <script src="js/incomelistpage.js?v=2012"></script>
 </body>
+
 </html>
