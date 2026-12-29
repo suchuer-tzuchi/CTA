@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>業務設定｜聯誼金設定</title>
+<link rel="stylesheet" href="css/style.css?v=2012">
+<link rel="icon" href="images/logo.png" type="image/png">
+</head>
+<body>
+
+<main class="page">
+  <div class="u-s-868ff92c">
+    <nav class="crumb u-s-e2b74ba6" id="page-crumb">
+      <span class="home-icon">
+        <svg class="ico" aria-hidden="true"><use href="#ico-coins"></use></svg>
+      </span>
+      <span class="sep">│</span>
+      <span>業務設定</span>
+      <span class="sep">/</span>
+      <span>資料異動</span>
+      <span class="sep">/</span>
+      <strong id="crumb-current">聯誼金設定</strong>
+    </nav>
+    <div class="search-actions u-s-dc310e06">
+      <button type="button" class="btn primary" id="btn-open-add-fee">+ 新增聯誼金設定</button>
+    </div>
+  </div>
+
+  <!-- 聯誼金設定列表主面板 -->
+  <section class="panel table-panel u-s-8ecca844" aria-label="聯誼金設定列表">
+    <div id="fee-loading" class="block-loading hidden"><div class="spinner"></div></div>
+
+    <div class="table-scroll">
+      <table class="detail-table" id="fee-list-table">
+        <thead>
+          <tr>
+            <th class="center u-s-f7882570">序</th>
+            <th class="center">管理者</th>
+            <th class="center">建立時間</th>
+            <th class="center">最後更新時間</th>
+            <th class="center">金額</th>
+            <th class="center">適用年度</th>
+            <th class="center">狀態</th>
+            <th class="center">操作</th>
+          </tr>
+        </thead>
+        <tbody id="fee-list-tbody">
+          <tr><td colspan="8" class="empty">載入中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- 新增 / 編輯 / 檢視 聯誼金設定 Modal -->
+<div class="overlay hidden" id="fee-modal" role="dialog" aria-modal="true" aria-labelledby="fee-modal-title">
+  <div class="modal dialog-modal" style="max-width: 480px;">
+    <div class="modal-head dialog-head">
+      <h2 id="fee-modal-title">新增聯誼金設定</h2>
+      <button type="button" class="x" id="btn-fee-modal-close" aria-label="關閉">&times;</button>
+    </div>
+    <div class="modal-body dialog-body">
+      <div class="claim-field" style="margin-bottom: 14px;">
+        <label for="fee-input-amount">聯誼金金額（元／月）<b>*</b></label>
+        <input type="text" id="fee-input-amount" class="claim-control" inputmode="numeric" autocomplete="off" placeholder="請輸入金額，例如：300" style="width: 100%;">
+      </div>
+      <div class="claim-field hidden" id="fee-meta-wrap" style="margin-bottom: 6px; font-size: 13px; color: #6b7280;">
+        <div>管理者：<span id="fee-meta-manager">—</span></div>
+        <div>建立時間：<span id="fee-meta-time">—</span></div>
+        <div>最後更新時間：<span id="fee-meta-edit-time">—</span></div>
+      </div>
+      <div id="fee-modal-hint" style="margin-top: 10px; padding: 10px 12px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 13px; line-height: 1.5;">
+        新的聯誼金將於 2027 年 1 月 1 日起生效，系統生效後，金額將無法編輯。
+      </div>
+    </div>
+    <div class="modal-foot dialog-foot" style="display: flex; justify-content: flex-end; gap: 8px;">
+      <button type="button" class="btn" id="btn-fee-modal-cancel">取消</button>
+      <button type="button" class="btn primary" id="btn-fee-modal-save">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/navbar.js?v=2012"></script>
+<script src="js/common.js?v=2026"></script>
+<script src="js/permissions_guard.js?v=2012"></script>
+<script src="js/fellowship_fee_setting.js?v=2014"></script>
+</body>
+</html>

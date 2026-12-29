@@ -974,7 +974,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   }
   if (isInactive) {
     if (allowInactivePay) {
-      bannerList.push(`<div class="u-s-8cdc18e0">此委員目前已停用（同修關係已同步解除），因「繳費設定」已開啟，僅開放個人 200 / 月繳款。</div>`);
+      bannerList.push(`<div class="u-s-8cdc18e0">此委員目前已停用（同修關係已同步解除），因「進階設定（停用委員）」已開啟，僅開放個人 200 / 月繳款。</div>`);
     } else {
       bannerList.push(`<div class="u-s-e952dde2">此委員已停用，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
     }
