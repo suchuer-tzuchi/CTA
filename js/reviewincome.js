@@ -386,7 +386,7 @@ const renderMemberStatusBadges = (m, viewYear = '', ctx = null) => {
     const baseCode = (heqiName.charCodeAt(0) * 100 + xieli.charCodeAt(xieli.length - 1) * 10) % 70000 + 10000;
 
     paidOverrides.forEach((ov, i) => {
-      const monthlyFee = ov.times > 0 ? Math.round(ov.amount / ov.times) : 200;
+      const monthlyFee = ov.times > 0 ? Math.round(ov.amount / ov.times) : null;
       const startM = 12 - ov.times + 1;
       const genPayments = Array.from({ length: ov.times }, (_, k) => ({
         month: Math.max(1, startM + k),

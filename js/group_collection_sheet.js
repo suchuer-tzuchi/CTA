@@ -334,7 +334,7 @@
                 <td></td><td></td><td></td>
               </tr>
               <tr>
-                <td colspan="${summaryLabelColspan}" class="c">200 元</td>
+                <td colspan="${summaryLabelColspan}" class="c">${(() => { const st = (window.CTA && typeof window.CTA.getFellowshipFeeStatus === 'function') ? window.CTA.getFellowshipFeeStatus(sheet.year) : { ok: false, amount: null, message: '資料異常：無法讀取聯誼金設定' }; return st.ok ? `${Number(st.amount)} 元` : `<span style="color:#dc2626;font-weight:700;" title="${esc(st.message)}">資料異常</span>`; })()}</td>
                 <td></td><td></td><td></td><td></td>
                 <td></td><td></td><td></td><td></td>
                 <td></td><td></td><td></td><td></td>
@@ -865,7 +865,9 @@
     const labelEndCol = totalSpan + 1;
     const summaryStartRow = rIdx;
     const summaryEndRow = rIdx + 1;
-    const summaryLabels = ['人數', '200 元'];
+    const feeSt = (window.CTA && typeof window.CTA.getFellowshipFeeStatus === 'function') ? window.CTA.getFellowshipFeeStatus(sheet.year) : { ok: false, amount: null };
+    const feeLabel = feeSt.ok ? `${Number(feeSt.amount)} 元` : '資料異常';
+    const summaryLabels = ['人數', feeLabel];
 
     summaryLabels.forEach((lbl, sIdx) => {
       const cells = [];
@@ -1032,7 +1034,7 @@
   };
 
   window.addEventListener('storage', (e) => {
-    if (!e.key || e.key === 'cta_member_changes_workflow_v4') {
+    if (!e.key || e.key === 'cta_member_changes_workflow_v4' || e.key === 'cta_fellowship_fee_settings_v5' || e.key === 'cta_fellowship_fee_test_delay_ms') {
       refreshIfActive();
     }
   });

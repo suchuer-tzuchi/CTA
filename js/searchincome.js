@@ -191,6 +191,84 @@ function getHeqiSets(year, heqi) {
 // ==========================================
 // 二、資料格式化、計算與排序工具
 // ==========================================
+
+const isValidFeeMoney = (raw) => {
+  if (window.CTA && typeof window.CTA.isValidFellowshipFeeAmount === 'function') {
+    return window.CTA.isValidFellowshipFeeAmount(raw);
+  }
+  if (raw === null || raw === undefined) return false;
+  const str = String(raw).trim();
+  if (!str || !/^\d+$/.test(str)) return false;
+  const n = Number(str);
+  return Number.isFinite(n) && Number.isInteger(n) && n > 0;
+};
+
+const getSnapshotFellowshipFeeStatus = (year) => {
+  if (window.CTA && typeof window.CTA.getFellowshipFeeStatus === 'function') {
+    return window.CTA.getFellowshipFeeStatus(year);
+  }
+  return {
+    ok: false,
+    code: 'DATA_ANOMALY',
+    amount: null,
+    message: '資料異常：無法讀取聯誼金查詢層，請重新整理頁面或聯繫系統管理員。'
+  };
+};
+
+const getSnapshotFellowshipFee = (year) => {
+  const st = getSnapshotFellowshipFeeStatus(year);
+  return st.ok ? st.amount : null;
+};
+
+const formatPaymentAmountCell = (val) => {
+  if (isValidFeeMoney(val)) return String(Number(val));
+  const label = (val === null || val === undefined || String(val).trim() === '') ? '空值' : String(val);
+  return `<span style="color:#dc2626;font-weight:700;">資料異常（${escapeHtml(label)}）</span>`;
+};
+
+const validateHeqiPaymentsForSubmit = (year, heqi) => {
+  const prefix = `${year}|${heqi}|`;
+  let totalUnpostedAmt = 0;
+  let checkedFeeStatus = null;
+
+  const keys = Object.keys(records).filter(k => k.startsWith(prefix));
+  for (const k of keys) {
+    const rows = (records[k] && Array.isArray(records[k].rows)) ? records[k].rows : [];
+    for (const row of rows) {
+      const pays = Array.isArray(row.payments) ? row.payments : [];
+      for (const p of pays) {
+        if (!p || String(p.ledgerDate || '').trim()) continue;
+        if (!isValidFeeMoney(p.amount)) {
+          return {
+            ok: false,
+            message: `資料異常：${row.name || '會員'}（${p.month} 月）繳款金額無效（空值、0、負值或非整數），無法送審。`
+          };
+        }
+        const amtNum = Number(p.amount);
+        // 若尚未壓結帳日（代表還沒正式存檔快照），送審時必驗現行生效金額
+        if (!String(p.settleDate || '').trim()) {
+          if (!checkedFeeStatus) checkedFeeStatus = getSnapshotFellowshipFeeStatus(year);
+          if (!checkedFeeStatus.ok) {
+            return { ok: false, message: checkedFeeStatus.message };
+          }
+          if (amtNum !== checkedFeeStatus.amount) {
+            return {
+              ok: false,
+              message: `金額驗證失敗：${row.name || '會員'}（${p.month} 月）未存檔金額（${amtNum} 元）與現行 ${year} 年度生效金額（${checkedFeeStatus.amount} 元）不符，無法送審。`
+            };
+          }
+        }
+        totalUnpostedAmt += amtNum;
+      }
+    }
+  }
+
+  if (totalUnpostedAmt <= 0) {
+    return { ok: false, message: `「${heqi}」總額為 0，無法送審。` };
+  }
+  return { ok: true, totalUnpostedAmt };
+};
+
 const currentPayments = r => (r.payments || []).filter(p => !p.ledgerDate);
 const total = r => currentPayments(r).reduce((sum, p) => sum + p.amount, 0);
 const sortMembersByUnit = (list, unitType) => window.CTA.sortMembersByUnit(list, unitType);
@@ -349,7 +427,7 @@ function getLiveSpouseSnapshot(year, person) {
   }
 
   const effectiveHasSpouse = Boolean(hasSpouse);
-  // 規則：優先採用委員自身 isCouple 狀態，且配偶仍健在未停用時才具夫妻同修資格（統一固定 200 / 月）
+  // 規則：優先採用委員自身 isCouple 狀態，且配偶仍健在未停用時才具夫妻同修資格（依年度生效聯誼金單價）
   const eligibleCouple = Boolean(effectiveHasSpouse && spAlive === '存' && !spInactive);
 
   const reasons = [];
@@ -387,13 +465,13 @@ function validateSpouseMonthConflict(spSnap, targetMonths, targetAmt) {
   const matched = (spSnap.payments || []).filter(p => monthSet.has(Number(p.month)));
   if (matched.length === 0) return { ok: true };
 
-  // 配偶在目標月份已有繳款紀錄（統一固定 200 / 月，夫妻同修共繳免重複繳款）
+  // 配偶在目標月份已有繳款紀錄（夫妻同修共繳免重複繳款）
   const spSavedMonths = matched.filter(p => Boolean(String(p.settleDate || '').trim())).map(p => Number(p.month));
   if (spSavedMonths.length > 0) {
     const mStr = formatCompactMonths(spSavedMonths);
     return {
       ok: false,
-      message: `配偶（${spSnap.name}）${mStr}月已儲存繳款（200 / 月），請勿重複繳款！`
+      message: `配偶（${spSnap.name}）${mStr}月已儲存繳款，請勿重複繳款！`
     };
   }
   const spDraftMonths = matched.filter(p => !String(p.settleDate || '').trim()).map(p => Number(p.month));
@@ -401,7 +479,7 @@ function validateSpouseMonthConflict(spSnap, targetMonths, targetAmt) {
     const mStr = formatCompactMonths(spDraftMonths);
     return {
       ok: false,
-      message: `配偶（${spSnap.name}，${mStr}月）已登錄繳款（200 / 月），無需重複繳款！`
+      message: `配偶（${spSnap.name}，${mStr}月）已登錄繳款，無需重複繳款！`
     };
   }
 
@@ -946,7 +1024,12 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   let maxCount = (isClosedAll || isTransferredOut)
     ? 0
     : (hasAnyOccupiedMonth ? Math.max(0, 12 - autoNextStartMonth + 1) : 12);
-  const canBatchAdd = !isClosedAll && !isTransferredOut && maxCount > 0;
+  const feeStatus = getSnapshotFellowshipFeeStatus(currentDetailYear);
+  const snapshotFee = feeStatus.ok ? feeStatus.amount : null;
+  const hasValidFee = feeStatus.ok;
+  const feeDisplayText = hasValidFee ? `${snapshotFee} / 月` : '資料異常';
+  const feeHintText = hasValidFee ? `${snapshotFee} / 月` : '資料異常（請確認聯誼金設定）';
+  const canBatchAdd = !isClosedAll && !isTransferredOut && maxCount > 0 && hasValidFee;
 
   const startMonthOptionsHtml = Array.from({ length: 12 }, (_, idx) => {
     const m = idx + 1;
@@ -974,7 +1057,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   }
   if (isInactive) {
     if (allowInactivePay) {
-      bannerList.push(`<div class="u-s-8cdc18e0">此委員目前已停用（同修關係已同步解除），因「進階設定（停用委員）」已開啟，僅開放個人 200 / 月繳款。</div>`);
+      bannerList.push(`<div class="u-s-8cdc18e0">此委員目前已停用（同修關係已同步解除），因「進階設定（停用委員）」已開啟，僅開放個人 ${feeHintText} 繳款。</div>`);
     } else {
       bannerList.push(`<div class="u-s-e952dde2">此委員已停用，僅供查閱歷史繳款紀錄，不可進行任何繳款、修改或刪除作業。</div>`);
     }
@@ -1084,14 +1167,14 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
                   <td class="pay-date-cell u-s-d2abea56">${escapeHtml(p.date)}</td>
                   <td class="pay-date-cell u-s-d2abea56">${escapeHtml(p.settleDate || '')}</td>
                   <td class="pay-date-cell u-s-d2abea56">${escapeHtml(p.ledgerDate || '')}</td>
-                  <td class="num-col u-s-d2abea56">${p.amount}</td>
+                  <td class="num-col u-s-d2abea56">${formatPaymentAmountCell(p.amount)}</td>
                 </tr>`
               : `<tr>
                   <td>${escapeHtml(p.month)} 月</td>
                   <td class="pay-date-cell">${escapeHtml(p.date)}</td>
                   <td class="pay-date-cell">${escapeHtml(p.settleDate || '')}</td>
                   <td class="pay-date-cell">${escapeHtml(p.ledgerDate || '')}</td>
-                  <td class="num-col">${p.amount}</td>
+                  <td class="num-col">${formatPaymentAmountCell(p.amount)}</td>
                 </tr>`
             ).join('') || '<tr><td colspan="5" class="empty u-s-c8537b5c">目前尚無繳款紀錄</td></tr>'}</tbody>
           </table>
@@ -1109,9 +1192,12 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
 
         <div class="inline-underline-field ${!canBatchAdd ? 'disabled' : ''}">
           <label>金額：</label>
-          <input type="hidden" id="payment-amount" value="200">
-          <div class="elegant-input" style="display:flex;align-items:center;pointer-events:none;background:transparent;">200 / 月</div>
+          <input type="hidden" id="payment-amount" value="${hasValidFee ? snapshotFee : ''}">
+          <div class="elegant-input" style="display:flex;align-items:center;pointer-events:none;background:transparent;${hasValidFee ? '' : 'color:#dc2626;font-weight:700;'}">${feeDisplayText}</div>
         </div>
+        ${(!isClosedAll && !isTransferredOut && maxCount > 0 && !hasValidFee)
+          ? `<div style="margin-top:6px;background:#fef2f2;border-left:4px solid #dc2626;color:#991b1b;font-weight:600;font-size:13.5px;line-height:1.5;padding:8px 12px;border-radius:4px;">${escapeHtml(feeStatus.message)}</div>`
+          : ''}
         ${(() => {
           if (!hasSpouse || isDeceased) return '';
           const spPaidMonths = (liveSpouse.payments || []).filter(p => Number(p.amount) > 0).map(p => Number(p.month));
@@ -1122,7 +1208,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
           if (isSpouseEligibleAtOpen && canBatchAdd) {
             spHints.unshift(`<div class="u-s-8cdc18e0">符合夫妻同修共繳資格</div>`);
           } else if (liveSpouse.inactive && canBatchAdd) {
-            spHints.unshift(`<div class="u-s-8a7c9370">配偶（${escapeHtml(spouseName)}）目前已停用，夫妻同修暫停，僅可個人繳納 200 / 月。</div>`);
+            spHints.unshift(`<div class="u-s-8a7c9370">配偶（${escapeHtml(spouseName)}）目前已停用，夫妻同修暫停，僅可個人繳納 ${feeHintText}。</div>`);
           }
           return spHints.join('');
         })()}
@@ -1206,9 +1292,44 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
   $('modal-leave').onclick = requestCloseDetailModal;
   if ($('modal-save')) {
     $('modal-save').onclick = () => {
+      // 二次檢核：按下「儲存」時再次驗證金額完整性、禁止竄改既有金額與核對新增金額
+      const initialPaymentsList = (() => {
+        try { return JSON.parse(session.initialPaymentsJson || '[]'); } catch (_) { return []; }
+      })();
+      const initialByMonth = new Map();
+      initialPaymentsList.forEach(ip => {
+        if (ip && ip.month != null) initialByMonth.set(Number(ip.month), ip);
+      });
+      const unpostedRows = activeTargetList.filter(p => p && !String(p.ledgerDate || '').trim());
+      let checkedModalFeeStatus = null;
+
+      for (const p of unpostedRows) {
+        if (!isValidFeeMoney(p.amount)) {
+          window.CTA.alert(`資料異常：${p.month} 月繳款金額無效（空值、0、負值或非整數），無法儲存。`);
+          return;
+        }
+        const mNum = Number(p.month);
+        if (initialByMonth.has(mNum)) {
+          const orig = initialByMonth.get(mNum);
+          if (!isValidFeeMoney(orig.amount) || Number(p.amount) !== Number(orig.amount)) {
+            window.CTA.alert(`資料異常：${p.month} 月既有繳款金額遭異動（原 ${orig.amount} 元，現為 ${p.amount} 元），無法儲存。`);
+            return;
+          }
+        } else {
+          if (!checkedModalFeeStatus) checkedModalFeeStatus = getSnapshotFellowshipFeeStatus(activeYear);
+          if (!checkedModalFeeStatus.ok) {
+            window.CTA.alert(checkedModalFeeStatus.message);
+            return;
+          }
+          if (Number(p.amount) !== checkedModalFeeStatus.amount) {
+            window.CTA.alert(`金額驗證失敗：${p.month} 月新增繳款金額（${p.amount} 元）與現行 ${activeYear} 年度生效金額（${checkedModalFeeStatus.amount} 元）不符，無法儲存。`);
+            return;
+          }
+        }
+      }
+
       // 二次檢核：按下「儲存」時再次讀取最新資料異動表與配偶狀態
       const latestSpouse = getLiveSpouseSnapshot(activeYear, r);
-      const unpostedRows = activeTargetList.filter(p => p && !String(p.ledgerDate || '').trim());
 
       // 儲存前再次比對未列帳月份是否與配偶最新已登錄／已入帳月份衝突（僅「夫妻」共繳項目檢查）
       for (const p of unpostedRows) {
@@ -1265,21 +1386,32 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     }
     const allowedMax = Math.max(1, 12 - startM + 1);
     const cnt = parseInt($('payment-count') ? $('payment-count').value : '', 10);
-    const amt = Number($('payment-amount') ? $('payment-amount').value : 0);
+    const rawAmtStr = $('payment-amount') ? String($('payment-amount').value ?? '').trim() : '';
     if (!Number.isFinite(cnt) || cnt < 1 || cnt > allowedMax) {
       window.CTA.alert(`請輸入有效的繳款次數（1 ~ ${allowedMax} 次）！`);
       if ($('payment-count')) $('payment-count').focus();
       return;
     }
-    if (!amt) {
-      window.CTA.alert('請先選擇繳款金額！');
+    const feeCheck = getSnapshotFellowshipFeeStatus(activeYear);
+    if (!feeCheck.ok) {
+      window.CTA.alert(feeCheck.message);
+      return;
+    }
+    const expectedFee = feeCheck.amount;
+    if (!isValidFeeMoney(rawAmtStr)) {
+      window.CTA.alert('資料異常：繳款金額為空值、0、負值或非整數，無法新增。', () => {
+        payment(id, activeYear, baseKey, session);
+      });
+      return;
+    }
+    const amt = Number(rawAmtStr);
+    if (amt !== expectedFee) {
+      window.CTA.alert(`金額驗證失敗：送出金額（${amt} 元）與現行 ${activeYear} 年度生效聯誼金（${expectedFee} 元／月）不符，無法新增。`, () => {
+        payment(id, activeYear, baseKey, session);
+      });
       return;
     }
     const latestSpouseOnAdd = getLiveSpouseSnapshot(activeYear, r);
-    if (amt !== 200) {
-      window.CTA.alert('現行聯誼金金額固定為 200 / 月。');
-      return;
-    }
 
     const candidateMonths = [];
     for (let i = 0; i < cnt; i++) {
@@ -1303,14 +1435,14 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
     for (const m of candidateMonths) {
       activeTargetList.push({
         month: m,
-        amount: amt,
+        amount: expectedFee,
         date: todaySlash,
         settleDate: '',
         ledgerDate: '',
         paidUnit: currentUnitFull,
         payerType: useCouplePay ? '夫妻' : '個人'
       });
-      addedTotal += amt;
+      addedTotal += expectedFee;
     }
     if (addedTotal > 0) {
       adjustHeqiAmountDirect(activeYear, heqi, unit, addedTotal, wasUnpaid ? 1 : 0);
@@ -1689,11 +1821,21 @@ $('total').onclick = () => {
 
       if ($('total-submit')) {
         $('total-submit').onclick = () => {
+          const preCheck = validateHeqiPaymentsForSubmit(year, heqiValue);
+          if (!preCheck.ok) {
+            window.CTA.alert(preCheck.message);
+            return;
+          }
           const targetSets = getHeqiSets(year, heqiValue);
           window.CTA.confirm(
             `確定送審「${escapeHtml(heqiValue)}」嗎？<br>送審後將轉為「待審核」。`,
             { title: '確認送審', okClass: 'btn primary', okText: '確認送審' },
             () => {
+              const finalCheck = validateHeqiPaymentsForSubmit(year, heqiValue);
+              if (!finalCheck.ok) {
+                window.CTA.alert(finalCheck.message);
+                return;
+              }
               targetSets.forEach(s => { s.submitted = true; s.rejected = false; s.draft = false; });
               setHeqiStatusDirect(year, heqiValue, '待審核');
               persistIncomeDatasetsToWorkflow();
@@ -1757,8 +1899,9 @@ $('submit').onclick = () => {
     window.CTA.alert(`「${h}」目前待列帳，無需重複送審。`);
     return;
   }
-  if (master.totalAmount <= 0) {
-    window.CTA.alert(`「${h}」總額為 0，無法送審。`);
+  const preSubmitCheck = validateHeqiPaymentsForSubmit(y, h);
+  if (!preSubmitCheck.ok) {
+    window.CTA.alert(preSubmitCheck.message);
     return;
   }
 
@@ -1767,6 +1910,11 @@ $('submit').onclick = () => {
     `確定送審「${h}」嗎？<br>送審後將轉為「待審核」。`,
     { title: '確認送審', okClass: 'btn primary', okText: '確認送審' },
     () => {
+      const finalSubmitCheck = validateHeqiPaymentsForSubmit(y, h);
+      if (!finalSubmitCheck.ok) {
+        window.CTA.alert(finalSubmitCheck.message);
+        return;
+      }
       heqiSets.forEach(s => { s.submitted = true; s.rejected = false; s.draft = false; });
       setHeqiStatusDirect(y, h, '待審核');
       persistIncomeDatasetsToWorkflow();
