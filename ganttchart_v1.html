@@ -228,6 +228,7 @@
     /* 甘特圖區（支援小螢幕橫向捲動） */
     .gantt-scroll {
       overflow-x: auto;
+      padding-top: 26px;
       padding-bottom: 12px;
     }
 
@@ -389,16 +390,18 @@
 
     .today-tag {
       position: absolute;
-      top: -20px;
+      top: -22px;
       left: 50%;
       transform: translateX(-50%);
       background-color: #fee2e2;
       color: #b91c1c;
+      border: 1px solid #fca5a5;
       font-size: 11px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
       white-space: nowrap;
+      z-index: 10;
     }
 
     /* 各階段結尾的淺灰垂直參考虛線 */
@@ -826,7 +829,7 @@
 
     function renderAxis() {
       document.getElementById("subtitleRange").textContent = `2026/11/02 至 2027/05/17・今日基準日 ${TODAY_FULL}（每日自動更新）`;
-      document.getElementById("legendToday").textContent = `今日 ${TODAY_SHORT}`;
+      document.getElementById("legendToday").textContent = `今日 ${TODAY_FULL}`;
 
       const months = [
         { date: "2026-11-01", label: "11月" },
@@ -840,7 +843,7 @@
       ];
       const axisEl = document.getElementById("monthAxis");
       const todayLineHtml = isTodayInRange()
-        ? `<div class="today-line" style="left: ${dateToPercent(TODAY_DATE)}%"><span class="today-tag">${TODAY_SHORT}</span></div>`
+        ? `<div class="today-line" style="left: ${dateToPercent(TODAY_DATE)}%"><span class="today-tag">${TODAY_FULL}</span></div>`
         : "";
       const endGuidesHtml = getEndGuidePositions()
         .map(pos => `<div class="end-guide-line" style="left: ${pos}%"></div>`)
