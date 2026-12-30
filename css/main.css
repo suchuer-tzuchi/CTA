@@ -4279,3 +4279,39 @@ body.modal-open-lock { overflow: hidden; }
 
 .row-muted-inactive { background: #f8fafc; color: #64748b; }
 .page-back-footer { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+/* === 多人批次繳款彈窗 === */
+.modal.batch-pay-modal { width: min(1080px, 100%); }
+.batch-pay-grid { display: grid; grid-template-columns: 1.55fr 290px; gap: 24px; align-items: start; }
+.batch-pay-list-col { min-width: 0; }
+.batch-pay-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: #f4f8fd; border: 1px solid #d9e3f1; border-radius: 8px 8px 0 0; }
+.batch-check-all-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #14264b; cursor: pointer; margin: 0; }
+.batch-selected-info { font-size: 14px; font-weight: 700; color: #0869ed; }
+.batch-member-scroll { max-height: 400px; overflow-y: auto; border-top: 0; border-radius: 0 0 8px 8px; }
+.batch-member-table { min-width: 0; width: 100%; }
+.batch-member-table tr.is-blocked td { background: #f8fafc; color: #94a3b8; }
+.batch-pay-legend { margin-top: 8px; font-size: 13px; color: #64748b; }
+.batch-pay-form-col { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+.batch-fee-display { display: flex; align-items: center; pointer-events: none; background: transparent; }
+.batch-fee-display.is-error { color: #dc2626; font-weight: 700; }
+.batch-summary-box { background: #f8fafc; border: 1px solid #dce6f4; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #3d5176; }
+.batch-summary-box strong { color: #0869ed; }
+.batch-warning-box { background: #fffbeb; border-left: 4px solid #f59e0b; color: #92400e; padding: 10px 12px; border-radius: 4px; font-size: 13px; line-height: 1.5; }
+@media (max-width: 850px) { .batch-pay-grid { grid-template-columns: 1fr; } }
+
+.table-action-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.table-action-toolbar.hidden {
+  display: none;
+}
+
+.batch-member-table th.batch-col-check { width: 52px; }
+.batch-member-table th.batch-col-seq { width: 56px; }
+.batch-member-table th.batch-col-draft { width: 76px; }
+.batch-member-table th.batch-col-paid { width: 92px; }
+.batch-member-table th.batch-col-status { width: 110px; }

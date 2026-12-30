@@ -45,10 +45,7 @@
           </svg>清除</button><button type="button" class="btn" id="total"><svg class="ico " aria-hidden="true">
             <use href="#ico-calculator"></use>
           </svg>和氣總金額</button></div>
-      <div class="search-actions u-s-dc310e06"><button type="button" class="btn btn-shortcut" id="group-sheet"><svg
-            class="ico " aria-hidden="true">
-            <use href="#ico-file-text"></use>
-          </svg>聯誼金收款表</button></div>
+
     </section>
     <section class="panel status hidden" id="income-status" aria-label="收入狀態">
       <div class="status-left">
@@ -75,6 +72,13 @@
       </div>
     </section>
     <section class="panel table-panel">
+      <div class="table-action-toolbar hidden" id="table-action-toolbar">
+        <button type="button" class="btn btn-shortcut" id="group-sheet"><svg
+            class="ico " aria-hidden="true">
+            <use href="#ico-file-text"></use>
+          </svg>聯誼金收款表</button>
+        <button type="button" class="btn primary" id="batch-pay">多人批次繳款</button>
+      </div>
       <div class="table-scroll">
         <table id="income-table">
           <thead>
@@ -115,12 +119,85 @@
       <div class="modal-foot" id="modal-foot"></div>
     </div>
   </div>
-  <script src="js/navbar.js?v=2030"></script>
+    <div class="overlay hidden" id="batch-pay-overlay" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title">
+    <div class="modal batch-pay-modal">
+      <div class="modal-head">
+        <h2 id="batch-modal-title">收入管理 / 多人批次繳款</h2>
+        <button type="button" class="x" id="batch-close" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body" id="batch-modal-body">
+        <div class="batch-pay-grid">
+          <div class="batch-pay-list-col">
+            <div class="batch-pay-toolbar">
+              <label class="batch-check-all-label">
+                <input type="checkbox" id="batch-check-all">
+                <span>全選組隊名單</span>
+              </label>
+              <span class="batch-selected-info" id="batch-selected-count">已勾選 0 人</span>
+            </div>
+            <div class="table-scroll batch-member-scroll">
+              <table class="detail-table batch-member-table">
+                <thead>
+                  <tr>
+                    <th class="center batch-col-check">勾選</th>
+                    <th class="center batch-col-seq">序</th>
+                    <th>姓名</th>
+                    <th>委員號 / 慈誠號</th>
+                    <th class="center batch-col-draft">草稿</th>
+                    <th class="center batch-col-paid">已繳次數</th>
+                    <th class="center batch-col-status">狀態</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-member-tbody"></tbody>
+              </table>
+            </div>
+            <div class="batch-pay-legend">註：已往生、停用或已轉出人員不可勾選；夫妻同修依同修設定與重複繳款規則檢核。</div>
+          </div>
+          <div class="batch-pay-form-col">
+            <div class="inline-underline-field custom-select-group" id="batch-start-month-field">
+              <label>起始月份：</label>
+              <div class="elegant-select" id="wrapper-batch-start-month">
+                <input type="hidden" id="batch-start-month" value="1">
+                <div class="elegant-select-trigger" id="trigger-batch-start-month">
+                  <span id="text-batch-start-month">1 月</span>
+                  <span class="elegant-select-arrow">▾</span>
+                </div>
+                <div class="elegant-select-options hidden" id="options-batch-start-month"></div>
+              </div>
+            </div>
+            <div class="inline-underline-field">
+              <label for="batch-payment-count">次數：</label>
+              <input id="batch-payment-count" type="number" min="1" max="12" step="1" value="1" class="elegant-input">
+            </div>
+            <div class="inline-underline-field">
+              <label>金額：</label>
+              <input type="hidden" id="batch-payment-amount" value="">
+              <div class="elegant-input batch-fee-display" id="batch-fee-display">載入中...</div>
+            </div>
+            <div class="batch-summary-box" id="batch-summary-box">
+              <div>預估新增筆數：<strong id="batch-est-items">0</strong> 筆</div>
+              <div>預估繳款總額：<strong id="batch-est-amount">0</strong> 元</div>
+            </div>
+            <div class="batch-warning-box hidden" id="batch-warning-box"></div>
+            <div class="u-s-01195d1f">
+              <button type="button" class="btn elegant-btn-add" id="batch-add-btn">批次新增</button>
+              <button type="button" class="btn elegant-btn-del" id="batch-clear-btn">清除勾選</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot" id="batch-modal-foot">
+        <button type="button" class="btn" id="batch-cancel">關閉</button>
+        <button type="button" class="btn primary u-s-6deb9b30" id="batch-save">儲存</button>
+      </div>
+    </div>
+  </div>
+<script src="js/navbar.js?v=2030"></script>
   <script src="js/common.js?v=2026"></script>
-  <script src="js/fellowship_fee_helper.js?v=2037"></script>
+  <script src="js/fellowship_fee_helper.js?v=2038"></script>
   <script src="js/permissions_guard.js?v=2012"></script>
   <script src="js/memberchanges_workflow.js?v=2022"></script>
-  <script src="js/searchincome.js?v=2037"></script>
+  <script src="js/searchincome.js?v=2038"></script>
 </body>
 
 </html>

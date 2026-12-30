@@ -805,6 +805,10 @@ function renderPagination(totalCount, totalPages) {
 function render() {
   const globalMode = isGlobalSearch();
   const defs = globalMode ? DEFINITIONS_GLOBAL : DEFINITIONS_UNIT;
+  const hasSearchedUnit = Boolean(activeKey);
+  if ($('table-action-toolbar')) {
+    $('table-action-toolbar').classList.toggle('hidden', !hasSearchedUnit);
+  }
   const visible = Boolean(activeKey && filtered.length);
   $('income-status').classList.toggle('hidden', !visible);
 
@@ -2142,7 +2146,415 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
   window.CTA.ensureFellowshipFeeSeedLoaded().then(() => {
     try {
       if (localStorage.getItem('cta_fellowship_fee_settings_v5') === null) {
-        if (typeof render === 'function') render();
+        if (typeof render === 'function') 
+// ==========================================
+// 九、多人批次繳款（組隊名單勾選／全選 + 批次新增與儲存）
+// ==========================================
+(function initBatchPayModal() {
+  const batchOverlay = $('batch-pay-overlay');
+  const batchBtn = $('batch-pay');
+  if (!batchOverlay || !batchBtn) return;
+
+  let batchSelectedIds = new Set();
+  let batchInitialSnapshot = '';
+  let batchContext = null;
+
+  const getBatchContext = () => {
+    if (isGlobalSearch() || !activeKey) return null;
+    const parts = activeKey.split('|');
+    const year = parts[0] || getSelectedYear();
+    const heqi = parts[1] || ($('heqi') ? $('heqi').value : '');
+    const xieli = parts[2] || ($('xieli') ? $('xieli').value : '');
+    const unit = parts[3] || getUnit();
+    if (!heqi || !xieli || !unit) return null;
+    const setKey = [year, heqi, xieli, unit].join('|');
+    const setObj = getSet(setKey);
+    return { year, heqi, xieli, unit, setKey, setObj };
+  };
+
+  const isRowSelectableForBatch = (row, year, ctx) => {
+    if (!row) return { ok: false, reason: '無效資料' };
+    const aliveInfo = window.CTA.getMemberAliveStatusForYear
+      ? window.CTA.getMemberAliveStatusForYear(row, year)
+      : { alive: String(row.alive || '').trim() };
+    if (aliveInfo.alive === '歿') return { ok: false, reason: '往生' };
+    const transferObj = window.CTA.getMemberTransferStatusForYear
+      ? window.CTA.getMemberTransferStatusForYear(row, year, ctx)
+      : { isOut: false };
+    if (transferObj.isOut) return { ok: false, reason: '已轉出' };
+    const isInactiveRow = window.CTA.getMemberInactiveStatusForYear
+      ? window.CTA.getMemberInactiveStatusForYear(row, year)
+      : window.CTA.isMemberInactive(row);
+    const allowInactivePay = Boolean(isInactiveRow && window.CTA.isInactiveMemberPaymentAllowed && window.CTA.isInactiveMemberPaymentAllowed(row));
+    if (isInactiveRow && !allowInactivePay) return { ok: false, reason: '停用' };
+    return { ok: true, reason: '' };
+  };
+
+  const getRowOccupiedMonths = (row, year, setKey) => {
+    const occupied = new Set();
+    (row.payments || []).forEach(p => {
+      const m = Number(p && p.month);
+      if (m >= 1 && m <= 12) occupied.add(m);
+    });
+    collectExternalUnitPayments(year, row, setKey).forEach(p => {
+      const m = Number(p && p.month);
+      if (m >= 1 && m <= 12) occupied.add(m);
+    });
+    return occupied;
+  };
+
+  const updateBatchSummary = () => {
+    if (!batchContext) return;
+    const { year, setKey, setObj } = batchContext;
+    const feeSt = getSnapshotFellowshipFeeStatus(year);
+    const feeDisplay = $('batch-fee-display');
+    const feeHidden = $('batch-payment-amount');
+    const warnBox = $('batch-warning-box');
+    const addBtn = $('batch-add-btn');
+
+    if (feeSt.ok) {
+      feeDisplay.textContent = `${feeSt.amount} / 月`;
+      feeDisplay.classList.remove('is-error');
+      feeHidden.value = String(feeSt.amount);
+    } else {
+      feeDisplay.textContent = '資料異常';
+      feeDisplay.classList.add('is-error');
+      feeHidden.value = '';
+    }
+
+    const startM = parseInt($('batch-start-month').value, 10) || 1;
+    const cnt = parseInt($('batch-payment-count').value, 10) || 0;
+    const rows = Array.isArray(setObj.rows) ? setObj.rows : [];
+    const selectedRows = rows.filter(r => batchSelectedIds.has(r.id));
+
+    let estItems = 0;
+    let blockedByMonth = 0;
+    selectedRows.forEach(r => {
+      const occ = getRowOccupiedMonths(r, year, setKey);
+      let addedForRow = 0;
+      for (let i = 0; i < Math.max(0, cnt); i++) {
+        const m = startM + i;
+        if (m > 12) break;
+        if (!occ.has(m)) addedForRow++;
+      }
+      if (cnt > 0 && addedForRow === 0) blockedByMonth++;
+      estItems += addedForRow;
+    });
+
+    const estAmt = feeSt.ok ? estItems * feeSt.amount : 0;
+    $('batch-selected-count').textContent = `已勾選 ${selectedRows.length} 人`;
+    $('batch-est-items').textContent = String(estItems);
+    $('batch-est-amount').textContent = money(estAmt);
+
+    const warnings = [];
+    if (!feeSt.ok) warnings.push(feeSt.message);
+    if (blockedByMonth > 0) {
+      warnings.push(`有 ${blockedByMonth} 位已勾選人員在所選月份區間已有繳款紀錄，將自動略過重複月份。`);
+    }
+    if (warnings.length > 0) {
+      warnBox.innerHTML = warnings.map(escapeHtml).join('<br>');
+      warnBox.classList.remove('hidden');
+    } else {
+      warnBox.classList.add('hidden');
+    }
+
+    const canSubmit = !isHistoryYear(year) && getTableState(year, batchContext.heqi, setKey) !== '待審核' && getTableState(year, batchContext.heqi, setKey) !== '待列帳';
+    addBtn.disabled = !feeSt.ok || !canSubmit;
+    if ($('batch-save')) $('batch-save').disabled = !canSubmit;
+  };
+
+  const renderBatchMemberList = () => {
+    if (!batchContext) return;
+    const { year, heqi, xieli, unit, setKey, setObj } = batchContext;
+    const rows = sortMembersByUnit(Array.isArray(setObj.rows) ? setObj.rows : [], unit);
+    const tbody = $('batch-member-tbody');
+    const checkAllEl = $('batch-check-all');
+
+    const selectableRows = rows.filter(r => isRowSelectableForBatch(r, year, { heqi, xieli, unit }).ok);
+    const validSelectedCount = selectableRows.filter(r => batchSelectedIds.has(r.id)).length;
+
+    if (checkAllEl) {
+      checkAllEl.disabled = selectableRows.length === 0;
+      checkAllEl.checked = selectableRows.length > 0 && validSelectedCount === selectableRows.length;
+      checkAllEl.indeterminate = validSelectedCount > 0 && validSelectedCount < selectableRows.length;
+    }
+
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">此組隊尚無名單資料</td></tr>';
+      updateBatchSummary();
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r, idx) => {
+      const check = isRowSelectableForBatch(r, year, { heqi, xieli, unit });
+      const codes = [r.member, r.charity].map(v => String(v || '').trim()).filter(Boolean).join(' / ') || '—';
+      const postedCount = Array.isArray(r.payments)
+        ? r.payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length
+        : 0;
+      const draftCount = currentPayments(r).length;
+      const statusText = !check.ok
+        ? `<span class="status-badge draft">${escapeHtml(check.reason)}</span>`
+        : (draftCount > 0
+          ? `<span class="status-badge remit-wait">本次 ${draftCount} 期</span>`
+          : '<span class="status-badge approved">可繳款</span>');
+      const isChecked = check.ok && batchSelectedIds.has(r.id);
+
+      return `
+        <tr class="${check.ok ? '' : 'is-blocked'}">
+          <td class="center"><input type="checkbox" class="submit-row-checkbox batch-row-chk" data-id="${r.id}" ${isChecked ? 'checked' : ''} ${check.ok ? '' : 'disabled'}></td>
+          <td class="center">${idx + 1}</td>
+          <td>${escapeHtml(r.name || '')}${renderMemberStatusBadges(r, year, { heqi, xieli, unit })}</td>
+          <td>${escapeHtml(codes)}</td>
+          <td class="center">${draftCount}</td>
+          <td class="center">${postedCount}</td>
+          <td class="center">${statusText}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('.batch-row-chk').forEach(chk => {
+      chk.addEventListener('change', (e) => {
+        const rid = Number(e.currentTarget.dataset.id);
+        if (e.currentTarget.checked) batchSelectedIds.add(rid);
+        else batchSelectedIds.delete(rid);
+        renderBatchMemberList();
+      });
+    });
+
+    updateBatchSummary();
+  };
+
+  const initBatchMonthOptions = () => {
+    const optBox = $('options-batch-start-month');
+    const trigger = $('trigger-batch-start-month');
+    const hidden = $('batch-start-month');
+    const text = $('text-batch-start-month');
+    if (!optBox || !trigger || !hidden || !text) return;
+
+    optBox.innerHTML = Array.from({ length: 12 }, (_, i) => {
+      const m = i + 1;
+      return `<div class="elegant-option ${String(m) === hidden.value ? 'selected' : ''}" data-value="${m}">${m} 月</div>`;
+    }).join('');
+
+    trigger.onclick = (e) => {
+      e.stopPropagation();
+      optBox.classList.toggle('hidden');
+    };
+
+    optBox.querySelectorAll('.elegant-option').forEach(opt => {
+      opt.onclick = (e) => {
+        e.stopPropagation();
+        hidden.value = opt.dataset.value;
+        text.textContent = opt.textContent;
+        optBox.querySelectorAll('.elegant-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        optBox.classList.add('hidden');
+        updateBatchSummary();
+      };
+    });
+  };
+  initBatchMonthOptions();
+
+  const openBatchPayModal = () => {
+    const ctx = getBatchContext();
+    if (!ctx) {
+      window.CTA.alert('請先選擇年份、合心和氣、互愛協力與單位並點擊「搜尋」後，再使用多人批次繳款。');
+      return;
+    }
+    batchContext = ctx;
+    batchSelectedIds = new Set();
+    batchInitialSnapshot = JSON.stringify(ctx.setObj.rows || []);
+    $('batch-modal-title').textContent = `收入管理 / 多人批次繳款｜${ctx.year} 年度 ${ctx.heqi} - ${ctx.xieli} (${ctx.unit})`;
+    $('batch-start-month').value = '1';
+    $('text-batch-start-month').textContent = '1 月';
+    $('batch-payment-count').value = '1';
+    renderBatchMemberList();
+    batchOverlay.classList.remove('hidden');
+  };
+
+  const closeBatchPayModal = (forceRollback = false) => {
+    if (forceRollback && batchContext) {
+      const restored = JSON.parse(batchInitialSnapshot || '[]');
+      batchContext.setObj.rows.splice(0, batchContext.setObj.rows.length, ...restored);
+      initHeqiMasterFromRecords(batchContext.year, batchContext.heqi);
+      filtered = batchContext.setObj.rows;
+      render();
+    }
+    batchOverlay.classList.add('hidden');
+    batchContext = null;
+  };
+
+  const isBatchDirty = () => {
+    if (batchOverlay.classList.contains('hidden') || !batchContext) return false;
+    return JSON.stringify(batchContext.setObj.rows || []) !== batchInitialSnapshot;
+  };
+
+  const requestCloseBatch = () => {
+    if (isBatchDirty()) {
+      window.CTA.confirm('你的批次繳款資料尚未儲存，確定要離開嗎？', '確定', () => {
+        closeBatchPayModal(true);
+      });
+    } else {
+      closeBatchPayModal(false);
+    }
+  };
+
+  batchBtn.addEventListener('click', openBatchPayModal);
+  $('batch-close').addEventListener('click', requestCloseBatch);
+  $('batch-cancel').addEventListener('click', requestCloseBatch);
+  window.CTA.registerModalEsc('batch-pay-overlay', requestCloseBatch);
+
+  $('batch-check-all').addEventListener('change', (e) => {
+    if (!batchContext) return;
+    const { year, heqi, xieli, unit, setObj } = batchContext;
+    const rows = Array.isArray(setObj.rows) ? setObj.rows : [];
+    if (e.target.checked) {
+      rows.forEach(r => {
+        if (isRowSelectableForBatch(r, year, { heqi, xieli, unit }).ok) {
+          batchSelectedIds.add(r.id);
+        }
+      });
+    } else {
+      batchSelectedIds.clear();
+    }
+    renderBatchMemberList();
+  });
+
+  $('batch-clear-btn').addEventListener('click', () => {
+    batchSelectedIds.clear();
+    renderBatchMemberList();
+  });
+
+  $('batch-payment-count').addEventListener('input', updateBatchSummary);
+  $('batch-payment-count').addEventListener('change', updateBatchSummary);
+
+  $('batch-add-btn').addEventListener('click', () => {
+    if (!batchContext) return;
+    const { year, heqi, xieli, unit, setKey, setObj } = batchContext;
+    const feeSt = getSnapshotFellowshipFeeStatus(year);
+    if (!feeSt.ok) {
+      window.CTA.alert(feeSt.message);
+      return;
+    }
+    const startM = parseInt($('batch-start-month').value, 10) || 1;
+    const cnt = parseInt($('batch-payment-count').value, 10);
+    if (!Number.isFinite(cnt) || cnt < 1 || cnt > 12) {
+      window.CTA.alert('請輸入有效的繳款次數（1 ~ 12 次）！');
+      return;
+    }
+    const selectedRows = (setObj.rows || []).filter(r => batchSelectedIds.has(r.id));
+    if (selectedRows.length === 0) {
+      window.CTA.alert('請先勾選至少一位組隊人員！');
+      return;
+    }
+
+    const todaySlash = window.CTA.getTodayDates().slash;
+    const unitFull = `${heqi} - ${xieli} (${unit})`;
+    let addedPeople = 0;
+    let addedItems = 0;
+    let addedAmount = 0;
+    const skippedMessages = [];
+
+    selectedRows.forEach(r => {
+      const check = isRowSelectableForBatch(r, year, { heqi, xieli, unit });
+      if (!check.ok) {
+        skippedMessages.push(`${r.name}（${check.reason}）`);
+        return;
+      }
+      const spSnap = getLiveSpouseSnapshot(year, r);
+      const occ = getRowOccupiedMonths(r, year, setKey);
+      const candMonths = [];
+      for (let i = 0; i < cnt; i++) {
+        const m = startM + i;
+        if (m <= 12 && !occ.has(m)) candMonths.push(m);
+      }
+      if (candMonths.length === 0) return;
+
+      const useCouple = Boolean(spSnap.eligibleCouple);
+      let finalMonths = candMonths;
+      if (useCouple) {
+        const conflict = validateSpouseMonthConflict(spSnap, candMonths, feeSt.amount);
+        if (!conflict.ok) {
+          const spMonths = new Set((spSnap.payments || []).map(p => Number(p.month)));
+          finalMonths = candMonths.filter(m => !spMonths.has(m));
+          if (finalMonths.length === 0) {
+            skippedMessages.push(`${r.name}（配偶已繳款）`);
+            return;
+          }
+        }
+      }
+
+      if (!Array.isArray(r.payments)) r.payments = [];
+      const wasUnpaid = currentPayments(r).length === 0;
+      let rowAdded = 0;
+      finalMonths.forEach(m => {
+        r.payments.push({
+          month: m,
+          amount: feeSt.amount,
+          date: todaySlash,
+          settleDate: '',
+          ledgerDate: '',
+          paidUnit: unitFull,
+          payerType: useCouple ? '夫妻' : '個人'
+        });
+        rowAdded += feeSt.amount;
+        addedItems++;
+      });
+      if (rowAdded > 0) {
+        r.paid = r.payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length;
+        addedPeople++;
+        addedAmount += rowAdded;
+        adjustHeqiAmountDirect(year, heqi, unit, rowAdded, wasUnpaid ? 1 : 0);
+      }
+    });
+
+    if (addedItems === 0) {
+      window.CTA.alert('所選人員在指定月份皆已有繳款紀錄或不可繳款，未新增任何明細。');
+      return;
+    }
+
+    let msg = `已批次新增 ${addedPeople} 人、共 ${addedItems} 筆（${money(addedAmount)} 元），請按「儲存」存檔。`;
+    if (skippedMessages.length > 0) {
+      msg += ` 已略過：${skippedMessages.join('、')}`;
+    }
+    toast(msg, 3800);
+    renderBatchMemberList();
+    filtered = setObj.rows;
+    render();
+  });
+
+  $('batch-save').addEventListener('click', () => {
+    if (!batchContext) return;
+    const { year, heqi, setObj } = batchContext;
+    const rows = Array.isArray(setObj.rows) ? setObj.rows : [];
+    for (const r of rows) {
+      for (const p of (r.payments || [])) {
+        if (!p || String(p.ledgerDate || '').trim()) continue;
+        if (!isValidFeeMoney(p.amount)) {
+          window.CTA.alert(`資料異常：${r.name || '會員'}（${p.month} 月）繳款金額無效，無法儲存。`);
+          return;
+        }
+      }
+    }
+    const settleDateFn = window.CTA.ReportHelper.computeQuarterSettleDate;
+    rows.forEach(r => {
+      (r.payments || []).forEach(p => {
+        if (p && !String(p.settleDate || '').trim()) {
+          p.settleDate = settleDateFn(p.date, year);
+        }
+      });
+    });
+    setHeqiStatusDirect(year, heqi, '草稿中');
+    persistIncomeDatasetsToWorkflow();
+    batchInitialSnapshot = JSON.stringify(rows);
+    toast('已儲存多人批次繳款資料');
+    closeBatchPayModal(false);
+    filtered = rows;
+    render();
+  });
+})();
+
+render();
       }
     } catch (_) {}
   });
