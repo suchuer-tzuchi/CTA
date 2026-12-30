@@ -204,6 +204,15 @@
       display: inline-block;
     }
 
+    .swatch-leave {
+      width: 14px;
+      height: 10px;
+      border-radius: 0;
+      background-color: rgba(245, 158, 11, 0.55);
+      border: 1px solid #d97706;
+      display: inline-block;
+    }
+
     .line-today {
       width: 2px;
       height: 12px;
@@ -344,6 +353,16 @@
       pointer-events: none;
     }
 
+    /* 工程師請假區間（貫穿全表的淡橘背景，與過年淡紅自然疊加） */
+    .leave-bg-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background-color: rgba(245, 158, 11, 0.14);
+      z-index: 0;
+      pointer-events: none;
+    }
+
     /* 3 天 1 格背景隔線 */
     .grid-line {
       position: absolute;
@@ -438,7 +457,20 @@
       background-color: #2563eb;
     }
 
-    /* 過年連假紅色標示區塊（疊加在灰線上） */
+    /* 工程師請假條（疊加在灰線上，位於過年紅條下層） */
+    .leave-band {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 16px;
+      background-color: rgba(245, 158, 11, 0.55);
+      border: 1px solid #d97706;
+      border-radius: 0;
+      z-index: 2.5;
+      cursor: help;
+    }
+
+    /* 過年連假紅色標示區塊（疊加在灰線與請假條上） */
     .holiday-band {
       position: absolute;
       top: 50%;
@@ -450,7 +482,6 @@
       z-index: 3;
       cursor: help;
     }
-
 
     /* 進度條上方的工時小標籤（比照過年標籤樣式） */
     .bar-hours-label {
@@ -466,6 +497,20 @@
       white-space: nowrap;
       z-index: 4;
       pointer-events: none;
+    }
+
+    .leave-label {
+      position: absolute;
+      bottom: 2px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      background-color: #fef3c7;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      z-index: 5;
     }
 
     .holiday-label {
@@ -604,6 +649,7 @@
           <span class="legend-item"><i class="dot dot-done"></i>已完成</span>
           <span class="legend-item"><i class="dot dot-active"></i>進行中 / 未開始</span>
           <span class="legend-item"><i class="swatch-holiday"></i>國定假日 / 連假</span>
+          <span class="legend-item"><i class="swatch-leave"></i>工程師請假</span>
           <span class="legend-item"><i class="swatch-weekend"></i>週六日</span>
           <span class="legend-item"><i class="dot dot-milestone"></i>會議里程碑</span>
           <span class="legend-item"><i class="dot dot-final"></i>原型定案</span>
@@ -671,6 +717,11 @@
       { start: "2027-04-30", end: "2027-05-02", label: "勞動節" }
     ];
 
+    // 工程師請假區間（背景會與過年淡紅色自然疊加）
+    const ENGINEER_LEAVES = [
+      { start: "2027-02-01", end: "2027-02-14", label: "工程師請假 2/1–2/14" }
+    ];
+
     // 判斷某一天是否落在國定假日/連假中（用於避免與週六日背景疊色）
     function isInNationalHoliday(dateObj) {
       const y = dateObj.getFullYear();
@@ -705,6 +756,9 @@
         end: "2027-04-23",
         weight: 50,
         progress: 0,
+        leaves: [
+          { start: "2027-02-01", end: "2027-02-14", label: "工程師請假 2/1–2/14" }
+        ],
         holidays: [
           { start: "2027-02-04", end: "2027-02-10", label: "過年 2/4–2/10" }
         ]
@@ -818,6 +872,20 @@
       }).join("");
     }
 
+    // 產生工程師請假區間的全高度淡橘背景直條（與過年淡紅背景自然疊加）
+    function getLeaveBgBandsHtml() {
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      return ENGINEER_LEAVES.map(l => {
+        const s = new Date(l.start + "T00:00:00");
+        const e = new Date(l.end + "T00:00:00");
+        const eNext = new Date(e.getTime() + oneDayMs); // 含結束當日
+        const lLeft = dateToPercent(s);
+        const lRight = dateToPercent(eNext);
+        const lWidth = Math.max(lRight - lLeft, 0.5);
+        return `<div class="leave-bg-band" style="left: ${lLeft}%; width: ${lWidth}%;" title="${l.label}（${l.start} ~ ${l.end}）"></div>`;
+      }).join("");
+    }
+
     // 確保每月 1 號一定有較明顯的分隔線
     function getMonthBoundaryHtml() {
       const months = [
@@ -850,10 +918,11 @@
         .join("");
       const weekendHtml = getWeekendBandsHtml();
       const holidayBgHtml = getHolidayBgBandsHtml();
+      const leaveBgHtml = getLeaveBgBandsHtml();
       const threeDayHtml = getThreeDayGridHtml(true);
       const monthBoundaryHtml = getMonthBoundaryHtml();
 
-      axisEl.innerHTML = weekendHtml + holidayBgHtml + threeDayHtml + monthBoundaryHtml + endGuidesHtml + months.map(m =>
+      axisEl.innerHTML = weekendHtml + holidayBgHtml + leaveBgHtml + threeDayHtml + monthBoundaryHtml + endGuidesHtml + months.map(m =>
         `<span class="month-label" style="left: ${toPercent(m.date)}%">${m.label}</span>`
       ).join("") + todayLineHtml;
     }
@@ -868,6 +937,7 @@
         .join("");
       const weekendHtml = getWeekendBandsHtml();
       const holidayBgHtml = getHolidayBgBandsHtml();
+      const leaveBgHtml = getLeaveBgBandsHtml();
       const threeDayHtml = getThreeDayGridHtml(false);
       const monthBoundaryHtml = getMonthBoundaryHtml();
 
@@ -890,6 +960,17 @@
           const dotClass = ms.type === "final" ? "milestone-dot final" : "milestone-dot";
           const labelHtml = ms.label ? `<span class="milestone-label ${ms.pos}" style="left:${pos}%">${ms.label}</span>` : "";
           return `<span class="${dotClass}" style="left:${pos}%"></span>${labelHtml}`;
+        }).join("");
+
+        const leavesHtml = (t.leaves || []).map(l => {
+          const lLeft = toPercent(l.start);
+          const lRight = toPercent(l.end);
+          const lWidth = Math.max(lRight - lLeft, 1);
+          const lCenter = lLeft + lWidth / 2;
+          return `
+            <div class="leave-band" style="left:${lLeft}%; width:${lWidth}%;" title="${l.label}"></div>
+            <span class="leave-label" style="left:${lCenter}%;">${l.label}</span>
+          `;
         }).join("");
 
         const holidaysHtml = (t.holidays || []).map(h => {
@@ -915,6 +996,7 @@
             <div class="timeline-area">
               ${weekendHtml}
               ${holidayBgHtml}
+              ${leaveBgHtml}
               ${threeDayHtml}
               ${monthBoundaryHtml}
               ${endGuidesHtml}
@@ -931,6 +1013,7 @@
               <div class="gantt-bar-track" style="left:${left}%; width:${width}%;" title="${t.name}${t.note ? `（${t.note}）` : ""}：${t.start} ~ ${t.end}（${t.progress}%）">
                 <div class="gantt-bar-fill ${st.fill}" style="width:${t.progress}%"></div>
               </div>
+              ${leavesHtml}
               ${holidaysHtml}
               <span class="bar-end-date" style="left: calc(${endDatePos}% + 8px);">${endLabel}</span>
               ${milestonesHtml}
