@@ -1044,4 +1044,14 @@
   });
 
   init();
+
+if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function') {
+  window.CTA.ensureFellowshipFeeSeedLoaded().then(() => {
+    try {
+      if (localStorage.getItem('cta_fellowship_fee_settings_v5') === null) {
+        if (typeof refreshIfActive === 'function') refreshIfActive();
+      }
+    } catch (_) {}
+  });
+}
 })();

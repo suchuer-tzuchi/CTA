@@ -4,26 +4,10 @@
 
   const STORAGE_KEY = 'cta_fellowship_fee_settings_v5';
   const TEST_OVERRIDE_KEY = 'cta_fellowship_fee_test_delay_ms';
+  const SEED_JSON_PATH = 'json/fellowship_fee_settings.json';
 
-  // 初始範例資料（僅在 localStorage 尚未建立設定鍵值時使用）
-  const INITIAL_SEED_RECORDS = [
-    {
-      id: 'fee_2010',
-      effectiveYear: 2010,
-      manager: '蔡1',
-      updatedAt: '2009/12/15 10:00',
-      editedAt: '2009/12/20 15:20',
-      amount: 100
-    },
-    {
-      id: 'fee_2023',
-      effectiveYear: 2023,
-      manager: '張1',
-      updatedAt: '2022/11/20 14:30',
-      editedAt: '2022/11/28 09:45',
-      amount: 200
-    }
-  ];
+  let seedRecordsCache = [];
+  let seedLoadedPromise = null;
 
   const isValidFeeAmount = (raw) => {
     if (raw === null || raw === undefined) return false;
@@ -37,21 +21,39 @@
   const getTestDelayMs = () => {
     try {
       const v = localStorage.getItem(TEST_OVERRIDE_KEY);
-      if (v === null || v === '') return 60000;
+      if (v === null || v === '') return -1;
       const n = Number(v);
-      return Number.isFinite(n) ? n : 60000;
+      return Number.isFinite(n) ? n : -1;
     } catch (_) {
-      return 60000;
+      return -1;
     }
   };
 
   const isTestModeEnabled = () => getTestDelayMs() >= 0;
 
+  const ensureFellowshipFeeSeedLoaded = () => {
+    if (seedLoadedPromise) return seedLoadedPromise;
+    const url = (window.CTA && typeof window.CTA.jsonUrl === 'function')
+      ? window.CTA.jsonUrl(SEED_JSON_PATH)
+      : `${SEED_JSON_PATH}?v=2037`;
+    seedLoadedPromise = fetch(url, { cache: 'no-store' })
+      .then(res => (res && res.ok ? res.json() : null))
+      .then(data => {
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
+        seedRecordsCache = list.map(item => ({ ...item }));
+        return seedRecordsCache;
+      })
+      .catch(() => seedRecordsCache);
+    return seedLoadedPromise;
+  };
+
+  const getSeedRecords = () => seedRecordsCache.slice();
+
   const readFeeRecordsState = () => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw === null) {
-        return { ok: true, records: INITIAL_SEED_RECORDS.slice(), isSeed: true, code: 'OK', message: '' };
+        return { ok: true, records: getSeedRecords(), isSeed: true, code: 'OK', message: '' };
       }
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) {
@@ -129,7 +131,12 @@
     const testMode = isTestModeEnabled();
 
     const effectiveList = state.records
-      .filter(r => isEffectiveForTargetYear(r, year, curYear, nowMs, testMode))
+      .filter(r => {
+        if (testMode) {
+          return isEffectiveForTargetYear(r, year, curYear, nowMs, testMode);
+        }
+        return Number(r && r.effectiveYear) <= year;
+      })
       .sort((a, b) => {
         const effA = getItemEffectiveAtMs(a);
         const effB = getItemEffectiveAtMs(b);
@@ -188,6 +195,9 @@
     return st.ok ? st.amount : null;
   };
 
+  // 預先觸發載入種子 JSON（供同步查價快取使用）
+  ensureFellowshipFeeSeedLoaded();
+
   window.CTA.isValidFellowshipFeeAmount = isValidFeeAmount;
   window.CTA.getFellowshipFeeTestDelayMs = getTestDelayMs;
   window.CTA.setFellowshipFeeTestMode = (enabled) => {
@@ -195,6 +205,8 @@
       localStorage.setItem(TEST_OVERRIDE_KEY, enabled ? '60000' : '-1');
     } catch (_) {}
   };
+  window.CTA.ensureFellowshipFeeSeedLoaded = ensureFellowshipFeeSeedLoaded;
+  window.CTA.getFellowshipFeeSeedRecords = getSeedRecords;
   window.CTA.loadFellowshipFeeRecords = loadFellowshipFeeRecords;
   window.CTA.getFellowshipFeeEffectiveAtMs = getItemEffectiveAtMs;
   window.CTA.isFellowshipFeeEffective = isFellowshipFeeEffective;

@@ -565,6 +565,16 @@ const dataReady = (async () => {
     console.error('讀取 json/data.json 失敗：', err);
     $('tbody').innerHTML = '<tr><td colspan="8" class="empty">無法讀取資料 (請使用 Live Server 或伺服器環境開啟)</td></tr>';
   }
+
+if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function') {
+  window.CTA.ensureFellowshipFeeSeedLoaded().then(() => {
+    try {
+      if (localStorage.getItem('cta_fellowship_fee_settings_v5') === null) {
+        if (typeof render === 'function') render();
+      }
+    } catch (_) {}
+  });
+}
 })();
 
 // ==========================================
@@ -1295,7 +1305,17 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
       // 二次檢核：按下「儲存」時再次驗證金額完整性、禁止竄改既有金額與核對新增金額
       const initialPaymentsList = (() => {
         try { return JSON.parse(session.initialPaymentsJson || '[]'); } catch (_) { return []; }
-      })();
+      
+if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function') {
+  window.CTA.ensureFellowshipFeeSeedLoaded().then(() => {
+    try {
+      if (localStorage.getItem('cta_fellowship_fee_settings_v5') === null) {
+        if (typeof render === 'function') render();
+      }
+    } catch (_) {}
+  });
+}
+})();
       const initialByMonth = new Map();
       initialPaymentsList.forEach(ip => {
         if (ip && ip.month != null) initialByMonth.set(Number(ip.month), ip);
@@ -2104,7 +2124,27 @@ document.addEventListener('click', () => {
       payment(matchedRow.id, y, targetKey);
     }
   });
+
+if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function') {
+  window.CTA.ensureFellowshipFeeSeedLoaded().then(() => {
+    try {
+      if (localStorage.getItem('cta_fellowship_fee_settings_v5') === null) {
+        if (typeof render === 'function') render();
+      }
+    } catch (_) {}
+  });
+}
 })();
 
 render();
+
+if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function') {
+  window.CTA.ensureFellowshipFeeSeedLoaded().then(() => {
+    try {
+      if (localStorage.getItem('cta_fellowship_fee_settings_v5') === null) {
+        if (typeof render === 'function') render();
+      }
+    } catch (_) {}
+  });
+}
 })();

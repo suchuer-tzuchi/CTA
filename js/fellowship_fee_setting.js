@@ -71,24 +71,7 @@
   const CURRENT_YEAR = getCurrentYear();
   const NEXT_YEAR = CURRENT_YEAR + 1;
 
-  const getDefaultRecords = () => [
-    {
-      id: 'fee_2010',
-      effectiveYear: 2010,
-      manager: '蔡1',
-      updatedAt: '2009/12/15 10:00',
-      editedAt: '2009/12/20 15:20',
-      amount: 100
-    },
-    {
-      id: 'fee_2023',
-      effectiveYear: 2023,
-      manager: '張1',
-      updatedAt: '2022/11/20 14:30',
-      editedAt: '2022/11/28 09:45',
-      amount: 200
-    }
-  ];
+
 
   let loadErrorMsg = '';
   const isValidAmountValue = (raw) => {
@@ -118,7 +101,9 @@
       loadErrorMsg = '資料異常：聯誼金設定資料無法解析，請聯繫系統管理員。';
       return [];
     }
-    return getDefaultRecords();
+    return (window.CTA && typeof window.CTA.getFellowshipFeeSeedRecords === 'function')
+      ? window.CTA.getFellowshipFeeSeedRecords()
+      : [];
   };
 
   const saveRecords = (list) => {
@@ -144,7 +129,7 @@
         return d;
       }
     } catch (_) {}
-    return 60000;
+    return -1;
   };
 
   const isTestModeActive = () => getTestDelayMs() >= 0;
@@ -434,7 +419,10 @@
     );
   };
 
-  const init = () => {
+  const init = async () => {
+    if (localStorage.getItem(STORAGE_KEY) === null && window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function') {
+      await window.CTA.ensureFellowshipFeeSeedLoaded();
+    }
     records = loadRecords();
     // 僅在尚未建立儲存鍵值且無讀取異常時才寫入初始種子，避免覆蓋異常原始資料
     try {
@@ -507,10 +495,7 @@
     });
   };
 
-  setInterval(() => {
-    if (!records || !records.length) return;
-    renderTable();
-  }, 1000);
+
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
