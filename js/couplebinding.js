@@ -66,6 +66,88 @@
     return parts.join(' / ');
   };
 
+  const hasUnpostedPaymentForCouple = async (coupleItem) => {
+    if (!coupleItem) return false;
+    const members = [coupleItem.memberA, coupleItem.memberB].filter(Boolean);
+    const bindType = cleanTrim(coupleItem.bindType);
+    const coupleId = cleanTrim(coupleItem.coupleId);
+    const sharedComm = bindType === 'shared_committee'
+      ? (cleanTrim(coupleItem.memberA && coupleItem.memberA.member) ||
+         cleanTrim(coupleItem.memberB && coupleItem.memberB.member) ||
+         (coupleId.startsWith('SYS-') ? coupleId.slice(4) : ''))
+      : '';
+    if (members.length === 0 && !sharedComm) return false;
+
+    const matchMember = (m, row) => {
+      if (!m || !row || typeof row !== 'object') return false;
+      const mId = cleanTrim(m.memberId);
+      const rId = cleanTrim(row.memberId);
+      if (mId && rId && mId === rId) return true;
+      const mMem = cleanTrim(m.member);
+      const mCha = cleanTrim(m.charity);
+      const mName = cleanTrim(m.name);
+      const rName = cleanTrim(row.name);
+      if (mMem && cleanTrim(row.member) === mMem && (!mName || rName === mName)) return true;
+      if (mCha && cleanTrim(row.charity) === mCha && (!mName || rName === mName)) return true;
+      return false;
+    };
+
+    const hasUnpostedInRows = (rows) => (Array.isArray(rows) ? rows : []).some(row => {
+      if (!row || typeof row !== 'object') return false;
+      const hitMember = members.some(m => matchMember(m, row));
+      const hitSharedComm = Boolean(sharedComm && cleanTrim(row.member) === sharedComm);
+      if (!hitMember && !hitSharedComm) return false;
+      const pays = Array.isArray(row.payments) ? row.payments : [];
+      return pays.some(p => p && !cleanTrim(p.ledgerDate));
+    });
+
+    const isLatestDataset = (ds, list) => {
+      if (!ds || typeof ds !== 'object') return true;
+      const y = String(ds.year || '2026');
+      const h = cleanTrim(ds.heqi);
+      const x = cleanTrim(ds.xieli);
+      const u = cleanTrim(ds.unit);
+      const sameKey = list.filter(item =>
+        item &&
+        String(item.year || '2026') === y &&
+        cleanTrim(item.heqi) === h &&
+        cleanTrim(item.xieli) === x &&
+        cleanTrim(item.unit) === u
+      );
+      if (sameKey.length <= 1) return true;
+      return sameKey[sameKey.length - 1] === ds;
+    };
+
+    try {
+      if (window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.loadWorkflowState === 'function') {
+        await window.CTA.MemberChangesWorkflow.loadWorkflowState();
+      }
+      const wf = window.CTA.getMemberChangesWorkflowCache ? window.CTA.getMemberChangesWorkflowCache() : null;
+      const wfList = (wf && Array.isArray(wf.dbDatasets)) ? wf.dbDatasets : [];
+      if (wfList.some(ds => ds && isLatestDataset(ds, wfList) && hasUnpostedInRows(ds.rows))) {
+        return true;
+      }
+      const rawWf = localStorage.getItem('cta_member_changes_workflow_v4');
+      if (rawWf) {
+        const parsedWf = JSON.parse(rawWf);
+        const stList = (parsedWf && Array.isArray(parsedWf.dbDatasets)) ? parsedWf.dbDatasets : [];
+        if (stList.some(ds => ds && isLatestDataset(ds, stList) && hasUnpostedInRows(ds.rows))) {
+          return true;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const dataJson = await window.CTA.fetchJson('json/data.json');
+      const datasets = window.CTA.extractIncomeDatasets
+        ? window.CTA.extractIncomeDatasets(dataJson)
+        : ((dataJson && dataJson.datasets) || []);
+      if (datasets.some(ds => ds && isLatestDataset(ds, datasets) && hasUnpostedInRows(ds.rows))) return true;
+    } catch (_) {}
+
+    return false;
+  };
+
   const loadManualBindings = async () => {
     if (window.CTA && window.CTA.getMasterLookupContext) {
       await window.CTA.getMasterLookupContext();
@@ -252,8 +334,13 @@
     }).join('');
 
     tbody.querySelectorAll('.btn-disable-manual').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const cid = btn.dataset.id;
+        const targetItem = combinedList.find(x => String(x.coupleId) === String(cid));
+        if (await hasUnpostedPaymentForCouple(targetItem)) {
+          alert('目前有未入帳的繳費紀錄，請於入帳後或刪除此筆繳費資料，才可以解除。');
+          return;
+        }
         confirm('確定解除此筆人工綁定同修嗎？（可再點擊「同修」恢復）', { title: '解除同修確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
           const next = manualBindings.map(b => String(b.coupleId) === String(cid) ? { ...b, status: '已解除' } : b);
           saveManualBindings(next);
@@ -304,8 +391,13 @@
     });
 
     tbody.querySelectorAll('.btn-disable-sys').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const sid = btn.dataset.id;
+        const targetItem = combinedList.find(x => String(x.coupleId) === String(sid));
+        if (await hasUnpostedPaymentForCouple(targetItem)) {
+          alert('目前有未入帳的繳費紀錄，請於入帳後或刪除此筆繳費資料，才可以解除。');
+          return;
+        }
         confirm('確定解除此筆系統配對同修嗎？（可再點擊「同修」恢復）', { title: '解除同修確認', okClass: 'btn btn-danger-solid', okText: '確定解除' }, () => {
           const next = new Set(disabledSysIds);
           next.add(sid);

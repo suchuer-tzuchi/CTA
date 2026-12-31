@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CTA_專案甘特圖與進度總覽（2026/11/02 – 2027/05/17）</title>
+  <title>CTA_專案甘特圖與進度總覽（2026/11/02 – 2027/05/24）</title>
   <style>
     /* 全域重置與捲動修復（確保可順暢上下滑動） */
     * {
@@ -611,7 +611,7 @@
       <div class="header-row">
         <div class="header-title">
           <h1>CTA_專案甘特圖與進度總覽</h1>
-          <p id="subtitleRange">2026/11/02 至 2027/05/17・今日基準日載入中...</p>
+          <p id="subtitleRange">2026/11/02 至 2027/05/24・今日基準日載入中...</p>
         </div>
         <button id="resetBtn" class="btn-reset" type="button">重設預設值</button>
       </div>
@@ -673,7 +673,7 @@
 
   <script>
     const START_DATE = new Date("2026-11-01T00:00:00");
-    const END_DATE = new Date("2027-06-01T00:00:00"); // 時間軸止於 6/1（移除 6 月之後區間）
+    const END_DATE = new Date("2027-06-01T00:00:00"); // 時間軸止於 6/1（完整顯示 5/31 上線）
     const TOTAL_MS = END_DATE - START_DATE;
 
     // 自動抓系統當天日期（歸零到當天 00:00:00，每天開啟都會自動移動紅線）
@@ -741,9 +741,9 @@
       {
         id: "dev1",
         name: "程式開發",
-        start: "2027-01-16",
-        end: "2027-04-23",
-        weight: 50,
+        start: "2027-01-18",
+        end: "2027-04-16",
+        weight: 45,
         progress: 0,
         leaves: [
           { start: "2027-02-01", end: "2027-02-14", label: "工程師請假 2/1–2/14" }
@@ -752,9 +752,10 @@
           { start: "2027-02-04", end: "2027-02-10", label: "過年 2/4–2/10" }
         ]
       },
-      { id: "qa", name: "QA 上線", start: "2027-04-26", end: "2027-04-26", weight: 5, progress: 0 },
-      { id: "uat2", name: "驗收測試 / 程式修改", start: "2027-04-27", end: "2027-05-13", weight: 5, progress: 0 },
-      { id: "prod", name: "正式上線", start: "2027-05-17", end: "2027-05-17", weight: 5, progress: 0 }
+      { id: "qa", name: "QA 上線", start: "2027-04-19", end: "2027-04-19", weight: 5, progress: 0 },
+      { id: "uat2", name: "驗收測試 / 程式修改", start: "2027-04-20", end: "2027-04-29", weight: 5, progress: 0 },
+      { id: "sec", name: "弱掃、滲透 / 修補複測", note: "5/3–5/10 初測、5/11–5/21 修補與資安複測", start: "2027-05-03", end: "2027-05-21", weight: 5, progress: 0 },
+      { id: "prod", name: "正式上線", start: "2027-05-24", end: "2027-05-24", weight: 5, progress: 0 }
     ];
 
     let tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
@@ -774,7 +775,7 @@
     }
 
 
-    // 自動計算該階段的實際工作天數與工時（扣除週六日與國定假日，每日 8 小時）
+    // 自動計算該階段的實際工作天數與工時（扣除週六日與國定假日，每日 6 小時）
     function calcWorkDaysAndHours(startStr, endStr) {
       const s = new Date(startStr + "T00:00:00");
       const e = new Date(endStr + "T00:00:00");
@@ -787,7 +788,7 @@
         }
         cur.setDate(cur.getDate() + 1);
       }
-      return { days: workDays, hours: workDays * 8 };
+      return { days: workDays, hours: workDays * 6 };
     }
 
     function getStatusInfo(progress) {
@@ -885,7 +886,7 @@
     }
 
     function renderAxis() {
-      document.getElementById("subtitleRange").textContent = `2026/11/02 至 2027/05/17・今日基準日 ${TODAY_FULL}（每日自動更新）`;
+      document.getElementById("subtitleRange").textContent = `2026/11/02 至 2027/05/24・今日基準日 ${TODAY_FULL}（每日自動更新）`;
       document.getElementById("legendToday").textContent = `今日 ${TODAY_FULL}`;
 
       const months = [
