@@ -2146,7 +2146,8 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
   window.CTA.ensureFellowshipFeeSeedLoaded().then(() => {
     try {
       if (localStorage.getItem('cta_fellowship_fee_settings_v5') === null) {
-        if (typeof render === 'function') 
+        if (typeof render === 'function') render();
+
 // ==========================================
 // 九、多人批次繳款（組隊名單勾選／全選 + 批次新增與儲存）
 // ==========================================
