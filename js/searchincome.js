@@ -2440,9 +2440,37 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
     renderBatchMemberList();
   });
 
-  $('batch-clear-btn').addEventListener('click', () => {
+  const resetBatchDraft = () => {
+    if (!batchContext) {
+      batchSelectedIds.clear();
+      return;
+    }
+    const restored = JSON.parse(batchInitialSnapshot || '[]');
+    batchContext.setObj.rows.splice(0, batchContext.setObj.rows.length, ...restored);
     batchSelectedIds.clear();
+    if ($('batch-start-month')) $('batch-start-month').value = '1';
+    if ($('batch-payment-count')) $('batch-payment-count').value = '1';
+    initHeqiMasterFromRecords(batchContext.year, batchContext.heqi);
+    filtered = batchContext.setObj.rows;
+    render();
     renderBatchMemberList();
+    updateBatchSummary();
+  };
+
+  $('batch-clear-btn').addEventListener('click', () => {
+    if (!batchContext) return;
+    const msg = '確定重設並捨棄未儲存的變更？';
+    const performReset = () => {
+      resetBatchDraft();
+      if (typeof window.CTA.toast === 'function') {
+        window.CTA.toast('已重新設定為未儲存狀態');
+      }
+    };
+    if (window.CTA && typeof window.CTA.confirm === 'function') {
+      window.CTA.confirm(msg, '確定', performReset);
+    } else if (window.confirm(msg)) {
+      performReset();
+    }
   });
 
   $('batch-payment-count').addEventListener('input', updateBatchSummary);
