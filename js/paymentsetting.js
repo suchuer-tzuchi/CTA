@@ -18,6 +18,51 @@
   });
 
   const getMemberKey = (m) => window.CTA.getInactivePaymentKey(m);
+  const hasUnpostedPaymentForMember = (member, dataJson) => {
+    if (!member) return false;
+    const targetId = cleanTrim(member.memberId);
+    const targetName = cleanTrim(member.name);
+    const targetMemberNo = cleanTrim(member.member);
+    const targetCharityNo = cleanTrim(member.charity);
+
+    const isSameMember = (row) => {
+      if (!row || typeof row !== 'object') return false;
+      if (targetId && cleanTrim(row.memberId) && cleanTrim(row.memberId) === targetId) return true;
+      if (targetMemberNo && cleanTrim(row.member) === targetMemberNo && (!targetName || cleanTrim(row.name) === targetName)) return true;
+      if (targetCharityNo && cleanTrim(row.charity) === targetCharityNo && (!targetName || cleanTrim(row.name) === targetName)) return true;
+      return false;
+    };
+
+    const hasUnpostedInRows = (rows) => (Array.isArray(rows) ? rows : []).some(row => {
+      if (!isSameMember(row)) return false;
+      const pays = Array.isArray(row.payments) ? row.payments : [];
+      return pays.some(p => p && !cleanTrim(p.ledgerDate));
+    });
+
+    // 1. 檢查共用工作流快取 / localStorage (cta_member_changes_workflow_v4) 中的最新草稿／待修正資料
+    try {
+      const wf = window.CTA.getMemberChangesWorkflowCache
+        ? window.CTA.getMemberChangesWorkflowCache()
+        : null;
+      if (wf && Array.isArray(wf.dbDatasets)) {
+        if (wf.dbDatasets.some(ds => ds && hasUnpostedInRows(ds.rows))) return true;
+      }
+      const rawWf = localStorage.getItem('cta_member_changes_workflow_v4');
+      if (rawWf) {
+        const parsedWf = JSON.parse(rawWf);
+        if (parsedWf && Array.isArray(parsedWf.dbDatasets)) {
+          if (parsedWf.dbDatasets.some(ds => ds && hasUnpostedInRows(ds.rows))) return true;
+        }
+      }
+    } catch (_) {}
+
+    // 2. 檢查 json/data.json 封存資料集
+    const datasets = window.CTA.extractIncomeDatasets
+      ? window.CTA.extractIncomeDatasets(dataJson)
+      : ((dataJson && dataJson.datasets) || []);
+    return datasets.some(ds => ds && hasUnpostedInRows(ds.rows));
+  };
+
   const isMemberOpen = (m) => window.CTA.isInactiveMemberPaymentAllowed(m);
 
   const loadInactiveMembers = async () => {
@@ -136,12 +181,31 @@
     }).join('');
 
     tbody.querySelectorAll('.btn-toggle-ps').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const key = btn.dataset.key;
         const nextOpen = btn.dataset.next === '1';
         const target = inactiveMembers.find(x => getMemberKey(x) === key);
         const targetName = target ? (target.name || key) : key;
         const actionText = nextOpen ? '開啟' : '關閉';
+
+        if (!nextOpen) {
+          $('ps-loading').classList.remove('hidden');
+          let hasUnposted = false;
+          try {
+            if (window.CTA.MemberChangesWorkflow && typeof window.CTA.MemberChangesWorkflow.loadWorkflowState === 'function') {
+              await window.CTA.MemberChangesWorkflow.loadWorkflowState();
+            }
+            const dataJson = await window.CTA.fetchJson('json/data.json');
+            hasUnposted = hasUnpostedPaymentForMember(target, dataJson);
+          } finally {
+            $('ps-loading').classList.add('hidden');
+          }
+          if (hasUnposted) {
+            window.CTA.alert('目前有未入帳的繳費紀錄，請於入帳後或刪除此筆繳費資料，才可以關閉。');
+            return;
+          }
+        }
+
         confirm(
           `確定要${actionText}「${escapeHtml(targetName)}」的繳費權限嗎？`,
           {

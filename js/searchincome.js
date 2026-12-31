@@ -805,7 +805,11 @@ function renderPagination(totalCount, totalPages) {
 function render() {
   const globalMode = isGlobalSearch();
   const defs = globalMode ? DEFINITIONS_GLOBAL : DEFINITIONS_UNIT;
-  const hasSearchedUnit = Boolean(activeKey);
+  const hasTeamFilter = Boolean(
+    ($('heqi') && cleanTrim($('heqi').value)) &&
+    ($('xieli') && cleanTrim($('xieli').value))
+  );
+  const hasSearchedUnit = Boolean(activeKey) && (!isGlobalSearch() || hasTeamFilter);
   if ($('table-action-toolbar')) {
     $('table-action-toolbar').classList.toggle('hidden', !hasSearchedUnit);
   }
@@ -2161,12 +2165,20 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
   let batchContext = null;
 
   const getBatchContext = () => {
-    if (isGlobalSearch() || !activeKey) return null;
+    if (!activeKey) return null;
     const parts = activeKey.split('|');
-    const year = parts[0] || getSelectedYear();
-    const heqi = parts[1] || ($('heqi') ? $('heqi').value : '');
-    const xieli = parts[2] || ($('xieli') ? $('xieli').value : '');
-    const unit = parts[3] || getUnit();
+    let year, heqi, xieli, unit;
+    if (isGlobalSearch()) {
+      year = parts[1] || getSelectedYear();
+      heqi = $('heqi') ? cleanTrim($('heqi').value) : '';
+      xieli = $('xieli') ? cleanTrim($('xieli').value) : '';
+      unit = getUnit();
+    } else {
+      year = parts[0] || getSelectedYear();
+      heqi = parts[1] || ($('heqi') ? cleanTrim($('heqi').value) : '');
+      xieli = parts[2] || ($('xieli') ? cleanTrim($('xieli').value) : '');
+      unit = parts[3] || getUnit();
+    }
     if (!heqi || !xieli || !unit) return null;
     const setKey = [year, heqi, xieli, unit].join('|');
     const setObj = getSet(setKey);
@@ -2244,8 +2256,8 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
 
     const estAmt = feeSt.ok ? estItems * feeSt.amount : 0;
     $('batch-selected-count').textContent = `已勾選 ${selectedRows.length} 人`;
-    $('batch-est-items').textContent = String(estItems);
-    $('batch-est-amount').textContent = money(estAmt);
+    if ($('batch-est-items')) $('batch-est-items').textContent = String(estItems);
+    if ($('batch-est-amount')) $('batch-est-amount').textContent = money(estAmt);
 
     const warnings = [];
     if (!feeSt.ok) warnings.push(feeSt.message);
@@ -2281,7 +2293,7 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
     }
 
     if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" class="empty">此組隊尚無名單資料</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">此組隊尚無名單資料</td></tr>';
       updateBatchSummary();
       return;
     }
@@ -2289,15 +2301,22 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
     tbody.innerHTML = rows.map((r, idx) => {
       const check = isRowSelectableForBatch(r, year, { heqi, xieli, unit });
       const codes = [r.member, r.charity].map(v => String(v || '').trim()).filter(Boolean).join(' / ') || '—';
-      const allPayments = Array.isArray(r.payments) ? r.payments : [];
-      const lockedCount = allPayments.filter(p => Boolean(String((p && p.settleDate) || '').trim())).length;
-      const postedCount = allPayments.filter(p => Boolean(String((p && p.ledgerDate) || '').trim())).length;
-      const draftCount = currentPayments(r).length;
-      const statusText = !check.ok
-        ? `<span class="status-badge draft">${escapeHtml(check.reason)}</span>`
-        : (draftCount > 0
-          ? `<span class="status-badge remit-wait">本次 ${draftCount} 期</span>`
-          : '<span class="status-badge approved">可繳款</span>');
+      const extPays = collectExternalUnitPayments(year, r, setKey);
+      const spSnap = getLiveSpouseSnapshot(year, r);
+      const spPays = (spSnap && spSnap.eligibleCouple && Array.isArray(spSnap.payments)) ? spSnap.payments : [];
+      const ownPays = Array.isArray(r.payments) ? r.payments : [];
+      const mergedPays = [...ownPays, ...extPays, ...spPays];
+      const lockedCount = mergedPays.filter(p => Boolean(String((p && p.settleDate) || '').trim())).length;
+      const postedCount = mergedPays.filter(p => Boolean(String((p && p.ledgerDate) || '').trim())).length;
+      const draftCount = mergedPays.filter(p => p && !String(p.ledgerDate || '').trim()).length;
+      const paidMonths = Array.from(new Set(
+        mergedPays
+          .map(p => Number(p && p.month))
+          .filter(m => Number.isFinite(m) && m >= 1 && m <= 12)
+      )).sort((a, b) => a - b);
+      const statusText = paidMonths.length > 0
+        ? `<span class="u-s-f77025cf">${escapeHtml(paidMonths.join(','))}</span>`
+        : '';
       const isChecked = check.ok && batchSelectedIds.has(r.id);
 
       return `
@@ -2306,7 +2325,6 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
           <td class="center">${idx + 1}</td>
           <td>${escapeHtml(r.name || '')}${renderMemberStatusBadges(r, year, { heqi, xieli, unit })}</td>
           <td>${escapeHtml(codes)}</td>
-          <td class="center">${lockedCount}</td>
           <td class="center">${draftCount}</td>
           <td class="center">${postedCount}</td>
           <td class="center">${statusText}</td>
