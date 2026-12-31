@@ -4312,6 +4312,7 @@ body.modal-open-lock { overflow: hidden; }
 
 .batch-member-table th.batch-col-check { width: 52px; }
 .batch-member-table th.batch-col-seq { width: 56px; }
+.batch-member-table th.batch-col-locked { width: 68px; }
 .batch-member-table th.batch-col-draft { width: 76px; }
 .batch-member-table th.batch-col-paid { width: 92px; }
 .batch-member-table th.batch-col-status { width: 110px; }

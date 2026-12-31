@@ -1184,7 +1184,7 @@ function payment(id, detailYear, customSetKey, existingSession = null) {
                   <td class="num-col u-s-d2abea56">${formatPaymentAmountCell(p.amount)}</td>
                 </tr>`
               : `<tr>
-                  <td>${escapeHtml(p.month)} 月</td>
+                  <td>${escapeHtml(p.month)} 月${(hasSpouse && (p.isCouple || p.couple || p.fromCouple || p.sharedWithSpouse || isSpouseEligibleAtOpen)) ? ' <span class="status-badge member-tag">同修</span>' : ''}</td>
                   <td class="pay-date-cell">${escapeHtml(p.date)}</td>
                   <td class="pay-date-cell">${escapeHtml(p.settleDate || '')}</td>
                   <td class="pay-date-cell">${escapeHtml(p.ledgerDate || '')}</td>
@@ -2281,7 +2281,7 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
     }
 
     if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty">此組隊尚無名單資料</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">此組隊尚無名單資料</td></tr>';
       updateBatchSummary();
       return;
     }
@@ -2289,9 +2289,9 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
     tbody.innerHTML = rows.map((r, idx) => {
       const check = isRowSelectableForBatch(r, year, { heqi, xieli, unit });
       const codes = [r.member, r.charity].map(v => String(v || '').trim()).filter(Boolean).join(' / ') || '—';
-      const postedCount = Array.isArray(r.payments)
-        ? r.payments.filter(p => Boolean(String(p.ledgerDate || '').trim())).length
-        : 0;
+      const allPayments = Array.isArray(r.payments) ? r.payments : [];
+      const lockedCount = allPayments.filter(p => Boolean(String((p && p.settleDate) || '').trim())).length;
+      const postedCount = allPayments.filter(p => Boolean(String((p && p.ledgerDate) || '').trim())).length;
       const draftCount = currentPayments(r).length;
       const statusText = !check.ok
         ? `<span class="status-badge draft">${escapeHtml(check.reason)}</span>`
@@ -2306,6 +2306,7 @@ if (window.CTA && typeof window.CTA.ensureFellowshipFeeSeedLoaded === 'function'
           <td class="center">${idx + 1}</td>
           <td>${escapeHtml(r.name || '')}${renderMemberStatusBadges(r, year, { heqi, xieli, unit })}</td>
           <td>${escapeHtml(codes)}</td>
+          <td class="center">${lockedCount}</td>
           <td class="center">${draftCount}</td>
           <td class="center">${postedCount}</td>
           <td class="center">${statusText}</td>
